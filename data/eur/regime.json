@@ -1,15 +1,15 @@
 {
  "currency": "EUR",
- "generated_at": "2026-11-27T22:49:09+00:00",
+ "generated_at": "2026-11-28T17:33:02+00:00",
  "as_of": "2026-11-26",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": -0.102,
+ "weighted_score": -0.118,
  "block_scores": {
   "central_bank": -0.85,
   "rates": -0.1,
-  "fiscal": 0.79,
+  "fiscal": 0.68,
   "banking": 1.0
  },
  "weights": {
@@ -102,11 +102,11 @@
    "regime": "INJECTION",
    "confirmed": "INJECTION",
    "canonical": "confirmed",
-   "score": 1.5832,
+   "score": 1.5921,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-11-26",
-   "detail": "govt deposits 82417.0 M (Δw -3699.0, p34.78) · impulse 4w 7166.0 (p74.42) · 13w 4188.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.055 (STRONG, avg26 1.57) · TARGET Δ3m -16708.1 · rule NEUTRAL",
+   "as_of": "2026-11-27",
+   "detail": "govt deposits 82417.0 M (Δw -3699.0, p34.78) · impulse 4w 7166.0 (p74.42) · 13w 4188.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 1.4 (SOFT, avg26 1.55) · TARGET Δ3m -16708.1 · rule NEUTRAL",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.1427,
@@ -127,15 +127,11 @@
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
-    "effective_score": 0.406,
+    "effective_score": 0.689,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-11-26",
+    "as_of": "2026-11-27",
     "recent": [
-     [
-      "2026-11-19",
-      -0.1069
-     ],
      [
       "2026-11-20",
       -0.3976
@@ -155,6 +151,10 @@
      [
       "2026-11-26",
       1.5832
+     ],
+     [
+      "2026-11-27",
+      1.5921
      ]
     ],
     "pending_days": null,
@@ -168,7 +168,7 @@
     },
     "level": {
      "structural_deficit": 1.0,
-     "auction_health": 0.25
+     "auction_health": -0.5
     },
     "weights": {
      "impulse_4w_percentile": 0.5,
@@ -179,7 +179,7 @@
      -2.0,
      2.0
     ],
-    "score_v02": 0.79,
+    "score_v02": 0.68,
     "score_flows_only": 0.41
    },
    "engine": "0.4",
@@ -194,15 +194,15 @@
    },
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
-    "raw": 32292.388,
+    "raw": 32474.356,
     "denominator": 2039750.0,
     "denominator_date": "2026-11-26",
-    "today": "2026-11-27",
+    "today": "2026-11-28",
     "note": null
    },
    "v03_shadow": {
     "regime": "INJECTION",
-    "score": 0.79,
+    "score": 0.68,
     "raw_regime": "INJECTION",
     "cuts": {
      "injection_enter": 0.59,
@@ -210,22 +210,22 @@
      "drain_enter": -0.02,
      "drain_exit": 0.1
     },
-    "as_of": "2026-11-23",
+    "as_of": "2026-11-25",
     "state": {
      "confirmed": "INJECTION",
      "raw": "INJECTION",
-     "effective_score": 0.765,
+     "effective_score": 0.735,
      "candidate": null,
      "candidate_since": null,
-     "as_of": "2026-11-23",
+     "as_of": "2026-11-25",
      "recent": [
-      [
-       "2026-11-17",
-       0.74
-      ],
       [
        "2026-11-23",
        0.79
+      ],
+      [
+       "2026-11-25",
+       0.68
       ]
      ],
      "pending_days": null
@@ -236,8 +236,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.358,
-   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.36 shown for context",
+   "score": -0.391,
+   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.39 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.7,
@@ -444,8 +444,10 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly",
-  "backfill": false,
-  "errors": []
+  "lane": "all",
+  "backfill": true,
+  "errors": [
+   "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2025_en"
+  ]
  }
 }
