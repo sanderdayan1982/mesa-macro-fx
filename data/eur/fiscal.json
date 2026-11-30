@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-11-30T09:46:34+00:00",
+ "generated_at": "2026-11-30T12:01:38+00:00",
  "as_of": "2026-11-25",
  "equivalence_quality": "medium-low",
  "equivalence_note": "No single treasury and no daily cash statement. Aggregate central government deposits at the Eurosystem (weekly WFS) are the TGA analog (small: 89bn, most governments hold cash outside the Eurosystem); Δ = drain/injection into excess liquidity. Issuance from the four big DMOs is the supply-side view; TARGET balances (monthly) measure fragmentation. Weighted low by construction.",
@@ -12,7 +12,9 @@
   "series_loaded": 14,
   "series_expected": 13,
   "last_fetch_ok": true,
-  "errors": [],
+  "errors": [
+   "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
+  ],
   "series_pending": 1
  },
  "series": {
@@ -2241,7 +2243,7 @@
    "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "equivalence_note": "last record 2026-11-27",
+   "equivalence_note": "last record 2026-12-02",
    "calendar_status": "fresh"
   },
   "settled_FR": {
@@ -3145,7 +3147,7 @@
   },
   "settlements_ahead": {
    "label": "Auction settlements ahead (scheduled drain; results published, not yet settled)",
-   "value": 7958.622,
+   "value": 11768.391,
    "unit": "EUR millions",
    "status": "fresh",
    "date": "2026-11-30",
@@ -3153,6 +3155,10 @@
     [
      "2026-12-01",
      7958.622
+    ],
+    [
+     "2026-12-02",
+     3809.769
     ]
    ]
   },
@@ -3311,18 +3317,17 @@
    "unit": "x",
    "frequency": "event",
    "status": "fresh",
-   "value": 1.688,
-   "date": "2026-11-27",
-   "prev_value": 1.43,
-   "prev_date": "2026-11-26",
-   "change_abs": 0.258,
-   "change_pct": 18.042,
-   "zscore": -0.2727,
+   "value": 2.65,
+   "date": "2026-11-30",
+   "prev_value": 1.688,
+   "prev_date": "2026-11-27",
+   "change_abs": 0.962,
+   "change_pct": 56.9905,
+   "zscore": -0.0729,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1.67,
     1.833,
     3.364,
     1.805,
@@ -3373,7 +3378,8 @@
     1.572,
     1.65,
     1.43,
-    1.688
+    1.688,
+    2.65
    ],
    "high_low": {
     "high": 18.975,
@@ -3381,9 +3387,9 @@
     "low": 1.05,
     "low_date": "2026-11-16"
    },
-   "age_days": 3,
-   "confidence": 100,
-   "latest_outlier": false,
+   "age_days": 0,
+   "confidence": 85,
+   "latest_outlier": true,
    "calendar_status": "fresh"
   },
   "coverage_FR": {
@@ -3475,18 +3481,17 @@
    "unit": "x",
    "frequency": "event",
    "status": "fresh",
-   "value": 1.4,
-   "date": "2026-11-25",
-   "prev_value": 2.05,
-   "prev_date": "2026-11-23",
-   "change_abs": -0.65,
-   "change_pct": -31.7073,
-   "zscore": -0.5231,
+   "value": 2.65,
+   "date": "2026-11-30",
+   "prev_value": 1.4,
+   "prev_date": "2026-11-25",
+   "change_abs": 1.25,
+   "change_pct": 89.2857,
+   "zscore": 3.9267,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1.2,
     2.5,
     1.5,
     1.0,
@@ -3537,7 +3542,8 @@
     1.8,
     1.5,
     2.05,
-    1.4
+    1.4,
+    2.65
    ],
    "high_low": {
     "high": 2.8,
@@ -3545,7 +3551,7 @@
     "low": 1.0,
     "low_date": "2026-07-08"
    },
-   "age_days": 5,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -4151,8 +4157,8 @@
    "mode": "sum",
    "level_weight": 1.0,
    "flow": {
-    "net_issuance_weekly_pct": -0.4045,
-    "fiscal_impulse_v04_pct": 0.5858
+    "net_issuance_weekly_pct": -0.4096,
+    "fiscal_impulse_v04_pct": 0.5933
    },
    "level": {},
    "weights": {},
