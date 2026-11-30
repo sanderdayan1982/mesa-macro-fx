@@ -1,15 +1,15 @@
 {
  "currency": "JPY",
- "generated_at": "2026-11-27T19:07:50+00:00",
- "as_of": "2026-11-26",
+ "generated_at": "2026-11-30T02:31:06+00:00",
+ "as_of": "2026-11-27",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.177,
+ "weighted_score": 0.127,
  "block_scores": {
   "central_bank": 0.5,
   "rates": 0.0,
-  "fiscal": 0.01,
+  "fiscal": -0.24,
   "banking": 0.0
  },
  "weights": {
@@ -27,8 +27,8 @@
    "score": 0.5,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-11-26",
-   "detail": "CAB 4089800.0 · excess/required 26.83x (SAFE) · ΔCAB d/d -5100.0 · 20d -92900.0 (SAFE) · JGB purchases vs plan -0.149 · CLF 0.0",
+   "as_of": "2026-11-27",
+   "detail": "CAB 4082100.0 · excess/required 26.84x (SAFE) · ΔCAB d/d -7700.0 · 20d -98400.0 (SAFE) · JGB purchases vs plan -0.014 · CLF 0.0",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.75,
@@ -46,12 +46,8 @@
     "effective_score": 0.5,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-11-26",
+    "as_of": "2026-11-27",
     "recent": [
-     [
-      "2026-11-19",
-      0.5
-     ],
      [
       "2026-11-20",
       0.5
@@ -66,6 +62,10 @@
      ],
      [
       "2026-11-26",
+      0.5
+     ],
+     [
+      "2026-11-27",
       0.5
      ]
     ],
@@ -95,11 +95,11 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.5135,
+   "score": -0.5144,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-11-27",
-   "detail": "flow -3700.0 (Z 0.0109) · 5d -25000.0 · 20d -113100.0 (NEUTRAL) · FEFSA/py 0.95 · BTC super-long 2.625",
+   "detail": "flow -11700.0 (Z -0.3137) · 5d -21000.0 · 20d -122700.0 (NEUTRAL) · FEFSA/py 0.95 · BTC super-long 2.625",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.6459,
@@ -143,7 +143,7 @@
      ],
      [
       "2026-11-27",
-      -0.5135
+      -0.5144
      ]
     ],
     "pending_days": null,
@@ -153,7 +153,7 @@
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "fiscal_flow_z": 0.01
+     "fiscal_flow_z": -0.24
     },
     "level": {},
     "weights": {},
@@ -161,8 +161,8 @@
      -1.5,
      1.5
     ],
-    "score_v02": 0.01,
-    "score_flows_only": 0.01
+    "score_v02": -0.24,
+    "score_flows_only": -0.24
    },
    "engine": "0.4",
    "component": {
@@ -177,14 +177,14 @@
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
     "raw": -21000.0,
-    "denominator": 4089800.0,
-    "denominator_date": "2026-11-26",
-    "today": "2026-11-27",
+    "denominator": 4082100.0,
+    "denominator_date": "2026-11-27",
+    "today": "2026-11-30",
     "note": null
    },
    "v03_shadow": {
     "regime": "NEUTRAL",
-    "score": 0.01,
+    "score": -0.24,
     "raw_regime": "NEUTRAL",
     "cuts": {
      "injection_enter": 0.24,
@@ -192,19 +192,15 @@
      "drain_enter": -0.32,
      "drain_exit": -0.14
     },
-    "as_of": "2026-11-27",
+    "as_of": "2026-11-30",
     "state": {
      "confirmed": "NEUTRAL",
      "raw": "NEUTRAL",
-     "effective_score": 0.05,
+     "effective_score": -0.04,
      "candidate": null,
      "candidate_since": null,
-     "as_of": "2026-11-27",
+     "as_of": "2026-11-30",
      "recent": [
-      [
-       "2026-11-20",
-       0.12
-      ],
       [
        "2026-11-24",
        0.07
@@ -216,6 +212,10 @@
       [
        "2026-11-27",
        0.01
+      ],
+      [
+       "2026-11-30",
+       -0.24
       ]
      ],
      "pending_days": null
@@ -226,8 +226,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.304,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 121 weeks < 150); dual score +0.30 shown for context",
+   "score": 0.204,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 121 weeks < 150); dual score +0.20 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -486,7 +486,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily_provisional",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
