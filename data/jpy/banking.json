@@ -3,7 +3,7 @@
  "block": "banking",
  "schema_version": "0.3.0",
  "config_version": "0.2.4",
- "generated_at": "2026-12-01T21:52:25+00:00",
+ "generated_at": "2026-12-01T23:34:10+00:00",
  "as_of": "2026-11-20",
  "equivalence_quality": "medium",
  "equivalence_note": "Monthly only (loans ~8th, money stock ~2nd week); transmission read as levels + growth, plus BoJ lending programmes every ten days.",
@@ -845,18 +845,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "monthly",
    "status": "fresh",
-   "value": 631990.0,
-   "date": "2026-09-30",
-   "prev_value": 608390.0,
-   "prev_date": "2026-08-31",
-   "change_abs": 23600.0,
-   "change_pct": 3.8791,
-   "zscore": 0.5314,
+   "value": 667430.0,
+   "date": "2026-10-31",
+   "prev_value": 631990.0,
+   "prev_date": "2026-09-30",
+   "change_abs": 35440.0,
+   "change_pct": 5.6077,
+   "zscore": 2.2926,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    406881.0,
     397334.0,
     384143.0,
     373836.0,
@@ -907,15 +906,16 @@
     657517.0,
     653095.0,
     608390.0,
-    631990.0
+    631990.0,
+    667430.0
    ],
    "high_low": {
-    "high": 657517.0,
-    "high_date": "2026-06-30",
+    "high": 667430.0,
+    "high_date": "2026-10-31",
     "low": 330570.0,
     "low_date": "2022-11-30"
    },
-   "age_days": 62,
+   "age_days": 31,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -1608,18 +1608,17 @@
    "unit": "ratio",
    "frequency": "monthly",
    "status": "fresh",
-   "value": 0.172,
-   "date": "2026-09-30",
-   "prev_value": 0.1628,
-   "prev_date": "2026-08-31",
-   "change_abs": 0.0092,
-   "change_pct": 5.6511,
-   "zscore": 1.9098,
+   "value": 0.1804,
+   "date": "2026-10-31",
+   "prev_value": 0.172,
+   "prev_date": "2026-09-30",
+   "change_abs": 0.0084,
+   "change_pct": 4.8837,
+   "zscore": 2.1434,
    "percentile": 100.0,
    "window": "60m",
    "level": "SAFE",
    "sparkline": [
-    0.086,
     0.0862,
     0.0862,
     0.0884,
@@ -1670,15 +1669,16 @@
     0.1677,
     0.1706,
     0.1628,
-    0.172
+    0.172,
+    0.1804
    ],
    "high_low": {
-    "high": 0.172,
-    "high_date": "2026-09-30",
+    "high": 0.1804,
+    "high_date": "2026-10-31",
     "low": 0.0806,
     "low_date": "2022-11-30"
    },
-   "age_days": 62,
+   "age_days": 31,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "funding canary: a falling share while TRR/TONA firm = foreign banks short of yen (Gemini/CodeWord)",
@@ -1686,11 +1686,11 @@
    "thresholds": {
     "method": "percentile",
     "levels": {
-     "WATCH": 0.111575,
-     "STRESS": 0.1073
+     "WATCH": 0.11159,
+     "STRESS": 0.10748
     },
     "window": "60m",
-    "n": 26,
+    "n": 27,
     "era_anchor": "2024-07-31",
     "era_thin": false
    }
@@ -1710,7 +1710,7 @@
   "score": 0.0,
   "label": "YELLOW",
   "flags": [],
-  "detail": "6 series valid · 1 improving / 0 weak · loans y/y 5.6 · M2 y/y 1.67 · foreign-bank share 0.172",
+  "detail": "6 series valid · 1 improving / 0 weak · loans y/y 5.6 · M2 y/y 1.67 · foreign-bank share 0.1804",
   "alerts": [
    {
     "metric": "loans_yoy_pct_calc",
@@ -1737,10 +1737,10 @@
    {
     "metric": "foreign_banks_excess_share",
     "level": "SAFE",
-    "value": 0.172,
+    "value": 0.1804,
     "threshold": {
-     "WATCH": 0.111575,
-     "STRESS": 0.1073
+     "WATCH": 0.11159,
+     "STRESS": 0.10748
     },
     "status": "fresh",
     "action_hint": "foreign banks short of yen reserves — confirm with TONA/TRR"
