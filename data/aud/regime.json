@@ -1,16 +1,16 @@
 {
  "currency": "AUD",
- "generated_at": "2026-12-01T19:48:20+00:00",
+ "generated_at": "2026-12-01T23:32:52+00:00",
  "as_of": "2026-11-30",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": -0.375,
+ "weighted_score": -0.525,
  "block_scores": {
   "central_bank": 0.0,
   "rates": 0.5,
   "fiscal": -2.0,
-  "banking": 0.0
+  "banking": -1.5
  },
  "weights": {
   "central_bank": 0.4,
@@ -313,6 +313,7 @@
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
+  "TRANSMISSION_FAILURE",
   "PHASE_RUN_OFF",
   "REPO_DEPENDENCE_HEALTHY",
   "FISCAL_BIG_WEEK"
@@ -479,8 +480,8 @@
    "id": "L6",
    "name": "Transmission Break",
    "bias": "TRANSMISSION BREAK",
-   "active": false,
-   "conditions_met": 1,
+   "active": true,
+   "conditions_met": 2,
    "total": 3,
    "unknown": 0,
    "required": [],
@@ -488,7 +489,7 @@
    "details": [
     {
      "condition": "banking.transmission_signal == RED",
-     "met": false
+     "met": true
     },
     {
      "condition": "banking.credit_business_mom mom_pct zscore <= -1",
@@ -502,8 +503,8 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
-  "backfill": false,
+  "lane": "all",
+  "backfill": true,
   "errors": []
  }
 }
