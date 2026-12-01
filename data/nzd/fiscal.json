@@ -3,13 +3,13 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-01T20:14:36+00:00",
+ "generated_at": "2026-12-01T22:16:22+00:00",
  "as_of": "2026-12-01",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily cash statement (DTS analog) in New Zealand. Daily footprint = desk derivation autonomous_flow_daily (Layer 1); weekly = NZDM tender results (issuance drain on T+3 settlement) and the monthly tender schedule (known drain dates); monthly = R3 Crown settlement accounts (14th) and D10 government cash influence (end of following month); Treasury monthly financial statements ~6 weeks lag = confirmation. Weight 0.15 | v0.2: NZDM HTML result pages at 14:35 NZT (T-bills T+1, bonds T+3) are the primary weekly source; residual daily flow is coincident/noisy with a reconciliation band",
  "source_health": {
-  "status": "stale",
-  "series_loaded": 18,
+  "status": "fresh",
+  "series_loaded": 19,
   "series_expected": 19,
   "last_fetch_ok": true,
   "errors": [],
@@ -1006,9 +1006,9 @@
    "usd_analog": null,
    "unit": "NZD millions (display: bn = 10^9)",
    "frequency": "event",
-   "status": "unavailable",
-   "value": null,
-   "date": null,
+   "status": "fresh",
+   "value": 525.0,
+   "date": "2026-12-01",
    "prev_value": null,
    "prev_date": null,
    "change_abs": null,
@@ -1016,18 +1016,20 @@
    "zscore": null,
    "percentile": null,
    "window": null,
-   "level": "NO DATA",
-   "sparkline": [],
+   "level": "SAFE",
+   "sparkline": [
+    525.0
+   ],
    "high_low": {
-    "high": null,
-    "high_date": null,
-    "low": null,
-    "low_date": null
+    "high": 525.0,
+    "high_date": "2026-12-01",
+    "low": 525.0,
+    "low_date": "2026-12-01"
    },
-   "age_days": null,
-   "confidence": 0,
+   "age_days": 0,
+   "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "unavailable"
+   "calendar_status": "fresh"
   },
   "nzgb_non_resident_holdings": {
    "source_id": "D30:non_residents_nominal",
@@ -3073,7 +3075,7 @@
   },
   "tender_settlements_next_4w": {
    "label": "Tender settlements ahead (scheduled drain)",
-   "value": 480.0,
+   "value": 1005.0,
    "unit": "NZD millions (display: bn = 10^9)",
    "status": "fresh",
    "date": "2026-12-01",
@@ -3083,8 +3085,16 @@
      230.0
     ],
     [
+     "2026-12-08",
+     175.0
+    ],
+    [
      "2026-12-09",
      250.0
+    ],
+    [
+     "2026-12-15",
+     350.0
     ]
    ]
   },
@@ -4412,6 +4422,24 @@
     "tender": "2026-12-08",
     "settlement": "2026-12-09",
     "kind": "tbill"
+   },
+   {
+    "number": "1020",
+    "lines": "3.50% 14 Apr 2033",
+    "volume": 175.0,
+    "announcement": "2026-11-30",
+    "tender": "2026-12-03",
+    "settlement": "2026-12-08",
+    "kind": "bond"
+   },
+   {
+    "number": "1021",
+    "lines": "",
+    "volume": 350.0,
+    "announcement": "2026-12-07",
+    "tender": "2026-12-10",
+    "settlement": "2026-12-15",
+    "kind": "bond"
    }
   ],
   "signal_log": [
@@ -4506,9 +4534,9 @@
     "score": 0.0
    },
    {
-    "date": "2026-08-31",
-    "label": "NEUTRAL",
-    "score": 0.0
+    "date": "2026-09-30",
+    "label": "INJECTION",
+    "score": 0.5
    },
    {
     "date": "2026-09-30",
