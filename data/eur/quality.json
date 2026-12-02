@@ -1,6 +1,6 @@
 {
  "currency": "EUR",
- "generated_at": "2026-12-02T11:53:59+00:00",
+ "generated_at": "2026-12-02T12:03:20+00:00",
  "series": {
   "central_bank.excess_liquidity": {
    "freshness": "fresh",
@@ -143,23 +143,23 @@
    "latest_outlier": false
   },
   "central_bank.app_holdings_weekly": {
-   "freshness": "fresh",
+   "freshness": "unavailable",
    "confidence": {
-    "score": 100,
-    "tier": "HIGH"
+    "score": 0,
+    "tier": "CRITICAL"
    },
-   "last_valid_date": "2026-11-27",
-   "age_days": 5,
+   "last_valid_date": null,
+   "age_days": null,
    "latest_outlier": false
   },
   "central_bank.pepp_holdings_weekly": {
-   "freshness": "fresh",
+   "freshness": "unavailable",
    "confidence": {
-    "score": 100,
-    "tier": "HIGH"
+    "score": 0,
+    "tier": "CRITICAL"
    },
-   "last_valid_date": "2026-11-27",
-   "age_days": 5,
+   "last_valid_date": null,
+   "age_days": null,
    "latest_outlier": false
   },
   "central_bank.app_pepp_wfs71_reconciliation": {
@@ -518,8 +518,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-11-30",
-   "age_days": 2,
+   "last_valid_date": "2026-12-01",
+   "age_days": 1,
    "latest_outlier": false
   },
   "rates.aaa_10y": {
@@ -528,8 +528,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-11-30",
-   "age_days": 2,
+   "last_valid_date": "2026-12-01",
+   "age_days": 1,
    "latest_outlier": false
   },
   "rates.all_10y": {
@@ -538,8 +538,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-11-30",
-   "age_days": 2,
+   "last_valid_date": "2026-12-01",
+   "age_days": 1,
    "latest_outlier": false
   },
   "rates.de_10y_m": {
@@ -604,13 +604,15 @@
   }
  },
  "system": {
-  "average": 97,
-  "abv90": 54,
-  "blw70": 1,
+  "average": 93,
+  "abv90": 52,
+  "blw70": 3,
   "lowest": {
-   "series": "central_bank.app_pepp_wfs71_reconciliation",
+   "series": "central_bank.app_holdings_weekly",
    "score": 0
   }
  },
- "errors": []
+ "errors": [
+  "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
+ ]
 }
