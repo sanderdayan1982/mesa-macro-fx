@@ -1,6 +1,6 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-02T07:09:24+00:00",
+ "generated_at": "2026-12-02T09:30:42+00:00",
  "as_of": "2026-12-01",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
@@ -96,15 +96,15 @@
    }
   },
   "fiscal": {
-   "regime": "NEUTRAL",
-   "confirmed": "NEUTRAL",
+   "regime": "DRAIN",
+   "confirmed": "DRAIN",
    "canonical": "confirmed",
-   "score": -2.2592,
+   "score": -3.8626,
    "label": "DRAIN",
    "traffic_light": "RED",
-   "as_of": "2026-12-01",
+   "as_of": "2026-12-02",
    "detail": "flow -71800.0 (Z -2.7637) · 5d -90600.0 · 20d -192800.0 (BAND_LOW) · FEFSA/py 0.95 · BTC super-long 2.625",
-   "raw_regime": "NEUTRAL",
+   "raw_regime": "DRAIN",
    "cuts": {
     "injection_enter": 0.6459,
     "injection_exit": 0.1934,
@@ -122,17 +122,13 @@
     "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)"
    },
    "state": {
-    "confirmed": "NEUTRAL",
-    "raw": "NEUTRAL",
-    "effective_score": -1.013,
+    "confirmed": "DRAIN",
+    "raw": "DRAIN",
+    "effective_score": -1.467,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-01",
+    "as_of": "2026-12-02",
     "recent": [
-     [
-      "2026-11-24",
-      -1.1396
-     ],
      [
       "2026-11-25",
       -1.0476
@@ -152,6 +148,10 @@
      [
       "2026-12-01",
       -2.2592
+     ],
+     [
+      "2026-12-02",
+      -3.8626
      ]
     ],
     "pending_days": null,
@@ -184,7 +184,7 @@
    },
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
-    "raw": -90600.0,
+    "raw": -154900.0,
     "denominator": 4010300.0,
     "denominator_date": "2026-12-01",
     "today": "2026-12-02",
@@ -200,14 +200,14 @@
      "drain_enter": -0.32,
      "drain_exit": -0.14
     },
-    "as_of": "2026-12-02",
+    "as_of": "2026-12-01",
     "state": {
      "confirmed": "DRAIN",
      "raw": "DRAIN",
      "effective_score": -0.402,
      "candidate": null,
      "candidate_since": null,
-     "as_of": "2026-12-02",
+     "as_of": "2026-12-01",
      "recent": [
       [
        "2026-11-25",
@@ -222,7 +222,7 @@
        0.13
       ],
       [
-       "2026-12-02",
+       "2026-12-01",
        -1.5
       ]
      ],
@@ -235,7 +235,7 @@
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": -0.3,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 121 weeks < 150); dual score -0.30 shown for context",
+   "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 122 weeks < 150); dual score -0.30 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -265,7 +265,7 @@
    ],
    "agreement_only": true,
    "era_start": "2024-07-31",
-   "era_weeks": 121,
+   "era_weeks": 122,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
@@ -358,18 +358,18 @@
    "id": "L3",
    "name": "Fiscal Drain (tax / issuance settlement)",
    "bias": "FISCAL DRAIN",
-   "active": false,
-   "conditions_met": 2,
+   "active": true,
+   "conditions_met": 3,
    "total": 4,
    "unknown": 0,
    "required": [
     "regime.fiscal == DRAIN"
    ],
-   "required_met": false,
+   "required_met": true,
    "details": [
     {
      "condition": "regime.fiscal == DRAIN",
-     "met": false
+     "met": true
     },
     {
      "condition": "fiscal.fiscal_flow_20d_cum <= drain",
