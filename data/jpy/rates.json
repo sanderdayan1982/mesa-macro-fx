@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.2.4",
- "generated_at": "2026-12-03T00:52:32+00:00",
+ "generated_at": "2026-12-03T02:32:56+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "high",
  "equivalence_note": "TONA daily (avg/high/low/volume), collateralized and term call daily, full JGB curve daily from the MoF. Floor system: TONA sits 2-3 bp BELOW IOER by construction.",
@@ -12,7 +12,9 @@
   "series_loaded": 25,
   "series_expected": 25,
   "last_fetch_ok": true,
-  "errors": [],
+  "errors": [
+   "mof_jgb_yields: failed after 2 tries: HTTP 503 for https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv"
+  ],
   "series_pending": 0
  },
  "series": {
@@ -24,9 +26,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 1.227,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": 1.227,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": -0.488,
@@ -34,7 +36,6 @@
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    0.977,
     0.977,
     0.978,
     0.977,
@@ -85,19 +86,20 @@
     1.227,
     1.227,
     1.227,
+    1.227,
     1.227
    ],
    "high_low": {
     "high": 1.232,
     "high_date": "2026-11-11",
     "low": 0.977,
-    "low_date": "2026-09-11"
+    "low_date": "2026-09-14"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "equivalence_note": "BoJ Time-Series API publishes call rates with a 2-business-day lag (verified 2026-09-08 22:22 JST: last value 09-04); the desk splices the BoJ call-market summary (fcall, T-1) for the latest sessions until the API catches up"
+   "equivalence_note": "latest 1 session(s) from the BoJ call-market summary (fcall, T-1); API value (T+2) replaces them when published"
   },
   "tona_high": {
    "source_id": "STRDCLUCONH",
@@ -106,18 +108,17 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 1.275,
-   "date": "2026-12-01",
-   "prev_value": 1.28,
-   "prev_date": "2026-11-30",
-   "change_abs": -0.005,
-   "change_pct": -0.3906,
-   "zscore": 0.6775,
+   "value": 1.28,
+   "date": "2026-12-02",
+   "prev_value": 1.275,
+   "prev_date": "2026-12-01",
+   "change_abs": 0.005,
+   "change_pct": 0.3922,
+   "zscore": 0.8654,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    0.978,
     1.03,
     1.03,
     1.025,
@@ -168,18 +169,20 @@
     1.275,
     1.229,
     1.28,
-    1.275
+    1.275,
+    1.28
    ],
    "high_low": {
     "high": 1.28,
     "high_date": "2026-10-01",
     "low": 0.978,
-    "low_date": "2026-09-11"
+    "low_date": "2026-09-18"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "equivalence_note": "latest 1 session(s) from the BoJ call-market summary (fcall, T-1); API value (T+2) replaces them when published"
   },
   "tona_low": {
    "source_id": "STRDCLUCONL",
@@ -189,17 +192,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 1.203,
-   "date": "2026-12-01",
-   "prev_value": 1.2,
-   "prev_date": "2026-11-30",
-   "change_abs": 0.003,
-   "change_pct": 0.25,
-   "zscore": 0.5899,
+   "date": "2026-12-02",
+   "prev_value": 1.203,
+   "prev_date": "2026-12-01",
+   "change_abs": 0.0,
+   "change_pct": 0.0,
+   "zscore": 0.5504,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    0.95,
     0.95,
     0.95,
     0.95,
@@ -250,6 +252,7 @@
     1.19,
     1.2,
     1.2,
+    1.203,
     1.203
    ],
    "high_low": {
@@ -258,10 +261,11 @@
     "low": 0.94,
     "low_date": "2026-09-18"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "equivalence_note": "latest 1 session(s) from the BoJ call-market summary (fcall, T-1); API value (T+2) replaces them when published"
   },
   "tona_volume": {
    "source_id": "STRDCLUCV",
@@ -353,9 +357,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 1.18,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": 1.18,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": 0.0,
@@ -368,7 +372,7 @@
     0.93,
     0.93,
     0.93,
-    0.93,
+    1.18,
     1.18,
     1.18,
     1.18,
@@ -420,9 +424,9 @@
     "high": 1.18,
     "high_date": "2026-09-24",
     "low": 0.93,
-    "low_date": "2026-09-11"
+    "low_date": "2026-09-14"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -436,18 +440,17 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 1.313,
-   "date": "2026-12-01",
-   "prev_value": 1.26,
-   "prev_date": "2026-11-30",
-   "change_abs": 0.053,
-   "change_pct": 4.2063,
-   "zscore": 3.7831,
+   "value": 1.232,
+   "date": "2026-12-02",
+   "prev_value": 1.313,
+   "prev_date": "2026-12-01",
+   "change_abs": -0.081,
+   "change_pct": -6.1691,
+   "zscore": -0.7102,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1.005,
     0.997,
     1.009,
     0.981,
@@ -498,7 +501,8 @@
     1.248,
     1.246,
     1.26,
-    1.313
+    1.313,
+    1.232
    ],
    "high_low": {
     "high": 1.5,
@@ -506,9 +510,9 @@
     "low": 0.981,
     "low_date": "2026-09-10"
    },
-   "age_days": 2,
-   "confidence": 85,
-   "latest_outlier": true,
+   "age_days": 1,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh"
   },
   "call_1m": {
@@ -622,18 +626,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "daily",
    "status": "fresh",
-   "value": 118437.0,
-   "date": "2026-12-01",
-   "prev_value": 121905.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -3468.0,
-   "change_pct": -2.8448,
-   "zscore": -2.4179,
+   "value": 121200.0,
+   "date": "2026-12-02",
+   "prev_value": 118437.0,
+   "prev_date": "2026-12-01",
+   "change_abs": 2763.0,
+   "change_pct": 2.3329,
+   "zscore": -1.3278,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    131320.0,
     131714.0,
     134843.0,
     134782.0,
@@ -684,7 +687,8 @@
     124273.0,
     123363.0,
     121905.0,
-    118437.0
+    118437.0,
+    121200.0
    ],
    "high_low": {
     "high": 140485.0,
@@ -692,7 +696,7 @@
     "low": 118437.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1906,17 +1910,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": -2.3,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": -2.3,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": -0.488,
-   "percentile": 77.25,
+   "percentile": 77.29,
    "window": "750d",
    "level": "WATCH",
    "sparkline": [
-    -2.3,
     -2.3,
     -2.2,
     -2.3,
@@ -1967,6 +1970,7 @@
     -2.3,
     -2.3,
     -2.3,
+    -2.3,
     -2.3
    ],
    "high_low": {
@@ -1975,7 +1979,7 @@
     "low": -2.4,
     "low_date": "2026-09-30"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "PRIMARY stress spread (anchored to the floor rate, not the derived policy_rate — CodeWord); structural −2/−3 bp: non-eligible institutions (investment trusts, insurers, CCPs, public FIs) lend below IOER via tanshi (BoJ b37); 2026-09-07 = −2.3",
@@ -1988,7 +1992,7 @@
      "CRISIS": -1.8
     },
     "window": "750d",
-    "n": 567,
+    "n": 568,
     "era_anchor": "2024-07-31",
     "era_thin": false
    },
@@ -2005,17 +2009,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": -2.3,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": -2.3,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": -0.488,
-   "percentile": 77.25,
+   "percentile": 77.29,
    "window": "750d",
    "level": "WATCH",
    "sparkline": [
-    -2.3,
     -2.3,
     -2.2,
     -2.3,
@@ -2066,6 +2069,7 @@
     -2.3,
     -2.3,
     -2.3,
+    -2.3,
     -2.3
    ],
    "high_low": {
@@ -2074,7 +2078,7 @@
     "low": -2.4,
     "low_date": "2026-09-30"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "PRIMARY stress spread (anchored to the floor rate, not the derived policy_rate — CodeWord); structural −2/−3 bp: non-eligible institutions (investment trusts, insurers, CCPs, public FIs) lend below IOER via tanshi (BoJ b37); 2026-09-07 = −2.3",
@@ -2087,7 +2091,7 @@
      "CRISIS": -1.8
     },
     "window": "750d",
-    "n": 567,
+    "n": 568,
     "era_anchor": "2024-07-31",
     "era_thin": false
    },
@@ -2104,17 +2108,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": -2.3,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": -2.3,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": -0.488,
-   "percentile": 77.25,
+   "percentile": 77.29,
    "window": "750d",
    "level": "WATCH",
    "sparkline": [
-    -2.3,
     -2.3,
     -2.2,
     -2.3,
@@ -2165,6 +2168,7 @@
     -2.3,
     -2.3,
     -2.3,
+    -2.3,
     -2.3
    ],
    "high_low": {
@@ -2173,7 +2177,7 @@
     "low": -2.4,
     "low_date": "2026-09-30"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "PRIMARY stress spread (anchored to the floor rate, not the derived policy_rate — CodeWord); structural −2/−3 bp: non-eligible institutions (investment trusts, insurers, CCPs, public FIs) lend below IOER via tanshi (BoJ b37); 2026-09-07 = −2.3",
@@ -2186,7 +2190,7 @@
      "CRISIS": -1.8
     },
     "window": "750d",
-    "n": 567,
+    "n": 568,
     "era_anchor": "2024-07-31",
     "era_thin": false
    },
@@ -2202,18 +2206,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 2.5,
-   "date": "2026-12-01",
-   "prev_value": 3.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -0.5,
-   "change_pct": -16.6667,
-   "zscore": 0.6775,
+   "value": 3.0,
+   "date": "2026-12-02",
+   "prev_value": 2.5,
+   "prev_date": "2026-12-01",
+   "change_abs": 0.5,
+   "change_pct": 20.0,
+   "zscore": 0.8654,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -2.2,
     3.0,
     3.0,
     2.5,
@@ -2264,15 +2267,16 @@
     2.5,
     -2.1,
     3.0,
-    2.5
+    2.5,
+    3.0
    ],
    "high_low": {
     "high": 3.0,
     "high_date": "2026-09-14",
     "low": -2.2,
-    "low_date": "2026-09-11"
+    "low_date": "2026-09-18"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2284,18 +2288,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 7.2,
-   "date": "2026-12-01",
-   "prev_value": 8.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -0.8,
-   "change_pct": -10.0,
-   "zscore": 0.6017,
+   "value": 7.7,
+   "date": "2026-12-02",
+   "prev_value": 7.2,
+   "prev_date": "2026-12-01",
+   "change_abs": 0.5,
+   "change_pct": 6.9444,
+   "zscore": 0.7919,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    2.8,
     8.0,
     8.0,
     7.5,
@@ -2346,7 +2349,8 @@
     8.5,
     2.9,
     8.0,
-    7.2
+    7.2,
+    7.7
    ],
    "high_low": {
     "high": 8.5,
@@ -2354,7 +2358,7 @@
     "low": 2.5,
     "low_date": "2026-10-29"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2367,9 +2371,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": -0.092,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": -0.092,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": -0.488,
@@ -2377,7 +2381,6 @@
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -0.092,
     -0.092,
     -0.088,
     -0.092,
@@ -2428,6 +2431,7 @@
     -0.092,
     -0.092,
     -0.092,
+    -0.092,
     -0.092
    ],
    "high_low": {
@@ -2436,7 +2440,7 @@
     "low": -0.096,
     "low_date": "2026-09-30"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2449,9 +2453,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 0.0,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": 0.0,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": null,
    "zscore": 0.0,
@@ -2459,7 +2463,6 @@
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    0.0,
     0.0,
     0.0,
     0.0,
@@ -2510,15 +2513,16 @@
     0.0,
     0.0,
     0.0,
+    0.0,
     0.0
    ],
    "high_low": {
     "high": 24.9,
     "high_date": "2026-09-18",
     "low": 0.0,
-    "low_date": "2026-09-11"
+    "low_date": "2026-09-14"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "GC repo vs floor: 0 on 2026-09-08; ≥ +3 persistent = collateral/cash squeeze",
@@ -2532,17 +2536,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 2.3,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": 2.3,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": 0.488,
-   "percentile": 85.36,
+   "percentile": 85.39,
    "window": "750d",
    "level": "SAFE",
    "sparkline": [
-    2.3,
     2.3,
     2.2,
     2.3,
@@ -2593,6 +2596,7 @@
     2.3,
     2.3,
     2.3,
+    2.3,
     2.3
    ],
    "high_low": {
@@ -2601,7 +2605,7 @@
     "low": 1.8,
     "low_date": "2026-11-11"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "+2.3 on 2026-09-08 (GC at the floor, call below it) — normal; widening = collateral demand",
@@ -2613,7 +2617,7 @@
      "STRESS": 2.8
     },
     "window": "750d",
-    "n": 567,
+    "n": 568,
     "era_anchor": "2024-07-31",
     "era_thin": false
    }
@@ -2625,18 +2629,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 17.5,
-   "date": "2026-12-01",
-   "prev_value": 16.8,
-   "prev_date": "2026-11-30",
-   "change_abs": 0.7,
-   "change_pct": 4.1667,
-   "zscore": 2.1512,
-   "percentile": 92.77,
+   "value": 18.7,
+   "date": "2026-12-02",
+   "prev_value": 17.5,
+   "prev_date": "2026-12-01",
+   "change_abs": 1.2,
+   "change_pct": 6.8571,
+   "zscore": 2.3564,
+   "percentile": 94.54,
    "window": "750d",
    "level": "WATCH",
    "sparkline": [
-    25.2,
     25.6,
     25.9,
     26.2,
@@ -2687,7 +2690,8 @@
     15.8,
     16.0,
     16.8,
-    17.5
+    17.5,
+    18.7
    ],
    "high_low": {
     "high": 28.4,
@@ -2695,7 +2699,7 @@
     "low": 4.3,
     "low_date": "2026-09-24"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -2703,13 +2707,13 @@
     "method": "percentile",
     "levels": {
      "WATCH": 10.0,
-     "STRESS": 15.62,
+     "STRESS": 15.83,
      "WATCH_abs": 30,
      "STRESS_abs": 45,
      "CRISIS_abs": 70
     },
     "window": "750d",
-    "n": 567,
+    "n": 568,
     "era_anchor": "2024-07-31",
     "era_thin": false
    },
@@ -2801,9 +2805,9 @@
    "frequency": "daily",
    "status": "proxy",
    "value": -4.7,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": -4.7,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": 0.488,
@@ -2811,7 +2815,6 @@
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -4.7,
     -4.7,
     -4.8,
     -4.7,
@@ -2862,6 +2865,7 @@
     -4.7,
     -4.7,
     -4.7,
+    -4.7,
     -4.7
    ],
    "high_low": {
@@ -2870,7 +2874,7 @@
     "low": -5.2,
     "low_date": "2026-11-11"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3396,14 +3400,14 @@
    "label": "friction_confirmed",
    "value": false,
    "status": "fresh",
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "note": "tona_minus_ioer_bps ≥ 0 for 3 consecutive sessions OR tona_high_minus_ioer_bps ≥ 5 for 3 consecutive sessions"
   },
   "floor_leak": {
    "label": "FLOOR_LEAK",
    "value": false,
    "status": "fresh",
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "note": "drift toward zero = floor failing (benign discount is −2…−8) — CodeWord/Kimi"
   }
  },
@@ -3412,7 +3416,7 @@
   "score": 0.0,
   "label": "FLOOR FRICTION",
   "flags": [],
-  "detail": "TONA−IOER -2.3 bps (WATCH) · high−IOER 2.5 · GC−IOER 0.0 (SAFE) · TRR3M−IOER 17.5 · 10Y−2Y 93.2 · 20Y−10Y 90.0 (SAFE) · 30Y−10Y 121.3 · policy−2Y -60.1",
+  "detail": "TONA−IOER -2.3 bps (WATCH) · high−IOER 3.0 · GC−IOER 0.0 (SAFE) · TRR3M−IOER 18.7 · 10Y−2Y 93.2 · 20Y−10Y 90.0 (SAFE) · 30Y−10Y 121.3 · policy−2Y -60.1",
   "alerts": [
    {
     "metric": "tona_minus_ioer_bps",
@@ -3429,7 +3433,7 @@
    {
     "metric": "tona_high_minus_ioer_bps",
     "level": "SAFE",
-    "value": 2.5,
+    "value": 3.0,
     "threshold": null,
     "status": "fresh",
     "action_hint": "daily high ≥ IOER + 5 three sessions = squeeze"
@@ -3445,10 +3449,10 @@
    {
     "metric": "trr_3m_minus_ioer_bps",
     "level": "WATCH",
-    "value": 17.5,
+    "value": 18.7,
     "threshold": {
      "WATCH": 10.0,
-     "STRESS": 15.62,
+     "STRESS": 15.83,
      "WATCH_abs": 30,
      "STRESS_abs": 45,
      "CRISIS_abs": 70
@@ -3490,7 +3494,6 @@
  },
  "history": {
   "dates": [
-   "2026-06-05",
    "2026-06-08",
    "2026-06-09",
    "2026-06-10",
@@ -3609,11 +3612,11 @@
    "2026-11-26",
    "2026-11-27",
    "2026-11-30",
-   "2026-12-01"
+   "2026-12-01",
+   "2026-12-02"
   ],
   "rows": {
    "tona_minus_ioer_bps": [
-    -2.3,
     -2.3,
     -2.3,
     -2.3,
@@ -3732,10 +3735,10 @@
     -2.3,
     -2.3,
     -2.3,
+    -2.3,
     -2.3
    ],
    "tona_high_minus_ioer_bps": [
-    -2.2,
     -2.2,
     -2.1,
     3.0,
@@ -3854,10 +3857,10 @@
     2.5,
     -2.1,
     3.0,
-    2.5
+    2.5,
+    3.0
    ],
    "gc_minus_ioer_bps": [
-    0.5,
     0.4,
     0.4,
     0.4,
@@ -3976,10 +3979,10 @@
     0.0,
     0.0,
     0.0,
+    0.0,
     0.0
    ],
    "gc_minus_tona_bps": [
-    2.8,
     2.7,
     2.7,
     2.7,
@@ -4098,10 +4101,10 @@
     2.3,
     2.3,
     2.3,
+    2.3,
     2.3
    ],
    "trr_3m_minus_ioer_bps": [
-    21.4,
     21.8,
     22.0,
     22.6,
@@ -4220,10 +4223,10 @@
     15.8,
     16.0,
     16.8,
-    17.5
+    17.5,
+    18.7
    ],
    "band_position": [
-    -0.092,
     -0.092,
     -0.092,
     -0.092,
@@ -4342,10 +4345,10 @@
     -0.092,
     -0.092,
     -0.092,
+    -0.092,
     -0.092
    ],
    "tona": [
-    0.727,
     0.727,
     0.727,
     0.727,
@@ -4464,6 +4467,7 @@
     1.227,
     1.227,
     1.227,
+    1.227,
     1.227
    ],
    "ioer": [
@@ -4474,7 +4478,6 @@
     0.75,
     0.75,
     0.75,
-    0.75,
     1.0,
     1.0,
     1.0,
@@ -4541,6 +4544,7 @@
     1.0,
     1.0,
     1.0,
+    1.25,
     1.25,
     1.25,
     1.25,
@@ -4589,7 +4593,6 @@
     1.25
    ],
    "trr_on": [
-    0.755,
     0.754,
     0.754,
     0.754,
@@ -4708,10 +4711,10 @@
     1.25,
     1.25,
     1.25,
+    1.25,
     1.25
    ],
    "jgb_2y": [
-    1.412,
     1.42,
     1.42,
     1.426,
@@ -4830,10 +4833,10 @@
     1.747,
     1.761,
     1.804,
-    1.81
+    1.81,
+    1.851
    ],
    "jgb_10y": [
-    2.669,
     2.715,
     2.669,
     2.681,
@@ -4952,10 +4955,10 @@
     2.704,
     2.709,
     2.71,
-    2.724
+    2.724,
+    2.783
    ],
    "jgb_30y": [
-    3.841,
     3.876,
     3.823,
     3.811,
@@ -5074,10 +5077,10 @@
     3.956,
     3.931,
     3.944,
-    3.937
+    3.937,
+    3.996
    ],
    "curve_10y_2y_bps": [
-    125.7,
     129.5,
     124.9,
     125.5,
@@ -5196,10 +5199,10 @@
     95.7,
     94.8,
     90.6,
-    91.4
+    91.4,
+    93.2
    ],
    "curve_20y_10y_bps": [
-    88.2,
     88.9,
     87.4,
     85.7,
@@ -5318,10 +5321,10 @@
     91.1,
     90.6,
     90.2,
-    90.1
+    90.1,
+    90.0
    ],
    "curve_30y_10y_bps": [
-    117.2,
     116.1,
     115.4,
     113.0,
@@ -5440,6 +5443,7 @@
     125.2,
     122.2,
     123.4,
+    121.3,
     121.3
    ]
   },
@@ -5460,11 +5464,6 @@
     "score": 0.0
    },
    {
-    "date": "2026-11-05",
-    "label": "FLOOR FRICTION",
-    "score": 0.0
-   },
-   {
     "date": "2026-11-06",
     "label": "FLOOR FRICTION",
     "score": 0.0
@@ -6041,6 +6040,11 @@
    },
    {
     "date": "2026-12-01",
+    "label": "FLOOR FRICTION",
+    "score": 0.0
+   },
+   {
+    "date": "2026-12-02",
     "label": "FLOOR FRICTION",
     "score": 0.0
    }

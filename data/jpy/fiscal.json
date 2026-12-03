@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.2.4",
- "generated_at": "2026-12-03T00:52:32+00:00",
+ "generated_at": "2026-12-03T02:32:56+00:00",
  "as_of": "2026-12-03",
  "equivalence_quality": "high",
  "equivalence_note": "'Treasury funds and others' in the BoJ daily file IS the daily net fiscal flow (taxes/issuance in, spending/redemptions out) — a DTS at daily resolution, T+1 final with same-day provisional and next-day projection. Government deposits at the BoJ are small (MoF manages cash with T-Bills) and only ten-day.",
@@ -12,7 +12,9 @@
   "series_loaded": 18,
   "series_expected": 18,
   "last_fetch_ok": true,
-  "errors": [],
+  "errors": [
+   "mof_jgb_yields: failed after 2 tries: HTTP 503 for https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv"
+  ],
   "series_pending": 0
  },
  "series": {
@@ -23,18 +25,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "daily",
    "status": "fresh",
-   "value": -71800.0,
-   "date": "2026-12-01",
-   "prev_value": 500.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -72300.0,
-   "change_pct": -14460.0,
-   "zscore": -6.3902,
+   "value": -68200.0,
+   "date": "2026-12-02",
+   "prev_value": -71800.0,
+   "prev_date": "2026-12-01",
+   "change_abs": 3600.0,
+   "change_pct": 5.0139,
+   "zscore": -3.8365,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -10600.0,
     14500.0,
     -7300.0,
     1500.0,
@@ -85,7 +86,8 @@
     -3700.0,
     -11700.0,
     500.0,
-    -71800.0
+    -71800.0,
+    -68200.0
    ],
    "high_low": {
     "high": 79400.0,
@@ -93,7 +95,7 @@
     "low": -71800.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 92,
    "latest_outlier": true,
    "calendar_status": "fresh"
@@ -681,8 +683,8 @@
    "unit": "days",
    "frequency": "event",
    "status": "fresh",
-   "value": 2,
-   "date": "2026-12-01",
+   "value": 1,
+   "date": "2026-12-02",
    "next": {
     "date": "2026-12-03",
     "issue": "10-year",
@@ -695,7 +697,7 @@
     "tenor": "30y",
     "result_href": null
    },
-   "days_to_superlong": 7,
+   "days_to_superlong": 6,
    "upcoming": [
     {
      "date": "2026-12-03",
@@ -1344,18 +1346,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "daily",
    "status": "fresh",
-   "value": -71800.0,
-   "date": "2026-12-01",
-   "prev_value": 500.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -72300.0,
-   "change_pct": -14460.0,
-   "zscore": -2.7637,
+   "value": -68200.0,
+   "date": "2026-12-02",
+   "prev_value": -71800.0,
+   "prev_date": "2026-12-01",
+   "change_abs": 3600.0,
+   "change_pct": 5.0139,
+   "zscore": -2.5686,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -10600.0,
     14500.0,
     -7300.0,
     1500.0,
@@ -1406,7 +1407,8 @@
     -3700.0,
     -11700.0,
     500.0,
-    -71800.0
+    -71800.0,
+    -68200.0
    ],
    "high_low": {
     "high": 79400.0,
@@ -1414,7 +1416,7 @@
     "low": -71800.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 92,
    "latest_outlier": true,
    "equivalence_note": "positive = net government payments = injection into CAB; negative = net receipts (taxes, issuance settlement) = drain",
@@ -1427,18 +1429,17 @@
    "unit": "σ",
    "frequency": "daily",
    "status": "fresh",
-   "value": -2.7637,
-   "date": "2026-12-01",
-   "prev_value": 0.1796,
-   "prev_date": "2026-11-30",
-   "change_abs": -2.9433,
-   "change_pct": -1638.8085,
-   "zscore": -2.5553,
+   "value": -2.5686,
+   "date": "2026-12-02",
+   "prev_value": -2.7637,
+   "prev_date": "2026-12-01",
+   "change_abs": 0.1951,
+   "change_pct": 7.0594,
+   "zscore": -2.3377,
    "percentile": null,
    "window": null,
    "level": "STRESS",
    "sparkline": [
-    -0.2394,
     0.7743,
     -0.1091,
     0.2474,
@@ -1489,7 +1490,8 @@
     0.0109,
     -0.3137,
     0.1796,
-    -2.7637
+    -2.7637,
+    -2.5686
    ],
    "high_low": {
     "high": 3.416,
@@ -1497,7 +1499,7 @@
     "low": -2.7637,
     "low_date": "2026-12-01"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 92,
    "latest_outlier": true,
    "calendar_status": "fresh"
@@ -1509,18 +1511,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "daily",
    "status": "fresh",
-   "value": -90600.0,
-   "date": "2026-12-01",
-   "prev_value": -20600.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -70000.0,
-   "change_pct": -339.8058,
-   "zscore": -1.5208,
+   "value": -154900.0,
+   "date": "2026-12-02",
+   "prev_value": -90600.0,
+   "prev_date": "2026-12-01",
+   "change_abs": -64300.0,
+   "change_pct": -70.9713,
+   "zscore": -2.7463,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -50800.0,
     -39600.0,
     -35900.0,
     1500.0,
@@ -1571,17 +1572,18 @@
     -25000.0,
     -21000.0,
     -20600.0,
-    -90600.0
+    -90600.0,
+    -154900.0
    ],
    "high_low": {
     "high": 87100.0,
     "high_date": "2026-10-19",
-    "low": -90600.0,
-    "low_date": "2026-12-01"
+    "low": -154900.0,
+    "low_date": "2026-12-02"
    },
-   "age_days": 2,
-   "confidence": 100,
-   "latest_outlier": false,
+   "age_days": 1,
+   "confidence": 85,
+   "latest_outlier": true,
    "calendar_status": "fresh"
   },
   "fiscal_flow_20d_cum": {
@@ -1591,18 +1593,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "daily",
    "status": "fresh",
-   "value": -192800.0,
-   "date": "2026-12-01",
-   "prev_value": -126200.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -66600.0,
-   "change_pct": -52.7734,
-   "zscore": -2.3111,
-   "percentile": 12.17,
+   "value": -244600.0,
+   "date": "2026-12-02",
+   "prev_value": -192800.0,
+   "prev_date": "2026-12-01",
+   "change_abs": -51800.0,
+   "change_pct": -26.8672,
+   "zscore": -3.073,
+   "percentile": 4.17,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -166900.0,
     -146800.0,
     -147200.0,
     -123000.0,
@@ -1653,15 +1654,16 @@
     -113100.0,
     -122700.0,
     -126200.0,
-    -192800.0
+    -192800.0,
+    -244600.0
    ],
    "high_low": {
     "high": 70200.0,
     "high_date": "2026-10-20",
-    "low": -192800.0,
-    "low_date": "2026-12-01"
+    "low": -244600.0,
+    "low_date": "2026-12-02"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1672,7 +1674,7 @@
    "value": true,
    "direction": "DRAIN",
    "status": "fresh",
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "note": "3 tn yen; threshold to be calibrated on the backfilled 2025-2026 history"
   },
   "fiscal_projection_gap": {
@@ -1682,18 +1684,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "daily",
    "status": "fresh",
-   "value": -9000.0,
-   "date": "2026-12-01",
-   "prev_value": -6200.0,
-   "prev_date": "2026-11-30",
-   "change_abs": -2800.0,
-   "change_pct": -45.1613,
-   "zscore": -2.0036,
+   "value": 9500.0,
+   "date": "2026-12-02",
+   "prev_value": -9000.0,
+   "prev_date": "2026-12-01",
+   "change_abs": 18500.0,
+   "change_pct": 205.5556,
+   "zscore": 3.0876,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -200.0,
     900.0,
     -1400.0,
     -900.0,
@@ -1744,7 +1745,8 @@
     -900.0,
     -700.0,
     -6200.0,
-    -9000.0
+    -9000.0,
+    9500.0
    ],
    "high_low": {
     "high": 10100.0,
@@ -1752,7 +1754,7 @@
     "low": -10200.0,
     "low_date": "2026-11-20"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "requires the jp (projection) lane; offline = unavailable",
@@ -1762,7 +1764,7 @@
    "label": "FX_INTERVENTION_SUSPECT",
    "value": false,
    "status": "fresh",
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "daily_outlier": false,
    "fefsa_receipts_vs_prior_year": 0.95,
    "fefsa_month": "2026-10-31",
@@ -1954,7 +1956,7 @@
    "value": null,
    "regime": "DRAIN",
    "status": "fresh",
-   "date": "2026-12-01"
+   "date": "2026-12-02"
   },
   "fiscal_regime_score": {
    "label": "Fiscal regime score (capped ±1.5)",
@@ -1964,7 +1966,7 @@
     1.5
    ],
    "status": "fresh",
-   "date": "2026-12-01"
+   "date": "2026-12-02"
   },
   "mmt_note": {
    "label": "MMT note",
@@ -2393,9 +2395,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 0.0,
-   "date": "2026-12-01",
+   "date": "2026-12-02",
    "prev_value": 0.0,
-   "prev_date": "2026-11-30",
+   "prev_date": "2026-12-01",
    "change_abs": 0.0,
    "change_pct": null,
    "zscore": 0.0,
@@ -2458,11 +2460,11 @@
    ],
    "high_low": {
     "high": 0.0,
-    "high_date": "2026-09-11",
+    "high_date": "2026-09-14",
     "low": 0.0,
-    "low_date": "2026-09-11"
+    "low_date": "2026-09-14"
    },
-   "age_days": 2,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3579,12 +3581,12 @@
    "score_v02": -1.5,
    "score_flows_only": -1.5
   },
-  "detail": "flow -71800.0 (Z -2.7637) · 5d -90600.0 · 20d -192800.0 (BAND_LOW) · FEFSA/py 0.95 · BTC super-long 2.625",
+  "detail": "flow -68200.0 (Z -2.5686) · 5d -154900.0 · 20d -244600.0 (BAND_LOW) · FEFSA/py 0.95 · BTC super-long 2.625",
   "alerts": [
    {
     "metric": "fiscal_flow_zscore",
     "level": "STRESS",
-    "value": -2.7637,
+    "value": -2.5686,
     "threshold": null,
     "status": "fresh",
     "action_hint": "|Z| ≥ 2 = extraordinary daily flow (tax day, JGB settlement, pension, FX intervention)"
@@ -3592,7 +3594,7 @@
    {
     "metric": "fiscal_flow_20d_cum",
     "level": "WATCH",
-    "value": -192800.0,
+    "value": -244600.0,
     "threshold": null,
     "status": "fresh",
     "action_hint": "20-session cumulative below p20 = fiscal drain"
@@ -3623,7 +3625,7 @@
    {
     "metric": "auction_calendar",
     "level": "SAFE",
-    "value": 2,
+    "value": 1,
     "threshold": null,
     "status": "fresh",
     "action_hint": "next super-long: 2026-12-08 30y"
@@ -3651,7 +3653,6 @@
  },
  "history": {
   "dates": [
-   "2026-06-05",
    "2026-06-08",
    "2026-06-09",
    "2026-06-10",
@@ -3770,11 +3771,11 @@
    "2026-11-26",
    "2026-11-27",
    "2026-11-30",
-   "2026-12-01"
+   "2026-12-01",
+   "2026-12-02"
   ],
   "rows": {
    "treasury_funds_daily": [
-    -700.0,
     1100.0,
     200.0,
     -11600.0,
@@ -3893,10 +3894,10 @@
     -3700.0,
     -11700.0,
     500.0,
-    -71800.0
+    -71800.0,
+    -68200.0
    ],
    "fiscal_flow_5d_cum": [
-    -150300.0,
     -93700.0,
     -31400.0,
     -6000.0,
@@ -4015,10 +4016,10 @@
     -25000.0,
     -21000.0,
     -20600.0,
-    -90600.0
+    -90600.0,
+    -154900.0
    ],
    "fiscal_flow_20d_cum": [
-    -210700.0,
     -202100.0,
     -196400.0,
     -185700.0,
@@ -4137,10 +4138,10 @@
     -113100.0,
     -122700.0,
     -126200.0,
-    -192800.0
+    -192800.0,
+    -244600.0
    ],
    "fiscal_flow_zscore": [
-    0.1763,
     0.2508,
     0.2124,
     -0.2831,
@@ -4259,7 +4260,8 @@
     0.0109,
     -0.3137,
     0.1796,
-    -2.7637
+    -2.7637,
+    -2.5686
    ]
   },
   "monthly": {
@@ -4714,11 +4716,6 @@
     "score": 0.37
    },
    {
-    "date": "2026-11-05",
-    "label": "INJECTION",
-    "score": 0.37
-   },
-   {
     "date": "2026-11-06",
     "label": "INJECTION",
     "score": -0.81
@@ -5295,6 +5292,11 @@
    },
    {
     "date": "2026-12-01",
+    "label": "DRAIN",
+    "score": -1.5
+   },
+   {
+    "date": "2026-12-02",
     "label": "DRAIN",
     "score": -1.5
    }
