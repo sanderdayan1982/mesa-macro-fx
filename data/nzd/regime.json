@@ -1,6 +1,6 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-02T06:00:39+00:00",
+ "generated_at": "2026-12-03T03:01:02+00:00",
  "as_of": "2026-12-02",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
@@ -28,7 +28,7 @@
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-02",
-   "detail": "settlement cash 30634.0 (5d 1717.0, 20d -3464.0, SAFE) · OMO stock 7176.0 (23.4%) · ORRF 0.0 · phase LSAP_UNWIND",
+   "detail": "settlement cash 30251.0 (5d 1892.0, 20d -4025.0, SAFE) · OMO stock 7176.0 (23.7%) · ORRF 0.0 · phase LSAP_UNWIND",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.375,
@@ -85,15 +85,15 @@
    }
   },
   "fiscal": {
-   "regime": "INJECTION",
-   "confirmed": "INJECTION",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": 0.0,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-02",
-   "detail": "CSA 24944.0 (mom -666.0) · D10 govt cash 2235.0 · T-bill 2.62x at 3.053% · bond 4.934x tail 0.2 bp · settlements next 5d 425.0 · non-resident 55.7%",
-   "raw_regime": "INJECTION",
+   "as_of": "2026-12-03",
+   "detail": "CSA 24944.0 (mom -666.0) · D10 govt cash 2235.0 · T-bill 2.62x at 3.053% · bond 4.56x tail 0.5 bp · settlements next 5d 0 · non-resident 55.7%",
+   "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.25,
     "injection_exit": 0.25,
@@ -105,12 +105,12 @@
     "drain": "banda_por_diseño"
    },
    "state": {
-    "confirmed": "INJECTION",
-    "raw": "INJECTION",
-    "effective_score": 0.25,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": 0.2,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-02",
+    "as_of": "2026-12-03",
     "recent": [
      [
       "2026-11-26",
@@ -126,6 +126,10 @@
      ],
      [
       "2026-12-02",
+      0.0
+     ],
+     [
+      "2026-12-03",
       0.0
      ]
     ],
@@ -152,7 +156,7 @@
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": 0.0,
-   "rule": "partial (NEUTRAL vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.00 shown for context",
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.00 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -333,17 +337,17 @@
    "name": "Fiscal injection",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 4,
    "unknown": 1,
    "required": [
     "regime.fiscal == INJECTION"
    ],
-   "required_met": true,
+   "required_met": false,
    "details": [
     {
      "condition": "regime.fiscal == INJECTION",
-     "met": true
+     "met": false
     },
     {
      "condition": "fiscal.fiscal_regime == INJECTION",
@@ -386,7 +390,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "weekly_thu",
   "backfill": false,
   "errors": []
  }
