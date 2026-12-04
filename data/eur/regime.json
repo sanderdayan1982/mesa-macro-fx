@@ -1,13 +1,13 @@
 {
  "currency": "EUR",
- "generated_at": "2026-12-04T14:32:00+00:00",
+ "generated_at": "2026-12-04T17:28:17+00:00",
  "as_of": "2026-12-03",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.005,
+ "weighted_score": 0.053,
  "block_scores": {
-  "central_bank": -0.8,
+  "central_bank": -0.68,
   "rates": 0.2,
   "fiscal": 0.77,
   "banking": 1.0
@@ -24,11 +24,11 @@
    "regime": "DRAIN",
    "confirmed": "DRAIN",
    "canonical": "confirmed",
-   "score": -0.8,
+   "score": -0.68,
    "label": "DRAIN",
-   "traffic_light": "RED",
+   "traffic_light": "YELLOW",
    "as_of": "2026-12-03",
-   "detail": "excess liquidity 2038178.0 M (SAFE) · Δ5s -15359.0 (p33.04) · TOMO 49561.0 M (STRUCTURAL (no price confirmation)) · MLF 0.0 M · €STR−DFR -5.5 bp (SAFE) · MonPol 13w -118628.0 · phase QT · APP+PEPP rec MONTH LAG",
+   "detail": "excess liquidity 2030588.0 M (SAFE) · Δ5s -9162.0 (p46.1) · TOMO 49561.0 M (STRUCTURAL (no price confirmation)) · MLF 35.001 M · €STR−DFR -5.5 bp (SAFE) · MonPol 13w -118628.0 · phase QT · APP+PEPP rec MONTH LAG",
    "raw_regime": "DRAIN",
    "cuts": {
     "injection_enter": 0.02,
@@ -45,7 +45,7 @@
    "state": {
     "confirmed": "DRAIN",
     "raw": "DRAIN",
-    "effective_score": -0.85,
+    "effective_score": -0.826,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-03",
@@ -68,7 +68,7 @@
      ],
      [
       "2026-12-03",
-      -0.8
+      -0.68
      ]
     ],
     "pending_days": null
@@ -77,7 +77,7 @@
     "mode": "mean2",
     "level_weight": 1.0,
     "flow": {
-     "excess_wow_vs_stock": -0.75,
+     "excess_wow_vs_stock": -0.45,
      "excess_20s_vs_stock": -1.0
     },
     "level": {
@@ -90,15 +90,15 @@
      -2.0,
      2.0
     ],
-    "score_v02": -0.8,
-    "score_flows_only": -0.7
+    "score_v02": -0.68,
+    "score_flows_only": -0.58
    }
   },
   "fiscal": {
    "regime": "INJECTION",
    "confirmed": "INJECTION",
    "canonical": "confirmed",
-   "score": 0.2986,
+   "score": 0.2997,
    "label": "INJECTION",
    "traffic_light": "GREEN",
    "as_of": "2026-12-03",
@@ -150,7 +150,7 @@
      ],
      [
       "2026-12-03",
-      0.2986
+      0.2997
      ]
     ],
     "pending_days": null,
@@ -191,8 +191,8 @@
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
     "raw": 6085.915,
-    "denominator": 2038178.0,
-    "denominator_date": "2026-12-02",
+    "denominator": 2030588.0,
+    "denominator_date": "2026-12-03",
     "today": "2026-12-04",
     "note": null
    },
@@ -232,8 +232,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.329,
-   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.33 shown for context",
+   "score": -0.245,
+   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.24 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.7,
@@ -441,7 +441,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly",
+  "lane": "daily",
   "backfill": false,
   "errors": [
    "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
