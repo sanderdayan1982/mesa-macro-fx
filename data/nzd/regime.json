@@ -1,13 +1,13 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-04T04:01:19+00:00",
+ "generated_at": "2026-12-04T04:58:45+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.225,
+ "weighted_score": 0.325,
  "block_scores": {
-  "central_bank": 0.0,
+  "central_bank": 0.25,
   "rates": 0.25,
   "fiscal": 0.0,
   "banking": 1.0
@@ -24,11 +24,11 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
+   "score": 0.25,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-04",
-   "detail": "settlement cash 30251.0 (5d 1892.0, 20d -4025.0, SAFE) · OMO stock 7176.0 (23.7%) · ORRF 0.0 · phase LSAP_UNWIND",
+   "detail": "settlement cash 29867.0 (5d -544.0, 20d 220.0, SAFE) · OMO stock 6725.0 (22.5%) · ORRF 0.0 · phase LSAP_UNWIND",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.375,
@@ -43,7 +43,7 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.125,
+    "effective_score": -0.062,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-04",
@@ -62,7 +62,7 @@
      ],
      [
       "2026-12-04",
-      0.0
+      0.25
      ]
     ],
     "pending_days": null
@@ -71,8 +71,8 @@
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "settlement_cash_wow": 0.5,
-     "settlement_cash_20d": -0.25,
+     "settlement_cash_wow": 0.0,
+     "settlement_cash_20d": 0.5,
      "orrf_used": 0.0
     },
     "level": {
@@ -84,8 +84,8 @@
      -1.5,
      1.5
     ],
-    "score_v02": 0.0,
-    "score_flows_only": 0.25
+    "score_v02": 0.25,
+    "score_flows_only": 0.5
    }
   },
   "fiscal": {
@@ -159,8 +159,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.00 shown for context",
+   "score": 0.15,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.15 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -201,6 +201,7 @@
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
   "PHASE_LSAP_UNWIND",
+  "OMO_RELIANCE_RISING",
   "OMO_DEPENDENCE"
  ],
  "overlays": {
