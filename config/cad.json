@@ -426,10 +426,6 @@
      "status": "archive from 2026-09-10",
      "calendar": "boc_settlement_t0"
     },
-    "settlement_target": {
-     "source": "market_ops_indicators:Target (Available)",
-     "frequency": "daily"
-    },
     "ind_term_repos": {
      "source": "market_ops_indicators:Term Repos",
      "frequency": "daily",
@@ -490,7 +486,16 @@
     "term_repo_net_5d": "5-session sum",
     "overnight_ops_net_daily": "OR (+/−) and ORR (−/+) by settlement and maturity",
     "components_v04": "shadow score published in signals.components_v04: settlement_5d_pct, settlement_20d_pct, term_repo_net_5d_pct (flows) and term_repo_dependence (level), all as % of weekly reserves (V36636). NOT in the live score until the v0.4 replay calibrates the cuts"
-   }
+   },
+   "retired": [
+    {
+     "id": "TARGET",
+     "key": "central_bank.series_v04.settlement_target",
+     "reason": "muerta desde 2020 (TARGET del BoC terminó el 2020-03-20)",
+     "archive": "history/cad/_retiradas/settlement_target.csv",
+     "order": "t511u"
+    }
+   ]
   },
   "fiscal": {
    "source": "receiver_general + valet",
@@ -561,7 +566,10 @@
      "usd_analog": "DTS operating cash balance (TGA closing)",
      "frequency": "daily",
      "status_expected": "fresh/stale (~1 week lag)",
-     "lag_allowance_days": 7
+     "lag_allowance_days": 7,
+     "role": "reference_monthly",
+     "badge": "mensual · referencia",
+     "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     },
     "rg_term_deposits": {
      "source": "receiver_general",
@@ -570,7 +578,10 @@
      "usd_analog": null,
      "frequency": "daily",
      "note": "cash transferred from BoC to banks: adds reserves, is NOT fiscal flow",
-     "lag_allowance_days": 7
+     "lag_allowance_days": 7,
+     "role": "reference_monthly",
+     "badge": "mensual · referencia",
+     "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     },
     "rg_prudential_fund": {
      "source": "receiver_general",
@@ -579,27 +590,34 @@
      "usd_analog": null,
      "frequency": "daily",
      "display_only": true,
-     "lag_allowance_days": 7
+     "lag_allowance_days": 7,
+     "role": "reference_monthly",
+     "badge": "mensual · referencia",
+     "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     }
    },
    "derived": {
     "reserve_impact_daily": {
      "formula": "-diff(rg_closing_balance, 1)",
      "status": "proxy",
-     "sign": "positive = reserves added (government account at BoC falls)"
+     "sign": "positive = reserves added (government account at BoC falls)",
+     "regime_vote": false
     },
     "fiscal_flow_proxy_daily": {
      "formula": "-diff(rg_closing_balance + rg_term_deposits, 1)",
      "status": "proxy",
-     "note": "total government cash (BoC + term deposits at banks) falls when spending > receipts + net issuance; excludes BoC<->bank cash management transfers"
+     "note": "total government cash (BoC + term deposits at banks) falls when spending > receipts + net issuance; excludes BoC<->bank cash management transfers",
+     "regime_vote": false
     },
     "fiscal_flow_zscore": {
      "formula": "zscore(fiscal_flow_proxy_daily, window=30 business days)",
-     "usd_analog": "DTS 30-day Z-score"
+     "usd_analog": "DTS 30-day Z-score",
+     "regime_vote": false
     },
     "fiscal_flow_7d_cum": {
      "formula": "rolling_sum(fiscal_flow_proxy_daily, 7)",
-     "usd_analog": "7-day cumulative"
+     "usd_analog": "7-day cumulative",
+     "regime_vote": false
     },
     "fiscal_flow_weekly_valet": {
      "formula": "-diff(government_account_cb, 1)",
@@ -617,18 +635,24 @@
       "INJECTION",
       "DRAIN",
       "NEUTRAL"
-     ]
+     ],
+     "regime_vote": false
     },
     "fiscal_regime_score": {
      "range": [
       -2,
       2
-     ]
+     ],
+     "regime_vote": false
     },
     "fiscal_stress": {
-     "formula": "abs(fiscal_flow_zscore) > 2"
+     "formula": "abs(fiscal_flow_zscore) > 2",
+     "regime_vote": false
     },
-    "mmt_note": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus)."
+    "mmt_note": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus).",
+    "rg_monthly_confirmation": {
+     "rule": "t511u: saldos RG (mensual · referencia) frente a la lectura semanal de V36628, regla de 4 estados (CONFIRMA · SIN CONTRADICCIÓN · CONTRADICE · SIN DATO NUEVO)"
+    }
    },
    "thresholds": {
     "fiscal_flow_zscore": {
@@ -700,7 +724,12 @@
      "archive": "history/cad/_retiradas/V36811.csv",
      "order": "t510u"
     }
-   ]
+   ],
+   "layer_mix": {
+    "A": 0.85,
+    "B": 0.15,
+    "rule": "t511u: puntuación de la capa fiscal = 0,85 × V36628 semanal (z de −Δ s/s, ±2) + 0,15 × saldos RG del CSV mensual (Δ 28 d de saldo en el BoC + depósitos a plazo: baja = +1, sube = −1, |Δ| < 2 % = 0); el CSV vota solo si está al día con su calendario PSPC, si no su 0,15 vuelve a V36628. Los derivados diarios del CSV no votan."
+   }
   },
   "banking": {
    "source": "valet",
@@ -809,7 +838,10 @@
      "role": "reference_monthly",
      "frequency": "monthly",
      "calendar": "statcan_10100109",
-     "regime_vote": false
+     "regime_vote": false,
+     "volume_calc": false,
+     "volume_note": "anomalía en la fuente (StatCan/Valet), no entra en el cálculo",
+     "t511u": "solo informativa: ±25–35 % m/m todo 2026 sin revisión ni cambio de definición (acta t510u 6.2). Si StatCan la corrige, avisar a Sander."
     },
     "deposits_public": {
      "id": "V41552773",
@@ -880,12 +912,18 @@
      ]
     },
     "transmission_signal": {
-     "rule": "bloque A: cada tipo publicado se compara con su valor 4 semanas antes; mayoría estricta de los válidos a la baja = RELAJA (GREEN, +1.0), al alza = ENDURECE (RED, −1.5), resto = ESTABLE (YELLOW, 0); < 4 series válidas = NO SIGNAL. PENDIENTE DE DECISIÓN DE SANDER (constantes en blocks.TRANSMISSION_PRICE_RULE).",
+     "rule": "bloque A (aprobada por Sander, t511u 5-dic-2026): cada uno de los 8 tipos publicados frente a su valor de hace 28 días (observación anterior más cercana); mayoría estricta de los válidos (mínimo 4) a la baja = RELAJA (GREEN, +1,0), al alza = ENDURECE (RED, −1,5), resto = ESTABLE (YELLOW, 0); < 4 válidos = NO SIGNAL. Constantes: blocks.TRANSMISSION_PRICE_RULE.",
      "inherited_from": "t510u (sustituye a la regla mensual H.8 v2.1)"
     },
     "volume_confirmation": {
-     "rule": "bloque B: por serie, último Δ% m/m frente a la media de los 3 meses anteriores → ACELERA / FRENA / ESTABLE; mayoría de las 5 (≥3). CONTRADICE solo si es opuesta al bloque A (RELAJA vs FRENA o ENDURECE vs ACELERA); en otro caso CONFIRMA; SIN DATO NUEVO si < 3 lecturas, si el bloque B está pasado de calendario o si el bloque A no da señal. CONTRADICE → bandera TRANSMISION_DIVERGENTE y confianza de la capa −1 nivel, sin cambiar la dirección. PENDIENTE DE DECISIÓN DE SANDER (manejo de «estable»: blocks.VOLUME_RULE).",
-     "text": "volumen de crédito (referencia mensual de [mes real del dato]): CONFIRMA / CONTRADICE la transmisión por precio"
+     "rule": "bloque B (t511u): por serie, último Δ% m/m frente a la media de los 3 meses anteriores → ACELERA / FRENA / ESTABLE; 4 series (crédito a empresas, crédito a hogares, préstamos personales, depósitos del público; V36852 fuera por anomalía de la fuente), mayoría 3 de 4. Cuatro estados: CONFIRMA (mismo sentido: RELAJA+ACELERA o ENDURECE+FRENA) · SIN CONTRADICCIÓN (precio o volumen ESTABLE: sin bandera ni bajada de confianza, no es confirmación) · CONTRADICE (sentido opuesto → TRANSMISION_DIVERGENTE y confianza −1 nivel, sin cambiar la dirección) · SIN DATO NUEVO (< 3 lecturas, B fuera de calendario o A sin señal).",
+     "text": "volumen de crédito (referencia mensual de [mes real del dato]): CONFIRMA / SIN CONTRADICCIÓN con / CONTRADICE la transmisión por precio",
+     "states": [
+      "CONFIRMA",
+      "SIN CONTRADICCIÓN",
+      "CONTRADICE",
+      "SIN DATO NUEVO"
+     ]
     }
    },
    "thresholds": {
@@ -914,7 +952,12 @@
      "reason": "mal identificada: en C2 es «Deposits of banks» dentro del negocio en moneda extranjera con residentes, no el interbancario en CAD; su función la cubren rates.overnight_minus_policy_bps y rates.corra_dispersion_bps («Presión repo CAD overnight»)",
      "archive": "history/cad/_retiradas/V36875.csv"
     }
-   ]
+   ],
+   "layer_mix": {
+    "A": 0.85,
+    "B": 0.15,
+    "rule": "t511u: puntuación de la capa = 0,85 × bloque A (precio) + 0,15 × bloque B (volumen: ACELERA +1 · FRENA −1 · ESTABLE 0, 4 series sin V36852); B vota solo si está al día con su calendario StatCan/Valet, si no su 0,15 vuelve a A"
+   }
   },
   "rates": {
    "source": "valet",
@@ -1635,10 +1678,10 @@
      "rates.overnight_minus_policy_bps level >= WATCH"
     ],
     "conditions": [
-     "fiscal.fiscal_flow_7d_cum <= drain",
      "rates.overnight_minus_policy_bps level >= WATCH",
      "central_bank.reserves_wow_pct <= p20"
-    ]
+    ],
+    "t511u": "quitada la condición fiscal.fiscal_flow_7d_cum (derivado diario del CSV RG mensual, no puede votar en escenarios)"
    },
    {
     "id": "L2",
@@ -1650,10 +1693,10 @@
     ],
     "conditions": [
      "regime.fiscal == INJECTION",
-     "fiscal.fiscal_flow_7d_cum >= injection",
      "rates.overnight_minus_policy_bps <= 0",
      "central_bank.reserves level == SAFE"
-    ]
+    ],
+    "t511u": "quitada la condición fiscal.fiscal_flow_7d_cum (derivado diario del CSV RG mensual, no puede votar en escenarios)"
    },
    {
     "id": "L3",
@@ -1699,8 +1742,9 @@
     "conditions": [
      "banking.transmission_signal == RED",
      "rates.corra_dispersion_bps level >= WATCH",
-     "banking.deposits_public mom_pct zscore <= -1"
-    ]
+     "banking.volume_confirmation == CONTRADICE"
+    ],
+    "t511u": "tercera condición mensual (deposits_public mom_pct zscore <= -1) sustituida por banking.volume_confirmation == CONTRADICE"
    }
   ]
  },

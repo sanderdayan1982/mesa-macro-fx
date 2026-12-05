@@ -307,6 +307,11 @@ def _resolve_condition(cond: str, blocks: Dict[str, dict], regime: Optional[dict
         op, tgt = parts[3], float(parts[4])
         return z >= tgt if op == ">=" else z <= tgt
     op, tgt = parts[1], parts[2]
+    if tgt in ("CONFIRMA", "CONTRADICE"):  # t511u: four-state confirmation (e.g. banking.volume_confirmation == CONTRADICE)
+        st = e.get("state")
+        if st in (None, "SIN DATO NUEVO"):
+            return None
+        return st == tgt if op == "==" else st != tgt
     if tgt in ("RED", "GREEN", "YELLOW"):
         return (e.get("signal") == tgt) if e.get("signal") else None
     if tgt in ("band_low", "band_high", "risk_off", "risk_on"):  # era-band position (risk_* kept as aliases of old configs)

@@ -3,7 +3,7 @@
  "block": "banking",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-05T20:28:14+00:00",
+ "generated_at": "2026-12-05T20:57:25+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium-low",
  "equivalence_note": "t510u: la capa bancaria del régimen se calcula con el bloque A «Transmisión por precio» (tipos publicados por la banca, semanales, CHARTERED_BANK_INTEREST). El bloque B (5 series mensuales «mensual · referencia») no vota: solo confirma o contradice el volumen. Nunca se repite ni interpola como diario o semanal.",
@@ -813,7 +813,8 @@
    "regime_vote": false,
    "published": "2026-11-20",
    "published_source": "StatCan WDS releaseTime",
-   "equivalence_note": "V36852 month-end total oscillates 3.4T–5.4T between adjacent months (2025–26) — erratic in Valet; excluded from the transmission signal until StatCan 10-10-0109/0114 is verified"
+   "equivalence_note": "anomalía en la fuente (StatCan/Valet), no entra en el cálculo",
+   "volume_calc": false
   },
   "deposits_public": {
    "source_id": "V41552773",
@@ -903,7 +904,7 @@
    "layer_block": "B",
    "role": "reference_monthly",
    "badge": "mensual · referencia",
-   "regime_vote": false,
+   "regime_vote": "bloque B (0.15)",
    "published": "2026-11-20",
    "published_source": "StatCan WDS releaseTime"
   },
@@ -995,7 +996,7 @@
    "layer_block": "B",
    "role": "reference_monthly",
    "badge": "mensual · referencia",
-   "regime_vote": false,
+   "regime_vote": "bloque B (0.15)",
    "published": "2026-11-19",
    "published_source": "StatCan WDS releaseTime"
   },
@@ -1087,7 +1088,7 @@
    "layer_block": "B",
    "role": "reference_monthly",
    "badge": "mensual · referencia",
-   "regime_vote": false,
+   "regime_vote": "bloque B (0.15)",
    "published": "2026-11-19",
    "published_source": "StatCan WDS releaseTime"
   },
@@ -1179,7 +1180,7 @@
    "layer_block": "B",
    "role": "reference_monthly",
    "badge": "mensual · referencia",
-   "regime_vote": false,
+   "regime_vote": "bloque B (0.15)",
    "published": "2026-11-20",
    "published_source": "StatCan WDS releaseTime"
   }
@@ -1592,7 +1593,7 @@
    "price_direction": "ESTABLE",
    "status": "fresh",
    "date": "2026-12-02",
-   "rule": "bloque A: cada tipo publicado se compara con su valor 4 semanas antes; mayoría estricta de los válidos a la baja = RELAJA (GREEN, +1.0), al alza = ENDURECE (RED, −1.5), resto = ESTABLE (YELLOW, 0); < 4 series válidas = NO SIGNAL. PENDIENTE DE DECISIÓN DE SANDER (constantes en blocks.TRANSMISSION_PRICE_RULE).",
+   "rule": "bloque A (aprobada por Sander, t511u 5-dic-2026): cada uno de los 8 tipos publicados frente a su valor de hace 28 días (observación anterior más cercana); mayoría estricta de los válidos (mínimo 4) a la baja = RELAJA (GREEN, +1,0), al alza = ENDURECE (RED, −1,5), resto = ESTABLE (YELLOW, 0); < 4 válidos = NO SIGNAL. Constantes: blocks.TRANSMISSION_PRICE_RULE.",
    "valid_series": 8,
    "per_series": {
     "prime": {
@@ -1636,26 +1637,21 @@
      "change_bps": 0.0
     }
    },
-   "pending_decision": "PENDIENTE DE DECISIÓN DE SANDER"
+   "decision": "aprobada por Sander (t511u, 5-dic-2026)",
+   "score_a": 0.0
   },
   "volume_confirmation": {
    "label": "Confirmación de volumen (bloque B, mensual · referencia)",
    "value": null,
-   "state": "CONFIRMA",
-   "volume_direction": "FRENA",
+   "state": "SIN CONTRADICCIÓN",
+   "volume_direction": "ESTABLE",
    "price_direction": "ESTABLE",
    "ref_month": "2026-09",
-   "text": "volumen de crédito (referencia mensual de septiembre de 2026): CONFIRMA la transmisión por precio",
+   "text": "volumen de crédito (referencia mensual de septiembre de 2026): SIN CONTRADICCIÓN con la transmisión por precio (no es confirmación)",
    "flag": null,
    "status": "fresh",
    "date": "2026-09-01",
    "per_series": {
-    "bank_assets": {
-     "date": "2026-09-01",
-     "mom_pct": -34.9261,
-     "prev3_mean_pct": 11.4092,
-     "reading": "FRENA"
-    },
     "deposits_public": {
      "date": "2026-09-01",
      "mom_pct": 0.3539,
@@ -1683,11 +1679,19 @@
    },
    "counts": {
     "ACELERA": 2,
-    "FRENA": 3,
+    "FRENA": 2,
     "ESTABLE": 0
    },
-   "regime_vote": false,
-   "pending_decision": "PENDIENTE DE DECISIÓN DE SANDER"
+   "regime_vote": true,
+   "weight": 0.15,
+   "score_b": 0.0,
+   "volume_series": [
+    "deposits_public",
+    "business_loans",
+    "household_credit",
+    "household_loans_banks"
+   ],
+   "decision": "regla de 4 estados (t511u, 5-dic-2026)"
   }
  },
  "signals": {
@@ -1697,9 +1701,16 @@
   "price_direction": "ESTABLE",
   "confidence": "alta",
   "confidence_base": "alta",
-  "volume_confirmation": "CONFIRMA",
+  "volume_confirmation": "SIN CONTRADICCIÓN",
   "flags": [],
-  "detail": "precio ESTABLE (8/8 tipos válidos) · volumen de crédito (referencia mensual de septiembre de 2026): CONFIRMA la transmisión por precio · confianza alta",
+  "mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "score_a": 0.0,
+   "score_b": 0.0,
+   "b_current": true
+  },
+  "detail": "precio ESTABLE (8/8 tipos válidos) · volumen de crédito (referencia mensual de septiembre de 2026): SIN CONTRADICCIÓN con la transmisión por precio (no es confirmación) · confianza alta",
   "alerts": [
    {
     "metric": "deposits_public_mom_pct",
@@ -1980,98 +1991,98 @@
    },
    {
     "date": "2026-07-01",
+    "label": "RED",
+    "score": -1.5
+   },
+   {
+    "date": "2026-07-01",
+    "label": "RED",
+    "score": -1.5
+   },
+   {
+    "date": "2026-07-01",
+    "label": "RED",
+    "score": -1.5
+   },
+   {
+    "date": "2026-07-01",
+    "label": "RED",
+    "score": -1.5
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-08-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-09-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-09-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-09-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-09-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-09-01",
+    "label": "GREEN",
+    "score": 1.0
+   },
+   {
+    "date": "2026-12-02",
     "label": "YELLOW",
     "score": 0.0
-   },
-   {
-    "date": "2026-07-01",
-    "label": "RED",
-    "score": -1.5
-   },
-   {
-    "date": "2026-07-01",
-    "label": "RED",
-    "score": -1.5
-   },
-   {
-    "date": "2026-07-01",
-    "label": "RED",
-    "score": -1.5
-   },
-   {
-    "date": "2026-07-01",
-    "label": "RED",
-    "score": -1.5
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-08-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-09-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-09-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-09-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-09-01",
-    "label": "GREEN",
-    "score": 1.0
-   },
-   {
-    "date": "2026-09-01",
-    "label": "GREEN",
-    "score": 1.0
    },
    {
     "date": "2026-12-02",
@@ -2123,32 +2134,6 @@
    "2026-09-01"
   ],
   "rows": {
-   "bank_assets": [
-    3325100.0,
-    3481032.0,
-    3334191.0,
-    3211092.0,
-    3280452.0,
-    3590225.0,
-    5160798.0,
-    5199848.0,
-    5043199.0,
-    3576527.0,
-    3998907.0,
-    3380733.0,
-    3532303.0,
-    4128767.0,
-    5219898.0,
-    5402678.0,
-    5158766.0,
-    3463548.0,
-    5275104.0,
-    3965745.0,
-    3501706.0,
-    4370481.0,
-    5293478.0,
-    3444670.0
-   ],
    "deposits_public": [
     2992893.0,
     3000856.0,

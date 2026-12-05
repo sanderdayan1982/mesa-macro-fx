@@ -13,7 +13,6 @@ from . import ops_cad as O
 
 CB_LABELS = {
     "settlement_actual": ("Lynx settlement balances — actual (daily, BoC indicators table)", "daily"),
-    "settlement_target": ("Lynx settlement balances — target (available)", "daily"),
     "ind_term_repos": ("Term repos settled (daily, indicators table)", "daily"),
     "ind_securities_lending": ("Securities lending outstanding (daily)", "daily"),
     # t510u: daily total (Lynx + RTR) replaces the monthly V36691; OR / ORR shown as they already are downloaded

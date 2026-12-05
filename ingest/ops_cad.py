@@ -227,7 +227,7 @@ def weekly_sum(daily: Series, end_dates: List[str]) -> Series:
 
 # ───────────────────────── Daily indicators table (HTML) ─────────────────────────
 IND_KEYS = {"Actual": "settlement_actual", "Overnight Repos (OR)": "ind_or", "Overnight Reverse Repos (ORR)": "ind_orr",
-            "Term Repos": "ind_term_repos", "Securities Lending": "ind_securities_lending", "Target (Available)": "settlement_target",
+            "Term Repos": "ind_term_repos", "Securities Lending": "ind_securities_lending",  # t511u: "Target (Available)" (TARGET, dead since 2020) retired
             # t510u: Lynx + RTR total and the RTR allocation (Valet SETTLEMENT_BALANCES; RTR from 2026-11-04)
             "Total settlement balances": "settlement_total", "Real-Time Rail": "settlement_rtr"}
 
@@ -294,6 +294,8 @@ def parse_indicators_html(html: str) -> Dict[str, Series]:
             key = _indicator_row_key(cells[0])
             if not key:
                 continue
+            if key != "total_settlement_balances" and key not in out:
+                continue  # retired rows (TARGET, t511u)
             dest = total if key == "total_settlement_balances" else out[key]
             for d, v in zip(dates, cells[1:1 + len(dates)]):
                 n = _num(v)

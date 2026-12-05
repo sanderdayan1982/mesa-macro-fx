@@ -631,7 +631,12 @@ def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe
         bs = (blocks.get("banking") or {}).get("signals") or {}
         out["banking_volume_confirmation"] = {"state": vc.get("state"), "text": vc.get("text"), "flag": vc.get("flag"), "ref_month": vc.get("ref_month"),
                                               "price_direction": vc.get("price_direction"), "volume_direction": vc.get("volume_direction"),
-                                              "banking_confidence": bs.get("confidence"), "pending_decision": vc.get("pending_decision")}
+                                              "banking_confidence": bs.get("confidence"), "states": ["CONFIRMA", "SIN CONTRADICCIÓN", "CONTRADICE", "SIN DATO NUEVO"],
+                                              "layer_mix": bs.get("mix")}
+        rc = ((blocks.get("fiscal") or {}).get("derived") or {}).get("rg_monthly_confirmation")
+        if rc:
+            out["fiscal_rg_confirmation"] = {"state": rc.get("state"), "text": rc.get("text"), "weekly_direction": rc.get("weekly_direction"),
+                                             "monthly_direction": rc.get("monthly_direction"), "layer_mix": ((blocks.get("fiscal") or {}).get("signals") or {}).get("mix")}
     out["operator_takeaway"] = None  # the model's 2–3 closing lines go here (no digits except the calendar); the engine never writes them
     return out
 

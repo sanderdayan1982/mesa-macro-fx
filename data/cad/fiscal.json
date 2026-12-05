@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-05T20:28:12+00:00",
+ "generated_at": "2026-12-05T20:57:24+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium-high",
  "equivalence_note": "Canada has no DTS with receipts/withdrawals, but the Receiver General publishes a DAILY closing cash balance at the BoC plus term deposits placed with banks (found in triangulation, verified 2026-09-08). Daily -dBalance is the analog of -dTGA; term deposits capture cash moved from the BoC to banks (reserve-adding without fiscal meaning). Issuance/redemption from auctions; net spending from monthly Fiscal Monitor (deferred).",
@@ -99,7 +99,10 @@
    "next_publication": "2027-01-04",
    "calendar": "pspc_sqt_dcb",
    "calendar_url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/sqt-dcb/sqt-dcb.csv",
-   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4"
+   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "frequency_real": "monthly batch (PSPC)"
   },
   "rg_term_deposits": {
    "source_id": "RG:Term-Deposit-Outstanding",
@@ -186,7 +189,10 @@
    "next_publication": "2027-01-04",
    "calendar": "pspc_sqt_dcb",
    "calendar_url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/sqt-dcb/sqt-dcb.csv",
-   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4"
+   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "frequency_real": "monthly batch (PSPC)"
   },
   "rg_prudential_fund": {
    "source_id": "RG:Prudential-Liquidity-Fund",
@@ -272,7 +278,10 @@
    "next_publication": "2027-01-04",
    "calendar": "pspc_sqt_dcb",
    "calendar_url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/sqt-dcb/sqt-dcb.csv",
-   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4"
+   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "frequency_real": "monthly batch (PSPC)"
   },
   "government_account_cb": {
    "source_id": "V36628",
@@ -890,7 +899,8 @@
    "next_publication": "2027-01-04",
    "calendar": "pspc_sqt_dcb",
    "calendar_url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/sqt-dcb/sqt-dcb.csv",
-   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4"
+   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "regime_vote": false
   },
   "fiscal_flow_proxy_daily": {
    "source_id": null,
@@ -977,7 +987,8 @@
    "next_publication": "2027-01-04",
    "calendar": "pspc_sqt_dcb",
    "calendar_url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/sqt-dcb/sqt-dcb.csv",
-   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4"
+   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "regime_vote": false
   },
   "fiscal_flow_zscore": {
    "source_id": null,
@@ -1067,7 +1078,8 @@
    "thresholds": {
     "method": "absolute",
     "levels": {}
-   }
+   },
+   "regime_vote": false
   },
   "fiscal_flow_7d_cum": {
    "source_id": null,
@@ -1153,7 +1165,8 @@
    "next_publication": "2027-01-04",
    "calendar": "pspc_sqt_dcb",
    "calendar_url": "https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/sqt-dcb/sqt-dcb.csv",
-   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4"
+   "calendar_label": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "regime_vote": false
   },
   "fiscal_flow_30d_mean": {
    "label": "30-day mean",
@@ -1339,7 +1352,8 @@
    "value": null,
    "regime": "INJECTION",
    "status": "proxy",
-   "date": "2026-12-01"
+   "date": "2026-12-01",
+   "regime_vote": false
   },
   "fiscal_regime_score": {
    "label": "Fiscal regime score",
@@ -1349,13 +1363,15 @@
     2
    ],
    "status": "proxy",
-   "date": "2026-12-01"
+   "date": "2026-12-01",
+   "regime_vote": false
   },
   "fiscal_stress": {
    "label": "Fiscal stress (|Z| > 2)",
    "value": true,
    "status": "proxy",
-   "date": "2026-12-01"
+   "date": "2026-12-01",
+   "regime_vote": false
   },
   "mmt_note": {
    "label": "MMT note",
@@ -1363,6 +1379,19 @@
    "status": "fresh",
    "date": null,
    "text": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus)."
+  },
+  "rg_monthly_confirmation": {
+   "label": "Saldos RG (mensual · referencia) frente a V36628 semanal",
+   "value": null,
+   "state": "CONFIRMA",
+   "weekly_direction": "INYECTA",
+   "monthly_direction": "INYECTA",
+   "rg_change_28d": -5517.423,
+   "date": "2026-12-01",
+   "status": "fresh",
+   "regime_vote": true,
+   "weight": 0.15,
+   "text": "saldos del Receiver General (referencia mensual de diciembre de 2026): CONFIRMAN la lectura semanal de V36628"
   },
   "issued_private": {
    "source_id": "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS",
@@ -2751,7 +2780,7 @@
  },
  "signals": {
   "traffic_light": "GREEN",
-  "score": 2.0,
+  "score": 0.8725,
   "label": "INJECTION",
   "components": {
    "mode": "sum",
@@ -2768,7 +2797,17 @@
    "score_v02": 2.0,
    "score_flows_only": 2.0
   },
-  "detail": "7d cum 14302.843 · Z 4.4153 · weekly Valet cross-check 1735.0",
+  "confidence": "alta",
+  "rg_confirmation": "CONFIRMA",
+  "mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "score_a": 0.85,
+   "score_b": 1.0,
+   "b_current": true,
+   "rg_csv_z_display": 2.0
+  },
+  "detail": "V36628 semanal z 0.85 (INYECTA) · RG mensual INYECTA · CONFIRMA · CSV 7d cum 14302.843 / Z 4.4153 (no votan)",
   "alerts": [
    {
     "metric": "fiscal_flow_zscore",
@@ -3424,11 +3463,6 @@
     "score": 2.0
    },
    {
-    "date": "2026-11-02",
-    "label": "NEUTRAL",
-    "score": 2.0
-   },
-   {
     "date": "2026-12-01",
     "label": "INJECTION",
     "score": 2.0
@@ -3482,6 +3516,11 @@
     "date": "2026-12-01",
     "label": "INJECTION",
     "score": 2.0
+   },
+   {
+    "date": "2026-12-01",
+    "label": "INJECTION",
+    "score": 0.8725
    }
   ]
  },

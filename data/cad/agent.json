@@ -1,7 +1,7 @@
 {
  "currency": "CAD",
  "template": "1.0 (ronda 3, 2026-09-09)",
- "generated_at": "2026-12-05T20:28:15+00:00",
+ "generated_at": "2026-12-05T20:57:26+00:00",
  "as_of": "2026-11-25",
  "regime": "FLOOR_FRICTION",
  "regime_enum": [
@@ -2060,7 +2060,7 @@
     }
    }
   },
-  "generated_at": "2026-12-05T20:28:15+00:00",
+  "generated_at": "2026-12-05T20:57:27+00:00",
   "stamp": "8b46fb61e384",
   "ranking": [
    {
@@ -2209,14 +2209,40 @@
  "closing_rules": "Cierre del modelo, 2–3 líneas, sin cifras salvo fechas del calendario: qué cambió respecto a ayer (ledger/streaks), qué vigilar mañana (calendar_next), aviso stale/proxy/degradado (blocks_meta, degraded).",
  "hash": "b682e0e0507b184f",
  "banking_volume_confirmation": {
-  "state": "CONFIRMA",
-  "text": "volumen de crédito (referencia mensual de septiembre de 2026): CONFIRMA la transmisión por precio",
+  "state": "SIN CONTRADICCIÓN",
+  "text": "volumen de crédito (referencia mensual de septiembre de 2026): SIN CONTRADICCIÓN con la transmisión por precio (no es confirmación)",
   "flag": null,
   "ref_month": "2026-09",
   "price_direction": "ESTABLE",
-  "volume_direction": "FRENA",
+  "volume_direction": "ESTABLE",
   "banking_confidence": "alta",
-  "pending_decision": "PENDIENTE DE DECISIÓN DE SANDER"
+  "states": [
+   "CONFIRMA",
+   "SIN CONTRADICCIÓN",
+   "CONTRADICE",
+   "SIN DATO NUEVO"
+  ],
+  "layer_mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "score_a": 0.0,
+   "score_b": 0.0,
+   "b_current": true
+  }
+ },
+ "fiscal_rg_confirmation": {
+  "state": "CONFIRMA",
+  "text": "saldos del Receiver General (referencia mensual de diciembre de 2026): CONFIRMAN la lectura semanal de V36628",
+  "weekly_direction": "INYECTA",
+  "monthly_direction": "INYECTA",
+  "layer_mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "score_a": 0.85,
+   "score_b": 1.0,
+   "b_current": true,
+   "rg_csv_z_display": 2.0
+  }
  },
  "operator_takeaway": null,
  "liquidity_bulletin": {
