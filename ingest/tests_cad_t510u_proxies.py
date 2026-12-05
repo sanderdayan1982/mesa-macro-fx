@@ -45,7 +45,18 @@ def test_config(fails):
     check(monthly == sorted(["V36852", "V41552773", "v1304432223", "v1231415582", "V36717"]), "only the 5 block-B references are monthly", fails)
     for bn, k, sc in _all_ids(CFG):
         if sc.get("frequency") == "monthly":
-            check(sc.get("regime_vote") is False and sc.get("role") == "reference_monthly", "%s.%s monthly reference does not vote" % (bn, k), fails)
+            check(sc.get("role") == "reference_monthly", "%s.%s is a monthly reference" % (bn, k), fails)
+    # t511u
+    for bn in ("banking", "fiscal"):
+        m = CFG["blocks"][bn]["layer_mix"]
+        check(m["A"] == 0.85 and m["B"] == 0.15, "%s layer mix 0.85 A + 0.15 B" % bn, fails)
+    check(CFG["blocks"]["banking"]["series"]["bank_assets"].get("volume_calc") is False, "V36852 out of the block B volume calc", fails)
+    check("TARGET" not in ids and "settlement_target" not in CFG["blocks"]["central_bank"].get("series_v04", {}), "TARGET retired", fails)
+    sc = {s["id"]: s for s in CFG["scenarios"]["items"]}
+    check(sc["L6"]["conditions"] == ["banking.transmission_signal == RED", "rates.corra_dispersion_bps level >= WATCH", "banking.volume_confirmation == CONTRADICE"] and sc["L6"]["min"] == 2,
+          "L6: third condition is banking.volume_confirmation == CONTRADICE, min 2", fails)
+    check(not any("fiscal_flow" in c or "mom_pct" in c for s in sc.values() for c in s["conditions"]), "no scenario votes with a CSV-RG daily derivative or a monthly series", fails)
+    check("PENDIENTE DE DECISIÓN" not in CFG["blocks"]["banking"]["derived"]["transmission_signal"]["rule"], "block A rule approved (no pending mark)", fails)
     new = {"GOCCADDEPAP", "GOCCADDEPTOT", "DTBOCTOTUAW", "DTGOCTOTUAW", "DTGPTOTUAW", "TOTAL_SETTLEMENT_BALANCES", "REAL_TIME_RAIL_AMOUNT",
            "V80691311", "V80691333", "V80691334", "V80691335", "V80691336", "V80691339", "V80691340", "V80691341",
            "TB.CDN.30D.MID", "TB.CDN.180D.MID", "TB.CDN.1Y.MID", "CL.CDN.MOST.1DL", "OPERATING.BAND.LO", "OPERATING.BAND.HI"}
@@ -102,6 +113,10 @@ def test_price_volume_rules(fails):
     check(B.confirm_state("RELAJA", "FRENA", False) == "CONTRADICE", "RELAJA vs FRENA → CONTRADICE", fails)
     check(B.confirm_state("ENDURECE", "ACELERA", False) == "CONTRADICE", "ENDURECE vs ACELERA → CONTRADICE", fails)
     check(B.confirm_state("RELAJA", "ACELERA", False) == "CONFIRMA", "RELAJA vs ACELERA → CONFIRMA", fails)
+    check(B.confirm_state("ENDURECE", "FRENA", False) == "CONFIRMA", "ENDURECE vs FRENA → CONFIRMA", fails)
+    check(B.confirm_state("ESTABLE", "FRENA", False) == "SIN CONTRADICCIÓN", "price ESTABLE → SIN CONTRADICCIÓN (not a confirmation)", fails)
+    check(B.confirm_state("RELAJA", "ESTABLE", False) == "SIN CONTRADICCIÓN", "volume ESTABLE → SIN CONTRADICCIÓN", fails)
+    check(B.confirm_state("INYECTA", "DRENA", False) == "CONTRADICE", "treasury weekly vs RG monthly opposite → CONTRADICE", fails)
     check(B.confirm_state("RELAJA", "ACELERA", True) == "SIN DATO NUEVO", "block B past its calendar → SIN DATO NUEVO", fails)
     check(B.confirm_state("NO SIGNAL", "ACELERA", False) == "SIN DATO NUEVO", "no price reading → SIN DATO NUEVO", fails)
 
@@ -137,6 +152,21 @@ def test_contradice_lowers_confidence(fails):
     else:
         check(vc["state"] == "SIN DATO NUEVO", "synthetic block B past calendar can only be SIN DATO NUEVO, got %s" % vc["state"], fails)
     check("referencia mensual de" in vc["text"], "panel/bot text «volumen de crédito (referencia mensual de …)»", fails)
+    mix = blk["signals"]["mix"]
+    if mix["b_current"]:
+        check(abs(blk["signals"]["score"] - (0.85 * mix["score_a"] + 0.15 * mix["score_b"])) < 1e-6, "layer score = 0.85 A + 0.15 B when B is current", fails)
+    else:
+        check(blk["signals"]["score"] == mix["score_a"], "B past its calendar → its 0.15 goes back to A", fails)
+    check("bank_assets" not in vc["per_series"], "V36852 not in the volume calc", fails)
+    # ESTABLE price + any volume → SIN CONTRADICCIÓN, no flag, no confidence drop
+    raw2 = dict(raw)
+    for k, s in sc.items():
+        if s.get("block") == "A":
+            raw2[s["id"]] = [(d, 5.0) for d, _ in raw[s["id"]]]
+    blk2 = B.build_banking(CFG, raw2, None, None)
+    if blk2["derived"]["volume_confirmation"]["state"] != "SIN DATO NUEVO":
+        check(blk2["derived"]["volume_confirmation"]["state"] == "SIN CONTRADICCIÓN" and not blk2["signals"]["flags"]
+              and blk2["signals"]["confidence"] == blk2["signals"]["confidence_base"], "ESTABLE price: SIN CONTRADICCIÓN, no flag, no confidence drop", fails)
 
 
 def test_vintages(fails):
@@ -160,7 +190,16 @@ def test_outputs(fails):
     check("Error de identificación" in (ROOT / "history" / "cad" / "_retiradas" / "README.md").read_text(encoding="utf-8"), "V36875 note explains the identification error", fails)
     bk = json.loads((DATA / "banking.json").read_text(encoding="utf-8"))
     ag = json.loads((DATA / "agent.json").read_text(encoding="utf-8"))
-    check(bk["derived"]["volume_confirmation"]["state"] in ("CONFIRMA", "CONTRADICE", "SIN DATO NUEVO"), "banking.json publishes the volume confirmation state", fails)
+    check(bk["derived"]["volume_confirmation"]["state"] in B.CONFIRM_STATES, "banking.json publishes the volume confirmation state (4 states)", fails)
+    fi = json.loads((DATA / "fiscal.json").read_text(encoding="utf-8"))
+    check(fi["derived"]["rg_monthly_confirmation"]["state"] in B.CONFIRM_STATES, "fiscal.json publishes the RG monthly confirmation state", fails)
+    check(all(fi["series"][k].get("badge") == "mensual · referencia" for k in ("rg_closing_balance", "rg_term_deposits", "rg_prudential_fund")), "RG CSV series are «mensual · referencia»", fails)
+    check(all(fi["derived"][k].get("regime_vote") is False for k in ("reserve_impact_daily", "fiscal_flow_proxy_daily", "fiscal_flow_zscore", "fiscal_flow_7d_cum")), "RG CSV daily derivatives do not vote", fails)
+    fm = fi["signals"]["mix"]
+    check(fm["score_a"] is None or abs(fi["signals"]["score"] - (fm["score_a"] * (0.85 if fm["b_current"] else 1.0) + (0.15 * fm["score_b"] if fm["b_current"] else 0.0))) < 1e-6,
+          "fiscal score = 0.85 × V36628 + 0.15 × RG (or V36628 alone when RG is past its calendar)", fails)
+    check("settlement_target" not in HTML and (ROOT / "history" / "cad" / "_retiradas" / "settlement_target.csv").exists(), "TARGET card gone and its CSV in _retiradas", fails)
+    check("anomalía en la fuente (StatCan/Valet), no entra en el cálculo" in (bk["series"]["bank_assets"].get("equivalence_note") or ""), "V36852 shown with the source-anomaly note", fails)
     check((ag.get("banking_volume_confirmation") or {}).get("state") == bk["derived"]["volume_confirmation"]["state"], "agent.json carries the same state", fails)
     for n, b in enumerate(("central_bank", "fiscal", "banking", "rates"), 1):
         check(json.loads((DATA / ("%s.json" % b)).read_text(encoding="utf-8")).get("layer", {}).get("order") == n, "%s.json is layer %d" % (b, n), fails)
@@ -175,9 +214,18 @@ def test_outputs(fails):
     check(i1 < i2 < i3 < i4, "panel shows the four layers in order", fails)
 
 
+def test_l6_condition(fails):
+    from .engine import _resolve_condition
+    mk = lambda st: {"banking": {"derived": {"volume_confirmation": {"state": st}}, "series": {}}}
+    c = "banking.volume_confirmation == CONTRADICE"
+    check(_resolve_condition(c, mk("CONTRADICE")) is True, "L6 condition true on CONTRADICE", fails)
+    check(_resolve_condition(c, mk("SIN CONTRADICCIÓN")) is False, "L6 condition false on SIN CONTRADICCIÓN", fails)
+    check(_resolve_condition(c, mk("SIN DATO NUEVO")) is None, "L6 condition has no data on SIN DATO NUEVO", fails)
+
+
 def main():
     fails = []
-    for t in (test_config, test_real_calendars, test_price_volume_rules, test_contradice_lowers_confidence, test_vintages, test_outputs):
+    for t in (test_config, test_real_calendars, test_price_volume_rules, test_contradice_lowers_confidence, test_vintages, test_outputs, test_l6_condition):
         t(fails)
     print("fails=%d" % len(fails))
     raise SystemExit(1 if fails else 0)

@@ -36,8 +36,9 @@ def test_json_has_official_next_publication(fails):
           "banking deposits_public.next_publication is 2026-12-26", fails)
     check(dep.get("date") == "2026-09-01",
           "banking deposits_public date stays 2026-09-01 (real month, never rolled forward)", fails)
-    check(dep.get("badge") == "mensual · referencia" and dep.get("regime_vote") is False,
-          "banking deposits_public is labelled «mensual · referencia» and does not vote", fails)
+    # t511u (decisión 8 de Sander): lo mensual vota con poco peso, solo agregado en el bloque B (0,15)
+    check(dep.get("badge") == "mensual · referencia" and dep.get("regime_vote") == "bloque B (0.15)",
+          "banking deposits_public is labelled «mensual · referencia» and votes only through block B (0.15)", fails)
 
 
 def test_card_wires_fiscal_next_publication(fails):
