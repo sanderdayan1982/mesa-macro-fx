@@ -2455,6 +2455,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             blk["source_health"]["status"] = "unavailable"
         blk["source_health"]["errors"] = [x for x in errors]
 
+    # t510u: same four layers in the same order in every block JSON (config "layers")
+    for ly in cfg.get("layers", []):
+        if blocks.get(ly["block"]):
+            blocks[ly["block"]]["layer"] = {"order": ly["order"], "name": ly["name"]}
     # ── regime, scenarios, alerts, revisions ──
     regime = E.classify_regime(cfg, blocks, load_json(os.path.join(data_dir, "regime.json")), hist_dir=hist_dir)  # hist_dir: v0.4 components read the archive
     pt = fiscal_flows_score_point(regime)  # jefe de mesa v2 (Treasury column): archive the v0.3 fiscal flows-only score
