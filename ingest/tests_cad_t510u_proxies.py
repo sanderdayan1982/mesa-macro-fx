@@ -42,7 +42,7 @@ def test_config(fails):
     check(not (ids & set(RETIRED)), "retired V36811 / V36691 / V36875 are no longer configured", fails)
     check(CFG["regime"]["weights"] == {"central_bank": 0.45, "rates": 0.25, "fiscal": 0.2, "banking": 0.1}, "CAD regime weights unchanged (0.45 / 0.25 / 0.20 / 0.10)", fails)
     monthly = sorted(sc["id"] for _, _, sc in _all_ids(CFG) if sc.get("frequency") == "monthly")
-    check(monthly == sorted(["V36852", "V41552773", "v1304432223", "v1231415582", "V36717"]), "only the 5 block-B references are monthly", fails)
+    check(monthly == sorted(["V41552773", "v1304432223", "v1231415582", "V36717"]), "only the 4 block-B references are monthly (t514u: V36852 retired)", fails)
     for bn, k, sc in _all_ids(CFG):
         if sc.get("frequency") == "monthly":
             check(sc.get("role") == "reference_monthly", "%s.%s is a monthly reference" % (bn, k), fails)
@@ -50,14 +50,15 @@ def test_config(fails):
     for bn in ("banking", "fiscal"):
         m = CFG["blocks"][bn]["layer_mix"]
         check(m["A"] == 0.85 and m["B"] == 0.15, "%s layer mix 0.85 A + 0.15 B" % bn, fails)
-    check(CFG["blocks"]["banking"]["series"]["bank_assets"].get("volume_calc") is False, "V36852 out of the block B volume calc", fails)
+    check("bank_assets" not in CFG["blocks"]["banking"]["series"] and any(r["id"] == "V36852" for r in CFG["blocks"]["banking"]["retired"]), "V36852 retired (t514u), out of the block B volume calc", fails)
     check("TARGET" not in ids and "settlement_target" not in CFG["blocks"]["central_bank"].get("series_v04", {}), "TARGET retired", fails)
     sc = {s["id"]: s for s in CFG["scenarios"]["items"]}
     check(sc["L6"]["conditions"] == ["banking.transmission_signal == RED", "rates.corra_dispersion_bps level >= WATCH", "banking.volume_confirmation == CONTRADICE"] and sc["L6"]["min"] == 2,
           "L6: third condition is banking.volume_confirmation == CONTRADICE, min 2", fails)
     check(not any("fiscal_flow" in c or "mom_pct" in c for s in sc.values() for c in s["conditions"]), "no scenario votes with a CSV-RG daily derivative or a monthly series", fails)
     check("PENDIENTE DE DECISIÓN" not in CFG["blocks"]["banking"]["derived"]["transmission_signal"]["rule"], "block A rule approved (no pending mark)", fails)
-    new = {"GOCCADDEPAP", "GOCCADDEPTOT", "DTBOCTOTUAW", "DTGOCTOTUAW", "DTGPTOTUAW", "TOTAL_SETTLEMENT_BALANCES", "REAL_TIME_RAIL_AMOUNT",
+    # t514u: GOCCADDEPTOT no longer downloaded (TOT = AP + BoC, calculated); checked in tests_cad_t514u_publish_rule
+    new = {"GOCCADDEPAP", "DTBOCTOTUAW", "DTGOCTOTUAW", "DTGPTOTUAW", "TOTAL_SETTLEMENT_BALANCES", "REAL_TIME_RAIL_AMOUNT",
            "V80691311", "V80691333", "V80691334", "V80691335", "V80691336", "V80691339", "V80691340", "V80691341",
            "TB.CDN.30D.MID", "TB.CDN.180D.MID", "TB.CDN.1Y.MID", "CL.CDN.MOST.1DL", "OPERATING.BAND.LO", "OPERATING.BAND.HI"}
     check(new <= ids, "all t510u series are configured", fails)
@@ -194,12 +195,13 @@ def test_outputs(fails):
     fi = json.loads((DATA / "fiscal.json").read_text(encoding="utf-8"))
     check(fi["derived"]["rg_monthly_confirmation"]["state"] in B.CONFIRM_STATES, "fiscal.json publishes the RG monthly confirmation state", fails)
     check(all(fi["series"][k].get("badge") == "mensual · referencia" for k in ("rg_closing_balance", "rg_term_deposits", "rg_prudential_fund")), "RG CSV series are «mensual · referencia»", fails)
-    check(all(fi["derived"][k].get("regime_vote") is False for k in ("reserve_impact_daily", "fiscal_flow_proxy_daily", "fiscal_flow_zscore", "fiscal_flow_7d_cum")), "RG CSV daily derivatives do not vote", fails)
+    # t514u (orden de Sander 5-dic-2026): the RG CSV daily derivatives are no longer published at all (stronger than «do not vote»)
+    check(not any(k in fi["derived"] for k in ("reserve_impact_daily", "fiscal_flow_proxy_daily", "fiscal_flow_zscore", "fiscal_flow_7d_cum")), "RG CSV daily derivatives neither vote nor are published", fails)
     fm = fi["signals"]["mix"]
     check(fm["score_a"] is None or abs(fi["signals"]["score"] - (fm["score_a"] * (0.85 if fm["b_current"] else 1.0) + (0.15 * fm["score_b"] if fm["b_current"] else 0.0))) < 1e-6,
           "fiscal score = 0.85 × V36628 + 0.15 × RG (or V36628 alone when RG is past its calendar)", fails)
     check("settlement_target" not in HTML and (ROOT / "history" / "cad" / "_retiradas" / "settlement_target.csv").exists(), "TARGET card gone and its CSV in _retiradas", fails)
-    check("anomalía en la fuente (StatCan/Valet), no entra en el cálculo" in (bk["series"]["bank_assets"].get("equivalence_note") or ""), "V36852 shown with the source-anomaly note", fails)
+    check("bank_assets" not in bk["series"] and os.path.exists(os.path.join(ROOT, "history", "cad", "_retiradas", "V36852.csv")), "V36852 retired to _retiradas (t514u), not in banking.json", fails)
     check((ag.get("banking_volume_confirmation") or {}).get("state") == bk["derived"]["volume_confirmation"]["state"], "agent.json carries the same state", fails)
     for n, b in enumerate(("central_bank", "fiscal", "banking", "rates"), 1):
         check(json.loads((DATA / ("%s.json" % b)).read_text(encoding="utf-8")).get("layer", {}).get("order") == n, "%s.json is layer %d" % (b, n), fails)

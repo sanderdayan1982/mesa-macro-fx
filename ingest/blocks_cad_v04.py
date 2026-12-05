@@ -130,7 +130,7 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], rg: Dict[str, 
     D = block["derived"]
     for k, label, src in (("issued_private", "Bills + bonds issued to the private sector (amount − BoC purchase), by issue date", "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS"),
                           ("matured_private", "Private-held bills + bonds matured, by maturity date", "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS"),
-                          ("repurchased_private", "Bond switch repurchases from the private sector, by settlement", "Valet:group:AUC_BOND_S_RESULTS_REPURCHASE"),
+                          # t514u: repurchased_private retired (dead series: no bond switch repurchase since 2020); still inside net_issuance_private_daily
                           ("boc_primary_purchase", "BoC primary-market purchase at auction", "Valet:group:AUC_*_RESULTS"),
                           ("net_issuance_private_daily", "Net issuance to the private sector (daily; − = drain, + = maturities/repurchases)", "derived"),
                           ("rg_am_placed", "Receiver General AM auction placed (BoC → banks)", "Valet:group:AUC_RGAM_RESULTS"),

@@ -59,7 +59,8 @@ def main() -> int:
     check(blk["series"]["household_credit"]["value"] == fx[HH][-1][1], "S5 household credit value in block", fails)
     check(blk["series"]["business_loans"]["status"] != "unavailable", "S5 business credit available", fails)
     check(h["display_only"] == disp and h["series_expected"] == len(ser) - len(disp), "S5 health excludes display_only", fails)
-    check(blk["series"]["bank_assets"]["status"] == "degraded", "S5 bank_assets keeps its own degraded badge", fails)
+    # t514u (orden de Sander 5-dic-2026): V36852 (bank_assets) retirada por la anomalía de la fuente → no se construye ni se publica
+    check("bank_assets" not in blk["series"] and "V36852" not in valet_ids, "S5 bank_assets (V36852) retired: not fetched, not built", fails)
 
     print("%d failure(s)" % len(fails))
     return 1 if fails else 0
