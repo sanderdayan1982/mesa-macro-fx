@@ -66,3 +66,16 @@ La capa bancaria pasa de la regla mensual (H.8 v2.1, Δ% m/m de C1/C2) a la regl
 8 tipos publicados frente a 4 semanas antes (baja = GREEN +1,0 · sube = RED −1,5 · resto YELLOW 0). La calibración histórica
 de los cortes del régimen no se rehace en esta orden. Las reglas están en `ingest/blocks.py` (`TRANSMISSION_PRICE_RULE`,
 `VOLUME_RULE`, `confirm_state`, `FISCAL_DIR_Z`, `FISCAL_RG_STABLE_PCT`) y en `config/cad.json` (`layer_mix`).
+
+## t514u (regla FRESCA / REFERENCIA, orden de Sander, 5-dic-2026)
+
+Sustituye lo anterior donde haya conflicto. Detalle y verificación en `actas/ACTA_T514U_CAD_LIMPIO_20261205.md`. Los pesos del régimen no cambian (BC 0,45 · tipos 0,25 · fiscal 0,20 · banca 0,10). Los umbrales y la mezcla 0,85 / 0,15 de t511u–t513u se mantienen; cambia lo que se publica y qué series alimentan la capa 2 y el tipo de depósito.
+
+- **Publicación:** los JSON de los bots y el panel CAD solo muestran FRESCA o REFERENCIA (`ingest/publish_clean.py`). Una serie que no esté al día sale del voto (`vote_gate` → «SIN DATO NUEVO») y se registra solo en `quality.json` (`withheld`). No hay PROXY ni nada DEGRADED visible.
+- **Capa 2:** la cabecera es la lectura semanal de V36628 (`fiscal_flow_weekly_valet`, FRESCA, «Lectura fiscal semanal (−Δ caja del Gobierno en el BoC)»). Los derivados diarios del CSV RG (proxy, z, 7d, 30d, reserve impact, fiscal_regime / score / stress) ya no se construyen ni se publican. El CSV RG mensual sigue siendo referencia (0,15) si está al día.
+- **GOCCADDEPTOT:** ya no se descarga. Se calcula como AP + V36628 (identidad verificada: 2134/2134 semanas, diferencia 0). Etiqueta «calculada: AP + BoC».
+- **V36852 (`bank_assets`):** retirada a `history/cad/_retiradas/`. El bloque B sigue con 4 series.
+- **`repurchased_private`:** retirada de lo publicado.
+- **`deposit_rate`:** sale de `OPERATING.BAND.LO` (no de la fórmula «objetivo − 5 pb»).
+- **OR/ORR (`overnight_ops_net_daily`):** ceros verificados en días hábiles sin operaciones, calendario de evento.
+- **Sombra v0.4:** `history/cad/_shadow_v04.json` (fuera de los JSON de los bots).
