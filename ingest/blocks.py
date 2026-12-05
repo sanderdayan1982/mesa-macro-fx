@@ -184,8 +184,9 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
 
 
 # ═══════════════════════ 2 · TREASURY / FISCAL EQUIVALENT ═══════════════════════
-FISCAL_DIR_Z = 0.5          # t511u: weekly V36628 reading: z of −Δ w/w ≥ 0.5 INYECTA, ≤ −0.5 DRENA, else ESTABLE (block threshold ±0.5)
-FISCAL_RG_STABLE_PCT = 2.0  # t511u: RG monthly reading: |Δ 28 d| of BoC balance + term deposits < 2 % of the level = ESTABLE
+# t513u (aprobados por Sander 5-dic-2026): umbrales de la capa fiscal
+FISCAL_DIR_Z = 0.5          # weekly V36628 reading: z of −Δ w/w ≥ 0.5 INYECTA, ≤ −0.5 DRENA, else ESTABLE (block threshold ±0.5)
+FISCAL_RG_STABLE_PCT = 2.0  # RG monthly reading: |Δ 28 d| of BoC balance + term deposits < 2 % of the level = ESTABLE
 
 
 def build_fiscal(cfg: dict, valet: Dict[str, Series], rg: Dict[str, Series], prev: Optional[dict] = None) -> dict:
@@ -292,8 +293,13 @@ def build_fiscal(cfg: dict, valet: Dict[str, Series], rg: Dict[str, Series], pre
             if D[k].get("calendar_status") == "source_current":
                 continue
             D[k]["status"] = "stale" if rg_st == "stale" else "unavailable"
-    conf = "alta" if (a_score is not None and rg_state != "CONTRADICE") else "media" if a_score is not None else "baja"
-    signals = {"traffic_light": tl, "score": score, "label": reg, "components": CF.to_dict(), "confidence": conf, "rg_confirmation": rg_state,
+    # t513u: general rule <CAPA>_DIVERGENTE for any layer with a B reference → FISCAL_DIVERGENTE + confidence −1 level (direction unchanged)
+    conf_base = "alta" if a_score is not None else "baja"
+    fflags = ["FISCAL_DIVERGENTE"] if rg_state == "CONTRADICE" else []
+    conf = _CONF_DOWN[conf_base] if fflags else conf_base
+    D["rg_monthly_confirmation"]["flag"] = fflags[0] if fflags else None
+    signals = {"traffic_light": tl, "score": score, "label": reg, "components": CF.to_dict(), "confidence": conf, "confidence_base": conf_base,
+               "flags": fflags, "rg_confirmation": rg_state,
                "mix": {"A": mix["A"], "B": mix["B"] if b_sc is not None else 0.0, "score_a": a_score, "score_b": b_sc, "b_current": rg_current, "rg_csv_z_display": rg_csv_z},
                "detail": "V36628 semanal z %s (%s) · RG mensual %s · %s · CSV 7d cum %s / Z %s (no votan)" % (a_score, a_dir, rg_dir, rg_state, cum, zv), "alerts": alerts}
     hd = [d for d, _ in S.tail(ff, 60)]

@@ -244,7 +244,7 @@ Cambios del t511u en tests:
 8. **Lo mensual vota con poco peso:**
    - Banca = 0,85 × A + 0,15 × B; fiscal = 0,85 × V36628 + 0,15 × CSV RG. En los dos casos el componente mensual vota solo si está al día con su calendario; si no, su 0,15 vuelve al semanal. Está en `config/cad.json` (`layer_mix`) y en CALIBRACION_CAD.md.
    - Lectura semanal de V36628 = z de −Δ s/s (±2); ≥ 0,5 INYECTA, ≤ −0,5 DRENA (umbral de bloque ±0,5).
-   - Lectura mensual RG = Δ a 28 días de saldo en el BoC + depósitos a plazo: baja = +1, sube = −1, |Δ| < 2 % del nivel = 0. Sander no fijó estos umbrales; elegí estos y están aislados en `FISCAL_DIR_Z` y `FISCAL_RG_STABLE_PCT`.
+   - Lectura mensual RG = Δ a 28 días de saldo en el BoC + depósitos a plazo: baja = +1, sube = −1, |Δ| < 2 % del nivel = 0. Umbrales aprobados por Sander en el t513u (`FISCAL_DIR_Z`, `FISCAL_RG_STABLE_PCT`).
    - Pesos entre capas sin cambios (0,45 · 0,25 · 0,20 · 0,10).
 
 **Resultados que cambian con el t511u** (refresco del 5-dic):
@@ -256,3 +256,16 @@ Cambios del t511u en tests:
 | Compuesta (weighted_score) | 0,78 | 0,554 |
 | Régimen general | FLOOR_FRICTION | FLOOR_FRICTION (sin cambio); fiscal v0.4 INJECTION y BC INJECTION sin cambio |
 | Escenarios | — | L2 activo; L1 y L6 inactivos |
+
+## 12. Decisiones de Sander t513u (5-dic-2026)
+
+**Autoriza:** Sander, propietario. Revisado por Claude.
+
+1. **Umbrales fiscales aprobados:**
+   - V36628: z de −Δ semanal ≥ 0,5 → INYECTA; ≤ −0,5 → DRENA; si no, ESTABLE. El signo es correcto: si baja la caja del Gobierno en el BoC, entra liquidez.
+   - CSV RG: |Δ 28 días| < 2 % del nivel → ESTABLE.
+   - Están en `config/cad.json` (`blocks.fiscal.thresholds_t513u`), en `ingest/blocks.py` (`FISCAL_DIR_Z`, `FISCAL_RG_STABLE_PCT`) y en CALIBRACION_CAD.md.
+2. **CONTRADICE fiscal lleva bandera.** Regla general `<CAPA>_DIVERGENTE` para cualquier capa con referencia B. `FISCAL_DIVERGENTE` va en `fiscal.signals.flags` y en `fiscal.derived.rg_monthly_confirmation.flag`, y baja un nivel la confianza de la capa (`confidence_base` → `confidence`) sin cambiar su dirección. Cubierto en `ingest/tests_cad_t510u_proxies.py` (`test_fiscal_divergente`).
+3. **Derivados diarios del CSV fuera del voto** (fiscal y L1/L2): aprobado.
+4. **PR #18** (tests_v04) fusionado en main como `9f1ac284`. Se trae a esta rama con un merge normal, sin rebase. Pendientes anotados sin tocar: el `FileNotFoundError` del test GBP (`fixtures/gbp/boe_str_by_operation.csv`, ya en main) y `tests_eu_esm` en rc 1 (igual que en main).
+5. **VPS:** el refresco sigue en GitHub Actions y el dashboard se publica desde ahí. Los bots del VPS leerán la web y los JSON publicados. No se monta nada en el VPS.

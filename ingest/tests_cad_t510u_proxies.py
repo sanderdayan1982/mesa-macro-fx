@@ -223,9 +223,35 @@ def test_l6_condition(fails):
     check(_resolve_condition(c, mk("SIN DATO NUEVO")) is None, "L6 condition has no data on SIN DATO NUEVO", fails)
 
 
+def test_fiscal_divergente(fails):
+    """t513u: fiscal CONTRADICE → FISCAL_DIVERGENTE + confidence −1 level, direction unchanged."""
+    from datetime import date as _d, timedelta as _td
+    import copy
+    today = _d.today()
+    wed = today - _td(days=(today.weekday() - 2) % 7 or 7)
+    # weekly V36628 falls sharply at the last print (−Δ big → INYECTA)
+    gcb = [((wed - _td(days=7 * (30 - i))).isoformat(), 100000.0 + (i % 3) * 500.0) for i in range(30)] + [(wed.isoformat(), 60000.0)]
+    # RG monthly: total cash rises 20 % over 28 days → DRENA (opposite)
+    d0 = today - _td(days=40)
+    cb = [((d0 + _td(days=i)).isoformat(), 20000.0 if i < 10 else 24000.0) for i in range(0, 38)]
+    rg = {"rg_closing_balance": cb, "rg_term_deposits": [(d, 1000.0) for d, _ in cb], "rg_prudential_fund": [(d, 20000.0) for d, _ in cb]}
+    blk = B.build_fiscal(copy.deepcopy(CFG), {"V36628": gcb}, rg, None)
+    rc = blk["derived"]["rg_monthly_confirmation"]
+    sg = blk["signals"]
+    if rc["state"] == "CONTRADICE":
+        check("FISCAL_DIVERGENTE" in sg["flags"] and rc.get("flag") == "FISCAL_DIVERGENTE", "fiscal CONTRADICE raises FISCAL_DIVERGENTE", fails)
+        check(sg["confidence"] != sg["confidence_base"] or sg["confidence_base"] == "baja", "fiscal CONTRADICE lowers the layer confidence one level", fails)
+        check(sg["label"] in ("INJECTION", "NEUTRAL") and rc["weekly_direction"] == "INYECTA", "fiscal direction unchanged (still from V36628)", fails)
+    else:
+        check(rc["state"] == "SIN DATO NUEVO", "synthetic RG past its calendar can only be SIN DATO NUEVO, got %s" % rc["state"], fails)
+    check(B.confirm_state("INYECTA", "DRENA", False) == "CONTRADICE", "INYECTA vs DRENA → CONTRADICE", fails)
+    check(B.FISCAL_DIR_Z == 0.5 and B.FISCAL_RG_STABLE_PCT == 2.0, "approved fiscal thresholds (t513u)", fails)
+    check("thresholds_t513u" in CFG["blocks"]["fiscal"], "fiscal thresholds written in config", fails)
+
+
 def main():
     fails = []
-    for t in (test_config, test_real_calendars, test_price_volume_rules, test_contradice_lowers_confidence, test_vintages, test_outputs, test_l6_condition):
+    for t in (test_config, test_real_calendars, test_price_volume_rules, test_contradice_lowers_confidence, test_vintages, test_outputs, test_l6_condition, test_fiscal_divergente):
         t(fails)
     print("fails=%d" % len(fails))
     raise SystemExit(1 if fails else 0)

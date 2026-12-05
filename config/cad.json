@@ -651,7 +651,8 @@
     },
     "mmt_note": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus).",
     "rg_monthly_confirmation": {
-     "rule": "t511u: saldos RG (mensual · referencia) frente a la lectura semanal de V36628, regla de 4 estados (CONFIRMA · SIN CONTRADICCIÓN · CONTRADICE · SIN DATO NUEVO)"
+     "rule": "t511u: saldos RG (mensual · referencia) frente a la lectura semanal de V36628, regla de 4 estados (CONFIRMA · SIN CONTRADICCIÓN · CONTRADICE · SIN DATO NUEVO)",
+     "flag": "FISCAL_DIVERGENTE si CONTRADICE (regla general <CAPA>_DIVERGENTE, t513u) + confianza −1 nivel"
     }
    },
    "thresholds": {
@@ -729,6 +730,20 @@
     "A": 0.85,
     "B": 0.15,
     "rule": "t511u: puntuación de la capa fiscal = 0,85 × V36628 semanal (z de −Δ s/s, ±2) + 0,15 × saldos RG del CSV mensual (Δ 28 d de saldo en el BoC + depósitos a plazo: baja = +1, sube = −1, |Δ| < 2 % = 0); el CSV vota solo si está al día con su calendario PSPC, si no su 0,15 vuelve a V36628. Los derivados diarios del CSV no votan."
+   },
+   "thresholds_t513u": {
+    "V36628_weekly_z": {
+     "inyecta": ">= 0.5",
+     "drena": "<= -0.5",
+     "else": "ESTABLE",
+     "sign": "z de −Δ semanal de V36628 (si baja la caja del Gobierno en el BoC, entra liquidez)",
+     "const": "blocks.FISCAL_DIR_Z"
+    },
+    "rg_csv_28d": {
+     "estable": "|Δ 28 d| de saldo en el BoC + depósitos a plazo < 2 % del nivel",
+     "const": "blocks.FISCAL_RG_STABLE_PCT"
+    },
+    "status": "aprobados por Sander (t513u, 5-dic-2026)"
    }
   },
   "banking": {
@@ -1242,7 +1257,8 @@
   "orthogonal_flags": {
    "TRANSMISSION_FAILURE": "banking.transmission_signal == RED while reserves within/above range (credit contracting despite ample liquidity)",
    "BALANCE_SHEET_PHASE": "central_bank.balance_sheet_phase label",
-   "TRANSMISION_DIVERGENTE": "banking.volume_confirmation.state == CONTRADICE (t510u): baja un nivel la confianza de la capa bancaria, sin cambiar su dirección"
+   "TRANSMISION_DIVERGENTE": "banking.volume_confirmation.state == CONTRADICE (t510u): baja un nivel la confianza de la capa bancaria, sin cambiar su dirección",
+   "FISCAL_DIVERGENTE": "fiscal.rg_monthly_confirmation.state == CONTRADICE (t513u): baja un nivel la confianza de la capa fiscal, sin cambiar su dirección; publicado en fiscal.signals.flags"
   },
   "min_blocks_for_signal": 2,
   "dual": {
@@ -1392,7 +1408,8 @@
     }
    },
    "rule": "three regimes per currency (engine v0.3): central_bank and fiscal from their block score with era-calibrated entry/exit cuts on the 7-day mean score; general = agreement only (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN, partial or conflict → NEUTRAL labelled); percentile windows anchored to era_start; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime"
-  }
+  },
+  "divergence_rule": "t513u: regla general <CAPA>_DIVERGENTE para cualquier capa con referencia B (CAD: TRANSMISION_DIVERGENTE en banca, FISCAL_DIVERGENTE en fiscal)"
  },
  "status_rules": {
   "fresh_multiplier": 1.5,

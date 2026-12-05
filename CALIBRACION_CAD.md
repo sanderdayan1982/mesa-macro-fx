@@ -57,6 +57,8 @@ Los pesos del régimen no cambian (BC 0,45 · tipos 0,25 · fiscal 0,20 · banca
 **t511u (decisiones de Sander, 5-dic-2026) — sustituye lo que sigue donde haya conflicto:**
 - Regla A **aprobada**: 8 tipos publicados frente a hace 28 días; mayoría estricta de los válidos (mínimo 4) → RELAJA (verde +1,0), ENDURECE (rojo −1,5), ESTABLE (amarillo 0).
 - **Mezcla dentro de la capa:** banca = **0,85** × bloque A + **0,15** × bloque B (ACELERA +1 · FRENA −1 · ESTABLE 0; 4 series, sin V36852). Fiscal = **0,85** × V36628 semanal + **0,15** × CSV RG mensual. El componente mensual vota solo si está al día con su calendario; si no, su 0,15 vuelve al semanal.
+- **Umbrales fiscales (aprobados t513u):** V36628: z de −Δ semanal ≥ 0,5 → INYECTA; ≤ −0,5 → DRENA; si no, ESTABLE. CSV RG: |Δ 28 días| < 2 % del nivel → ESTABLE (baja = INYECTA, sube = DRENA).
+- **Banderas (t513u):** regla general `<CAPA>_DIVERGENTE` para toda capa con referencia B: `TRANSMISION_DIVERGENTE` (banca) y `FISCAL_DIVERGENTE` (fiscal) cuando sale CONTRADICE, con la confianza de la capa −1 nivel y sin cambiar su dirección.
 - Cuatro estados de confirmación: CONFIRMA · SIN CONTRADICCIÓN · CONTRADICE · SIN DATO NUEVO.
 - Los derivados diarios del CSV RG no votan ni en el régimen ni en los escenarios (quitados de L1 y L2). L6 usa `banking.volume_confirmation == CONTRADICE`.
 
