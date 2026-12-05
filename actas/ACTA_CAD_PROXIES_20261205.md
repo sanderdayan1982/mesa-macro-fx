@@ -37,21 +37,21 @@
 
 V36811 también sale de `ingest/calibrate.py`.
 
-## 3. Mantenidas como referencia mensual (bloque B, no votan)
+## 3. Mantenidas como referencia mensual (bloque B; desde el t511u votan con 0,15 dentro de la capa)
 
 V36852 (activos de la banca) · V41552773 (depósitos del público) · v1304432223 (crédito a empresas) · v1231415582 (crédito a hogares) · V36717 (préstamos personales). Se muestran con su fecha real (sep-2026), la etiqueta «mensual · referencia» y la fecha de publicación real (`releaseTime` de StatCan WDS). Nunca se repiten ni se interpolan.
-Estado de volumen publicado en `data/cad/banking.json` (`derived.volume_confirmation`) y en `data/cad/agent.json` (`banking_volume_confirmation`): hoy **CONFIRMA** (precio ESTABLE, volumen FRENA, confianza alta).
+Estado de volumen publicado en `data/cad/banking.json` (`derived.volume_confirmation`) y en `data/cad/agent.json` (`banking_volume_confirmation`): ver punto 11 (con las 4 series y los 4 estados del t511u).
 
-**Nota sobre TRANSMISION_DIVERGENTE:** la bandera se publica en `banking.signals.flags` (y la confianza en `banking.signals.confidence`). La entrada de `orthogonal_flags` en la config es solo descriptiva: el motor no lee `orthogonal_flags`.
+**Estado actual (t511u):** SIN CONTRADICCIÓN (precio ESTABLE; volumen ESTABLE, 2 ACELERA / 2 FRENA de 4). **Nota sobre TRANSMISION_DIVERGENTE:** la bandera se publica en `banking.signals.flags` (y la confianza en `banking.signals.confidence`). La entrada de `orthogonal_flags` en la config es solo descriptiva: el motor no lee `orthogonal_flags`.
 
-## 4. Reglas «PENDIENTE DE DECISIÓN DE SANDER»
+## 4. Reglas del bloque A y del bloque B (decididas por Sander, t511u 5-dic-2026)
 
-Aisladas como constantes y funciones en `ingest/blocks.py`; no se aplicaron más reglas.
+1. **Regla de precio del bloque A: APROBADA.** Cada uno de los 8 tipos publicados frente a su valor de hace 28 días; mayoría estricta de los válidos (mínimo 4) → RELAJA (verde, +1,0), ENDURECE (rojo, −1,5) o ESTABLE (amarillo, 0). Escrita en `config/cad.json` (`blocks.banking.derived.transmission_signal.rule`), en `ingest/blocks.py` (`TRANSMISSION_PRICE_RULE`) y en CALIBRACION_CAD.md. Ya no lleva marca de pendiente. La capa banca pasa de GREEN a YELLOW: Sander lo da por correcto.
+2. **Cuatro estados** (`confirm_state`, para todas las divisas): CONFIRMA solo si precio y volumen van en el mismo sentido (RELAJA + ACELERA o ENDURECE + FRENA) · SIN CONTRADICCIÓN si uno de los dos es ESTABLE (sin bandera ni bajada de confianza, no se presenta como confirmación) · CONTRADICE (sentido opuesto → `TRANSMISION_DIVERGENTE` y confianza −1 nivel, sin cambiar la dirección) · SIN DATO NUEVO.
+3. **Volumen del bloque B con 4 series:** crédito a empresas, crédito a hogares, préstamos personales y depósitos del público; mayoría 3 de 4. V36852 se muestra con su fecha y la nota «anomalía en la fuente (StatCan/Valet), no entra en el cálculo».
+4. **Mezcla dentro de la capa (punto 8):** banca = 0,85 × bloque A + 0,15 × bloque B (ACELERA +1 · FRENA −1 · ESTABLE 0); B vota solo si sus 4 series están al día con su calendario StatCan/Valet, si no su 0,15 vuelve a A. `config/cad.json` `blocks.banking.layer_mix`.
 
-1. **Regla de precio del bloque A** (`TRANSMISSION_PRICE_RULE`, `price_direction`): cada tipo publicado se compara con su valor de 4 semanas antes; mayoría estricta a la baja = RELAJA (GREEN +1,0), al alza = ENDURECE (RED −1,5), resto = ESTABLE (YELLOW 0); menos de 4 series válidas = NO SIGNAL. Efecto visible: la capa banca pasa de GREEN (+1,0, regla mensual anterior) a YELLOW (0,0); el régimen sigue en FLOOR_FRICTION.
-2. **Manejo de «estable» del bloque B** (`VOLUME_RULE`, `volume_direction`, `confirm_state`): por serie, último Δ% m/m frente a la media de los 3 meses anteriores (ACELERA / FRENA / ESTABLE); decide la mayoría (≥ 3 de 5). CONTRADICE solo si es opuesta al bloque A (RELAJA vs FRENA, ENDURECE vs ACELERA); lo demás es CONFIRMA; SIN DATO NUEVO si hay menos de 3 lecturas, el bloque B está fuera de calendario o el bloque A no da señal.
-
-L6 no se toca.
+L6: ver punto 11.
 
 ## 5. Verificación de series (fuente primaria, 5-dic-2026)
 
@@ -67,7 +67,7 @@ L6 no se toca.
 | V36852 y bloque B | https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods | dato sep-2026, publicado 2026-11-20 (créditos 19-nov) |
 | Receiver General | https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/sqt-dcb/sqt-dcb.csv y https://open.canada.ca/data/api/action/package_show?id=477bf61b-e764-4f24-8a8a-687a5755002e | Last-Modified 3-dic-2026; llega al 1-dic; frecuencia declarada P1M |
 
-## 6. Tablas por capa (estado a 5-dic-2026, tras el refresco completo)
+## 6. Tablas por capa (estado a 5-dic-2026, tras el refresco completo y las decisiones t511u)
 
 ### Capa 1 · Banco central
 
@@ -84,7 +84,6 @@ L6 no se toca.
 | emergency_lending | V36634 | BoC Valet | weekly | 2026-11-25 | 2026-12-04 | FRESCA |
 | notes_in_circulation | V36625 | BoC Valet | weekly | 2026-11-25 | 2026-12-04 | FRESCA |
 | settlement_actual | BoC:market-operations-indicators:settlement_actual | BoC Valet | daily | 2026-12-04 | 2026-12-04 | FRESCA |
-| settlement_target | BoC:market-operations-indicators:settlement_target | BoC Valet | daily | — | — | NO DISPONIBLE |
 | ind_term_repos | BoC:market-operations-indicators:ind_term_repos | BoC Valet | daily | 2026-12-07 | 2026-12-07 | FRESCA |
 | ind_securities_lending | BoC:market-operations-indicators:ind_securities_lending | BoC Valet | daily | 2026-12-04 | 2026-12-04 | FRESCA |
 | settlement_total | TOTAL_SETTLEMENT_BALANCES | BoC Valet | daily | 2026-12-04 | 2026-12-04 | FRESCA |
@@ -96,9 +95,9 @@ L6 no se toca.
 
 | Serie | Código | Fuente | Frecuencia | Último dato | Publicación | Estado |
 |---|---|---|---|---|---|---|
-| rg_closing_balance | RG:Closing-Cash-Balance | BoC Valet / PSPC open.canada.ca | daily | 2026-12-01 | — | REFERENCIA |
-| rg_term_deposits | RG:Term-Deposit-Outstanding | BoC Valet / PSPC open.canada.ca | daily | 2026-12-01 | — | REFERENCIA |
-| rg_prudential_fund | RG:Prudential-Liquidity-Fund | BoC Valet / PSPC open.canada.ca | daily | 2026-12-01 | — | REFERENCIA |
+| rg_closing_balance | RG:Closing-Cash-Balance | BoC Valet / PSPC open.canada.ca | monthly batch (PSPC) | 2026-12-01 | — | REFERENCIA (mensual) |
+| rg_term_deposits | RG:Term-Deposit-Outstanding | BoC Valet / PSPC open.canada.ca | monthly batch (PSPC) | 2026-12-01 | — | REFERENCIA (mensual) |
+| rg_prudential_fund | RG:Prudential-Liquidity-Fund | BoC Valet / PSPC open.canada.ca | monthly batch (PSPC) | 2026-12-01 | — | REFERENCIA (mensual) |
 | government_account_cb | V36628 | BoC Valet / PSPC open.canada.ca | weekly | 2026-11-25 | 2026-12-04 | FRESCA |
 | treasury_cash_outside_boc | GOCCADDEPAP | BoC Valet / PSPC open.canada.ca | weekly | 2026-12-02 | 2026-12-04 | FRESCA |
 | treasury_cash_total | GOCCADDEPTOT | BoC Valet / PSPC open.canada.ca | weekly | 2026-11-18 | 2026-11-27 | STALE |
@@ -118,11 +117,11 @@ L6 no se toca.
 | gic_1y | V80691339 | BoC Valet (A) / StatCan WDS (B) | weekly | 2026-12-02 | 2026-12-03 | FRESCA |
 | gic_3y | V80691340 | BoC Valet (A) / StatCan WDS (B) | weekly | 2026-12-02 | 2026-12-03 | FRESCA |
 | gic_5y | V80691341 | BoC Valet (A) / StatCan WDS (B) | weekly | 2026-12-02 | 2026-12-03 | FRESCA |
-| bank_assets | V36852 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-20 | REFERENCIA (degradada en fuente) |
-| deposits_public | V41552773 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-20 | REFERENCIA |
-| business_loans | v1304432223 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-19 | REFERENCIA |
-| household_credit | v1231415582 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-19 | REFERENCIA |
-| household_loans_banks | V36717 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-20 | REFERENCIA |
+| bank_assets | V36852 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-20 | REFERENCIA (anomalía en la fuente, no entra en el cálculo) |
+| deposits_public | V41552773 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-20 | REFERENCIA (mensual) |
+| business_loans | v1304432223 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-19 | REFERENCIA (mensual) |
+| household_credit | v1231415582 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-19 | REFERENCIA (mensual) |
+| household_loans_banks | V36717 | BoC Valet (A) / StatCan WDS (B) | monthly | 2026-09-01 | 2026-11-20 | REFERENCIA (mensual) |
 
 ### Capa 4 · Tipos y mercado monetario
 
@@ -155,7 +154,6 @@ L6 no se toca.
 | Serie | Causa | Arreglo |
 |---|---|---|
 | fiscal.treasury_cash_total (GOCCADDEPTOT) | **La fuente aún no ha publicado.** Valet tiene hasta el 18-nov mientras GOCCADDEPBOC y GOCCADDEPAP ya tienen el 25-nov: esta serie sale una semana más tarde. | No se rellena ni se reconstruye con BOC + AP. Se refresca sola cuando Valet publique. Anotado en config. |
-| central_bank.settlement_target | Serie TARGET muerta desde 2020-03-20 (y vacía en el régimen actual). Ya estaba así en main; no es de esta orden. | Ver propuesta TARGET en el punto 8. |
 
 CL.CDN.MOST.1DL queda **FRESCA** con `boc_daily_t2`: dato 2-dic, publicado el 4-dic, próxima el 7-dic. Valet la publica a T+2 hábiles (el viernes 4-dic el último dato era el 2-dic); con el calendario genérico T+1 salía STALE.
 `ind_term_repos` lleva fecha 7-dic porque es una operación programada; ya venía así de antes.
@@ -176,12 +174,12 @@ CL.CDN.MOST.1DL queda **FRESCA** con `boc_daily_t2`: dato 2-dic, publicado el 4-
 - **rates.deposit_rate:** es una serie derivada (`V39079 − 0,05`, tipo de depósito = objetivo − 5 pb desde 2025-01-30). Equivale a OPERATING.BAND.LO (V39076), una serie de escalón: cambia solo en fechas de decisión, no tiene frecuencia propia.
 - **fiscal.rg_closing_balance / rg_term_deposits / rg_prudential_fund:** CSV de PSPC en tanda mensual (6.1), estado `source_current`, sin fecha de publicación por observación.
 
-## 8. Propuestas sin aplicar (no están en la orden)
+## 8. Propuestas del t510u y su resolución (t511u)
 
-1. Punto 6.1: usar AUC_RGAM como fuente diaria de `rg_term_deposits`.
-2. Punto 6.2: marcar V36852 como `degradada` y excluirla del voto de volumen.
-3. **Tarjeta TARGET** (`central_bank.settlement_target`): serie muerta desde 2020; propongo retirarla del panel. **No se retira**, no está en la orden.
-4. `orthogonal_flags` no se lee en el motor: si se quiere que `TRANSMISION_DIVERGENTE` aparezca ahí, hay que cablearlo.
+1. Punto 6.1 (RG): **decidido** → el CSV RG pasa a «mensual · referencia» con voto 0,15 (punto 11).
+2. Punto 6.2 (V36852): **decidido** → solo informativa, fuera del cálculo de volumen.
+3. Tarjeta TARGET: **decidido** → retirada (punto 11).
+4. `orthogonal_flags` no lo lee el motor: `TRANSMISION_DIVERGENTE` se publica en `banking.signals.flags`. Sigue como propuesta.
 
 ## 9. Tests
 
@@ -193,5 +191,68 @@ CL.CDN.MOST.1DL queda **FRESCA** con `boc_daily_t2`: dato 2-dic, publicado el 4-
 
 Ningún otro test existente se modificó. `bash tools/smoke.sh`: mismas 26 comprobaciones que main; solo falla `tests_v04` (preexistente en main, "maturity calendar is strictly ahead"), sin empeorar nada.
 
+Cambios del t511u en tests:
+
+| Test | Líneas | Cambio | Motivo |
+|---|---|---|---|
+| `ingest/tests_cad_deposits_government_next_pub.py` | 39-41 | `regime_vote is False` → `regime_vote == "bloque B (0.15)"` | Decisión 8: lo mensual vota con poco peso, solo agregado en el bloque B |
+| `ingest/tests_cad_t510u_proxies.py` (nuevo en este PR) | test_config, test_price_volume_rules, test_contradice_lowers_confidence, test_outputs, test_l6_condition (nuevo) | 4 estados, mezcla 0,85/0,15, V36852 fuera, TARGET retirada, L1/L2/L6, RG mensual, derivados que no votan | Decisiones t511u |
+
+**Test que dependa de L6:** ningún test existente lo referencia. La cobertura de L6 está en `tests_cad_t510u_proxies.py`: `test_config` (condiciones y `min: 2`) y `test_l6_condition` (evaluación de `banking.volume_confirmation == CONTRADICE`).
+`tests_v04` no se arregla en este PR (orden t511u); queda como tarea aparte con su diagnóstico.
+
 ## 10. Fuera de alcance / sin tocar
-`run.py` de la raíz, escenario L6, pesos del régimen, `data/mesa`, FORECAST_SETTLEMENT_BALANCES, TARGET, LVTS, F11–F14, B3_WEEKLY, CDOR y los tipos efectivos semanales (no usados).
+`run.py` de la raíz, pesos del régimen, `data/mesa`, FORECAST_SETTLEMENT_BALANCES, TARGET, LVTS, F11–F14, B3_WEEKLY, CDOR y los tipos efectivos semanales (no usados).
+
+## 11. Decisiones de Sander t511u (5-dic-2026), aplicadas en la misma rama
+
+**Autoriza:** Sander, propietario. Revisado por Claude.
+
+1. **Regla de precio A aprobada:** ver punto 4.
+2. **Cuatro estados:** CONFIRMA · SIN CONTRADICCIÓN · CONTRADICE · SIN DATO NUEVO. Hoy en banca: **SIN CONTRADICCIÓN**, texto «volumen de crédito (referencia mensual de septiembre de 2026): SIN CONTRADICCIÓN con la transmisión por precio (no es confirmación)». Publicado en `banking.json` y `agent.json`.
+3. **CSV del Receiver General → «mensual · referencia»:** `rg_closing_balance`, `rg_term_deposits` y `rg_prudential_fund`; estado de 4 estados frente a la lectura semanal de V36628 (`fiscal.derived.rg_monthly_confirmation`). Hoy: **CONFIRMA** (V36628 semanal INYECTA; saldos RG −5 517 M en 28 días = INYECTA).
+   - **Derivados diarios que votaban y se han quitado:**
+     - (a) La puntuación de la capa fiscal (`fiscal.signals.score`, que entra en la puntuación compuesta con peso 0,20) salía del z del derivado diario `fiscal_flow_proxy_daily` = −diff(rg_closing_balance + rg_term_deposits). Ahora sale de V36628 + RG mensual.
+     - (b) Los escenarios **L1** «CAD Liquidity Tightening» y **L2** «Silent Fiscal Easing» tenían la condición `fiscal.fiscal_flow_7d_cum` (derivado diario del CSV). Se quitó: L1 queda con `rates.overnight_minus_policy_bps level >= WATCH` (requerida) y `central_bank.reserves_wow_pct <= p20`, `min: 2`. L2 queda con `regime.fiscal == INJECTION` (requerida), `rates.overnight_minus_policy_bps <= 0` y `central_bank.reserves level == SAFE`, `min: 2`.
+   - `reserve_impact_daily`, `fiscal_flow_proxy_daily`, `fiscal_flow_zscore`, `fiscal_flow_7d_cum` y `fiscal_regime` se siguen mostrando con `regime_vote=false`.
+   - El z del CSV se conserva solo como componente de la sombra v0.4 (`components_v04.fiscal_flow_z`), que no vota.
+   - El régimen fiscal confirmado del motor ya era v0.4 `govt_delta` (V36628) y no cambia.
+   - Los repos RG vivos siguen como complemento diario a la vista.
+   - **Salto del 25-nov:** el saldo a plazo del CSV (23 000 M) coincide con el stock de las subastas RG; **GOCCADDEPAP (7 000 M) deja fuera los 16 000 M colocados ese día** (9 000 + 7 000). El 18-nov y el 2-dic coinciden.
+4. **V36852 solo informativa:** fuera del cálculo de volumen. Mayoría 3 de 4 con las otras 4 series; nota visible «anomalía en la fuente (StatCan/Valet), no entra en el cálculo». Si StatCan la corrige, se avisa a Sander.
+5. **TARGET retirada:** `central_bank.series_v04.settlement_target` fuera de config, del panel y de la lista de STALE. Su columna de `market_ops_indicators.csv` (vacía en todo el archivo, 0 de 64 filas con dato) está en `history/cad/_retiradas/settlement_target.csv`, con la nota «muerta desde 2020» en el README de `_retiradas/`.
+6. **L6 «Transmission Break»:** la tercera condición `banking.deposits_public mom_pct zscore <= -1` pasa a `banking.volume_confirmation == CONTRADICE`. Las otras dos condiciones y `min: 2` no cambian. El motor (`engine._resolve_condition`) evalúa ahora `<ruta> == CONFIRMA|CONTRADICE` sobre `state` (SIN DATO NUEVO = sin dato).
+7. **Verificación directa** (consulta aparte del refresco, 5-dic-2026 21:58 WAT):
+
+| URL | HTTP | Último dato |
+|---|---|---|
+| https://www.bankofcanada.ca/valet/observations/group/G4_WEEKLY/json?recent=3 | 200 | 2026-11-25 · DTBOCTOTUAW 149 626 · DTGOCTOTUAW 1 000 · DTGPTOTUAW 1 489 008 |
+| https://www.bankofcanada.ca/valet/observations/group/SETTLEMENT_BALANCES/json?recent=3 | 200 | 2026-12-04 · TOTAL_SETTLEMENT_BALANCES 86 382 · ACTUAL 86 379 · REAL_TIME_RAIL_AMOUNT 3 (fila 2026-12-07 solo TERMREPOS 0,0, operación programada) |
+
+   **Dónde corre el refresco automático del CAD** (inspección de solo lectura en el VPS con enzo-ops, sin sudo y sin cambiar nada):
+   - **Solo en GitHub Actions**, workflow `refresh.yml` («refresh-cad»), con cuatro crons en UTC:
+     - semanal, viernes 19:00;
+     - diario, lunes a viernes 21:30;
+     - mensual, lunes 06:00;
+     - backfill, el día 1 a las 05:00.
+   - **En el VPS no hay ningún cron ni timer que refresque el CAD.**
+     - Los timers g8-* del VPS son de otros feeds, del pipeline y de la operación.
+     - `g8-repo-sync` (cada hora en :50) sincroniza solo g8-macro-pipeline, no mesa-macro-fx.
+     - El único CAD presente en el VPS es la copia de trabajo de `g8-mesa-digest` (`<srv>/`…/mesa-digest/data/cad, lunes a sábado 06:00; `regime.json` generado el 2026-12-05 a las 03:00 UTC).
+     - No se encontró en el VPS ningún servidor web que sirva el dashboard Mesa Macro.
+   - **Conclusión:** tras fusionar, el refresco llega al dashboard que sale del repo en GitHub. **No está comprobado que llegue a un dashboard del VPS:** hoy no existe en el VPS ninguna vía de refresco ni de sincronización de mesa-macro-fx. Queda avisado a Sander antes de fusionar.
+8. **Lo mensual vota con poco peso:**
+   - Banca = 0,85 × A + 0,15 × B; fiscal = 0,85 × V36628 + 0,15 × CSV RG. En los dos casos el componente mensual vota solo si está al día con su calendario; si no, su 0,15 vuelve al semanal. Está en `config/cad.json` (`layer_mix`) y en CALIBRACION_CAD.md.
+   - Lectura semanal de V36628 = z de −Δ s/s (±2); ≥ 0,5 INYECTA, ≤ −0,5 DRENA (umbral de bloque ±0,5).
+   - Lectura mensual RG = Δ a 28 días de saldo en el BoC + depósitos a plazo: baja = +1, sube = −1, |Δ| < 2 % del nivel = 0. Sander no fijó estos umbrales; elegí estos y están aislados en `FISCAL_DIR_Z` y `FISCAL_RG_STABLE_PCT`.
+   - Pesos entre capas sin cambios (0,45 · 0,25 · 0,20 · 0,10).
+
+**Resultados que cambian con el t511u** (refresco del 5-dic):
+
+| | Antes (t510u) | Ahora (t511u) |
+|---|---|---|
+| Banca | YELLOW 0,0 · CONFIRMA (5 series, FRENA) | YELLOW 0,0 = 0,85 × 0 + 0,15 × 0 · SIN CONTRADICCIÓN (4 series: 2 ACELERA / 2 FRENA → ESTABLE) |
+| Fiscal (puntuación de capa) | 2,0 (z del CSV diario) | 0,8725 = 0,85 × 0,85 (V36628) + 0,15 × 1 (RG INYECTA) · INJECTION · RG CONFIRMA |
+| Compuesta (weighted_score) | 0,78 | 0,554 |
+| Régimen general | FLOOR_FRICTION | FLOOR_FRICTION (sin cambio); fiscal v0.4 INJECTION y BC INJECTION sin cambio |
+| Escenarios | — | L2 activo; L1 y L6 inactivos |

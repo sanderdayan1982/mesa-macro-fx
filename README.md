@@ -45,15 +45,15 @@ series are active, except the 5 monthly references of layer 3 block B (they neve
    2026-11-04, preliminary → final logged in revisions.json) with `ACTUAL` (Lynx) and `REAL_TIME_RAIL_AMOUNT` (RTR); OR/ORR,
    term repos, securities lending (daily); weekly B2: Net Liquidity = Total assets − GoC deposits − SRA, reserves `V36636`
    (weekly control), QT/QE tracker, SLF, currency drain.
-2. **Treasury / fiscal (GoC, Receiver General)** — RG Daily Cash Balance (open.canada.ca, monthly batch: see acta 6.1);
+2. **Treasury / fiscal (GoC, Receiver General)** — layer = 0.85 × V36628 weekly + 0.15 × RG Daily Cash Balance (open.canada.ca, monthly batch, «mensual · referencia»; its daily derivatives do not vote);
    GoC at the BoC `V36628` (≡ `GOCCADDEPBOC`, the only government-cash series that votes: anti double count);
    «Caja del Tesoro fuera del BoC» `GOCCADDEPAP` and «Caja total del Tesoro» `GOCCADDEPTOT` (weekly, display);
    «Repos RG vivos» and «variación neta diaria = colocado − vencido» (AUC_RGAM, daily); auctions / net issuance;
    who holds the debt `G4_WEEKLY` (`DTBOCTOTUAW`, `DTGOCTOTUAW`, `DTGPTOTUAW`).
 3. **Banking transmission and bank credit** — block A «Transmisión por precio» (weekly posted rates, CHARTERED_BANK_INTEREST:
    prime `V80691311`, mortgages 1/3/5y `V80691333-35`, 5y fixed deposit `V80691336`, GIC 1/3/5y `V80691339-41`) scores the
-   layer; block B «mensual · referencia» (`V36852`, `V41552773`, `v1304432223`, `v1231415582`, `V36717`) publishes
-   CONFIRMA / CONTRADICE / SIN DATO NUEVO; CONTRADICE → flag `TRANSMISION_DIVERGENTE`, layer confidence −1 level.
+   layer with 0.85 (t511u: layer = 0.85 × A + 0.15 × B); block B «mensual · referencia» (`V36852`, `V41552773`, `v1304432223`, `v1231415582`, `V36717`) publishes
+   CONFIRMA / SIN CONTRADICCIÓN / CONTRADICE / SIN DATO NUEVO with 4 series (V36852 informative only); CONTRADICE → flag `TRANSMISION_DIVERGENTE`, layer confidence −1 level.
 4. **Rates & money market** — CORRA, target, operating band `OPERATING.BAND.LO/HI` (step series, cross-checked against the
    derived corridor), «Presión repo CAD overnight» (CORRA − target, dispersion p95 − p5, `CORRA_TOTAL_VOLUME`), OMMFR
    `CL.CDN.MOST.1DL`, T-bills 1/3/6/12 m, 2/5/10Y.
