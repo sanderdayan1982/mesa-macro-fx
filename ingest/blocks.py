@@ -209,57 +209,56 @@ def build_fiscal(cfg: dict, valet: Dict[str, Series], rg: Dict[str, Series], pre
         if sc.get("regime_vote") is False and sc.get("id"):
             E[key] = entry(key, S.clean(valet.get(sc["id"], [])), sc["label"], sc.get("frequency", "weekly"), unit, cfg, sc["id"], freshness_calendar=sc.get("calendar"))
             E[key]["regime_vote"] = False
-    # derived (daily)
+    # t514u: GOCCADDEPTOT is no longer downloaded. Identity TOT = AP + BoC holds exactly over the whole history (2134 weeks,
+    # max diff 0 M) and Valet publishes TOT later than its components → «Caja total del Tesoro (calculada: AP + BoC)» = GOCCADDEPAP +
+    # V36628 up to the last common date (calendar of V36628).
+    _tc = b["series"].get("treasury_cash_total") or {}
+    if _tc.get("derived_from"):
+        ap = dict(S.clean(valet.get("GOCCADDEPAP", [])))
+        tot = [(d, round(v + ap[d], 3)) for d, v in gcb if d in ap]
+        E["treasury_cash_total"] = entry("treasury_cash_total", tot, _tc["label"], "weekly", unit, cfg, "calculada: GOCCADDEPAP + V36628", freshness_calendar=_tc.get("calendar"))
+        E["treasury_cash_total"]["regime_vote"] = False
+        E["treasury_cash_total"]["formula"] = _tc.get("formula")
     cb, td = S.clean(rg.get("rg_closing_balance", [])), S.clean(rg.get("rg_term_deposits", []))
+    tdm = {d: v for d, v in td}  # term deposits: an empty cell in the RG file = none outstanding → 0 (Sep-2020 → Feb-2024 has none)
     D: Dict[str, dict] = {}
-    ri = [(d, -v) for d, v in S.diff_series(cb)]
-    D["reserve_impact_daily"] = entry("reserve_impact_daily", ri, "Reserve impact = −Δ RG balance at BoC", "daily", unit, cfg, usd_analog="−ΔTGA", status="proxy" if ri else "unavailable", freshness_calendar="pspc_sqt_dcb")
-    # term deposits: an empty cell in the RG file = no term deposits outstanding (Sep-2020 → Feb-2024 has none) → 0, never a hole
-    # (calibration replay 2026-09-09 found the common-date sum froze the fiscal flow for 3.5 years)
-    tdm = {d: v for d, v in td}
-    tot = [(d, v + tdm.get(d, 0.0)) for d, v in cb]
-    ff = [(d, -v) for d, v in S.diff_series(tot)]
-    D["fiscal_flow_proxy_daily"] = entry("fiscal_flow_proxy_daily", ff, "Fiscal flow proxy = −Δ(BoC balance + term deposits)", "daily", unit, cfg, usd_analog="Net Treasury Flow (Mosler)", status="proxy" if ff else "unavailable",
-                                         equivalence_note="positive = net injection of NFA proxy; excludes BoC↔bank cash transfers", freshness_calendar="pspc_sqt_dcb")
-    z = S.rolling_zscore(ff, 30)
-    D["fiscal_flow_zscore"] = entry("fiscal_flow_zscore", [(d, v) for d, v in z if v is not None], "Fiscal flow Z-score (30 business days)", "daily", "σ", cfg, usd_analog="DTS 30d Z", status="proxy" if ff else "unavailable", spec=b["thresholds"]["fiscal_flow_zscore"], freshness_calendar="pspc_sqt_dcb")
-    c7 = S.rolling_sum(ff, 7)
-    D["fiscal_flow_7d_cum"] = entry("fiscal_flow_7d_cum", c7, "Fiscal flow 7-day cumulative", "daily", unit, cfg, usd_analog="7-day cumulative", status="proxy" if c7 else "unavailable", freshness_calendar="pspc_sqt_dcb")
-    st = S.rolling_stats(ff, 30)
-    D["fiscal_flow_30d_mean"] = {"label": "30-day mean", "value": st["mean"], "unit": unit, "status": "proxy", "date": E["rg_closing_balance"]["date"]}
-    D["fiscal_flow_30d_sd"] = {"label": "30-day std dev", "value": st["sd"], "unit": unit, "status": "proxy", "date": E["rg_closing_balance"]["date"]}
+    # t514u: the RG CSV daily derivatives (fiscal_flow_proxy_daily, its Z, 7d cum, 30d mean/sd, reserve_impact_daily, fiscal_regime,
+    # fiscal_regime_score, fiscal_stress) are no longer built: out of the panel and of the bots' JSONs. The CSV stays as the monthly
+    # REFERENCE (balances with their real date, vote 0.15). The fiscal reading that votes is the weekly −Δ V36628 (lectura A).
+    _wk = b["derived"].get("fiscal_flow_weekly_valet") or {}
     wk = [(d, -v) for d, v in S.diff_series(gcb)]
-    D["fiscal_flow_weekly_valet"] = entry("fiscal_flow_weekly_valet", wk, "Weekly cross-check: −Δ GoC deposits at BoC (Valet)", "weekly", unit, cfg, status="proxy" if wk else "unavailable")
+    D["fiscal_flow_weekly_valet"] = entry("fiscal_flow_weekly_valet", wk, _wk.get("label", "Lectura fiscal semanal (−Δ caja del Gobierno en el BoC)"), "weekly", unit, cfg,
+                                          "derived:−Δ V36628", freshness_calendar=_wk.get("calendar") or _gsc.get("calendar"))
     D["net_issuance"] = {"label": "Net issuance (auctions)", "value": None, "status": "unavailable", "date": None, "unit": unit, "note": "pending: Valet auction groups"}
-    # regime
-    zv, cum = D["fiscal_flow_zscore"]["value"], D["fiscal_flow_7d_cum"]["value"]
-    pcts = signal_band(cum, c7, {"window": "750d", "risk_on_above": "p80", "risk_off_below": "p20"}, "daily") if cum is not None else {"signal": "NO DATA", "percentile": None}
-    if cum is None:
-        reg, score = "NO DATA", 0.0
-    else:
-        reg = "INJECTION" if pcts["signal"] == "BAND_HIGH" or (pcts["percentile"] is None and cum > 0 and (zv or 0) > 0.5) else \
-              "DRAIN" if pcts["signal"] == "BAND_LOW" or (pcts["percentile"] is None and cum < 0 and (zv or 0) < -0.5) else "NEUTRAL"
-        score = round(max(-2.0, min(2.0, (zv or 0.0))), 2)
-    rg_csv_z = score  # v0.3 CSV-based z: kept for display / the v0.4 shadow only, no longer the live block score (t511u)
-    CF = Comps(cfg, "sum").flow("fiscal_flow_z", score)
-    D["fiscal_flow_7d_cum"]["percentile"] = pcts.get("percentile")
-    D["fiscal_regime"] = {"label": "Fiscal regime", "value": None, "regime": reg, "status": "proxy", "date": E["rg_closing_balance"]["date"]}
-    D["fiscal_regime_score"] = {"label": "Fiscal regime score", "value": score, "range": [-2, 2], "status": "proxy", "date": E["rg_closing_balance"]["date"]}
-    D["fiscal_stress"] = {"label": "Fiscal stress (|Z| > 2)", "value": (abs(zv) > 2) if zv is not None else None, "status": "proxy", "date": E["rg_closing_balance"]["date"]}
     D["mmt_note"] = {"label": "MMT note", "value": None, "status": "fresh", "date": None, "text": b["derived"].get("mmt_note", "")}
-    alerts = [_alert("fiscal_flow_zscore", D["fiscal_flow_zscore"], "|Z|>2 = extraordinary daily flow"),
-              {"metric": "fiscal_flow_7d_cum", "level": "WATCH" if reg == "DRAIN" else "SAFE" if reg != "NO DATA" else "NO DATA", "value": cum, "threshold": None, "status": D["fiscal_flow_7d_cum"]["status"], "action_hint": "7d cumulative below p20 = fiscal drain"}]
-    # t511u: the RG CSV comes in monthly batches → «mensual · referencia». Its daily derivatives (reserve impact, fiscal flow
-    # proxy, its Z, 7d cum, fiscal_regime) no longer vote. Layer score = 0.85 × weekly V36628 + 0.15 × RG monthly reading
-    # (only if the RG print is current with its calendar; otherwise the 0.15 goes back to V36628).
     for k in ("rg_closing_balance", "rg_term_deposits", "rg_prudential_fund"):
         E[k]["role"], E[k]["badge"], E[k]["frequency_real"] = "reference_monthly", "mensual · referencia", "monthly batch (PSPC)"
-    for k in ("reserve_impact_daily", "fiscal_flow_proxy_daily", "fiscal_flow_zscore", "fiscal_flow_7d_cum", "fiscal_regime", "fiscal_regime_score", "fiscal_stress"):
-        D[k]["regime_vote"] = False
+    # Layer score = 0.85 × weekly V36628 + 0.15 × RG monthly reading (only if the RG print is current with its calendar; otherwise
+    # the 0.15 goes back to V36628). Thresholds approved in t513u.
     mix = layer_mix(b)
     wz = D["fiscal_flow_weekly_valet"].get("zscore")
-    a_score = round(max(-2.0, min(2.0, wz)), 2) if wz is not None else None
+    a_ok = D["fiscal_flow_weekly_valet"]["status"] in ("fresh", "source_current") and E["government_account_cb"]["status"] in ("fresh", "source_current")
+    a_score = round(max(-2.0, min(2.0, wz)), 2) if (wz is not None and a_ok) else None
     a_dir = None if a_score is None else "INYECTA" if a_score >= FISCAL_DIR_Z else "DRENA" if a_score <= -FISCAL_DIR_Z else "ESTABLE"
+    D["fiscal_flow_weekly_valet"]["direction"] = a_dir
+    # t515u (orden de Sander 5-dic-2026): direction history of the voting weekly reading (same z window and thresholds as the entry)
+    # → alert fiscal_drain = DRENA two weeks in a row; and the 4- and 13-week sums of −Δ V36628 (as AUD fiscal_flow_4w_cum) for F3.
+    _zs = [(d, z) for d, z in S.rolling_zscore(wk, 26) if z is not None]
+    _dirs = [(d, round(max(-2.0, min(2.0, z)), 2)) for d, z in _zs]
+    _dirs = [(d, z, "INYECTA" if z >= FISCAL_DIR_Z else "DRENA" if z <= -FISCAL_DIR_Z else "ESTABLE") for d, z in _dirs]
+    streak = 0
+    if a_score is not None:
+        for _d, _z, _r in reversed(_dirs):
+            if _r != "DRENA":
+                break
+            streak += 1
+    D["fiscal_flow_weekly_valet"]["direction_recent"] = [{"date": d, "z": z, "direction": r} for d, z, r in _dirs[-4:]]
+    D["fiscal_flow_weekly_valet"]["drena_streak"] = streak
+    D["fiscal_flow_weekly_valet"]["zscore_abs"] = None if (wz is None or not a_ok) else round(abs(wz), 4)
+    for _n, _k, _lab in ((4, "fiscal_flow_weekly_4w", "mes (4 semanas)"), (13, "fiscal_flow_weekly_13w", "trimestre (13 semanas)")):
+        D[_k] = entry(_k, S.rolling_sum(wk, _n), "Lectura fiscal %s: suma de −Δ caja del Gobierno en el BoC (V36628)" % _lab, "weekly", unit, cfg,
+                      "derived:Σ%d −Δ V36628" % _n, freshness_calendar=_wk.get("calendar") or _gsc.get("calendar"))
+        D[_k]["regime_vote"] = False
     rg_tot = [(d, v + tdm.get(d, 0.0)) for d, v in cb]
     rg_dir, rg_chg = None, None
     if len(rg_tot) > 1:
@@ -274,39 +273,32 @@ def build_fiscal(cfg: dict, valet: Dict[str, Series], rg: Dict[str, Series], pre
     rg_state = confirm_state(a_dir or "NO SIGNAL", rg_dir, not rg_current)
     b_sc = {"INYECTA": 1.0, "DRENA": -1.0, "ESTABLE": 0.0}.get(rg_dir) if rg_current else None
     if a_score is None:
-        score, reg = 0.0, "NO DATA"
+        score, reg = None, "SIN DATO NUEVO"
     else:
         score = round(mix["A"] * a_score + mix["B"] * b_sc, 4) if b_sc is not None else a_score
         reg = "INJECTION" if score >= 0.5 else "DRAIN" if score <= -0.5 else "NEUTRAL"
+    CF = Comps(cfg, "sum").flow("v36628_weekly_z", a_score if a_score is not None else 0.0)
     D["rg_monthly_confirmation"] = {"label": "Saldos RG (mensual · referencia) frente a V36628 semanal", "value": None, "state": rg_state,
                                     "weekly_direction": a_dir, "monthly_direction": rg_dir, "rg_change_28d": rg_chg, "date": E["rg_closing_balance"]["date"],
-                                    "status": "fresh" if rg_dir else "unavailable", "regime_vote": b_sc is not None, "weight": mix["B"] if b_sc is not None else 0.0,
+                                    "status": "reference" if rg_dir else "unavailable", "regime_vote": b_sc is not None, "weight": mix["B"] if b_sc is not None else 0.0,
                                     "text": "saldos del Receiver General (referencia mensual de %s): %s la lectura semanal de V36628" % (month_es(E["rg_closing_balance"].get("date")),
                                             {"CONFIRMA": "CONFIRMAN", "CONTRADICE": "CONTRADICEN", "SIN CONTRADICCIÓN": "SIN CONTRADICCIÓN con"}.get(rg_state, "SIN DATO NUEVO frente a"))}
-    tl = "NONE" if reg == "NO DATA" else "GREEN" if reg == "INJECTION" else "RED" if reg == "DRAIN" else "YELLOW"
-    # daily data freshness: RG publishes in monthly batches. Official calendar
-    # (source_current) is not treated as stale. Only a true stale/unavailable RG
-    # print cascades to the derived flows.
-    rg_st = E["rg_closing_balance"]["status"]
-    if rg_st not in ("fresh", "source_current", "proxy"):
-        for k in ("reserve_impact_daily", "fiscal_flow_proxy_daily", "fiscal_flow_zscore", "fiscal_flow_7d_cum"):
-            if D[k].get("calendar_status") == "source_current":
-                continue
-            D[k]["status"] = "stale" if rg_st == "stale" else "unavailable"
+    tl = "NONE" if a_score is None else "GREEN" if reg == "INJECTION" else "RED" if reg == "DRAIN" else "YELLOW"
     # t513u: general rule <CAPA>_DIVERGENTE for any layer with a B reference → FISCAL_DIVERGENTE + confidence −1 level (direction unchanged)
     conf_base = "alta" if a_score is not None else "baja"
     fflags = ["FISCAL_DIVERGENTE"] if rg_state == "CONTRADICE" else []
     conf = _CONF_DOWN[conf_base] if fflags else conf_base
     D["rg_monthly_confirmation"]["flag"] = fflags[0] if fflags else None
+    wkv = D["fiscal_flow_weekly_valet"]
     signals = {"traffic_light": tl, "score": score, "label": reg, "components": CF.to_dict(), "confidence": conf, "confidence_base": conf_base,
                "flags": fflags, "rg_confirmation": rg_state,
-               "mix": {"A": mix["A"], "B": mix["B"] if b_sc is not None else 0.0, "score_a": a_score, "score_b": b_sc, "b_current": rg_current, "rg_csv_z_display": rg_csv_z},
-               "detail": "V36628 semanal z %s (%s) · RG mensual %s · %s · CSV 7d cum %s / Z %s (no votan)" % (a_score, a_dir, rg_dir, rg_state, cum, zv), "alerts": alerts}
-    hd = [d for d, _ in S.tail(ff, 60)]
-    history = {"dates": hd, "rows": {"fiscal_flow_proxy_daily": [dict(ff).get(d) for d in hd], "reserve_impact_daily": [dict(ri).get(d) for d in hd],
-                                     "rg_closing_balance": [dict(cb).get(d) for d in hd], "rg_term_deposits": [dict(td).get(d) for d in hd],
-                                     "fiscal_flow_zscore": [dict(z).get(d) for d in hd]},
-               "signal_log": ((prev or {}).get("history", {}).get("signal_log", []) + ([{"date": hd[-1], "label": reg, "score": score}] if hd else []))[-60:]}
+               "weekly_reading": {"label": wkv["label"], "direction": a_dir, "z": a_score, "value": wkv.get("value"), "date": wkv.get("date")},
+               "mix": {"A": mix["A"], "B": mix["B"] if b_sc is not None else 0.0, "score_a": a_score, "score_b": b_sc, "b_current": rg_current},
+               "detail": "V36628 semanal z %s (%s, dato %s) · RG mensual %s · %s" % (a_score, a_dir, wkv.get("date"), rg_dir, rg_state),
+               "alerts": [_alert("fiscal_flow_weekly_valet", wkv, "−Δ semanal de la caja del Gobierno en el BoC: z ≥ 0,5 inyecta, ≤ −0,5 drena")]}
+    hd = [d for d, _ in S.tail(cb, 60)]
+    history = {"dates": hd, "rows": {"rg_closing_balance": [dict(cb).get(d) for d in hd], "rg_term_deposits": [dict(td).get(d) for d in hd]},
+               "signal_log": ((prev or {}).get("history", {}).get("signal_log", []) + ([{"date": wkv.get("date"), "label": reg, "score": score}] if wkv.get("date") else []))[-60:]}
     return _base(cfg["currency"], "fiscal", cfg, b, E, D, signals, history)
 
 
@@ -514,12 +506,24 @@ def build_rates(cfg: dict, valet: Dict[str, Series], prev: Optional[dict] = None
             E[key] = entry(key, raw[key], sc["label"], freq, "%" if "volume" not in key else "CAD", cfg, sid, sc.get("usd_analog"), freshness_calendar=sc.get("calendar"))
             if sc.get("step") and E[key].get("date"):
                 E[key]["in_force_since"] = E[key]["date"]
-    # deposit rate = target − 5 bp from 2025-01-30, = target before
     pol = raw["policy_rate"]
-    dep = [(d, round(v - 0.05, 4) if d >= "2025-01-30" else v) for d, v in pol]
+    _dr = b["series"]["deposit_rate"]
+    if _dr.get("derived_from") == "OPERATING.BAND.LO":
+        # t514u: the deposit rate is the official floor of the operating band (OPERATING.BAND.LO, step series) in force on each date;
+        # the former «target − 0.05» calculation is gone (identical to OPERATING.BAND.LO on every date since 2020-03-27).
+        lo = sorted(raw.get("band_low", []))
+        dep, i = [], -1
+        for d, _v in pol:
+            while i + 1 < len(lo) and lo[i + 1][0] <= d:
+                i += 1
+            if i >= 0:
+                dep.append((d, lo[i][1]))
+        E["deposit_rate"] = entry("deposit_rate", dep, _dr["label"], freq, "%", cfg, "OPERATING.BAND.LO", "IORB")
+        E["deposit_rate"]["in_force_since"] = lo[i][0] if lo and i >= 0 else None
+    else:  # other configs: target − 5 bp from 2025-01-30, = target before
+        dep = [(d, round(v - 0.05, 4) if d >= "2025-01-30" else v) for d, v in pol]
+        E["deposit_rate"] = entry("deposit_rate", dep, _dr["label"], freq, "%", cfg, "derived:V39079−0.05", "IORB", status="proxy", equivalence_note=_dr.get("source_note"))
     raw["deposit_rate"] = dep
-    E["deposit_rate"] = entry("deposit_rate", dep, b["series"]["deposit_rate"]["label"], freq, "%", cfg, "derived:V39079−0.05", "IORB", status="proxy",
-                              equivalence_note=b["series"]["deposit_rate"]["source_note"])
     D: Dict[str, dict] = {}
     on = raw["overnight_rate"]
     od = S.merge_series(on, dep, lambda a, c: (a - c) * 100)

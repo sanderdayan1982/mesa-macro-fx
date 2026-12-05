@@ -1,6 +1,6 @@
 {
  "currency": "CAD",
- "generated_at": "2026-12-05T21:13:04+00:00",
+ "generated_at": "2026-12-05T22:05:14+00:00",
  "series": {
   "central_bank.total_assets": {
    "freshness": "fresh",
@@ -103,7 +103,7 @@
    "latest_outlier": false
   },
   "fiscal.rg_closing_balance": {
-   "freshness": "source_current",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -113,7 +113,7 @@
    "latest_outlier": false
   },
   "fiscal.rg_term_deposits": {
-   "freshness": "source_current",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -123,7 +123,7 @@
    "latest_outlier": false
   },
   "fiscal.rg_prudential_fund": {
-   "freshness": "source_current",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -152,16 +152,6 @@
    "age_days": 3,
    "latest_outlier": false
   },
-  "fiscal.treasury_cash_total": {
-   "freshness": "stale",
-   "confidence": {
-    "score": 85,
-    "tier": "MEDIUM"
-   },
-   "last_valid_date": "2026-11-18",
-   "age_days": 17,
-   "latest_outlier": false
-  },
   "fiscal.debt_held_boc": {
    "freshness": "fresh",
    "confidence": {
@@ -183,6 +173,16 @@
    "latest_outlier": false
   },
   "fiscal.debt_held_public": {
+   "freshness": "fresh",
+   "confidence": {
+    "score": 100,
+    "tier": "HIGH"
+   },
+   "last_valid_date": "2026-11-25",
+   "age_days": 10,
+   "latest_outlier": false
+  },
+  "fiscal.treasury_cash_total": {
    "freshness": "fresh",
    "confidence": {
     "score": 100,
@@ -272,18 +272,8 @@
    "age_days": 3,
    "latest_outlier": false
   },
-  "banking.bank_assets": {
-   "freshness": "degraded",
-   "confidence": {
-    "score": 100,
-    "tier": "HIGH"
-   },
-   "last_valid_date": "2026-09-01",
-   "age_days": 95,
-   "latest_outlier": false
-  },
   "banking.deposits_public": {
-   "freshness": "source_current",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -293,7 +283,7 @@
    "latest_outlier": false
   },
   "banking.business_loans": {
-   "freshness": "source_current",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -303,7 +293,7 @@
    "latest_outlier": false
   },
   "banking.household_credit": {
-   "freshness": "source_current",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -313,7 +303,7 @@
    "latest_outlier": false
   },
   "banking.household_loans_banks": {
-   "freshness": "source_current",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -523,7 +513,7 @@
    "latest_outlier": false
   },
   "rates.deposit_rate": {
-   "freshness": "proxy",
+   "freshness": "fresh",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -534,7 +524,7 @@
   }
  },
  "system": {
-  "average": 99,
+  "average": 100,
   "abv90": 51,
   "blw70": 0,
   "lowest": {
@@ -542,5 +532,15 @@
    "score": 85
   }
  },
- "errors": []
+ "errors": [],
+ "withheld": [],
+ "retenidas": [],
+ "vote_gate": [],
+ "publish_rule": {
+  "allowed": {
+   "fresh": "FRESCA",
+   "reference": "REFERENCIA"
+  },
+  "order": "t514u"
+ }
 }

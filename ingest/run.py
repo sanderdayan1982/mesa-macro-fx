@@ -2459,6 +2459,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     for ly in cfg.get("layers", []):
         if blocks.get(ly["block"]):
             blocks[ly["block"]]["layer"] = {"order": ly["order"], "name": ly["name"]}
+    # t514u: a layer whose vote inputs are not current leaves the vote (SIN DATO NUEVO), only for configs with publish_rule
+    from . import publish_clean as PC
+    gated = PC.vote_gate(cfg, blocks)
+    for g in gated:
+        E.log_event(oplog, "VOTE_GATE", g["block"], {"withheld": [x["key"] for x in g["inputs"]]})
     # ── regime, scenarios, alerts, revisions ──
     regime = E.classify_regime(cfg, blocks, load_json(os.path.join(data_dir, "regime.json")), hist_dir=hist_dir)  # hist_dir: v0.4 components read the archive
     pt = fiscal_flows_score_point(regime)  # jefe de mesa v2 (Treasury column): archive the v0.3 fiscal flows-only score
@@ -2502,6 +2507,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception:
             news = []
 
+    # t514u: publication rule FRESCA / REFERENCIA (withheld series only in quality.json; v0.4 shadow out of the bots' JSONs)
+    PC.publish(cfg, blocks, quality, ROOT, ccy, gated)
     # ── write outputs ──
     for bname, blk in blocks.items():
         save_json(os.path.join(data_dir, "%s.json" % bname), blk)

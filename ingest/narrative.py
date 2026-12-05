@@ -25,7 +25,7 @@ REG_ES = {"INJECTION": "INYECCIÓN", "DRAIN": "DRENAJE", "NEUTRAL": "NEUTRAL", "
 GEN_ES = {"LIQUIDITY_INJECTION": "INYECCIÓN DE LIQUIDEZ", "LIQUIDITY_DRAIN": "DRENAJE DE LIQUIDEZ", "NEUTRAL": "NEUTRAL", "FLOOR_FRICTION": "FRICCIÓN DE SUELO", "LIQUIDITY_SCARCITY": "ESCASEZ DE LIQUIDEZ", "NO SIGNAL": "SIN SEÑAL"}
 GEN_ENUM = set(GEN_ES)
 BLOCK_ENUM = set(REG_ES)
-FRESH_ES = {"fresh": "fresco", "source_current": "AL DÍA CON LA FUENTE", "stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}
+FRESH_ES = {"fresh": "fresco", "reference": "referencia", "source_current": "AL DÍA CON LA FUENTE", "stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}
 
 # ───────────────────────────── per-currency vocabulary (what each slot reads) ─────────────────────────────
 # unit: divisor and display label for money amounts; bps/percent/ratio have their own formats.
@@ -100,7 +100,11 @@ SPEC: Dict[str, dict] = {
         "portfolio": [("central_bank", "series", "sovereign_bonds", "bonos del Gobierno de Canadá en cartera"), ("central_bank", "series", "bills", "letras en cartera")],
         "ops": [("central_bank", "series", "liquidity_repos", "repos de liquidez a plazo", "stock")],
         "govt": ("central_bank", "series", "government_account", "la cuenta del Receptor General en el BoC"),
-        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_7d_cum", "7 días"), "month": None, "q13": None, "label": "flujo fiscal proxy (−Δ cuenta del gobierno)"},
+        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly_valet", "semana"), "month": ("fiscal", "derived", "fiscal_flow_weekly_4w", "4 semanas"),
+                   "q13": ("fiscal", "derived", "fiscal_flow_weekly_13w", "13 semanas"), "q13_name": "trimestre", "label": "lectura fiscal semanal (−Δ caja del Gobierno en el BoC)"},
+        # t515u: F1 opens with the freshest print (daily TOTAL_SETTLEMENT_BALANCES); weekly V36636 stays as control
+        "reserves_daily": ("central_bank", "series_v04", "settlement_total", "los saldos de liquidación totales en el BoC (Lynx + RTR, diario)", True),
+        "reserves_control": "semanal",
         "issuance": {"gross": ("fiscal", "derived", "issued_private"), "redemptions": ("fiscal", "derived", "matured_private"), "freq": "daily"},
         "auctions": [("fiscal", "derived", "rg_am_coverage", "subasta matinal del Receptor General: cobertura")],
         "spread": ("rates", "derived", "overnight_minus_policy_bps", "CORRA − tipo objetivo"), "friction": ("rates", "derived", "overnight_minus_policy_bps", "friction_confirmed"),
@@ -270,12 +274,40 @@ def f1_reserves(ccy: str, blocks: dict, regime: dict, streak: int, L: Ledger, sp
     w1, w2, n1, n2 = WINDOWS[fq]
     d1, d2 = _delta(e, n1), _delta(e, n2)
     div, unit, dec = spec["unit"]
-    lvl = L.num(e["value"] / div, fld + ".value", "money", unit, dec)
-    s = "F1. %s" % label[0].upper() + label[1:]
-    if d1 is None:
+    ed = _get(blocks, spec["reserves_daily"]) if spec.get("reserves_daily") else None
+    if ed and ed.get("value") is not None:
+        # t515u (CAD): the freshest print opens F1 — daily total (value, date, 5- and 20-session change; the series starts at the RTR
+        # break, so no window crosses it); the weekly series is the control. The BC regime engine is not touched here.
+        dfld = ".".join(spec["reserves_daily"][:3])
+        dlabel = spec["reserves_daily"][3]
+        dw1, dw2, dn1, dn2 = WINDOWS["daily"]
+        dd1, dd2 = _delta(ed, dn1), _delta(ed, dn2)
+        s = "F1. %s" % dlabel[0].upper() + dlabel[1:]
+        dlvl = L.num(ed["value"] / div, dfld + ".value", "money", unit, dec)
+        if dd1 is None:
+            s += " están en %s %s (%s)" % (dlvl, unit, ed.get("date"))
+        else:
+            v = L.verb(dd1, "subieron", "cayeron", "no variaron", dfld + ".delta_%d" % dn1)
+            s += " %s %s en %s" % (v, _money(L, dd1, spec, dfld + ".delta_%d" % dn1), dw1)
+            if dd2 is not None:
+                s += " y %s en %s" % (_money(L, dd2, spec, dfld + ".delta_%d" % dn2), dw2)
+            s += ", hasta %s %s (%s)" % (dlvl, unit, ed.get("date"))
+        ctl = "; %s al %s (control): %s %s" % (spec.get("reserves_control", "semanal"), e.get("date"), L.num(e["value"] / div, fld + ".value", "money", unit, dec), unit)
+        if d1 is not None:
+            ctl += ", %s en %s" % (_money(L, d1, spec, fld + ".delta_%d" % n1), w1)
+        s += ctl
+    else:
+        s = None
+    if s is not None:
+        pass  # daily opening already written (CAD)
+    elif d1 is None:
+        lvl = L.num(e["value"] / div, fld + ".value", "money", unit, dec)
+        s = "F1. %s" % label[0].upper() + label[1:]
         L.degraded.append("F1: short history (%s)" % fq)
         s += " están en %s %s (%s); variación no calculable con la historia publicada" % (lvl, unit, e.get("date"))
     else:
+        lvl = L.num(e["value"] / div, fld + ".value", "money", unit, dec)
+        s = "F1. %s" % label[0].upper() + label[1:]
         plural = spec["reserves"][4]
         v = L.verb(d1, "subieron" if plural else "subió", "cayeron" if plural else "cayó", "no variaron" if plural else "no varió", fld + ".delta_%d" % n1)
         s += " %s %s en %s" % (v, _money(L, d1, spec, fld + ".delta_%d" % n1), w1)
@@ -312,15 +344,16 @@ def f2_portfolio(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
             continue
         fld = "%s.%s.%s" % (b, sec, key)
         if len(item) > 4 and item[4] == "flow":
-            parts.append("%s: %s (%s); atribución semanal no publicada por la fuente" % (label, _money(L, e["value"], spec, fld + ".value", signed=False), e.get("date")))
+            # t516u (regla de Sander, todas las divisas): only-monthly datum → the monthly with its real date, as reference; no filler phrase
+            parts.append("%s: %s (referencia mensual, %s)" % (label, _money(L, e["value"], spec, fld + ".value", signed=False), e.get("date")))
             if not spec.get("portfolio"):
                 L.degraded.append("F2: monthly flow only (%s)" % key)
             continue
         d = _delta(e, 1)
-        txt = "%s: stock de %s %s" % (label, e.get("date"), _money(L, e["value"], spec, fld + ".value", signed=False))
+        txt = "%s (referencia mensual): stock de %s %s" % (label, e.get("date"), _money(L, e["value"], spec, fld + ".value", signed=False))
         if d is not None:
             txt += ", %s en el mes" % _money(L, d, spec, fld + ".delta_1")
-        parts.append(txt + "; atribución semanal no publicada por la fuente")
+        parts.append(txt)
         if not spec.get("portfolio"):
             L.degraded.append("F2: monthly stock only (%s)" % key)
     for b, sec, key, label, kind in spec.get("ops", []):
@@ -361,19 +394,20 @@ def f3_treasury(ccy: str, blocks: dict, regime: dict, streak: int, L: Ledger, sp
         L.degraded.append("F3: government account not in JSON")
         parts.append("cuenta del gobierno en el BC: no publicada en el JSON de hoy")
     fl = []
-    for k, name in (("week", "semana"), ("month", "mes"), ("q13", "trimestre móvil")):
+    q13_name = fi.get("q13_name", "trimestre móvil")
+    for k, name in (("week", "semana"), ("month", "mes"), ("q13", q13_name)):
         path = fi.get(k)
         e = _get(blocks, path) if path else None
         if e and e.get("value") is not None:
             sign = fi.get(k + "_sign", 1)
             fld = ".".join(path[:3])
-            win = "" if path[3] in (name, "mes en curso") and name != "trimestre móvil" else " (%s)" % path[3]
+            win = "" if path[3] in (name, "mes en curso") and k != "q13" else " (%s)" % path[3]
             fl.append("%s%s %s" % (name, win, _money(L, sign * e["value"], spec, fld + ".value" + (".neg" if sign < 0 else ""))))
-        elif path is None:
-            fl.append("%s: no publicado por la fuente" % name)
+        # t515u (regla de Sander para todas las divisas): a datum that does not exist is omitted (never a «not published by the source» filler)
     if fi.get("monthly_only"):
         L.degraded.append("F3: monthly fiscal series only")
-    parts.append("%s: %s" % (fi["label"], ", ".join(fl)))
+    if fl:
+        parts.append("%s: %s" % (fi["label"], ", ".join(fl)))
     parts.append("régimen del Tesoro: %s, %s lectura consecutiva%s" % (REG_ES.get(reg, reg), _ordinal(streak, L, "streaks.fiscal"), _engine_tag(regime, "fiscal", L)))
     return "F3. %s — %s." % (spec["tsy"], "; ".join(parts))
 
@@ -402,7 +436,8 @@ def f4_issuance(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
             gv, rv = gs * gross["value"], abs(red["value"])
             parts.append("emisión bruta %s %s, vencimientos %s, neta %s" % (iss.get("gross_label", "del mes"), _money(L, gv, spec, gf + ".value", signed=False), _money(L, rv, spec, ".".join(iss["redemptions"][:3]) + ".value", signed=False), _money(L, gv - rv, spec, gf + ".net")))
         else:
-            parts.append("%s %s (%s); vencimientos no publicados por la fuente; emisión neta no calculable" % (iss.get("gross_label", "emisión bruta"), _money(L, gs * gross["value"], spec, gf + ".value", signed=False), gross.get("date")))
+            # t516u: missing redemptions are omitted (no filler phrase)
+            parts.append("%s %s (%s)" % (iss.get("gross_label", "emisión bruta"), _money(L, gs * gross["value"], spec, gf + ".value", signed=False), gross.get("date")))
             L.degraded.append("F4: no redemptions")
     elif not iss.get("net"):
         parts.append("emisión y vencimientos: no publicados en el JSON de hoy; emisión neta no calculable")
@@ -527,7 +562,7 @@ def f7_treasury(me: str, T: dict, L: Ledger) -> str:
         return "Tesoro (%s): ranking no calculable hoy (%s)" % (T.get("label", "impulso fiscal"), T.get("reason", "sin panel"))
     items = []
     for r in T["ranking"]:
-        items.append("%s %s%s Z %s" % (L.num(r["rank"], "jefe.treasury.ranking.%s.rank" % r["ccy"], "int"), r["ccy"], " (proxy)" if r.get("proxy") else "",
+        items.append("%s %s%s Z %s" % (L.num(r["rank"], "jefe.treasury.ranking.%s.rank" % r["ccy"], "int"), r["ccy"], ((" (aproximación)" if me == "CAD" else " (proxy)") if r.get("proxy") else ""),  # t514u: CAD no muestra «proxy»
                                         L.num(r["z"], "jefe.treasury.ranking.%s.z" % r["ccy"], "pct", "Z", 2)))
     s = "Tesoro (viernes %s; %s; media 13 s del score de flujos v0.3 —el objeto validado—, percentil de era → Φ⁻¹, Z transversal; reloj a un trimestre, distinto del régimen fiscal vivo): %s" % (T["as_of_friday"], T["label"], "; ".join(items))
     mine = next((r for r in T["ranking"] if r["ccy"] == me), None)
@@ -637,6 +672,10 @@ def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe
         if rc:
             out["fiscal_rg_confirmation"] = {"state": rc.get("state"), "text": rc.get("text"), "weekly_direction": rc.get("weekly_direction"),
                                              "monthly_direction": rc.get("monthly_direction"), "layer_mix": ((blocks.get("fiscal") or {}).get("signals") or {}).get("mix")}
+    if ccy == "cad":  # t514u: FRESCA / REFERENCIA only; series without a new print are named, never shown with their old value
+        out["sin_dato_nuevo"] = sorted({x for b in blocks.values() if isinstance(b, dict) for x in (b.get("sin_dato_nuevo") or [])})
+        out["publish_rule"] = "solo FRESCA o REFERENCIA; lo que no está al día figura en sin_dato_nuevo (detalle y causa en quality.json)"
+        out["closing_rules"] = "Cierre del modelo, 2–3 líneas, sin cifras salvo fechas del calendario: qué cambió respecto a ayer (ledger/streaks), qué vigilar mañana (calendar_next), series SIN DATO NUEVO (sin_dato_nuevo)."
     out["operator_takeaway"] = None  # the model's 2–3 closing lines go here (no digits except the calendar); the engine never writes them
     return out
 

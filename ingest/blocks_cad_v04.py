@@ -23,6 +23,20 @@ CB_LABELS = {
 }
 
 
+def overnight_with_no_op_days(net: Series, ind_or: Series, ind_orr: Series):
+    """t514u: OR − ORR is an EVENT series. After the last operation, a business day of the BoC daily indicators table (SPRA_OUT /
+    SRA_OUT, outstanding OR / ORR) that reads 0 for both, with no operation in the OR_RESULTS / ORR lists, is a real «no operation»
+    day → 0. Never a carried value: a day missing from the indicators table is not added."""
+    net = sorted(net)
+    last = net[-1][0] if net else ""
+    o, r = dict(ind_or), dict(ind_orr)
+    have = {d for d, _ in net}
+    add = [(d, 0.0) for d in sorted(o) if d > last and d not in have and o.get(d) == 0.0 and r.get(d) == 0.0]
+    if not add:
+        return net, None
+    return net + add, add[0][0]
+
+
 def _pct_of(a: Series, level: Series) -> Series:
     lv = dict(level)
     out = []
@@ -73,7 +87,14 @@ def enrich_central_bank(block: dict, cfg: dict, ind: Dict[str, Series], ops: Dic
                      ("term_repo_net_daily", "Term repo net flow (daily)"), ("term_repo_outstanding", "Term repos outstanding (from operations)"),
                      ("overnight_ops_net_daily", "OR − ORR net flow (daily)")):
         ser = ops.get(k, [])
+        if k == "overnight_ops_net_daily":
+            ser, no_ops_since = overnight_with_no_op_days(ser, ind.get("ind_or", []), ind.get("ind_orr", []))
         D[k] = entry(k, ser, label, "daily", unit, cfg, "Valet:group:%s" % ("TERM_REPO_RESULTS" if k.startswith("term") else "OR_RESULTS+ORR"), status="fresh" if ser else "unavailable")
+        if k == "overnight_ops_net_daily":
+            D[k]["calendar_kind"] = "evento (operación OR/ORR), no por días"
+            if no_ops_since:
+                D[k]["no_operations_since"] = no_ops_since
+                D[k]["equivalence_note"] = "sin operaciones OR/ORR desde %s: 0 en cada día hábil, comprobado contra la lista OR_RESULTS/ORR y los indicadores SPRA_OUT/SRA_OUT = 0" % no_ops_since
     from datetime import date, timedelta
     d28 = (date.today() + timedelta(days=28)).isoformat()
     ah = ops.get("term_repo_maturities_ahead", [])
@@ -109,7 +130,7 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], rg: Dict[str, 
     D = block["derived"]
     for k, label, src in (("issued_private", "Bills + bonds issued to the private sector (amount − BoC purchase), by issue date", "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS"),
                           ("matured_private", "Private-held bills + bonds matured, by maturity date", "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS"),
-                          ("repurchased_private", "Bond switch repurchases from the private sector, by settlement", "Valet:group:AUC_BOND_S_RESULTS_REPURCHASE"),
+                          # t514u: repurchased_private retired (dead series: no bond switch repurchase since 2020); still inside net_issuance_private_daily
                           ("boc_primary_purchase", "BoC primary-market purchase at auction", "Valet:group:AUC_*_RESULTS"),
                           ("net_issuance_private_daily", "Net issuance to the private sector (daily; − = drain, + = maturities/repurchases)", "derived"),
                           ("rg_am_placed", "Receiver General AM auction placed (BoC → banks)", "Valet:group:AUC_RGAM_RESULTS"),

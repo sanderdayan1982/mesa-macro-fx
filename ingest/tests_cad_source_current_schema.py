@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schema" / "block.schema.json"
 FISCAL_PATH = ROOT / "data" / "cad" / "fiscal.json"
-ALLOWED = ("fresh", "source_current", "stale", "proxy", "degraded", "unavailable")
+# t514u (orden de Sander 5-dic-2026): «reference» = REFERENCIA (mensual/trimestral con fecha real) añadido al enum; los demás siguen
+ALLOWED = ("fresh", "source_current", "stale", "proxy", "degraded", "unavailable", "reference")
 
 
 def check(cond, msg, fails):
@@ -24,7 +25,7 @@ def test_schema_enum_includes_source_current(fails):
     schema = json.loads(SCHEMA_PATH.read_text())
     enum = schema["$defs"]["status"]["enum"]
     check(enum == list(ALLOWED),
-          "status enum is fresh, source_current, stale, proxy, degraded, unavailable", fails)
+          "status enum is fresh, source_current, stale, proxy, degraded, unavailable, reference", fails)
     check(schema["$defs"]["series"]["properties"]["status"]["$ref"] == "#/$defs/status",
           "series.status $ref points at $defs.status", fails)
 

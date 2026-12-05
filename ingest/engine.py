@@ -142,6 +142,9 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
             shadow_prev = (prev.get("v03_shadow") or {}).get("state") or {}
         v3 = _blk_v03(name, shadow_prev)
         pr = compute_print(comp, blocks, hist_dir)
+        if ((blocks.get(name) or {}).get("signals") or {}).get("vote_gate"):
+            # t514u: the layer's vote inputs are not current → no v0.4 print from the archive either (never the old value)
+            pr = dict(pr, score=None, note="vote gate t514u: %s sin dato nuevo" % ", ".join(blocks[name]["signals"]["vote_gate"]["withheld"]))
         st = block_regime_step(pr["score"], cuts4, prev_state, pr["as_of"], dual.get("persistence"))
         st["engine"] = "0.4"
         out = {"regime": st["confirmed"] if pr["score"] is not None else "NO SIGNAL", "confirmed": st["confirmed"] if pr["score"] is not None else "NO SIGNAL", "canonical": "confirmed",
@@ -374,6 +377,15 @@ def _rule_hit(rule: dict, blocks: Dict[str, dict], quality: dict) -> Optional[bo
     if when == "<= drain":
         reg = blocks.get("fiscal", {}).get("derived", {}).get("fiscal_regime", {}).get("regime")
         return None if reg in (None, "NO DATA") else reg == "DRAIN"
+    # t515u: alerts on the voting weekly fiscal reading (CAD): «abs_z >= 2» on its z; «streak DRENA >= 2» on consecutive DRENA weeks.
+    # An entry withheld by the publish rule (not current) is absent → None (no alert from an old value).
+    if when.startswith("abs_z"):
+        v = e.get("zscore_abs")
+        return None if v is None else v >= float(when.split()[-1])
+    if when.startswith("streak "):
+        _, lab, op, t = when.split()
+        v = e.get("drena_streak") if lab == "DRENA" else None
+        return None if v is None or not e else v >= float(t)
     if when.startswith("abs"):
         v = e.get("value")
         return None if v is None else abs(v) >= float(when.split()[-1])

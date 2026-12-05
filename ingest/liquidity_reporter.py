@@ -505,8 +505,9 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
     ga_v = _val(cb, "series", "government_account")
     ga_d = _dt(cb, "series", "government_account")
     ga_chg = _chg(cb, "series", "government_account", 1)
-    ff7 = _val(fi, "derived", "fiscal_flow_7d_cum")
-    ni5 = _val(fi, "derived", "net_issuance_private_5d")
+    # t514u: el acumulado 7 d del CSV RG se retiró; se usa la lectura fiscal semanal (−Δ V36628) y la emisión neta de 5 sesiones
+    wr = ((fi or {}).get("signals") or {}).get("weekly_reading") or {}
+    ni5 = _val(fi, "derived", "net_issuance")
     if ga_chg is None:
         fi_action = "no publica la variación de su cuenta en el BoC (sin dato"
     elif ga_chg > 0:
@@ -517,13 +518,14 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
         fi_action = "mantuvo estable su cuenta en el BoC (C$0,0 mm"
     fi_msg = (
         "🇨🇦 El Tesoro de Canadá (Receptor General) %s al %s, con saldo en cuenta de C$%s mm; "
-        "impulso fiscal acumulado de 7 días: C$%s mm; emisión neta al sector privado en 5 sesiones: C$%s mm)."
+        "lectura fiscal semanal (−Δ caja del Gobierno en el BoC): Z %s; emisión neta al sector privado en 5 sesiones: C$%s mm%s)."
         % (
             fi_action,
             ga_d,
             _es_num(_div(ga_v, 1000.0), 2),
-            _es_num(_div(ff7, 1000.0), 2, signed=True),
-            _es_num(_div(ni5, 1000.0), 2, signed=True),
+            _es_num(wr.get("z"), 2, signed=True),
+            _es_num(_div(-ni5 if ni5 is not None else None, 1000.0), 2, signed=True),
+            "" if not ni5 else (", drena reservas" if ni5 < 0 else ", añade reservas"),
         )
     )
     return {
