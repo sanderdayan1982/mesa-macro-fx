@@ -160,18 +160,25 @@ def fetch_cad(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 if os.path.exists(p):
                     old = [(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date"]
                     rg[k] = clean(old + rg.get(k, []))
-        fis_valet = fetch_valet(["V36628", "V36811"])
+        # t510u: V36811 (monthly) retired; weekly GOCCADDEP_WEEKLY / G4_WEEKLY series come from config (regime_vote=false)
+        fis_ids = ["V36628"] + [sc["id"] for sc in cfg["blocks"]["fiscal"]["series"].values() if sc.get("regime_vote") is False and sc.get("id")]
+        fis_valet = fetch_valet(fis_ids)
         blocks["fiscal"] = B.build_fiscal(cfg, fis_valet, rg, prev.get("fiscal"))
         for k in ReceiverGeneralProvider.KEYS:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, rg.get(k, []))
-    # ── 3 · banking transmission (monthly) ──
-    if "monthly" in lanes or (a.backfill and "weekly" in lanes):
+        for i in fis_ids[1:]:
+            append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, fis_valet.get(i, []))
+    # ── 3 · banking transmission (t510u: block A weekly posted rates → every lane; block B monthly reference) ──
+    if "monthly" in lanes or "weekly" in lanes or "daily" in lanes:
         ids = series_ids(cfg, "banking")
         bk_raw = fetch_valet(series_ids(cfg, "banking", "valet"))
         sc_ids = series_ids(cfg, "banking", "statcan")
+        sc_rel: Dict[str, Dict[str, str]] = {}
         if sc_ids:
             try:
-                sc = StatCanProvider(fixtures_dir=a.fixtures).fetch(sc_ids, latest_n=300 if a.backfill else 60)
+                _scp = StatCanProvider(fixtures_dir=a.fixtures)
+                sc = _scp.fetch(sc_ids, latest_n=300 if a.backfill else 60)
+                sc_rel = getattr(_scp, "release_times", {}) or {}
             except ProviderError as e:
                 errors.append("statcan: %s" % e)
                 E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "statcan", "error": str(e)})
@@ -183,7 +190,17 @@ def fetch_cad(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                         old = [(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date"]
                         sc[i] = clean(old + sc.get(i, []))
             bk_raw.update(sc)
-        blocks["banking"] = B.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
+        # t510u: real StatCan publication time (releaseTime) of the 5 block-B references (Valet C1/C2 ids are the same StatCan vectors)
+        if not a.fixtures:
+            b_ids = [sc0["id"] for sc0 in cfg["blocks"]["banking"]["series"].values() if sc0.get("block") == "B"]
+            try:
+                _rp = StatCanProvider()
+                _rp.fetch(b_ids, latest_n=3)
+                for i, m in _rp.release_times.items():
+                    sc_rel.setdefault(i, {}).update(m)
+            except ProviderError as e:
+                errors.append("statcan_release_times: %s" % e)
+        blocks["banking"] = B.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"), release_times=sc_rel)
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, bk_raw.get(i, []))
 
@@ -226,6 +243,13 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
         ind = O.read_archive(ind_path)
     from datetime import date, timedelta
     today = date.today().isoformat()
+    # t510u: preliminary → final vintages of the daily total (Lynx + RTR) → revisions.json
+    if not a.fixtures and ind.get("settlement_total"):
+        vpath = os.path.join(hist_dir, "TOTAL_SETTLEMENT_BALANCES.csv")
+        vrevs = O.settlement_vintages(vpath, ind["settlement_total"], today)
+        if blocks.get("central_bank"):
+            blocks["central_bank"]["settlement_vintage"] = O.read_vintages(vpath)
+            blocks["central_bank"]["vintage_revisions"] = vrevs
     days = O.business_days((date.today() - timedelta(days=_v04_window_days(a))).isoformat(), today)
     ops: Dict[str, Series] = {}
     ops.update(O.term_repo_series(rows.get("term_repo", []), days))
@@ -2445,6 +2469,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     for bname, blk in blocks.items():
         if prev.get(bname):
             revs += E.detect_revisions(E.block_history_map(prev[bname]), E.block_history_map(blk), keep)
+        revs += blk.pop("vintage_revisions", None) or []   # t510u: CAD settlement preliminary → final
+        blk.pop("settlement_vintage", None)
     rev_path = os.path.join(log_dir, "revisions.json")
     old_revs = (load_json(rev_path) or {}).get("revisions", [])
     all_revs = (revs + old_revs)[:cfg.get("revisions", {}).get("keep_last", 50)]
