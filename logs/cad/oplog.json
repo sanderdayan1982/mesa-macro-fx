@@ -1,6 +1,87 @@
 {
  "entries": [
   {
+   "timestamp": "2026-12-05T03:00:10+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "none",
+    "chunks": 0,
+    "ok": 0,
+    "errors": [],
+    "messages": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-05T03:00:10+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "9557c99b2bf3e634",
+    "degraded": [],
+    "streaks": {
+     "central_bank": 1,
+     "fiscal": 1,
+     "general": 2
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-05T03:00:10+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "daily",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [],
+    "regime": "FLOOR_FRICTION",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-05T03:00:09+00:00",
+   "type": "CAD_V04",
+   "category": "system",
+   "details": {
+    "groups": {
+     "term_repo": 452,
+     "or": 332,
+     "orr": 412,
+     "rgam": 2310,
+     "tbill": 2450,
+     "bond": 1183,
+     "bond_repurchase": 1134
+    },
+    "indicator_days": 63,
+    "net_issuance_last": [
+     "2026-12-04",
+     0.0
+    ]
+   }
+  },
+  {
+   "timestamp": "2026-12-05T03:00:09+00:00",
+   "type": "CAD_HOLDINGS",
+   "category": "system",
+   "details": {
+    "blobs_pending": 57,
+    "holdings_asof": "2026-12-04",
+    "holdings_rows": 51,
+    "history_asofs": 95,
+    "outstanding_asof": "2026-12-02",
+    "outstanding_isins": 85,
+    "unmatched": []
+   }
+  },
+  {
    "timestamp": "2026-12-05T01:37:01+00:00",
    "type": "NOTIFY",
    "category": "system",
@@ -7903,53 +7984,6 @@
     "source": "valet_group",
     "group": "ORR",
     "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/group/ORR/json?start_date=2024-01-01 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:51:28+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "valet_group",
-    "group": "OR_RESULTS",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/group/OR_RESULTS/json?start_date=2024-01-01 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:51:16+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "valet_group",
-    "group": "TERM_REPO_RESULTS",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/group/TERM_REPO_RESULTS/json?start_date=2024-01-01 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:51:03+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "statcan",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='www150.statcan.gc.ca', port=443): Max retries exceeded with url: /t1/wds/rest/getDataFromVectorsAndLatestNPeriods (Caused by NameResolutionError(\"HTTPSConnection(host='www150.statcan.gc.ca', port=443): Failed to resolve 'www150.statcan.gc.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:50:51+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "valet",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/V36852,V41552773,V36811,V36875,V36691,V36717/json?recent=60 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:50:39+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "valet",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/V36628,V36811/json?recent=60 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
    }
   }
  ]
