@@ -377,6 +377,15 @@ def _rule_hit(rule: dict, blocks: Dict[str, dict], quality: dict) -> Optional[bo
     if when == "<= drain":
         reg = blocks.get("fiscal", {}).get("derived", {}).get("fiscal_regime", {}).get("regime")
         return None if reg in (None, "NO DATA") else reg == "DRAIN"
+    # t515u: alerts on the voting weekly fiscal reading (CAD): «abs_z >= 2» on its z; «streak DRENA >= 2» on consecutive DRENA weeks.
+    # An entry withheld by the publish rule (not current) is absent → None (no alert from an old value).
+    if when.startswith("abs_z"):
+        v = e.get("zscore_abs")
+        return None if v is None else v >= float(when.split()[-1])
+    if when.startswith("streak "):
+        _, lab, op, t = when.split()
+        v = e.get("drena_streak") if lab == "DRENA" else None
+        return None if v is None or not e else v >= float(t)
     if when.startswith("abs"):
         v = e.get("value")
         return None if v is None else abs(v) >= float(when.split()[-1])

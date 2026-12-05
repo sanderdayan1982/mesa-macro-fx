@@ -241,6 +241,24 @@ def build_fiscal(cfg: dict, valet: Dict[str, Series], rg: Dict[str, Series], pre
     a_score = round(max(-2.0, min(2.0, wz)), 2) if (wz is not None and a_ok) else None
     a_dir = None if a_score is None else "INYECTA" if a_score >= FISCAL_DIR_Z else "DRENA" if a_score <= -FISCAL_DIR_Z else "ESTABLE"
     D["fiscal_flow_weekly_valet"]["direction"] = a_dir
+    # t515u (orden de Sander 5-dic-2026): direction history of the voting weekly reading (same z window and thresholds as the entry)
+    # → alert fiscal_drain = DRENA two weeks in a row; and the 4- and 13-week sums of −Δ V36628 (as AUD fiscal_flow_4w_cum) for F3.
+    _zs = [(d, z) for d, z in S.rolling_zscore(wk, 26) if z is not None]
+    _dirs = [(d, round(max(-2.0, min(2.0, z)), 2)) for d, z in _zs]
+    _dirs = [(d, z, "INYECTA" if z >= FISCAL_DIR_Z else "DRENA" if z <= -FISCAL_DIR_Z else "ESTABLE") for d, z in _dirs]
+    streak = 0
+    if a_score is not None:
+        for _d, _z, _r in reversed(_dirs):
+            if _r != "DRENA":
+                break
+            streak += 1
+    D["fiscal_flow_weekly_valet"]["direction_recent"] = [{"date": d, "z": z, "direction": r} for d, z, r in _dirs[-4:]]
+    D["fiscal_flow_weekly_valet"]["drena_streak"] = streak
+    D["fiscal_flow_weekly_valet"]["zscore_abs"] = None if (wz is None or not a_ok) else round(abs(wz), 4)
+    for _n, _k, _lab in ((4, "fiscal_flow_weekly_4w", "mes (4 semanas)"), (13, "fiscal_flow_weekly_13w", "trimestre (13 semanas)")):
+        D[_k] = entry(_k, S.rolling_sum(wk, _n), "Lectura fiscal %s: suma de −Δ caja del Gobierno en el BoC (V36628)" % _lab, "weekly", unit, cfg,
+                      "derived:Σ%d −Δ V36628" % _n, freshness_calendar=_wk.get("calendar") or _gsc.get("calendar"))
+        D[_k]["regime_vote"] = False
     rg_tot = [(d, v + tdm.get(d, 0.0)) for d, v in cb]
     rg_dir, rg_chg = None, None
     if len(rg_tot) > 1:

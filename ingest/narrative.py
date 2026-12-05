@@ -100,7 +100,11 @@ SPEC: Dict[str, dict] = {
         "portfolio": [("central_bank", "series", "sovereign_bonds", "bonos del Gobierno de Canadá en cartera"), ("central_bank", "series", "bills", "letras en cartera")],
         "ops": [("central_bank", "series", "liquidity_repos", "repos de liquidez a plazo", "stock")],
         "govt": ("central_bank", "series", "government_account", "la cuenta del Receptor General en el BoC"),
-        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly_valet", "semana"), "month": None, "q13": None, "label": "lectura fiscal semanal (−Δ caja del Gobierno en el BoC)"},
+        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly_valet", "semana"), "month": ("fiscal", "derived", "fiscal_flow_weekly_4w", "4 semanas"),
+                   "q13": ("fiscal", "derived", "fiscal_flow_weekly_13w", "13 semanas"), "q13_name": "trimestre", "label": "lectura fiscal semanal (−Δ caja del Gobierno en el BoC)"},
+        # t515u: F1 opens with the freshest print (daily TOTAL_SETTLEMENT_BALANCES); weekly V36636 stays as control
+        "reserves_daily": ("central_bank", "series_v04", "settlement_total", "los saldos de liquidación totales en el BoC (Lynx + RTR, diario)", True),
+        "reserves_control": "semanal",
         "issuance": {"gross": ("fiscal", "derived", "issued_private"), "redemptions": ("fiscal", "derived", "matured_private"), "freq": "daily"},
         "auctions": [("fiscal", "derived", "rg_am_coverage", "subasta matinal del Receptor General: cobertura")],
         "spread": ("rates", "derived", "overnight_minus_policy_bps", "CORRA − tipo objetivo"), "friction": ("rates", "derived", "overnight_minus_policy_bps", "friction_confirmed"),
@@ -270,12 +274,40 @@ def f1_reserves(ccy: str, blocks: dict, regime: dict, streak: int, L: Ledger, sp
     w1, w2, n1, n2 = WINDOWS[fq]
     d1, d2 = _delta(e, n1), _delta(e, n2)
     div, unit, dec = spec["unit"]
-    lvl = L.num(e["value"] / div, fld + ".value", "money", unit, dec)
-    s = "F1. %s" % label[0].upper() + label[1:]
-    if d1 is None:
+    ed = _get(blocks, spec["reserves_daily"]) if spec.get("reserves_daily") else None
+    if ed and ed.get("value") is not None:
+        # t515u (CAD): the freshest print opens F1 — daily total (value, date, 5- and 20-session change; the series starts at the RTR
+        # break, so no window crosses it); the weekly series is the control. The BC regime engine is not touched here.
+        dfld = ".".join(spec["reserves_daily"][:3])
+        dlabel = spec["reserves_daily"][3]
+        dw1, dw2, dn1, dn2 = WINDOWS["daily"]
+        dd1, dd2 = _delta(ed, dn1), _delta(ed, dn2)
+        s = "F1. %s" % dlabel[0].upper() + dlabel[1:]
+        dlvl = L.num(ed["value"] / div, dfld + ".value", "money", unit, dec)
+        if dd1 is None:
+            s += " están en %s %s (%s)" % (dlvl, unit, ed.get("date"))
+        else:
+            v = L.verb(dd1, "subieron", "cayeron", "no variaron", dfld + ".delta_%d" % dn1)
+            s += " %s %s en %s" % (v, _money(L, dd1, spec, dfld + ".delta_%d" % dn1), dw1)
+            if dd2 is not None:
+                s += " y %s en %s" % (_money(L, dd2, spec, dfld + ".delta_%d" % dn2), dw2)
+            s += ", hasta %s %s (%s)" % (dlvl, unit, ed.get("date"))
+        ctl = "; %s al %s (control): %s %s" % (spec.get("reserves_control", "semanal"), e.get("date"), L.num(e["value"] / div, fld + ".value", "money", unit, dec), unit)
+        if d1 is not None:
+            ctl += ", %s en %s" % (_money(L, d1, spec, fld + ".delta_%d" % n1), w1)
+        s += ctl
+    else:
+        s = None
+    if s is not None:
+        pass  # daily opening already written (CAD)
+    elif d1 is None:
+        lvl = L.num(e["value"] / div, fld + ".value", "money", unit, dec)
+        s = "F1. %s" % label[0].upper() + label[1:]
         L.degraded.append("F1: short history (%s)" % fq)
         s += " están en %s %s (%s); variación no calculable con la historia publicada" % (lvl, unit, e.get("date"))
     else:
+        lvl = L.num(e["value"] / div, fld + ".value", "money", unit, dec)
+        s = "F1. %s" % label[0].upper() + label[1:]
         plural = spec["reserves"][4]
         v = L.verb(d1, "subieron" if plural else "subió", "cayeron" if plural else "cayó", "no variaron" if plural else "no varió", fld + ".delta_%d" % n1)
         s += " %s %s en %s" % (v, _money(L, d1, spec, fld + ".delta_%d" % n1), w1)
@@ -361,19 +393,20 @@ def f3_treasury(ccy: str, blocks: dict, regime: dict, streak: int, L: Ledger, sp
         L.degraded.append("F3: government account not in JSON")
         parts.append("cuenta del gobierno en el BC: no publicada en el JSON de hoy")
     fl = []
-    for k, name in (("week", "semana"), ("month", "mes"), ("q13", "trimestre móvil")):
+    q13_name = fi.get("q13_name", "trimestre móvil")
+    for k, name in (("week", "semana"), ("month", "mes"), ("q13", q13_name)):
         path = fi.get(k)
         e = _get(blocks, path) if path else None
         if e and e.get("value") is not None:
             sign = fi.get(k + "_sign", 1)
             fld = ".".join(path[:3])
-            win = "" if path[3] in (name, "mes en curso") and name != "trimestre móvil" else " (%s)" % path[3]
+            win = "" if path[3] in (name, "mes en curso") and k != "q13" else " (%s)" % path[3]
             fl.append("%s%s %s" % (name, win, _money(L, sign * e["value"], spec, fld + ".value" + (".neg" if sign < 0 else ""))))
-        elif path is None:
-            fl.append("%s: no publicado por la fuente" % name)
+        # t515u (regla de Sander para todas las divisas): a datum that does not exist is omitted (never a «not published by the source» filler)
     if fi.get("monthly_only"):
         L.degraded.append("F3: monthly fiscal series only")
-    parts.append("%s: %s" % (fi["label"], ", ".join(fl)))
+    if fl:
+        parts.append("%s: %s" % (fi["label"], ", ".join(fl)))
     parts.append("régimen del Tesoro: %s, %s lectura consecutiva%s" % (REG_ES.get(reg, reg), _ordinal(streak, L, "streaks.fiscal"), _engine_tag(regime, "fiscal", L)))
     return "F3. %s — %s." % (spec["tsy"], "; ".join(parts))
 

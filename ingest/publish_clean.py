@@ -104,8 +104,9 @@ def clean_block(bname: str, blk: dict) -> List[dict]:
             if st is None and e.get("state") in CONFIRM_STATES:
                 st = "reference"  # four-state confirmation vs a B reference: «SIN DATO NUEVO» is what the bot must see, never hidden
             if st is None:
-                withheld.append({"block": bname, "key": k, "label": e.get("label"), "status": e.get("status"), "calendar_status": e.get("calendar_status"),
-                                 "date": e.get("date"), "next_publication": e.get("next_publication"), "cause": _cause(e)})
+                withheld.append({"block": bname, "key": k, "label": e.get("label"), "source_id": e.get("source_id"), "status": e.get("status"),
+                                 "calendar_status": e.get("calendar_status"), "date": e.get("date"),
+                                 "next_publication": e.get("next_publication") or e.get("expected_publication"), "cause": _cause(e)})
                 gone.add(k)
                 del cont[k]
                 continue
@@ -147,6 +148,36 @@ def split_shadow(blocks: Dict[str, dict]) -> Dict[str, dict]:
     return out
 
 
+LAYER_ES = {"central_bank": "1 · Banco central", "fiscal": "2 · Tesoro / fiscal", "banking": "3 · Banca", "rates": "4 · Tipos"}
+
+
+def retenidas(withheld: List[dict], gated: List[dict], previous: Optional[List[dict]], run_date: str) -> List[dict]:
+    """t515u (orden de Sander 5-dic-2026): the list the specialist bots read to warn ARGOS and CIRO themselves (no Telegram here).
+    One row per late / withheld series with: serie, código, capa, último dato, fecha en que debía publicarse, causa, fuera del voto
+    desde. Rebuilt on every run from what is withheld now → it empties by itself on the first run after the source publishes.
+    «fuera_del_voto_desde» is carried from the previous quality.json while the series stays withheld (first run date otherwise)."""
+    prev = {(r.get("bloque"), r.get("clave")): r for r in (previous or []) if isinstance(r, dict)}
+    rows, seen = [], set()
+    items = [dict(w, vote_input=False) for w in withheld]
+    for g in gated or []:
+        for x in g.get("inputs", []):
+            items.append({"block": g["block"], "key": x["key"], "label": x.get("label"), "date": x.get("date"), "cause": x.get("cause"), "vote_input": True})
+    for w in items:
+        kk = (w["block"], w["key"])
+        if kk in seen:
+            for r in rows:
+                if (r["bloque"], r["clave"]) == kk and w.get("vote_input"):
+                    r["entrada_de_voto"] = True
+            continue
+        seen.add(kk)
+        p = prev.get(kk) or {}
+        rows.append({"serie": w.get("label") or w["key"], "codigo": w.get("source_id") or p.get("codigo") or w["key"], "capa": LAYER_ES.get(w["block"], w["block"]),
+                     "bloque": w["block"], "clave": w["key"], "ultimo_dato": w.get("date") or p.get("ultimo_dato"),
+                     "debia_publicarse": w.get("next_publication") or p.get("debia_publicarse"), "causa": w.get("cause"),
+                     "fuera_del_voto_desde": p.get("fuera_del_voto_desde") or run_date, "entrada_de_voto": bool(w.get("vote_input"))})
+    return rows
+
+
 def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: str, gated: List[dict]) -> None:
     pr = rule(cfg)
     if not pr:
@@ -163,6 +194,12 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
     # quality.json is the record: withheld series with their cause; published series only in «series»
     gone = {w["block"] + "." + w["key"] for w in withheld}
     quality["withheld"] = withheld
+    prev_q = {}
+    try:
+        prev_q = json.load(open(os.path.join(root, "data", ccy, "quality.json"), encoding="utf-8"))
+    except Exception:
+        prev_q = {}
+    quality["retenidas"] = retenidas(withheld, gated, prev_q.get("retenidas"), (quality.get("generated_at") or "")[:10])
     quality["vote_gate"] = gated
     quality["publish_rule"] = {"allowed": pr.get("allowed_states"), "order": pr.get("order")}
     quality["series"] = {k: v for k, v in (quality.get("series") or {}).items() if k not in gone}

@@ -1622,6 +1622,22 @@
     "category": "liquidity"
    },
    {
+    "id": "fiscal_extraordinary",
+    "metric": "fiscal.fiscal_flow_weekly_valet",
+    "when": "abs_z >= 2",
+    "severity": "WARNING",
+    "category": "fiscal",
+    "note": "t515u: lectura fiscal semanal que vota (−Δ V36628), |z| ≥ 2 (z de 26 semanas, la misma de la lectura)"
+   },
+   {
+    "id": "fiscal_drain",
+    "metric": "fiscal.fiscal_flow_weekly_valet",
+    "when": "streak DRENA >= 2",
+    "severity": "WARNING",
+    "category": "fiscal",
+    "note": "t515u: lectura fiscal semanal que vota (−Δ V36628) en DRENA dos semanas seguidas"
+   },
+   {
     "id": "emergency_lending",
     "metric": "central_bank.emergency_lending",
     "when": "> 0",
@@ -1651,8 +1667,8 @@
    }
   ],
   "retired_t514u": [
-   "fiscal_drain (fiscal.fiscal_flow_4w_cum: métrica inexistente en CAD)",
-   "fiscal_extraordinary (fiscal.fiscal_flow_zscore: derivado diario del CSV RG, fuera de los JSON)"
+   "fiscal_drain (fiscal.fiscal_flow_4w_cum: métrica inexistente en CAD) → sustituida en t515u por fiscal_drain sobre fiscal.fiscal_flow_weekly_valet (DRENA dos semanas seguidas)",
+   "fiscal_extraordinary (fiscal.fiscal_flow_zscore: derivado diario del CSV RG) → sustituida en t515u por fiscal_extraordinary sobre fiscal.fiscal_flow_weekly_valet (|z| ≥ 2)"
   ]
  },
  "scenarios": {

@@ -124,6 +124,63 @@ def main() -> int:
     g = PC.vote_gate({"publish_rule": {"vote_inputs": {"fiscal": ["government_account_cb"]}}}, gb)
     if not g or gb["fiscal"]["signals"]["traffic_light"] != "NONE" or gb["fiscal"]["signals"]["score"] is not None or gb["fiscal"]["signals"]["label"] != "SIN DATO NUEVO":
         fails.append("vote_gate: una entrada de voto stale no saca la capa del voto")
+    # ── t515u (orden de Sander 5-dic-2026) ──
+    # 1. fiscal alerts replaced on the voting weekly reading (−Δ V36628)
+    rules = {r["id"]: r for r in cfg["alerts"]["rules"]}
+    if rules.get("fiscal_extraordinary", {}).get("metric") != "fiscal.fiscal_flow_weekly_valet" or rules["fiscal_extraordinary"].get("when") != "abs_z >= 2":
+        fails.append("t515u: fiscal_extraordinary no está sobre la lectura semanal con |z| ≥ 2")
+    if rules.get("fiscal_drain", {}).get("metric") != "fiscal.fiscal_flow_weekly_valet" or rules["fiscal_drain"].get("when") != "streak DRENA >= 2":
+        fails.append("t515u: fiscal_drain no está sobre la lectura semanal (DRENA dos semanas seguidas)")
+    from ingest import engine as EN
+    def _hit(rid, entry):
+        return EN._rule_hit(rules[rid], {"fiscal": {"derived": ({"fiscal_flow_weekly_valet": entry} if entry is not None else {})}}, {})
+    if not (_hit("fiscal_extraordinary", {"zscore_abs": 2.1}) is True and _hit("fiscal_extraordinary", {"zscore_abs": 1.0}) is False
+            and _hit("fiscal_extraordinary", None) is None and _hit("fiscal_extraordinary", {"zscore_abs": None}) is None):
+        fails.append("t515u: evaluación de fiscal_extraordinary (|z| ≥ 2) incorrecta")
+    if not (_hit("fiscal_drain", {"drena_streak": 2}) is True and _hit("fiscal_drain", {"drena_streak": 1}) is False and _hit("fiscal_drain", None) is None):
+        fails.append("t515u: evaluación de fiscal_drain (DRENA dos semanas) incorrecta")
+    wv = fi["derived"].get("fiscal_flow_weekly_valet") or {}
+    if "drena_streak" not in wv or "zscore_abs" not in wv or "direction_recent" not in wv:
+        fails.append("t515u: la lectura semanal no publica drena_streak / zscore_abs / direction_recent")
+    # 2. quality.json «retenidas» (for the specialist bots → ARGOS / CIRO): fields, persistence of «fuera del voto desde», empties itself
+    if not isinstance(q.get("retenidas"), list):
+        fails.append("t515u: quality.json sin la lista retenidas")
+    REQ = ("serie", "codigo", "capa", "ultimo_dato", "debia_publicarse", "causa", "fuera_del_voto_desde")
+    for r in q.get("retenidas") or []:
+        if any(k not in r for k in REQ):
+            fails.append("t515u: fila de retenidas sin todos los campos: %s" % r)
+    late = {"block": "fiscal", "key": "government_account_cb", "label": "GoC deposits at BoC (weekly, Valet)", "source_id": "V36628", "status": "stale",
+            "date": "2026-11-25", "next_publication": "2026-12-04", "cause": "la fuente no ha publicado según su calendario real"}
+    gate_late = [{"block": "fiscal", "inputs": [{"key": "government_account_cb", "label": late["label"], "date": late["date"], "cause": late["cause"]}]}]
+    r1 = PC.retenidas([late], gate_late, [], "2026-12-05")
+    if len(r1) != 1 or any(r1[0].get(k) in (None, "") for k in REQ) or r1[0]["codigo"] != "V36628" or r1[0]["capa"] != "2 · Tesoro / fiscal" \
+            or r1[0]["ultimo_dato"] != "2026-11-25" or r1[0]["debia_publicarse"] != "2026-12-04" or r1[0]["fuera_del_voto_desde"] != "2026-12-05" or not r1[0]["entrada_de_voto"]:
+        fails.append("t515u: serie retrasada simulada no aparece en retenidas con todos los campos: %s" % r1)
+    r2 = PC.retenidas([late], gate_late, r1, "2026-12-06")
+    if not r2 or r2[0]["fuera_del_voto_desde"] != "2026-12-05":
+        fails.append("t515u: «fuera del voto desde» no se conserva mientras la serie sigue retenida")
+    if PC.retenidas([], [], r2, "2026-12-07") != []:
+        fails.append("t515u: retenidas no se vacía sola cuando la fuente publica")
+    # 3. narrative never says «no publicado por la fuente»; CAD F3 carries the 4- and 13-week sums of −Δ V36628
+    nsrc = open(os.path.join(ROOT, "ingest", "narrative.py"), encoding="utf-8").read()
+    if "no publicado por la fuente" in nsrc:
+        fails.append("t515u: ingest/narrative.py todavía escribe «no publicado por la fuente»")
+    dl = ag.get("daily_log") or {}
+    if any("no publicado por la fuente" in str(v) for v in dl.values()):
+        fails.append("t515u: daily_log del CAD dice «no publicado por la fuente»")
+    f3 = dl.get("F3", "")
+    if "mes (4 semanas)" not in f3 or "trimestre (13 semanas)" not in f3:
+        fails.append("t515u: F3 sin «mes (4 semanas)» / «trimestre (13 semanas)»")
+    for k in ("fiscal_flow_weekly_4w", "fiscal_flow_weekly_13w"):
+        if (fi["derived"].get(k) or {}).get("estado") != "FRESCA":
+            fails.append("t515u: %s no publicada como FRESCA" % k)
+    # 4. F1 opens with the daily total (freshest print) and keeps the weekly as control
+    f1 = dl.get("F1", "")
+    cbj = load("central_bank")
+    stt = (cbj.get("series_v04") or {}).get("settlement_total") or {}
+    if not f1.startswith("F1. Los saldos de liquidación totales en el BoC (Lynx + RTR, diario)") or (stt.get("date") and "(%s)" % stt["date"] not in f1) \
+            or "cinco sesiones" not in f1 or "veinte sesiones" not in f1 or "semanal al" not in f1 or "(control)" not in f1:
+        fails.append("t515u: F1 no abre con el diario TOTAL_SETTLEMENT_BALANCES (valor, fecha, 5 y 20 sesiones) con el semanal de control")
     for x in fails:
         print("FAIL", x)
     print("fails=%d" % len(fails))
