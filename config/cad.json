@@ -214,59 +214,70 @@
      "id": "V36610",
      "label": "Total assets",
      "usd_analog": "WALCL",
-     "first_obs": "2000-01-05"
+     "first_obs": "2000-01-05",
+     "calendar": "boc_weekly_b2"
     },
     "reserves": {
      "id": "V36636",
      "label": "Members of Payments Canada (settlement balances)",
      "usd_analog": "WRESBAL",
-     "first_obs": "2000-01-05"
+     "first_obs": "2000-01-05",
+     "calendar": "boc_weekly_b2",
+     "t510u_note": "V36636 se queda como control semanal (orden t510u punto 2); coincide con TOTAL_SETTLEMENT_BALANCES del miércoles (2026-11-25: 77 254)"
     },
     "government_account": {
      "id": "V36628",
      "label": "Government of Canada deposits",
      "usd_analog": "WTREGEN",
-     "first_obs": "2000-01-05"
+     "first_obs": "2000-01-05",
+     "calendar": "boc_weekly_b2"
     },
     "reverse_repo": {
      "id": "V1203435186",
      "label": "Securities sold under repurchase agreements",
      "usd_analog": "RRPONTTLD",
-     "zero_is_valid": true
+     "zero_is_valid": true,
+     "calendar": "boc_weekly_b2"
     },
     "sovereign_bonds": {
      "id": "V36613",
      "label": "Government of Canada Bonds",
-     "usd_analog": "TREAST"
+     "usd_analog": "TREAST",
+     "calendar": "boc_weekly_b2"
     },
     "bills": {
      "id": "V36612",
      "label": "Treasury Bills",
-     "usd_analog": null
+     "usd_analog": null,
+     "calendar": "boc_weekly_b2"
     },
     "mortgage_bonds": {
      "id": "V1038114416",
      "label": "Canada Mortgage Bonds",
      "usd_analog": "MBST",
-     "zero_is_valid": true
+     "zero_is_valid": true,
+     "calendar": "boc_weekly_b2"
     },
     "liquidity_repos": {
      "id": "V44201362",
      "label": "Securities purchased under resale agreements",
      "usd_analog": null,
      "first_obs": "2007-10-03",
-     "composition_note": "B2 line aggregates term repo (structural, bi-weekly 1M/3M since 2025) and overnight repo (tactical). Split via event lane: OR_RESULTS / ORR groups in Valet."
+     "composition_note": "B2 line aggregates term repo (structural, bi-weekly 1M/3M since 2025) and overnight repo (tactical). Split via event lane: OR_RESULTS / ORR groups in Valet.",
+     "calendar": "boc_weekly_b2"
     },
     "emergency_lending": {
      "id": "V36634",
      "label": "Advances (Standing Liquidity Facility)",
      "usd_analog": "WLCFLPCL",
-     "zero_is_valid": true
+     "zero_is_valid": true,
+     "calendar": "boc_weekly_b2"
     },
     "notes_in_circulation": {
      "id": "V36625",
      "label": "Notes in circulation",
-     "usd_analog": "WCURCIR"
+     "usd_analog": "WCURCIR",
+     "calendar": "boc_weekly_b2"
     }
    },
    "derived": {
@@ -412,19 +423,56 @@
      "source": "market_ops_indicators:Actual",
      "frequency": "daily",
      "label": "Lynx settlement balances — actual",
-     "status": "archive from 2026-09-10"
-    },
-    "settlement_target": {
-     "source": "market_ops_indicators:Target (Available)",
-     "frequency": "daily"
+     "status": "archive from 2026-09-10",
+     "calendar": "boc_settlement_t0"
     },
     "ind_term_repos": {
      "source": "market_ops_indicators:Term Repos",
-     "frequency": "daily"
+     "frequency": "daily",
+     "calendar": "boc_settlement_t0"
     },
     "ind_securities_lending": {
      "source": "market_ops_indicators:Securities Lending",
-     "frequency": "daily"
+     "frequency": "daily",
+     "calendar": "boc_settlement_t0"
+    },
+    "settlement_total": {
+     "id": "TOTAL_SETTLEMENT_BALANCES",
+     "source": "valet:SETTLEMENT_BALANCES",
+     "frequency": "daily",
+     "calendar": "boc_settlement_t0",
+     "label": "Saldos de liquidación totales (Lynx + RTR) — diario",
+     "break": {
+      "date": "2026-11-04",
+      "note": "desde 2026-11-04 el total incluye RTR; antes la serie solo existe desde 2026-10-15 y es igual a Lynx (ACTUAL). No se empalma con la serie antigua de solo Lynx."
+     },
+     "vintage_rule": "preliminar el mismo día hábil; definitivo la mañana hábil siguiente (sustituye al preliminar, constancia en revisions.json)",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "settlement_rtr": {
+     "id": "REAL_TIME_RAIL_AMOUNT",
+     "source": "valet:SETTLEMENT_BALANCES",
+     "frequency": "daily",
+     "calendar": "boc_settlement_t0",
+     "label": "Saldos asignados a RTR (Real-Time Rail) — diario",
+     "first_obs": "2026-11-04",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "ind_or": {
+     "id": "SPRA_OUT",
+     "source": "valet:SETTLEMENT_BALANCES",
+     "frequency": "daily",
+     "calendar": "boc_settlement_t0",
+     "label": "Overnight repos (OR) liquidados — diario",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "ind_orr": {
+     "id": "SRA_OUT",
+     "source": "valet:SETTLEMENT_BALANCES",
+     "frequency": "daily",
+     "calendar": "boc_settlement_t0",
+     "label": "Overnight reverse repos (ORR) liquidados — diario",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
     }
    },
    "derived_v04": {
@@ -438,7 +486,16 @@
     "term_repo_net_5d": "5-session sum",
     "overnight_ops_net_daily": "OR (+/−) and ORR (−/+) by settlement and maturity",
     "components_v04": "shadow score published in signals.components_v04: settlement_5d_pct, settlement_20d_pct, term_repo_net_5d_pct (flows) and term_repo_dependence (level), all as % of weekly reserves (V36636). NOT in the live score until the v0.4 replay calibrates the cuts"
-   }
+   },
+   "retired": [
+    {
+     "id": "TARGET",
+     "key": "central_bank.series_v04.settlement_target",
+     "reason": "muerta desde 2020 (TARGET del BoC terminó el 2020-03-20)",
+     "archive": "history/cad/_retiradas/settlement_target.csv",
+     "order": "t511u"
+    }
+   ]
   },
   "fiscal": {
    "source": "receiver_general + valet",
@@ -449,13 +506,58 @@
     "government_account_cb": {
      "id": "V36628",
      "label": "Government of Canada deposits at BoC",
-     "usd_analog": "TGA closing balance"
+     "usd_analog": "TGA closing balance",
+     "calendar": "boc_weekly_b2",
+     "equivalent_ids": [
+      "GOCCADDEPBOC"
+     ],
+     "equivalence_verified": "GOCCADDEPBOC ≡ V36628: nota 1 de https://www.bankofcanada.ca/?p=194262 («Equivalent to ... V36628») y valores idénticos 2026-11-11/18/25 (28 671 · 24 991 · 23 256); no se descarga GOCCADDEPBOC para no duplicar (t510u)"
     },
-    "government_deposits_banks": {
-     "id": "V36811",
-     "label": "Government of Canada deposits at chartered banks (C2, monthly)",
-     "frequency": "monthly",
-     "status_expected": "stale"
+    "treasury_cash_outside_boc": {
+     "id": "GOCCADDEPAP",
+     "group": "GOCCADDEP_WEEKLY",
+     "label": "Caja del Tesoro fuera del BoC",
+     "frequency": "weekly",
+     "calendar": "boc_weekly_goccaddep_ap",
+     "regime_vote": false,
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "treasury_cash_total": {
+     "id": "GOCCADDEPTOT",
+     "group": "GOCCADDEP_WEEKLY",
+     "label": "Caja total del Tesoro",
+     "frequency": "weekly",
+     "calendar": "boc_weekly_b2",
+     "regime_vote": false,
+     "verified": "verificado en Valet 2026-12-05 (t510u)",
+     "source_note": "observado 2026-12-05: Valet publica GOCCADDEPTOT con una semana más de retraso que GOCCADDEPBOC/GOCCADDEPAP (último 2026-11-18 mientras BOC y AP ya tienen 2026-11-25). Nunca se rellena con BOC+AP."
+    },
+    "debt_held_boc": {
+     "id": "DTBOCTOTUAW",
+     "group": "G4_WEEKLY",
+     "label": "Deuda del Gobierno en manos del BoC (total, par)",
+     "frequency": "weekly",
+     "calendar": "boc_weekly_b2",
+     "regime_vote": false,
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "debt_held_goc": {
+     "id": "DTGOCTOTUAW",
+     "group": "G4_WEEKLY",
+     "label": "Deuda del Gobierno en cuentas del Gobierno (total, par)",
+     "frequency": "weekly",
+     "calendar": "boc_weekly_b2",
+     "regime_vote": false,
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "debt_held_public": {
+     "id": "DTGPTOTUAW",
+     "group": "G4_WEEKLY",
+     "label": "Deuda del Gobierno en manos del público (total, par)",
+     "frequency": "weekly",
+     "calendar": "boc_weekly_b2",
+     "regime_vote": false,
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
     },
     "rg_closing_balance": {
      "source": "receiver_general",
@@ -464,7 +566,10 @@
      "usd_analog": "DTS operating cash balance (TGA closing)",
      "frequency": "daily",
      "status_expected": "fresh/stale (~1 week lag)",
-     "lag_allowance_days": 7
+     "lag_allowance_days": 7,
+     "role": "reference_monthly",
+     "badge": "mensual · referencia",
+     "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     },
     "rg_term_deposits": {
      "source": "receiver_general",
@@ -473,7 +578,10 @@
      "usd_analog": null,
      "frequency": "daily",
      "note": "cash transferred from BoC to banks: adds reserves, is NOT fiscal flow",
-     "lag_allowance_days": 7
+     "lag_allowance_days": 7,
+     "role": "reference_monthly",
+     "badge": "mensual · referencia",
+     "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     },
     "rg_prudential_fund": {
      "source": "receiver_general",
@@ -482,27 +590,34 @@
      "usd_analog": null,
      "frequency": "daily",
      "display_only": true,
-     "lag_allowance_days": 7
+     "lag_allowance_days": 7,
+     "role": "reference_monthly",
+     "badge": "mensual · referencia",
+     "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     }
    },
    "derived": {
     "reserve_impact_daily": {
      "formula": "-diff(rg_closing_balance, 1)",
      "status": "proxy",
-     "sign": "positive = reserves added (government account at BoC falls)"
+     "sign": "positive = reserves added (government account at BoC falls)",
+     "regime_vote": false
     },
     "fiscal_flow_proxy_daily": {
      "formula": "-diff(rg_closing_balance + rg_term_deposits, 1)",
      "status": "proxy",
-     "note": "total government cash (BoC + term deposits at banks) falls when spending > receipts + net issuance; excludes BoC<->bank cash management transfers"
+     "note": "total government cash (BoC + term deposits at banks) falls when spending > receipts + net issuance; excludes BoC<->bank cash management transfers",
+     "regime_vote": false
     },
     "fiscal_flow_zscore": {
      "formula": "zscore(fiscal_flow_proxy_daily, window=30 business days)",
-     "usd_analog": "DTS 30-day Z-score"
+     "usd_analog": "DTS 30-day Z-score",
+     "regime_vote": false
     },
     "fiscal_flow_7d_cum": {
      "formula": "rolling_sum(fiscal_flow_proxy_daily, 7)",
-     "usd_analog": "7-day cumulative"
+     "usd_analog": "7-day cumulative",
+     "regime_vote": false
     },
     "fiscal_flow_weekly_valet": {
      "formula": "-diff(government_account_cb, 1)",
@@ -520,18 +635,25 @@
       "INJECTION",
       "DRAIN",
       "NEUTRAL"
-     ]
+     ],
+     "regime_vote": false
     },
     "fiscal_regime_score": {
      "range": [
       -2,
       2
-     ]
+     ],
+     "regime_vote": false
     },
     "fiscal_stress": {
-     "formula": "abs(fiscal_flow_zscore) > 2"
+     "formula": "abs(fiscal_flow_zscore) > 2",
+     "regime_vote": false
     },
-    "mmt_note": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus)."
+    "mmt_note": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus).",
+    "rg_monthly_confirmation": {
+     "rule": "t511u: saldos RG (mensual · referencia) frente a la lectura semanal de V36628, regla de 4 estados (CONFIRMA · SIN CONTRADICCIÓN · CONTRADICE · SIN DATO NUEVO)",
+     "flag": "FISCAL_DIVERGENTE si CONTRADICE (regla general <CAPA>_DIVERGENTE, t513u) + confianza −1 nivel"
+    }
    },
    "thresholds": {
     "fiscal_flow_zscore": {
@@ -579,19 +701,144 @@
     "rg_am_outstanding": "cumulative net",
     "rg_am_coverage": "auction coverage (mean per day)",
     "components_v04": "shadow: net_issuance_5d_pct, rg_am_net_5d_pct (% of weekly reserves) + fiscal_flow_z (v0.3). NOT in the live score until the replay"
+   },
+   "anti_double_count": {
+    "rule": "un mismo movimiento de caja del Gobierno cuenta una sola vez en el régimen (t510u punto 1): en el régimen fiscal solo vota la cuenta del Gobierno en el BoC (V36628, componente v0.4 govt_delta). GOCCADDEPAP, GOCCADDEPTOT y las subastas RG (AUC_RGAM) son la misma caja vista desde otro lado: se muestran y sirven de contraste, regime_vote=false.",
+    "votes": [
+     "central_bank.government_account (V36628)"
+    ],
+    "display_only": [
+     "fiscal.treasury_cash_outside_boc",
+     "fiscal.treasury_cash_total",
+     "fiscal.rg_am_outstanding",
+     "fiscal.rg_am_net_daily"
+    ]
+   },
+   "retired": [
+    {
+     "id": "V36811",
+     "keys": [
+      "fiscal.government_deposits_banks",
+      "banking.deposits_government"
+     ],
+     "reason": "mensual (C2); sustituida por GOCCADDEPAP/GOCCADDEPTOT semanales",
+     "archive": "history/cad/_retiradas/V36811.csv",
+     "order": "t510u"
+    }
+   ],
+   "layer_mix": {
+    "A": 0.85,
+    "B": 0.15,
+    "rule": "t511u: puntuación de la capa fiscal = 0,85 × V36628 semanal (z de −Δ s/s, ±2) + 0,15 × saldos RG del CSV mensual (Δ 28 d de saldo en el BoC + depósitos a plazo: baja = +1, sube = −1, |Δ| < 2 % = 0); el CSV vota solo si está al día con su calendario PSPC, si no su 0,15 vuelve a V36628. Los derivados diarios del CSV no votan."
+   },
+   "thresholds_t513u": {
+    "V36628_weekly_z": {
+     "inyecta": ">= 0.5",
+     "drena": "<= -0.5",
+     "else": "ESTABLE",
+     "sign": "z de −Δ semanal de V36628 (si baja la caja del Gobierno en el BoC, entra liquidez)",
+     "const": "blocks.FISCAL_DIR_Z"
+    },
+    "rg_csv_28d": {
+     "estable": "|Δ 28 d| de saldo en el BoC + depósitos a plazo < 2 % del nivel",
+     "const": "blocks.FISCAL_RG_STABLE_PCT"
+    },
+    "status": "aprobados por Sander (t513u, 5-dic-2026)"
    }
   },
   "banking": {
    "source": "valet",
    "groups": [
+    "CHARTERED_BANK_INTEREST",
     "C1_MONTHLY",
-    "C2_MONTHLY"
+    "C2_MONTHLY",
+    "StatCan 36-10-0639/0640"
    ],
-   "frequency": "monthly",
+   "frequency": "weekly (bloque A, tipos publicados) + monthly reference (bloque B, no vota)",
    "publication_lag_days_approx": 75,
    "equivalence_quality": "medium-low",
-   "equivalence_note": "USD H.8 is weekly; Canadian chartered-bank aggregates are month-end with ~2-3 month lag. Credit aggregates (business, household) left Valet in 2020-09 and live at Statistics Canada — pending verification. Reviewers proposed different StatCan table IDs (10-10-0109-01 vs 10-10-0114-01; 36-10-0639-01; 36-10-0619-01 vs 33-10-0006-01) — none verified; ingestion must resolve against the StatCan WDS API before use.",
+   "equivalence_note": "t510u: la capa bancaria del régimen se calcula con el bloque A «Transmisión por precio» (tipos publicados por la banca, semanales, CHARTERED_BANK_INTEREST). El bloque B (5 series mensuales «mensual · referencia») no vota: solo confirma o contradice el volumen. Nunca se repite ni interpola como diario o semanal.",
    "series": {
+    "prime": {
+     "id": "V80691311",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Prime rate",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "mortgage_1y": {
+     "id": "V80691333",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Conventional mortgage, 1-year",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "mortgage_3y": {
+     "id": "V80691334",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Conventional mortgage, 3-year",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "mortgage_5y": {
+     "id": "V80691335",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Conventional mortgage, 5-year",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "deposit_5y": {
+     "id": "V80691336",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Personal deposits, 5-year fixed term",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "gic_1y": {
+     "id": "V80691339",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Guaranteed investment certificates, 1-year",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "gic_3y": {
+     "id": "V80691340",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Guaranteed investment certificates, 3-year",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "gic_5y": {
+     "id": "V80691341",
+     "group": "CHARTERED_BANK_INTEREST",
+     "block": "A",
+     "label": "Guaranteed investment certificates, 5-year",
+     "frequency": "weekly",
+     "unit": "percent",
+     "calendar": "boc_weekly_posted_rates",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
     "bank_assets": {
      "id": "V36852",
      "label": "Total Canadian dollar assets (C1)",
@@ -601,29 +848,25 @@
       "10-10-0114-01"
      ],
      "status": "display_only",
-     "quality_note": "V36852 month-end total oscillates 3.4T–5.4T between adjacent months (2025–26) — erratic in Valet; excluded from the transmission signal until StatCan 10-10-0109/0114 is verified"
+     "quality_note": "V36852 month-end total oscillates 3.4T–5.4T between adjacent months (2025–26) — erratic in Valet; excluded from the transmission signal until StatCan 10-10-0109/0114 is verified",
+     "block": "B",
+     "role": "reference_monthly",
+     "frequency": "monthly",
+     "calendar": "statcan_10100109",
+     "regime_vote": false,
+     "volume_calc": false,
+     "volume_note": "anomalía en la fuente (StatCan/Valet), no entra en el cálculo",
+     "t511u": "solo informativa: ±25–35 % m/m todo 2026 sin revisión ni cambio de definición (acta t510u 6.2). Si StatCan la corrige, avisar a Sander."
     },
     "deposits_public": {
      "id": "V41552773",
      "label": "Total deposits held by general public (C2)",
-     "usd_analog": "DPSACBW027SBOG"
-    },
-    "deposits_government": {
-     "id": "V36811",
-     "label": "Government of Canada deposits (C2)",
-     "usd_analog": null
-    },
-    "borrowings_interbank": {
-     "id": "V36875",
-     "label": "Deposits of banks (C2)",
-     "usd_analog": null,
-     "status": "display_only",
-     "triangulation": "REJECTED as borrowings proxy (2 reject, 2 weak). Interbank stress now read from rates.corra_dispersion_bps and CORRA volume."
-    },
-    "reserves_on_bank_books": {
-     "id": "V36691",
-     "label": "Bank of Canada deposits (C1)",
-     "usd_analog": null
+     "usd_analog": "DPSACBW027SBOG",
+     "block": "B",
+     "role": "reference_monthly",
+     "frequency": "monthly",
+     "calendar": "statcan_10100116",
+     "regime_vote": false
     },
     "business_loans": {
      "id": "v1304432223",
@@ -631,7 +874,12 @@
      "label": "Total business credit (StatCan)",
      "usd_analog": "BUSLOANS",
      "statcan_table": "36-10-0640-01 Credit liabilities of private non-financial corporations — Total credit liabilities, Canada, raw data (millions CAD)",
-     "verified": "2026-10-08 via WDS getDataFromVectorsAndLatestNPeriods: 2026-07 = 2,410,115 (released 2026-09-18). Rejected: 33-10-0006-01 archived (ends 2019-01), 36-10-0619-01 ends 2019-10"
+     "verified": "2026-10-08 via WDS getDataFromVectorsAndLatestNPeriods: 2026-07 = 2,410,115 (released 2026-09-18). Rejected: 33-10-0006-01 archived (ends 2019-01), 36-10-0619-01 ends 2019-10",
+     "block": "B",
+     "role": "reference_monthly",
+     "frequency": "monthly",
+     "calendar": "statcan_credit",
+     "regime_vote": false
     },
     "household_credit": {
      "id": "v1231415582",
@@ -639,13 +887,23 @@
      "label": "Total household credit (StatCan)",
      "usd_analog": "TOTLL",
      "statcan_table": "36-10-0639-01 Credit liabilities of households — Total credit liabilities of households, Canada, raw data (millions CAD)",
-     "verified": "2026-10-08 via WDS getDataFromVectorsAndLatestNPeriods: 2026-07 = 3,290,492 (released 2026-09-18)"
+     "verified": "2026-10-08 via WDS getDataFromVectorsAndLatestNPeriods: 2026-07 = 3,290,492 (released 2026-09-18)",
+     "block": "B",
+     "role": "reference_monthly",
+     "frequency": "monthly",
+     "calendar": "statcan_credit",
+     "regime_vote": false
     },
     "household_loans_banks": {
      "id": "V36717",
      "label": "Personal loans, total (C1, chartered banks)",
      "usd_analog": "TOTLL (consumer part)",
-     "note": "verified smooth monthly series; bank-only household credit until StatCan aggregates are wired"
+     "note": "verified smooth monthly series; bank-only household credit until StatCan aggregates are wired",
+     "block": "B",
+     "role": "reference_monthly",
+     "frequency": "monthly",
+     "calendar": "statcan_10100109",
+     "regime_vote": false
     }
    },
    "derived": {
@@ -654,7 +912,6 @@
      "applies_to": [
       "deposits_public",
       "household_loans_banks",
-      "reserves_on_bank_books",
       "business_loans",
       "household_credit"
      ]
@@ -666,13 +923,22 @@
      "formula": "series / first_valid(series) * 100",
      "applies_to": [
       "household_credit",
-      "deposits_public",
-      "borrowings_interbank"
+      "deposits_public"
      ]
     },
     "transmission_signal": {
-     "rule": "green if >=3 of {deposits_public up, household_loans_banks up, reserves_on_bank_books stable/up, corra_dispersion SAFE}; red if >=3 opposite; NO SIGNAL if valid_series < 3",
-     "inherited_from": "H.8 v2.1 audit fix C2"
+     "rule": "bloque A (aprobada por Sander, t511u 5-dic-2026): cada uno de los 8 tipos publicados frente a su valor de hace 28 días (observación anterior más cercana); mayoría estricta de los válidos (mínimo 4) a la baja = RELAJA (GREEN, +1,0), al alza = ENDURECE (RED, −1,5), resto = ESTABLE (YELLOW, 0); < 4 válidos = NO SIGNAL. Constantes: blocks.TRANSMISSION_PRICE_RULE.",
+     "inherited_from": "t510u (sustituye a la regla mensual H.8 v2.1)"
+    },
+    "volume_confirmation": {
+     "rule": "bloque B (t511u): por serie, último Δ% m/m frente a la media de los 3 meses anteriores → ACELERA / FRENA / ESTABLE; 4 series (crédito a empresas, crédito a hogares, préstamos personales, depósitos del público; V36852 fuera por anomalía de la fuente), mayoría 3 de 4. Cuatro estados: CONFIRMA (mismo sentido: RELAJA+ACELERA o ENDURECE+FRENA) · SIN CONTRADICCIÓN (precio o volumen ESTABLE: sin bandera ni bajada de confianza, no es confirmación) · CONTRADICE (sentido opuesto → TRANSMISION_DIVERGENTE y confianza −1 nivel, sin cambiar la dirección) · SIN DATO NUEVO (< 3 lecturas, B fuera de calendario o A sin señal).",
+     "text": "volumen de crédito (referencia mensual de [mes real del dato]): CONFIRMA / SIN CONTRADICCIÓN con / CONTRADICE la transmisión por precio",
+     "states": [
+      "CONFIRMA",
+      "SIN CONTRADICCIÓN",
+      "CONTRADICE",
+      "SIN DATO NUEVO"
+     ]
     }
    },
    "thresholds": {
@@ -681,6 +947,31 @@
      "notable_above": 1.0,
      "extraordinary_above": 2.0
     }
+   },
+   "retired": [
+    {
+     "id": "V36811",
+     "key": "deposits_government",
+     "reason": "mensual; ver fiscal.retired",
+     "archive": "history/cad/_retiradas/V36811.csv"
+    },
+    {
+     "id": "V36691",
+     "key": "reserves_on_bank_books",
+     "reason": "mensual (C1 «Bank of Canada deposits»); sustituida por TOTAL_SETTLEMENT_BALANCES diaria (central_bank.series_v04.settlement_total)",
+     "archive": "history/cad/_retiradas/V36691.csv"
+    },
+    {
+     "id": "V36875",
+     "key": "borrowings_interbank",
+     "reason": "mal identificada: en C2 es «Deposits of banks» dentro del negocio en moneda extranjera con residentes, no el interbancario en CAD; su función la cubren rates.overnight_minus_policy_bps y rates.corra_dispersion_bps («Presión repo CAD overnight»)",
+     "archive": "history/cad/_retiradas/V36875.csv"
+    }
+   ],
+   "layer_mix": {
+    "A": 0.85,
+    "B": 0.15,
+    "rule": "t511u: puntuación de la capa = 0,85 × bloque A (precio) + 0,15 × bloque B (volumen: ACELERA +1 · FRENA −1 · ESTABLE 0, 4 series sin V36852); B vota solo si está al día con su calendario StatCan/Valet, si no su 0,15 vuelve a A"
    }
   },
   "rates": {
@@ -691,54 +982,64 @@
     "policy_rate": {
      "id": "V39079",
      "label": "Target for the overnight rate",
-     "usd_analog": "IORB / DFF"
+     "usd_analog": "IORB / DFF",
+     "calendar": "boc_daily_t1"
     },
     "overnight_rate": {
      "id": "AVG.INTWO",
      "label": "CORRA",
      "usd_analog": "SOFR",
-     "first_obs": "1997-08-12"
+     "first_obs": "1997-08-12",
+     "calendar": "boc_daily_t1"
     },
     "bill_3m": {
      "id": "TB.CDN.90D.MID",
      "label": "Treasury bills: 3 month",
-     "usd_analog": "DTB3"
+     "usd_analog": "DTB3",
+     "calendar": "boc_daily_t1"
     },
     "bond_2y": {
      "id": "BD.CDN.2YR.DQ.YLD",
      "label": "Benchmark bond yield: 2 year",
-     "usd_analog": "DGS2"
+     "usd_analog": "DGS2",
+     "calendar": "boc_daily_t1"
     },
     "bond_10y": {
      "id": "BD.CDN.10YR.DQ.YLD",
      "label": "Benchmark bond yield: 10 year",
-     "usd_analog": "DGS10"
+     "usd_analog": "DGS10",
+     "calendar": "boc_daily_t1"
     },
     "corra_volume": {
      "id": "CORRA_TRIMMED_VOLUME",
      "label": "CORRA trimmed volume",
-     "usd_analog": null
+     "usd_analog": null,
+     "calendar": "boc_daily_t1"
     },
     "corra_p95": {
      "id": "CORRA_RATE_AT_PERCENTILE_95",
      "label": "CORRA 95th percentile rate",
-     "usd_analog": null
+     "usd_analog": null,
+     "calendar": "boc_daily_t1"
     },
     "bank_rate": {
      "id": "V39078",
      "label": "Bank Rate (corridor ceiling, target + 25 bps)",
      "usd_analog": "Discount window primary credit rate",
-     "display_only": true
+     "display_only": true,
+     "calendar": "boc_daily_t1"
     },
     "bond_5y": {
      "id": "BD.CDN.5YR.DQ.YLD",
      "label": "Benchmark bond yield: 5 year",
-     "usd_analog": "DGS5"
+     "usd_analog": "DGS5",
+     "calendar": "boc_daily_t1"
     },
     "corra_total_volume": {
      "id": "CORRA_TOTAL_VOLUME",
      "label": "CORRA total eligible volume",
-     "usd_analog": null
+     "usd_analog": null,
+     "calendar": "boc_daily_t1"
     },
     "deposit_rate": {
      "id": null,
@@ -751,24 +1052,66 @@
     },
     "corra_p5": {
      "id": "CORRA_RATE_AT_PERCENTILE_5",
-     "label": "CORRA 5th percentile rate"
+     "label": "CORRA 5th percentile rate",
+     "calendar": "boc_daily_t1"
     },
     "corra_p25": {
      "id": "CORRA_RATE_AT_PERCENTILE_25",
      "label": "CORRA 25th percentile",
      "usd_analog": "SOFR p25",
-     "verified": "2026-09-10 (group CORRA)"
+     "verified": "2026-09-10 (group CORRA)",
+     "calendar": "boc_daily_t1"
     },
     "corra_p75": {
      "id": "CORRA_RATE_AT_PERCENTILE_75",
      "label": "CORRA 75th percentile",
      "usd_analog": "SOFR p75",
-     "verified": "2026-09-10 (group CORRA)"
+     "verified": "2026-09-10 (group CORRA)",
+     "calendar": "boc_daily_t1"
     },
     "corra_compounded_index": {
      "id": "CORRA.COMPOUNDED.INDEX",
      "label": "CORRA Compounded Index",
-     "verified": "2026-09-10 (117.16077410 on 2026-09-09)"
+     "verified": "2026-09-10 (117.16077410 on 2026-09-09)",
+     "calendar": "boc_daily_t0"
+    },
+    "bill_1m": {
+     "id": "TB.CDN.30D.MID",
+     "label": "Treasury bills: 1 month",
+     "calendar": "boc_daily_t1",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "bill_6m": {
+     "id": "TB.CDN.180D.MID",
+     "label": "Treasury bills: 6 month",
+     "calendar": "boc_daily_t1",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "bill_1y": {
+     "id": "TB.CDN.1Y.MID",
+     "label": "Treasury bills: 1 year",
+     "calendar": "boc_daily_t1",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "overnight_mm_financing": {
+     "id": "CL.CDN.MOST.1DL",
+     "label": "Overnight money market financing rate (OMMFR, V39050) — contraste de CORRA",
+     "calendar": "boc_daily_t2",
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "band_low": {
+     "id": "OPERATING.BAND.LO",
+     "label": "Operating band, low (V39076)",
+     "calendar": "boc_step_band",
+     "step": true,
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
+    },
+    "band_high": {
+     "id": "OPERATING.BAND.HI",
+     "label": "Operating band, high (V39077)",
+     "calendar": "boc_step_band",
+     "step": true,
+     "verified": "verificado en Valet 2026-12-05 (t510u)"
     }
    },
    "derived": {
@@ -877,7 +1220,16 @@
     "CORRA is compared to V39079 (target), never to V39078 (Bank Rate) nor to deposit rate; do NOT subtract 25 bps (rescued from v2.0 README).",
     "Spreads on common dates only (mergeSeries rule).",
     "Deposit rate = target - 5 bp since 2025-01-30 (BoC notice 2025-01-29). Reviewers claiming a +/-25 bp corridor with deposit = target - 25 were wrong: Bank Rate is target + 25, deposit is target - 5."
-   ]
+   ],
+   "repo_pressure": {
+    "label": "Presión repo CAD overnight",
+    "members": [
+     "overnight_minus_policy_bps",
+     "corra_dispersion_bps",
+     "corra_total_volume"
+    ],
+    "note": "precio y volumen, no saldo (t510u punto 3)"
+   }
   }
  },
  "regime": {
@@ -904,7 +1256,9 @@
   },
   "orthogonal_flags": {
    "TRANSMISSION_FAILURE": "banking.transmission_signal == RED while reserves within/above range (credit contracting despite ample liquidity)",
-   "BALANCE_SHEET_PHASE": "central_bank.balance_sheet_phase label"
+   "BALANCE_SHEET_PHASE": "central_bank.balance_sheet_phase label",
+   "TRANSMISION_DIVERGENTE": "banking.volume_confirmation.state == CONTRADICE (t510u): baja un nivel la confianza de la capa bancaria, sin cambiar su dirección",
+   "FISCAL_DIVERGENTE": "fiscal.rg_monthly_confirmation.state == CONTRADICE (t513u): baja un nivel la confianza de la capa fiscal, sin cambiar su dirección; publicado en fiscal.signals.flags"
   },
   "min_blocks_for_signal": 2,
   "dual": {
@@ -1054,7 +1408,8 @@
     }
    },
    "rule": "three regimes per currency (engine v0.3): central_bank and fiscal from their block score with era-calibrated entry/exit cuts on the 7-day mean score; general = agreement only (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN, partial or conflict → NEUTRAL labelled); percentile windows anchored to era_start; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime"
-  }
+  },
+  "divergence_rule": "t513u: regla general <CAPA>_DIVERGENTE para cualquier capa con referencia B (CAD: TRANSMISION_DIVERGENTE en banca, FISCAL_DIVERGENTE en fiscal)"
  },
  "status_rules": {
   "fresh_multiplier": 1.5,
@@ -1076,7 +1431,8 @@
    "note": "Friday 20:00 WAT / 15:00 ET in summer — verify B2 availability on first run",
    "blocks": [
     "central_bank",
-    "fiscal"
+    "fiscal",
+    "banking"
    ],
    "run_agent": true
   },
@@ -1084,7 +1440,9 @@
    "cron_utc": "30 21 * * 1-5",
    "note": "22:30 WAT",
    "blocks": [
-    "rates"
+    "rates",
+    "fiscal",
+    "banking"
    ],
    "run_agent": false
   },
@@ -1235,7 +1593,8 @@
    "bill_3m"
   ],
   "keep_last": 50,
-  "git_note": "previous JSON comes from the last commit, not from a blob"
+  "git_note": "previous JSON comes from the last commit, not from a blob",
+  "settlement_vintages": "central_bank.series_v04.settlement_total y settlement_actual: preliminar → definitivo, history/cad/TOTAL_SETTLEMENT_BALANCES.csv (t510u)"
  },
  "alerts": {
   "origin": "v2.0 alerts.mjs state machine (active -> resolved), rules re-expressed on percentile levels",
@@ -1332,25 +1691,29 @@
     "name": "CAD Liquidity Tightening",
     "bias": "LIQUIDITY TIGHTENING",
     "min": 2,
-    "required": ["rates.overnight_minus_policy_bps level >= WATCH"],
+    "required": [
+     "rates.overnight_minus_policy_bps level >= WATCH"
+    ],
     "conditions": [
-     "fiscal.fiscal_flow_7d_cum <= drain",
      "rates.overnight_minus_policy_bps level >= WATCH",
      "central_bank.reserves_wow_pct <= p20"
-    ]
+    ],
+    "t511u": "quitada la condición fiscal.fiscal_flow_7d_cum (derivado diario del CSV RG mensual, no puede votar en escenarios)"
    },
    {
     "id": "L2",
     "name": "Silent Fiscal Easing",
     "bias": "FISCAL INJECTION",
     "min": 2,
-    "required": ["regime.fiscal == INJECTION"],
+    "required": [
+     "regime.fiscal == INJECTION"
+    ],
     "conditions": [
      "regime.fiscal == INJECTION",
-     "fiscal.fiscal_flow_7d_cum >= injection",
      "rates.overnight_minus_policy_bps <= 0",
      "central_bank.reserves level == SAFE"
-    ]
+    ],
+    "t511u": "quitada la condición fiscal.fiscal_flow_7d_cum (derivado diario del CSV RG mensual, no puede votar en escenarios)"
    },
    {
     "id": "L3",
@@ -1368,7 +1731,9 @@
     "name": "Funding Stress",
     "bias": "FUNDING STRESS",
     "min": 2,
-    "required": ["rates.overnight_minus_policy_bps level >= STRESS"],
+    "required": [
+     "rates.overnight_minus_policy_bps level >= STRESS"
+    ],
     "conditions": [
      "rates.overnight_minus_policy_bps level >= STRESS",
      "central_bank.reserves level >= STRESS",
@@ -1394,8 +1759,9 @@
     "conditions": [
      "banking.transmission_signal == RED",
      "rates.corra_dispersion_bps level >= WATCH",
-     "banking.deposits_public mom_pct zscore <= -1"
-    ]
+     "banking.volume_confirmation == CONTRADICE"
+    ],
+    "t511u": "tercera condición mensual (deposits_public mom_pct zscore <= -1) sustituida por banking.volume_confirmation == CONTRADICE"
    }
   ]
  },
@@ -1476,5 +1842,27 @@
   "adapters": "LiquidityProvider abstraction: valet, fred, receiver_general, statcan, ecb, boe, snb, rba, rbnz, boj — engine only sees the block schema"
  },
  "version": "0.4.1",
- "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=govt_delta"
+ "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=govt_delta",
+ "layers": [
+  {
+   "order": 1,
+   "block": "central_bank",
+   "name": "Banco central (Banco de Canadá)"
+  },
+  {
+   "order": 2,
+   "block": "fiscal",
+   "name": "Tesoro / fiscal (Gobierno de Canadá, Receiver General)"
+  },
+  {
+   "order": 3,
+   "block": "banking",
+   "name": "Transmisión bancaria y crédito bancario"
+  },
+  {
+   "order": 4,
+   "block": "rates",
+   "name": "Tipos y mercado monetario"
+  }
+ ]
 }

@@ -41,3 +41,28 @@ La verdad "tipo de cambio a 1–4 semanas" no funciona para el CAD y probablemen
 ## Corrección conjunta (v2, tras la triangulación)
 
 Re-ejecutado con el bloque A + B y el corte común 2025-01-01. A: BC p20 −1,00 / p80 +0,90 (INJ 20 % / DRAIN 22 %), Tesoro −0,59 / +0,62 (20 % / 20 %) — idénticos al piloto. B: BC a 4 semanas ρ −0,12, p 0,027, p bootstrap 0,009, pero q FDR conjunto 0,15 / 0,09: **no sobrevive** la corrección por 32 pruebas; sugerencia con signo MMT. Etiqueta `frecuencia_de_era`.
+
+## Mapa de series tras t510u (orden de Sander, 5-dic-2026)
+
+Los pesos del régimen no cambian (BC 0,45 · tipos 0,25 · fiscal 0,20 · banca 0,10). Cambia solo qué series alimentan cada capa
+(detalle y verificación en `actas/ACTA_CAD_PROXIES_20261205.md`):
+
+| Capa | Entra | Sale | Vota en el régimen |
+|---|---|---|---|
+| 1 · Banco central | TOTAL_SETTLEMENT_BALANCES (diaria, Lynx + RTR, ruptura 2026-11-04), ACTUAL, REAL_TIME_RAIL_AMOUNT, OR/ORR a la vista | V36691 (mensual) | sin cambios (B2 semanal + componentes v0.4 sobre Lynx) |
+| 2 · Tesoro / fiscal | GOCCADDEPAP, GOCCADDEPTOT, G4_WEEKLY (semanales); repos RG vivos y variación neta (diarios) | V36811 (mensual) | 0,85 × V36628 + 0,15 × CSV RG mensual (solo si está al día); GOCCADDEP*, G4 y derivados diarios del CSV no votan |
+| 3 · Banca | bloque A: 8 tipos publicados semanales (CHARTERED_BANK_INTEREST) | V36691, V36811, V36875 | 0,85 × bloque A (regla aprobada t511u) + 0,15 × bloque B (4 series, sin V36852, solo si está al día) |
+| 4 · Tipos | letras 1/6/12 m, CL.CDN.MOST.1DL, OPERATING.BAND.LO/HI; grupo «Presión repo CAD overnight» | — | sin cambios |
+
+**t511u (decisiones de Sander, 5-dic-2026) — sustituye lo que sigue donde haya conflicto:**
+- Regla A **aprobada**: 8 tipos publicados frente a hace 28 días; mayoría estricta de los válidos (mínimo 4) → RELAJA (verde +1,0), ENDURECE (rojo −1,5), ESTABLE (amarillo 0).
+- **Mezcla dentro de la capa:** banca = **0,85** × bloque A + **0,15** × bloque B (ACELERA +1 · FRENA −1 · ESTABLE 0; 4 series, sin V36852). Fiscal = **0,85** × V36628 semanal + **0,15** × CSV RG mensual. El componente mensual vota solo si está al día con su calendario; si no, su 0,15 vuelve al semanal.
+- **Umbrales fiscales (aprobados t513u):** V36628: z de −Δ semanal ≥ 0,5 → INYECTA; ≤ −0,5 → DRENA; si no, ESTABLE. CSV RG: |Δ 28 días| < 2 % del nivel → ESTABLE (baja = INYECTA, sube = DRENA).
+- **Banderas (t513u):** regla general `<CAPA>_DIVERGENTE` para toda capa con referencia B: `TRANSMISION_DIVERGENTE` (banca) y `FISCAL_DIVERGENTE` (fiscal) cuando sale CONTRADICE, con la confianza de la capa −1 nivel y sin cambiar su dirección.
+- Cuatro estados de confirmación: CONFIRMA · SIN CONTRADICCIÓN · CONTRADICE · SIN DATO NUEVO.
+- Los derivados diarios del CSV RG no votan ni en el régimen ni en los escenarios (quitados de L1 y L2). L6 usa `banking.volume_confirmation == CONTRADICE`.
+
+La capa bancaria pasa de la regla mensual (H.8 v2.1, Δ% m/m de C1/C2) a la regla semanal del bloque A: mayoría estricta de los
+8 tipos publicados frente a 4 semanas antes (baja = GREEN +1,0 · sube = RED −1,5 · resto YELLOW 0). La calibración histórica
+de los cortes del régimen no se rehace en esta orden. Las reglas están en `ingest/blocks.py` (`TRANSMISSION_PRICE_RULE`,
+`VOLUME_RULE`, `confirm_state`, `FISCAL_DIR_Z`, `FISCAL_RG_STABLE_PCT`) y en `config/cad.json` (`layer_mix`).

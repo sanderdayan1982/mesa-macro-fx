@@ -626,6 +626,17 @@ def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe
            "structural": sorted(({p[3] for p in [spec["fiscal"].get(k) for k in ("week", "month", "q13")] if p} | {spec["issuance"].get("gross_label", "")} | set(L.structural)) - {""}),
            "prohibitions": PROHIBITIONS, "closing_rules": CLOSING_RULES}
     out["hash"] = hashlib.sha256(out["narrative"].encode("utf-8")).hexdigest()[:16]
+    vc = ((blocks.get("banking") or {}).get("derived") or {}).get("volume_confirmation")
+    if ccy == "cad" and vc:  # t510u: block B confirmation of the price transmission (not part of the narrative hash)
+        bs = (blocks.get("banking") or {}).get("signals") or {}
+        out["banking_volume_confirmation"] = {"state": vc.get("state"), "text": vc.get("text"), "flag": vc.get("flag"), "ref_month": vc.get("ref_month"),
+                                              "price_direction": vc.get("price_direction"), "volume_direction": vc.get("volume_direction"),
+                                              "banking_confidence": bs.get("confidence"), "states": ["CONFIRMA", "SIN CONTRADICCIÓN", "CONTRADICE", "SIN DATO NUEVO"],
+                                              "layer_mix": bs.get("mix")}
+        rc = ((blocks.get("fiscal") or {}).get("derived") or {}).get("rg_monthly_confirmation")
+        if rc:
+            out["fiscal_rg_confirmation"] = {"state": rc.get("state"), "text": rc.get("text"), "weekly_direction": rc.get("weekly_direction"),
+                                             "monthly_direction": rc.get("monthly_direction"), "layer_mix": ((blocks.get("fiscal") or {}).get("signals") or {}).get("mix")}
     out["operator_takeaway"] = None  # the model's 2–3 closing lines go here (no digits except the calendar); the engine never writes them
     return out
 

@@ -39,15 +39,27 @@ python3 -m http.server 8765   →  http://localhost:8765/cad/
 ```
 
 ## Layers (fixed order in every currency)
-1. **Central bank liquidity** — Net Liquidity = Total assets − GoC deposits − SRA; reserves vs BoC 50–70B range;
-   QT/QE tracker; Advances (SLF) stress monitor; currency drain; balance-sheet phase.
-2. **Treasury / fiscal equivalent** — Receiver General Daily Cash Balance: reserve impact, fiscal flow proxy,
-   30-day Z, 7-day cumulative, fiscal regime; weekly Valet cross-check. Spending creates NFA, taxes destroy NFA,
-   issuance drains reserves without changing NFA.
-3. **Banking transmission** — chartered banks C1/C2 (monthly, ~75-day lag): deposits, personal loans, BoC deposits
-   on bank books; StatCan credit aggregates pending; transmission signal.
-4. **Rates & money market** — CORRA − deposit rate (deposit = target − 5 bp since 2025-01-30), band position,
-   CORRA − target, dispersion p95−p5, 10Y−2Y, target − 3M.
+CAD series map since t510u (orden de Sander 2026-12-05; acta `actas/ACTA_CAD_PROXIES_20261205.md`). Only daily or weekly
+series are active, except the 5 monthly references of layer 3 block B (they never vote and are never repeated or interpolated).
+1. **Central bank liquidity (Bank of Canada)** — daily settlement balances `TOTAL_SETTLEMENT_BALANCES` (Lynx + RTR, break
+   2026-11-04, preliminary → final logged in revisions.json) with `ACTUAL` (Lynx) and `REAL_TIME_RAIL_AMOUNT` (RTR); OR/ORR,
+   term repos, securities lending (daily); weekly B2: Net Liquidity = Total assets − GoC deposits − SRA, reserves `V36636`
+   (weekly control), QT/QE tracker, SLF, currency drain.
+2. **Treasury / fiscal (GoC, Receiver General)** — layer = 0.85 × V36628 weekly + 0.15 × RG Daily Cash Balance (open.canada.ca, monthly batch, «mensual · referencia»; its daily derivatives do not vote);
+   GoC at the BoC `V36628` (≡ `GOCCADDEPBOC`, the only government-cash series that votes: anti double count);
+   «Caja del Tesoro fuera del BoC» `GOCCADDEPAP` and «Caja total del Tesoro» `GOCCADDEPTOT` (weekly, display);
+   «Repos RG vivos» and «variación neta diaria = colocado − vencido» (AUC_RGAM, daily); auctions / net issuance;
+   who holds the debt `G4_WEEKLY` (`DTBOCTOTUAW`, `DTGOCTOTUAW`, `DTGPTOTUAW`).
+3. **Banking transmission and bank credit** — block A «Transmisión por precio» (weekly posted rates, CHARTERED_BANK_INTEREST:
+   prime `V80691311`, mortgages 1/3/5y `V80691333-35`, 5y fixed deposit `V80691336`, GIC 1/3/5y `V80691339-41`) scores the
+   layer with 0.85 (t511u: layer = 0.85 × A + 0.15 × B); block B «mensual · referencia» (`V36852`, `V41552773`, `v1304432223`, `v1231415582`, `V36717`) publishes
+   CONFIRMA / SIN CONTRADICCIÓN / CONTRADICE / SIN DATO NUEVO with 4 series (V36852 informative only); CONTRADICE → flag `TRANSMISION_DIVERGENTE`, layer confidence −1 level.
+4. **Rates & money market** — CORRA, target, operating band `OPERATING.BAND.LO/HI` (step series, cross-checked against the
+   derived corridor), «Presión repo CAD overnight» (CORRA − target, dispersion p95 − p5, `CORRA_TOTAL_VOLUME`), OMMFR
+   `CL.CDN.MOST.1DL`, T-bills 1/3/6/12 m, 2/5/10Y.
+Retired (CSV kept in `history/cad/_retiradas/`): `V36811`, `V36691` (monthly) and `V36875` (misidentified).
+Each series shows its real data date, its publication date and its freshness from its own calendar (`ingest/quality.py
+REAL_CALENDARS`).
 
 Regime: weights CB 0.45 · rates 0.25 · fiscal 0.20 · banking 0.10. `LIQUIDITY_SCARCITY` = reserves below range AND
 spread ≥ STRESS; `FLOOR_FRICTION` = reserves in range AND spread ≥ WATCH. Flags: `TRANSMISSION_FAILURE`, `PHASE_*`.

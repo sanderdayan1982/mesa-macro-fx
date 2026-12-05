@@ -13,9 +13,13 @@ from . import ops_cad as O
 
 CB_LABELS = {
     "settlement_actual": ("Lynx settlement balances — actual (daily, BoC indicators table)", "daily"),
-    "settlement_target": ("Lynx settlement balances — target (available)", "daily"),
     "ind_term_repos": ("Term repos settled (daily, indicators table)", "daily"),
     "ind_securities_lending": ("Securities lending outstanding (daily)", "daily"),
+    # t510u: daily total (Lynx + RTR) replaces the monthly V36691; OR / ORR shown as they already are downloaded
+    "settlement_total": ("Saldos de liquidación totales (Lynx + RTR) — diario", "daily"),
+    "settlement_rtr": ("Saldos asignados a RTR (Real-Time Rail) — diario", "daily"),
+    "ind_or": ("Overnight repos (OR) — diario", "daily"),
+    "ind_orr": ("Overnight reverse repos (ORR) — diario", "daily"),
 }
 
 
@@ -46,8 +50,21 @@ def enrich_central_bank(block: dict, cfg: dict, ind: Dict[str, Series], ops: Dic
     sv = block.setdefault("series_v04", {})
     for k, (label, freq) in CB_LABELS.items():
         ser = ind.get(k, [])
-        sv[k] = entry(k, ser, label, freq, unit, cfg, "BoC:market-operations-indicators:%s" % k, status=None if ser else "unavailable",
-                      equivalence_note="HTML table with a 6-day window; history accumulates in history/cad/market_ops_indicators.csv from 2026-09-10")
+        csc = (b.get("series_v04") or {}).get(k, {})
+        sv[k] = entry(k, ser, label, freq, unit, cfg, csc.get("id") or "BoC:market-operations-indicators:%s" % k, status=None if ser else "unavailable",
+                      equivalence_note="Valet SETTLEMENT_BALANCES (HTML table fallback, 6-day window); history accumulates in history/cad/market_ops_indicators.csv from 2026-09-10",
+                      freshness_calendar=csc.get("calendar"))
+    # t510u: RTR break and preliminary/final vintage of the latest daily total
+    from .ops_cad import RTR_BREAK_DATE
+    st = sv.get("settlement_total")
+    if st is not None:
+        st["break"] = {"date": RTR_BREAK_DATE, "note": "desde %s el total incluye RTR; antes = solo Lynx (no se empalma)" % RTR_BREAK_DATE}
+        st["composition"] = "lynx+rtr" if (st.get("date") or "") >= RTR_BREAK_DATE else "lynx"
+        vint = block.get("settlement_vintage") or {}
+        if st.get("date") and vint.get(st["date"]):
+            st["vintage"] = vint[st["date"]].get("vintage")
+            if st["vintage"] == "preliminary":
+                st["equivalence_note"] = "PRELIMINAR (se sustituye por el definitivo la mañana hábil siguiente)"
     sa = ind.get("settlement_actual", [])
     D["settlement_daily_chg"] = entry("settlement_daily_chg", S.diff_series(sa), "Δ settlement balances (daily)", "daily", unit, cfg, status="fresh" if len(sa) > 1 else "unavailable")
     D["settlement_5d_chg"] = entry("settlement_5d_chg", S.diff_series(sa, 5), "Δ settlement balances (5 sessions)", "daily", unit, cfg, status="fresh" if len(sa) > 5 else "unavailable")
@@ -77,7 +94,11 @@ def enrich_central_bank(block: dict, cfg: dict, ind: Dict[str, Series], ops: Dic
     block["signals"]["components_v04"] = dict(C.to_dict(), note="shadow: not in the live score until the v0.4 replay sets the cuts")
     # daily history rows for the dashboard
     hd = [d for d, _ in S.tail(sa, 60)]
-    block["history_daily"] = {"dates": hd, "rows": {"settlement_actual": [dict(sa).get(d) for d in hd],
+    stt, rtr = ind.get("settlement_total", []), ind.get("settlement_rtr", [])
+    block["history_daily"] = {"dates": hd, "break": {"date": RTR_BREAK_DATE, "series": "settlement_total"},
+                              "rows": {"settlement_actual": [dict(sa).get(d) for d in hd],
+                                                    "settlement_total": [dict(stt).get(d) for d in hd],
+                                                    "settlement_rtr": [dict(rtr).get(d) for d in hd],
                                                     "term_repo_net_daily": [dict(ops.get("term_repo_net_daily", [])).get(d) for d in hd],
                                                     "term_repo_outstanding": [dict(ops.get("term_repo_outstanding", [])).get(d) for d in hd]}}
     return block
@@ -93,8 +114,8 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], rg: Dict[str, 
                           ("net_issuance_private_daily", "Net issuance to the private sector (daily; − = drain, + = maturities/repurchases)", "derived"),
                           ("rg_am_placed", "Receiver General AM auction placed (BoC → banks)", "Valet:group:AUC_RGAM_RESULTS"),
                           ("rg_am_matured", "Receiver General AM deposits matured (banks → BoC)", "Valet:group:AUC_RGAM_RESULTS"),
-                          ("rg_am_net_daily", "Receiver General AM net flow (daily)", "derived"),
-                          ("rg_am_outstanding", "Receiver General AM deposits outstanding (from auctions)", "derived"),
+                          ("rg_am_net_daily", "Variación neta diaria = colocado − vencido (subastas RG, diario)", "derived"),
+                          ("rg_am_outstanding", "Repos RG vivos (stock reconstruido de las subastas RG)", "derived"),
                           ("rg_am_coverage", "Receiver General AM auction coverage", "Valet:group:AUC_RGAM_RESULTS")):
         ser = (iss if k in iss else rg).get(k, [])
         D[k] = entry(k, ser, label, "daily", "ratio" if k.endswith("coverage") else unit, cfg, src, status="fresh" if ser else "unavailable")

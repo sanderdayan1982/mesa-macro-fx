@@ -111,6 +111,7 @@ class StatCanProvider:
 
     def __init__(self, fixtures_dir: Optional[str] = None):
         self.fixtures_dir = fixtures_dir
+        self.release_times: Dict[str, Dict[str, str]] = {}
 
     def fetch(self, ids: List[str], latest_n: int = 60) -> Dict[str, Series]:
         if self.fixtures_dir:
@@ -124,11 +125,28 @@ class StatCanProvider:
                 r = requests.post(self.URL, json=body, headers=UA, timeout=30)
                 if r.status_code != 200:
                     raise ProviderError("HTTP %s for %s" % (r.status_code, self.URL))
-                return self.parse(r.json(), ids)
+                j = r.json()
+                self.release_times = self.parse_release_times(j, ids)
+                return self.parse(j, ids)
             except Exception as e:  # noqa
                 last_err = e
                 time.sleep(2 + 2 * k)
         raise ProviderError("failed after 3 tries: %s" % last_err)
+
+    @staticmethod
+    def parse_release_times(j: list, ids: List[str]) -> Dict[str, Dict[str, str]]:
+        """t510u: {id: {refPer: releaseTime}} — the real StatCan publication time of every observation."""
+        out: Dict[str, Dict[str, str]] = {i: {} for i in ids}
+        by_vec = {int(i.lstrip("vV")): i for i in ids}
+        for item in j or []:
+            o = (item or {}).get("object") or {}
+            sid = by_vec.get(o.get("vectorId"))
+            if sid is None or item.get("status") != "SUCCESS":
+                continue
+            for pnt in o.get("vectorDataPoint") or []:
+                if pnt.get("refPer") and pnt.get("releaseTime"):
+                    out[sid][pnt["refPer"][:10]] = pnt["releaseTime"]
+        return out
 
     @staticmethod
     def parse(j: list, ids: List[str]) -> Dict[str, Series]:
