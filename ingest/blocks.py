@@ -54,7 +54,7 @@ def entry(name: str, ser: Series, label: str, freq: str, unit: str, cfg: dict, s
     if equivalence_note:
         e["equivalence_note"] = equivalence_note
     e["calendar_status"] = q.get("freshness")
-    for k in ("next_publication", "calendar", "calendar_url", "calendar_label"):
+    for k in ("next_publication", "calendar", "calendar_url", "calendar_label", "published"):
         if q.get(k):
             e[k] = q[k]
     zw = z_window or (26 if freq == "weekly" else 30 if freq == "daily" else 12)
