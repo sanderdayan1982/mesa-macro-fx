@@ -79,3 +79,11 @@ Sustituye lo anterior donde haya conflicto. Detalle y verificación en `actas/AC
 - **`deposit_rate`:** sale de `OPERATING.BAND.LO` (no de la fórmula «objetivo − 5 pb»).
 - **OR/ORR (`overnight_ops_net_daily`):** ceros verificados en días hábiles sin operaciones, calendario de evento.
 - **Sombra v0.4:** `history/cad/_shadow_v04.json` (fuera de los JSON de los bots).
+
+## t515u (orden de Sander, 5-dic-2026)
+
+- Alertas de la capa fiscal sobre la lectura que vota (−Δ V36628, z de 26 semanas): `fiscal_extraordinary` |z| ≥ 2; `fiscal_drain` DRENA dos semanas seguidas (umbrales ±0,5 de t513u). Las antiguas sobre derivados del CSV RG quedan retiradas.
+- F3: «mes (4 semanas)» y «trimestre (13 semanas)» = sumas de −Δ V36628 (no votan). La narrativa omite lo que no existe.
+- F1: abre con el diario TOTAL_SETTLEMENT_BALANCES (5 y 20 sesiones, desde la ruptura RTR 2026-11-04); V36636 semanal queda como control. El régimen del BC sigue votando con el B2 semanal (v0.3); el paso al diario es solo una propuesta en el acta.
+- `quality.json.retenidas`: series retrasadas con su causa y «fuera del voto desde»; se vacía sola.
+- V36852: sustituto StatCan pendiente de otra orden.

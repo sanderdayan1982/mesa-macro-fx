@@ -75,3 +75,40 @@ En el repo no aparecen los nombres CIRO ni ARGOS. El único canal de alerta es `
 ## Qué no hace esta orden
 
 No fusiona. No lanza `refresh.yml` en main. No empieza otra divisa. No añade un equivalente StatCan de V36852 (solo se puede proponer).
+
+## t515u — respuestas al PR #19 (orden de Sander, 5-dic-2026)
+
+Misma rama `t514u-cad-limpio`, mismo PR #19. Sin fusionar y sin dispatch en main. Refresco local `--lane all` con datos reales: FLOOR_FRICTION, score 0,554, puerta PASS. Smoke 28/28.
+
+1. **Alertas fiscales sustituidas, no solo retiradas.** Las dos antiguas (sobre derivados del CSV RG) quedan en `alerts.retired_t514u` con la nota de sustitución. Nuevas reglas en `config/cad.json`, ambas sobre `fiscal.fiscal_flow_weekly_valet`, la lectura semanal que vota (−Δ V36628):
+   - `fiscal_extraordinary`: `abs_z >= 2`, sobre la misma z de 26 semanas que usa la lectura (`zscore_abs`).
+   - `fiscal_drain`: `streak DRENA >= 2`, es decir, DRENA dos semanas seguidas (`drena_streak`, con los mismos umbrales ±0,5).
+   - Evaluadores nuevos en `ingest/engine.py` `_rule_hit`. Son aditivos: ninguna otra divisa usa esas expresiones. Si la lectura no está al día, el valor es None y la alerta no salta.
+   - Hoy: ninguna de las dos activa (|z| 0,85; racha DRENA 0; la última DRENA fue la semana del 11-nov, z −2,0).
+2. **`quality.json` → `retenidas`.** Lista para que los bots especialistas avisen ellos mismos a ARGOS y CIRO; no se añade Telegram.
+   - Campos de cada fila: `serie`, `codigo`, `capa`, `ultimo_dato`, `debia_publicarse`, `causa`, `fuera_del_voto_desde`, además de `bloque`, `clave` y `entrada_de_voto`.
+   - Se recalcula en cada ejecución a partir de lo retenido en ese momento, así que se vacía sola cuando la fuente publica.
+   - `fuera_del_voto_desde` se conserva del `quality.json` anterior mientras la serie siga retenida.
+   - Código: `ingest/publish_clean.py` `retenidas()`. Hoy la lista está vacía (`[]`).
+3. **F3 sin «no publicado por la fuente».**
+   - Nuevas `fiscal.derived.fiscal_flow_weekly_4w` y `fiscal_flow_weekly_13w`: suma de 4 y 13 semanas de −Δ V36628 (`S.rolling_sum`, igual que `fiscal_flow_4w_cum` del AUD). Son FRESCA y no votan.
+   - F3 del CAD dice «mes (4 semanas)» y «trimestre (13 semanas)».
+   - Regla para todas las divisas, en `ingest/narrative.py` `f3_treasury`: un dato inexistente se omite.
+   - No se regeneran los datos de las otras divisas en este PR. En su próximo refresco desaparece «trimestre móvil: no publicado por la fuente» del F3 de AUD, JPY y CHF.
+   - Queda la frase femenina en F2 («atribución semanal no publicada por la fuente», `ingest/narrative.py:347` y `:355`). Afecta a EUR, CHF y NZD (listas `portfolio_monthly`) y no se ha tocado, porque describe una atribución, no un dato ausente. Lo decide Sander.
+4. **F1 abre con el dato más fresco.**
+   - Diario `TOTAL_SETTLEMENT_BALANCES` (`central_bank.series_v04.settlement_total`): valor, fecha y variación de 5 y 20 sesiones. Después, «semanal al 2026-11-25 (control): …» con V36636. Se usa fecha ISO, como el resto de la narrativa, para que la puerta A1 la trace.
+   - Para la variación de 20 sesiones se completó el archivo diario `history/cad/market_ops_indicators.csv` con Valet solo desde la ruptura RTR (2026-11-04), sin empalmar con la serie solo-Lynx. Ventana de 20 sesiones: 2026-11-05 → 2026-12-04.
+   - **Motor del régimen del BC: no se toca.** Sigue en v0.3 sobre el B2 semanal: banda de Net Liquidity, `reserves_wow` de V36636 y nivel de reservas, as-of 2026-11-25. Los componentes v0.4 sobre Lynx diario siguen en sombra.
+   - **Propuesta (solo propuesta):** no pasar todavía el régimen del BC al diario. Net Liquidity (activos totales − depósitos del Gobierno − SRA) solo existe en el B2 semanal. El diario total tiene historia solo desde 2026-11-04, sin ruptura, e insuficiente para los cortes de era. Opción para decidir más adelante: sustituir solo el componente de flujo `reserves_wow` por la variación de 5 sesiones del total diario cuando haya al menos 52 semanas de historia posterior a la ruptura, con recalibración de los cortes. Hasta entonces, el diario manda en el texto (F1) y el semanal en el voto.
+5. **V36852:** la búsqueda de un sustituto en Statistics Canada (10-10-0109 / 10-10-0114) queda pendiente para otra orden de Sander. No se ha hecho ni se ha añadido nada.
+
+**Tests (t515u):** solo se amplía el test nuevo `ingest/tests_cad_t514u_publish_rule.py`:
+- reglas y evaluación de las dos alertas;
+- campos publicados de la lectura semanal;
+- `retenidas`: una serie retrasada simulada aparece con todos los campos, conserva «fuera del voto desde» y desaparece tras la publicación simulada;
+- ausencia de «no publicado por la fuente» en `narrative.py` y en el `daily_log`;
+- F3 con 4 y 13 semanas;
+- F1 abriendo con el diario y con el semanal de control.
+
+No se ha modificado ningún otro test existente.
