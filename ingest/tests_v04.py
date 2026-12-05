@@ -40,7 +40,35 @@ def main_gbp() -> int:
     if "2026-09-02" in iadb and "2026-09-02" in st:
         check(abs(st["2026-09-02"] - iadb["2026-09-02"]) < 1.0, "STR stock from operations %.0f = IADB RPWB67A %.0f on 2026-09-02" % (st["2026-09-02"], iadb["2026-09-02"]), fails)
     check(dict(ops["str_net_daily"]).get("2026-09-03") == 123656.0 - 124825.0, "STR net 2026-09-03 = new op − maturing op", fails)
-    check(all(d > "2026-09-03" for d, _ in ops["repo_maturities_ahead"]), "repo maturity calendar strictly after the last published operation", fails)
+    # 2026-12-05 (OK del propietario, t512u): la comprobación «repo maturity calendar strictly after the last published operation» usaba la fecha fija
+    # 2026-09-03 y fallaría cuando pasara el último vencimiento del fixture. Ahora usa el mismo «hoy» que
+    # ops_gbp.py y exige que el calendario sea exactamente los vencimientos del fixture posteriores a hoy (puede estar vacío).
+    from datetime import date as _date
+    def _gbp_ahead_from_rows(fix_rows):
+        last_op = ""
+        dr = {}
+        for r in fix_rows:
+            a = G._num(r.get("allocated_m"))
+            s, m = G._iso(r.get("operation_date")), G._iso(r.get("maturity_date"))
+            if a is None or not s:
+                continue
+            last_op = max(last_op, s)
+            if m:
+                dr[m] = dr.get(m, 0.0) - a
+        today = _date.today().isoformat()
+        if last_op and (_date.today() - _date.fromisoformat(last_op)).days <= 45:
+            today = min(today, last_op)
+        return today, {d: v for d, v in dr.items() if d > today}
+    _exp_ahead = {}
+    _cuts = []
+    for _fn in ("boe_str_by_operation.csv", "boe_iltr_by_operation.csv", "boe_ctrf_by_operation.csv"):
+        _cut, _ah = _gbp_ahead_from_rows(rd(_fn))
+        _cuts.append(_cut)
+        for d, v in _ah.items():
+            _exp_ahead[d] = _exp_ahead.get(d, 0.0) + v
+    _exp_ahead = G._bucket(_exp_ahead)
+    _cut_min = min(_cuts) if _cuts else _date.today().isoformat()
+    check(ops["repo_maturities_ahead"] == _exp_ahead and all(d > _cut_min for d, _ in ops["repo_maturities_ahead"]), "repo maturity calendar strictly after the last published operation", fails)
     apf = G.apf_series(rd("boe_apf_gilt_sales.csv"), rd("boe_apf_maturity_profile.csv"))
     check(abs(dict(apf["apf_sales_daily"]).get("2026-08-18", 0) - (-(380.712935 + 284.865799 + 59.337239))) < 0.01, "APF sales 2026-08-18 = −Σ proceeds (three gilts)", fails)
     check(dict(apf["apf_redemptions_ahead"]).get("2026-10-22") == 5742.8, "APF redemption calendar 2026-10-22 = 5 742.8 (0 3/8% 2026)", fails)
@@ -695,7 +723,20 @@ def main() -> int:
     # (2026-09-10) y fallaba en cuanto avanzaba el calendario. Misma regla, mismo «hoy» que el código.
     from datetime import date as _date
     check(all(d <= _date.today().isoformat() for d, _ in tr["term_repo_net_daily"]), "no future-dated term repo flows", fails)
-    check(tr["term_repo_maturities_ahead"] and all(d > "2026-09-10" for d, _ in tr["term_repo_maturities_ahead"]), "maturity calendar is strictly ahead", fails)
+    # 2026-12-05 (OK del propietario, t512u): la comprobación «maturity calendar is strictly ahead» usaba la fecha fija
+    # 2026-09-10 y fallaba desde que pasó el último vencimiento del fixture (26-nov). Ahora usa el mismo «hoy» que
+    # ops_cad.py y exige que el calendario sea exactamente los vencimientos del fixture posteriores a hoy (puede estar vacío).
+    _today = _date.today().isoformat()
+    _exp_ahead = {}
+    for _r in rows("TERM_REPO_RESULTS"):
+        _a = O._num(_r.get("TR_ALLOCATED_AMOUNT"))
+        _s, _m = O._iso(_r.get("TR_SETTLEMENT_DATE")), O._iso(_r.get("TR_MATURITY_DATE"))
+        if _a is None or not _s or not _m:
+            continue
+        if _m > _today:
+            _exp_ahead[_m] = _exp_ahead.get(_m, 0.0) - _a
+    _exp_ahead = O._bucket(_exp_ahead)
+    check(tr["term_repo_maturities_ahead"] == _exp_ahead and all(d > _today for d, _ in tr["term_repo_maturities_ahead"]), "maturity calendar is strictly ahead", fails)
     rg = O.rgam_series(rows("AUC_RGAM_RESULTS"), days)
     check(dict(rg["rg_am_placed"]).get("2026-09-08") == 16500.0, "RG AM placed 2026-09-08 = 10 000 + 6 500 (+ reserves)", fails)
     check(dict(rg["rg_am_matured"]).get("2026-09-09") == -15000.0, "RG AM matured 2026-09-09 = −(10 000 + 5 000)", fails)
