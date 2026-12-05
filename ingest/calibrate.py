@@ -190,7 +190,7 @@ def replay_cad(cfg: dict, fx_dir: str, start: str) -> dict:
     from .providers import ValetProvider, ReceiverGeneralProvider
     from .run import series_ids
     valet = ValetProvider(fixtures_dir=fx_dir)
-    ids = sorted(set(series_ids(cfg, "central_bank") + series_ids(cfg, "rates") + ["V36628", "V36811"]))
+    ids = sorted(set(series_ids(cfg, "central_bank") + series_ids(cfg, "rates") + ["V36628"]))  # t510u: V36811 retired
     V = valet.fetch(ids)
     rg = ReceiverGeneralProvider("", "", fixtures_dir=fx_dir).fetch()
     b2_dates = [d for d, _ in V["V36610"] if d >= start]
