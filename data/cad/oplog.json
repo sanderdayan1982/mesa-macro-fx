@@ -1,6 +1,87 @@
 {
  "entries": [
   {
+   "timestamp": "2026-12-05T01:37:01+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "none",
+    "chunks": 0,
+    "ok": 0,
+    "errors": [],
+    "messages": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-05T01:37:01+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "9557c99b2bf3e634",
+    "degraded": [],
+    "streaks": {
+     "central_bank": 1,
+     "fiscal": 1,
+     "general": 2
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-05T01:37:00+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "weekly",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [],
+    "regime": "FLOOR_FRICTION",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-05T01:37:00+00:00",
+   "type": "CAD_V04",
+   "category": "system",
+   "details": {
+    "groups": {
+     "term_repo": 452,
+     "or": 332,
+     "orr": 412,
+     "rgam": 2310,
+     "tbill": 2450,
+     "bond": 1183,
+     "bond_repurchase": 1134
+    },
+    "indicator_days": 63,
+    "net_issuance_last": [
+     "2026-12-04",
+     0.0
+    ]
+   }
+  },
+  {
+   "timestamp": "2026-12-05T01:37:00+00:00",
+   "type": "CAD_HOLDINGS",
+   "category": "system",
+   "details": {
+    "blobs_pending": 57,
+    "holdings_asof": "2026-12-04",
+    "holdings_rows": 51,
+    "history_asofs": 95,
+    "outstanding_asof": "2026-12-02",
+    "outstanding_isins": 85,
+    "unmatched": []
+   }
+  },
+  {
    "timestamp": "2026-12-04T21:30:46+00:00",
    "type": "NOTIFY",
    "category": "system",
@@ -7869,63 +7950,6 @@
    "details": {
     "source": "valet",
     "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/V36628,V36811/json?recent=60 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:50:27+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "receiver_general",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='donnees-data.tpsgc-pwgsc.gc.ca', port=443): Max retries exceeded with url: /ba1/sqt-dcb/sqt-dcb.csv (Caused by NameResolutionError(\"HTTPSConnection(host='donnees-data.tpsgc-pwgsc.gc.ca', port=443): Failed to resolve 'donnees-data.tpsgc-pwgsc.gc.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:50:15+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "valet",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/V36610,V36636,V36628,V1203435186,V36613,V36612,V1038114416,V44201362,V36634,V36625/json?recent=60 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:50:02+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "valet",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='www.bankofcanada.ca', port=443): Max retries exceeded with url: /valet/observations/V39079,AVG.INTWO,TB.CDN.90D.MID,BD.CDN.2YR.DQ.YLD,BD.CDN.10YR.DQ.YLD,CORRA_TRIMMED_VOLUME,CORRA_RATE_AT_PERCENTILE_95,V39078,BD.CDN.5YR.DQ.YLD,CORRA_TOTAL_VOLUME,CORRA_RATE_AT_PERCENTILE_5,CORRA_RATE_AT_PERCENTILE_25,CORRA_RATE_AT_PERCENTILE_75,CORRA.COMPOUNDED.INDEX/json?recent=60 (Caused by NameResolutionError(\"HTTPSConnection(host='www.bankofcanada.ca', port=443): Failed to resolve 'www.bankofcanada.ca' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-16T23:47:41+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-10-16T23:47:41+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "d37aa6963801605e",
-    "degraded": [
-     "F6: friction flag missing"
-    ],
-    "streaks": {
-     "central_bank": 1,
-     "fiscal": 7,
-     "general": 7
-    }
    }
   }
  ]
