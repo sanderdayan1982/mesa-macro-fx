@@ -295,8 +295,10 @@ function render(){
 
   // ── EXECUTIVE HEADER ──
   const res=e('central_bank','reserves'), spr=e('rates','overnight_minus_deposit_bps'), nl=e('central_bank','net_liquidity_wow_pct'), wr=(fi&&fi.signals&&fi.signals.weekly_reading)||{};
+  // t517u: Reserves card = freshest print (daily TOTAL_SETTLEMENT_BALANCES, same entry F1 uses); weekly V36636 stays as control and keeps the level/range (thresholds exist only for it)
+  const rd=e('central_bank','settlement_total'), rsp=(rd&&rd.sparkline)||[], rd5=(rsp.length>5&&rsp[rsp.length-1]!=null&&rsp[rsp.length-6]!=null)?rsp[rsp.length-1]-rsp[rsp.length-6]:null;
   $('execHeader').innerHTML=`
-        <div class="card g3"><div class="card-title">Reserves</div><div class="kpi sm">${fB(res&&res.value)}</div>${delta(res)}<div class="card-src">${res&&res.in_range?'inside BoC 50–70B range':'OUTSIDE BoC range'} ${res?lvlBadge(res.level):''}</div></div>
+        <div class="card g3"><div class="card-title">Reserves</div><div class="kpi sm">${rd&&rd.value!=null?fB(rd.value):fB(res&&res.value)}</div><div class="card-src">${rd&&rd.value!=null?`saldos de liquidación totales diarios (Lynx + RTR) · dato ${rd.date}${rd5!=null?' · '+(rd5>0?'+':'')+(rd5/1000).toFixed(1)+' mm en 5 sesiones':''}`:'sin dato diario'}</div><div class="card-src">${res?`semanal al ${res.date} (control): ${(res.value/1000).toFixed(1)} mm`:''}</div><div class="card-src">${res&&res.in_range?'inside BoC 50–70B range':'OUTSIDE BoC range'} ${res?lvlBadge(res.level):''} · nivel según el semanal</div></div>
     <div class="card g3"><div class="card-title">CORRA − deposit</div><div class="kpi sm">${fBps(spr&&spr.value)}</div><div class="card-src">${spr?lvlBadge(spr.level):''} band ${fX(e('rates','band_position')&&e('rates','band_position').value)} · ${spr?pct(spr.percentile):''}</div></div>
     <div class="card g3"><div class="card-title">Net Liquidity Δ w/w</div><div class="kpi sm">${fP(nl&&nl.value)}</div><div class="card-src">${nl?badge(nl.signal):''} ${nl?pct(nl.percentile):''}</div></div>
     <div class="card g3"><div class="card-title">Lectura fiscal semanal (V36628)</div><div class="kpi sm">${fM(wr.value)}</div><div class="card-src">${wr.direction||'SIN DATO NUEVO'} · Z ${fZ(wr.z)} · dato ${wr.date||'—'}${fi&&fi.signals?' · capa '+(fi.signals.label||'—'):''}</div></div>`;

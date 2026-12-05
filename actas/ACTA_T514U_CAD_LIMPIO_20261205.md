@@ -122,3 +122,13 @@ No se ha modificado ningún otro test existente.
    - Solo cambia el código. Los datos de las demás divisas no se regeneran en este PR; el texto nuevo sale en su próximo refresco.
    - El test `ingest/tests_cad_t514u_publish_rule.py` genera en memoria la narrativa de las 8 divisas (sin escribir y con el jefe simulado) y falla si aparece «no publicado/a(s) por la fuente».
 3. **Motor del BC:** se queda con el B2 semanal (V36636). Pendiente anotado en `CALIBRACION_CAD.md`.
+
+## t517u — tarjeta «Reserves» de la cabecera con el dato diario (6-dic-2026)
+
+Orden de Sander t517u (aprueba el PR si el smoke está en verde). Rama `t517u-reservas-diario`, desde main tras `7f27e06a`.
+
+- **Cambio (solo `cad/index.html`, tarjeta «Reserves» de COMMAND):** el valor principal es el total diario de saldos de liquidación (`central_bank.series_v04.settlement_total`, TOTAL_SETTLEMENT_BALANCES, Lynx + RTR; la misma serie que abre F1) con su fecha y la variación de 5 sesiones (calculada en el panel con la misma ventana que F1). Debajo, en pequeño: «semanal al <fecha> (control): <valor> mm», con la fecha y el valor de V36636 leídos del JSON.
+- **Nivel y rango:** los umbrales (rango 50–70 mm, STRESS, CRISIS) existen solo para el semanal V36636 en `config/cad.json`. El nivel SAFE/STRESS y el rango del BoC se quedan con el semanal y la tarjeta lo dice: «nivel según el semanal».
+- **No se toca** el motor del régimen ni ningún JSON: no hace falta campo nuevo.
+- **Test:** se amplía `ingest/tests_cad_t514u_publish_rule.py` (bloque t517u): la tarjeta lee `settlement_total`, lleva el texto del diario con fecha y 5 sesiones, la línea de control semanal y «nivel según el semanal», y el nivel sigue saliendo del semanal. Comprobado que el test falla con la tarjeta anterior. No se modifica ningún otro test.
+- Commit sin `[skip netlify]` porque cambia HTML (lección de t516u).

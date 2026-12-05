@@ -194,6 +194,23 @@ def main() -> int:
     if not f1.startswith("F1. Los saldos de liquidación totales en el BoC (Lynx + RTR, diario)") or (stt.get("date") and "(%s)" % stt["date"] not in f1) \
             or "cinco sesiones" not in f1 or "veinte sesiones" not in f1 or "semanal al" not in f1 or "(control)" not in f1:
         fails.append("t515u: F1 no abre con el diario TOTAL_SETTLEMENT_BALANCES (valor, fecha, 5 y 20 sesiones) con el semanal de control")
+    # ── t517u (orden de Sander 6-dic-2026): header «Reserves» card = freshest print (daily total), weekly V36636 as control ──
+    i0 = html.find('<div class="card-title">Reserves</div>')
+    card_src = html[i0:html.find("</div></div>", html.find("nivel según el semanal", i0 if i0 >= 0 else 0)) + 12] if i0 >= 0 else ""
+    if i0 < 0 or "rd.value" not in card_src or "totales diarios (Lynx + RTR)" not in card_src or "en 5 sesiones" not in card_src:
+        fails.append("t517u: la tarjeta Reserves no toma el diario (settlement_total) con fecha y variación de 5 sesiones")
+    if "semanal al ${res.date} (control)" not in card_src or "nivel según el semanal" not in card_src:
+        fails.append("t517u: la tarjeta Reserves sin la línea de control semanal ni «nivel según el semanal»")
+    if "const rd=e('central_bank','settlement_total')" not in html:
+        fails.append("t517u: la tarjeta Reserves no lee central_bank.settlement_total")
+    if "fB(res&&res.value)}</div>" in card_src.split("saldos de liquidación")[0] and "rd&&rd.value!=null?fB(rd.value)" not in card_src:
+        fails.append("t517u: el valor principal de la tarjeta Reserves sigue siendo el semanal")
+    cbj2 = load("central_bank")
+    std, wk_ = (cbj2.get("series_v04") or {}).get("settlement_total") or {}, (cbj2.get("series") or {}).get("reserves") or {}
+    if not (std.get("date") and wk_.get("date") and std["date"] >= wk_["date"] and len(std.get("sparkline") or []) > 5):
+        fails.append("t517u: los datos de la tarjeta no permiten diario (≥ semanal, con 5 sesiones) + control semanal")
+    if (wk_.get("thresholds") or {}).get("levels") is None or wk_.get("level") is None:
+        fails.append("t517u: el nivel de Reserves debe seguir saliendo del semanal (umbrales solo ahí)")
     for x in fails:
         print("FAIL", x)
     print("fails=%d" % len(fails))
