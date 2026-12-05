@@ -112,3 +112,13 @@ Misma rama `t514u-cad-limpio`, mismo PR #19. Sin fusionar y sin dispatch en main
 - F1 abriendo con el diario y con el semanal de control.
 
 No se ha modificado ningún otro test existente.
+
+## t516u — decisiones de Sander y fusión (6-dic-2026)
+
+1. **Relleno de `history/cad/market_ops_indicators.csv` desde el 4-nov: ACEPTADO.** Claude (revisión independiente) lo cotejó fila por fila con Valet (SETTLEMENT_BALANCES / TOTAL_SETTLEMENT_BALANCES) del 4-nov al 4-dic: coincidencia exacta, sin empalme con el tramo anterior a la ruptura RTR (2026-11-04).
+2. **«no publicado por la fuente» fuera de la narrativa en todas las divisas.**
+   - En `ingest/narrative.py`, F2 (`portfolio_monthly`, EUR · CHF · NZD): si el dato solo existe en mensual se da el mensual con su fecha real como referencia («(referencia mensual, fecha)» o «(referencia mensual): stock de fecha …»), sin la frase «atribución semanal no publicada por la fuente».
+   - En F4 se quita también la variante «vencimientos no publicados por la fuente» y se omite lo que falta.
+   - Solo cambia el código. Los datos de las demás divisas no se regeneran en este PR; el texto nuevo sale en su próximo refresco.
+   - El test `ingest/tests_cad_t514u_publish_rule.py` genera en memoria la narrativa de las 8 divisas (sin escribir y con el jefe simulado) y falla si aparece «no publicado/a(s) por la fuente».
+3. **Motor del BC:** se queda con el B2 semanal (V36636). Pendiente anotado en `CALIBRACION_CAD.md`.

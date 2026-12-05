@@ -87,3 +87,7 @@ Sustituye lo anterior donde haya conflicto. Detalle y verificación en `actas/AC
 - F1: abre con el diario TOTAL_SETTLEMENT_BALANCES (5 y 20 sesiones, desde la ruptura RTR 2026-11-04); V36636 semanal queda como control. El régimen del BC sigue votando con el B2 semanal (v0.3); el paso al diario es solo una propuesta en el acta.
 - `quality.json.retenidas`: series retrasadas con su causa y «fuera del voto desde»; se vacía sola.
 - V36852: sustituto StatCan pendiente de otra orden.
+
+## Pendiente (t516u, decisión de Sander, 6-dic-2026)
+
+- **Motor del régimen del BC:** sigue con el B2 semanal (V36636, v0.3). Revisar el paso al diario TOTAL_SETTLEMENT_BALANCES cuando haya **52 semanas de historia desde la ruptura RTR (4-nov-2026)**, es decir, a partir de noviembre de 2027, con recalibración de los cortes de era.

@@ -344,15 +344,16 @@ def f2_portfolio(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
             continue
         fld = "%s.%s.%s" % (b, sec, key)
         if len(item) > 4 and item[4] == "flow":
-            parts.append("%s: %s (%s); atribución semanal no publicada por la fuente" % (label, _money(L, e["value"], spec, fld + ".value", signed=False), e.get("date")))
+            # t516u (regla de Sander, todas las divisas): only-monthly datum → the monthly with its real date, as reference; no filler phrase
+            parts.append("%s: %s (referencia mensual, %s)" % (label, _money(L, e["value"], spec, fld + ".value", signed=False), e.get("date")))
             if not spec.get("portfolio"):
                 L.degraded.append("F2: monthly flow only (%s)" % key)
             continue
         d = _delta(e, 1)
-        txt = "%s: stock de %s %s" % (label, e.get("date"), _money(L, e["value"], spec, fld + ".value", signed=False))
+        txt = "%s (referencia mensual): stock de %s %s" % (label, e.get("date"), _money(L, e["value"], spec, fld + ".value", signed=False))
         if d is not None:
             txt += ", %s en el mes" % _money(L, d, spec, fld + ".delta_1")
-        parts.append(txt + "; atribución semanal no publicada por la fuente")
+        parts.append(txt)
         if not spec.get("portfolio"):
             L.degraded.append("F2: monthly stock only (%s)" % key)
     for b, sec, key, label, kind in spec.get("ops", []):
@@ -435,7 +436,8 @@ def f4_issuance(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
             gv, rv = gs * gross["value"], abs(red["value"])
             parts.append("emisión bruta %s %s, vencimientos %s, neta %s" % (iss.get("gross_label", "del mes"), _money(L, gv, spec, gf + ".value", signed=False), _money(L, rv, spec, ".".join(iss["redemptions"][:3]) + ".value", signed=False), _money(L, gv - rv, spec, gf + ".net")))
         else:
-            parts.append("%s %s (%s); vencimientos no publicados por la fuente; emisión neta no calculable" % (iss.get("gross_label", "emisión bruta"), _money(L, gs * gross["value"], spec, gf + ".value", signed=False), gross.get("date")))
+            # t516u: missing redemptions are omitted (no filler phrase)
+            parts.append("%s %s (%s)" % (iss.get("gross_label", "emisión bruta"), _money(L, gs * gross["value"], spec, gf + ".value", signed=False), gross.get("date")))
             L.degraded.append("F4: no redemptions")
     elif not iss.get("net"):
         parts.append("emisión y vencimientos: no publicados en el JSON de hoy; emisión neta no calculable")

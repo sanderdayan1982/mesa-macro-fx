@@ -162,9 +162,22 @@ def main() -> int:
     if PC.retenidas([], [], r2, "2026-12-07") != []:
         fails.append("t515u: retenidas no se vacía sola cuando la fuente publica")
     # 3. narrative never says «no publicado por la fuente»; CAD F3 carries the 4- and 13-week sums of −Δ V36628
+    import re as _re
+    NOPUB = _re.compile(r"no publicad[oa]s? por la fuente")
     nsrc = open(os.path.join(ROOT, "ingest", "narrative.py"), encoding="utf-8").read()
-    if "no publicado por la fuente" in nsrc:
-        fails.append("t515u: ingest/narrative.py todavía escribe «no publicado por la fuente»")
+    if NOPUB.search(nsrc):
+        fails.append("t515u/t516u: ingest/narrative.py todavía escribe «no publicado/a(s) por la fuente»")
+    # t516u (orden de Sander 6-dic-2026): the rule covers ALL currencies — generate each narrative in memory (no write, jefe stubbed)
+    from ingest import narrative as NR
+    for c in sorted(NR.SPEC):
+        try:
+            o_ = NR.run(c, jefe={"status": "unavailable", "reason": "test t516u"}, write=False)
+        except Exception as ex:
+            fails.append("t516u: narrativa %s no generable en el test: %s" % (c.upper(), ex))
+            continue
+        txt = " ".join([str(o_.get("narrative") or ""), str(o_.get("narrative_withheld") or "")] + [str(v) for v in (o_.get("daily_log") or {}).values()])
+        if NOPUB.search(txt):
+            fails.append("t516u: la narrativa de %s dice «no publicado por la fuente»" % c.upper())
     dl = ag.get("daily_log") or {}
     if any("no publicado por la fuente" in str(v) for v in dl.values()):
         fails.append("t515u: daily_log del CAD dice «no publicado por la fuente»")
