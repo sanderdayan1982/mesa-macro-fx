@@ -66,7 +66,100 @@ OFFICIAL_CALENDARS = {
         "weeks": 8,
         "label": "StatCan 10-10-0116-01 / BoC C2, ~7–8 weeks after month-end",
     },
+    # t510u: monthly reference block (banking B) — C1 assets/personal loans (10-10-0109) and the StatCan credit tables
+    "statcan_10100109": {
+        "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010010901",
+        "portal": "https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm",
+        "kind": "weeks_after_month_end",
+        "weeks": 8,
+        "label": "StatCan 10-10-0109-01 / BoC C1, ~7–8 weeks after month-end",
+    },
+    "statcan_credit": {
+        "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610063901",
+        "portal": "https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm",
+        "kind": "weeks_after_month_end",
+        "weeks": 8,
+        "label": "StatCan 36-10-0639-01 / 36-10-0640-01 (credit), ~7–8 weeks after month-end",
+    },
 }
+
+
+# Real publication calendars of the CAD sources (t510u · orden de Sander 5-dic-2026). Unlike the generic 1.5×/3× rule,
+# a print is FRESH while the next observation is not yet due by the source's own calendar and STALE once it is overdue.
+# Each kind also returns the calendar publication date of the last observation ("published").
+#   bd_after      business-daily series: observation T is published n Canadian business days after T
+#   weekly_lag    Wednesday series: observation W is published `lag` calendar days after W
+#   step          event series (operating band): the value is in force until the next change; never STALE by age
+# Holidays: config calendar.ca_market_holidays_<year>. Verified against the Bank of Canada pages on 2026-12-05.
+REAL_CALENDARS = {
+    "boc_daily_t1": {"kind": "bd_after", "n": 1,
+                     "url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+                     "label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)"},
+    "boc_daily_t0": {"kind": "bd_after", "n": 0,
+                     "url": "https://www.bankofcanada.ca/rates/interest-rates/corra/",
+                     "label": "BoC Valet diario · dato T publicado el mismo día hábil T (índice compuesto CORRA, 09:00 ET)"},
+    "boc_daily_t2": {"kind": "bd_after", "n": 2,
+                     "url": "https://www.bankofcanada.ca/valet/observations/CL.CDN.MOST.1DL/json",
+                     "label": "BoC Valet diario · dato T visible en Valet el día hábil T+2 (observado 2026-12-05: el viernes 4-dic el último era el 2-dic)"},
+    "boc_settlement_t0": {"kind": "bd_after", "n": 0,
+                          "url": "https://www.bankofcanada.ca/rates/indicators/market-operations-indicators/",
+                          "label": "BoC saldos de liquidación · preliminar el mismo día hábil, definitivo la mañana hábil siguiente"},
+    "boc_weekly_b2": {"kind": "weekly_lag", "lag": 9,
+                      "url": "https://www.bankofcanada.ca/?p=194262",
+                      "label": "BoC semanal (miércoles W) · publicado el viernes W+9 hacia las 14:30 ET"},
+    "boc_weekly_goccaddep_ap": {"kind": "weekly_lag", "lag": 2,
+                                "url": "https://www.bankofcanada.ca/?p=194262",
+                                "label": "BoC GOCCADDEPAP (miércoles W) · publicado el viernes W+2"},
+    "boc_weekly_posted_rates": {"kind": "weekly_lag", "lag": 1,
+                                "url": "https://www.bankofcanada.ca/?p=205791",
+                                "label": "BoC tipos publicados por la banca (miércoles W) · publicado el jueves W+1 hacia las 14:30 ET"},
+    "boc_step_band": {"kind": "step",
+                      "url": "https://www.bankofcanada.ca/valet/series/OPERATING.BAND.LO/json",
+                      "label": "BoC banda operativa · cambia solo en fechas de decisión; vigente hasta el próximo cambio"},
+}
+
+
+def _holidays(cfg: dict) -> List[str]:
+    cal = (cfg or {}).get("calendar") or {}
+    out: List[str] = []
+    for k, v in cal.items():
+        if k.startswith("ca_market_holidays") and isinstance(v, list):
+            out += v
+    return out
+
+
+def _next_bd(d: date, hol: List[str]) -> date:
+    d = d + timedelta(days=1)
+    while d.weekday() >= 5 or d.isoformat() in hol:
+        d = d + timedelta(days=1)
+    return d
+
+
+def _add_bd(d: date, n: int, hol: List[str]) -> date:
+    for _ in range(n):
+        d = _next_bd(d, hol)
+    return d
+
+
+def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optional[dict] = None) -> dict:
+    spec = REAL_CALENDARS[calendar]
+    hol = _holidays(cfg or {})
+    if spec["kind"] == "bd_after":
+        published = _add_bd(last, int(spec["n"]), hol)
+        nxt = _add_bd(_next_bd(last, hol), int(spec["n"]), hol)
+    elif spec["kind"] == "weekly_lag":
+        published = last + timedelta(days=int(spec["lag"]))
+        nxt = last + timedelta(days=7 + int(spec["lag"]))
+    elif spec["kind"] == "step":
+        published, nxt = last, None
+    else:
+        raise ValueError("unknown real calendar kind: %s" % spec.get("kind"))
+    st = "fresh" if (nxt is None or today <= nxt) else "stale"
+    out = {"status": st, "published": published.isoformat(), "calendar": calendar,
+           "calendar_url": spec["url"], "calendar_label": spec["label"]}
+    if nxt is not None:
+        out["next_publication"] = nxt.isoformat()
+    return out
 
 
 def _month_end(d: date) -> date:
@@ -128,6 +221,10 @@ def freshness(last_date: Optional[str], frequency: str, cfg: dict, now: Optional
         out = official_calendar_freshness(last, now.date(), calendar)
         out["age_days"] = age
         return out
+    if calendar in REAL_CALENDARS:
+        out = real_calendar_freshness(last, now.date(), calendar, cfg)
+        out["age_days"] = age
+        return out
     rules = cfg.get("status_rules", {})
     period = rules.get("nominal_period_days", {}).get(frequency, 7)
     if frequency == "monthly":
@@ -179,7 +276,7 @@ def evaluate_series(name: str, series: Series, frequency: str, cfg: dict, z_thre
             "latest_outlier": bool(valid and valid[-1]["outlier"]), "latest_mz": valid[-1]["mz"] if valid else None,
             "freshness": fr["status"], "age_days": fr["age_days"],
             "confidence": {"score": score, "tier": tier, "penalties": pen}}
-    for k in ("next_publication", "calendar", "calendar_url", "calendar_label"):
+    for k in ("next_publication", "calendar", "calendar_url", "calendar_label", "published"):
         if fr.get(k):
             out[k] = fr[k]
     return out

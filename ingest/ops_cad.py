@@ -227,14 +227,19 @@ def weekly_sum(daily: Series, end_dates: List[str]) -> Series:
 
 # ───────────────────────── Daily indicators table (HTML) ─────────────────────────
 IND_KEYS = {"Actual": "settlement_actual", "Overnight Repos (OR)": "ind_or", "Overnight Reverse Repos (ORR)": "ind_orr",
-            "Term Repos": "ind_term_repos", "Securities Lending": "ind_securities_lending", "Target (Available)": "settlement_target"}
+            "Term Repos": "ind_term_repos", "Securities Lending": "ind_securities_lending", "Target (Available)": "settlement_target",
+            # t510u: Lynx + RTR total and the RTR allocation (Valet SETTLEMENT_BALANCES; RTR from 2026-11-04)
+            "Total settlement balances": "settlement_total", "Real-Time Rail": "settlement_rtr"}
 
 # Same quantities, same unit ($M), published on Valet since the page was rebuilt (verified 2026-11-09 against the
 # HTML table and against history/cad/market_ops_indicators.csv: ACTUAL equals every archived "Actual" point).
-# TOTAL_SETTLEMENT_BALANCES is Lynx + Real-Time Rail and is $2M above ACTUAL from 2026-11-04; not used, so the
-# Lynx series does not jump. TARGET ended 2020-03-20 and is not fetched.
+# TOTAL_SETTLEMENT_BALANCES is Lynx + Real-Time Rail (RTR from 2026-11-04). t510u: it is fetched as its own series
+# (settlement_total) next to Lynx (ACTUAL) and RTR, so the Lynx series never jumps and the break is explicit.
+# TARGET ended 2020-03-20 and is not fetched.
 INDICATOR_VALET = (("ACTUAL", "settlement_actual"), ("SPRA_OUT", "ind_or"), ("SRA_OUT", "ind_orr"),
-                   ("TERMREPOS", "ind_term_repos"), ("SEC_LEND", "ind_securities_lending"))
+                   ("TERMREPOS", "ind_term_repos"), ("SEC_LEND", "ind_securities_lending"),
+                   ("TOTAL_SETTLEMENT_BALANCES", "settlement_total"), ("REAL_TIME_RAIL_AMOUNT", "settlement_rtr"))
+RTR_BREAK_DATE = "2026-11-04"  # first day the total includes RTR (Valet REAL_TIME_RAIL_AMOUNT first observation)
 
 _DASHES = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-"})
 
@@ -250,7 +255,9 @@ def _indicator_row_key(label: str) -> Optional[str]:
     if s.startswith("amount in lynx"):
         return "settlement_target" if "target" in s else "settlement_actual"
     if s.startswith("total settlement balances"):
-        return "total_settlement_balances"  # Lynx + RTR; used only if the Lynx / Actual row is missing
+        return "total_settlement_balances"  # Lynx + RTR; stored as settlement_total, and as Lynx only if the Lynx / Actual row is missing
+    if s.startswith("real-time rail") or s.startswith("amount in rtr") or s.startswith("amount in real-time rail"):
+        return "settlement_rtr"
     if s.startswith("overnight reverse repo"):
         return "ind_orr"
     if s.startswith("overnight repo"):
@@ -294,9 +301,66 @@ def parse_indicators_html(html: str) -> Dict[str, Series]:
                     dest.append((d, n))
         if out["settlement_actual"] or out["ind_term_repos"]:
             break  # the first table on the page is the policy-rate table (also dated columns): keep scanning until the Lynx table
+    if total:
+        out["settlement_total"] = total
     if not out["settlement_actual"] and total:
         out["settlement_actual"] = total
     return {k: clean(v) for k, v in out.items()}
+
+
+# ───────────────────── t510u · settlement balances: preliminary → final vintages ─────────────────────
+VINTAGE_COLS = ["date", "value", "vintage", "first_seen", "final_seen", "preliminary_value", "composition"]
+
+
+def _composition(d: str) -> str:
+    return "lynx+rtr" if d >= RTR_BREAK_DATE else "lynx"
+
+
+def settlement_vintages(path: str, fresh: Series, today: str, series_name: str = "TOTAL_SETTLEMENT_BALANCES") -> List[dict]:
+    """Archive of the daily total with its vintage. A print for day D fetched on D (or earlier) is PRELIMINARY; the first
+    fetch on a later day replaces it with the FINAL value (BoC: definitive the next business morning). Every
+    replacement is returned as a revision record for revisions.json (also when the value is unchanged: «confirmado»).
+    The archive keeps the preliminary value next to the final one and the composition (lynx | lynx+rtr) of each day,
+    so the pre-RTR Lynx-only days are never silently spliced with the new total."""
+    rows: Dict[str, dict] = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                rows[r["date"]] = r
+    revs: List[dict] = []
+    for d, v in fresh:
+        old = rows.get(d)
+        final_now = today > d
+        if old is None:
+            rows[d] = {"date": d, "value": v, "vintage": "final" if final_now else "preliminary", "first_seen": today,
+                       "final_seen": today if final_now else "", "preliminary_value": "" if final_now else v, "composition": _composition(d)}
+            continue
+        if old.get("vintage") == "preliminary" and final_now:
+            pv = float(old["value"])
+            revs.append({"series": series_name, "date": d, "old_value": pv, "new_value": v, "delta": round(v - pv, 4),
+                         "delta_pct": round((v - pv) / abs(pv) * 100, 4) if pv else None, "detected_at": today,
+                         "kind": "preliminar→definitivo", "note": "revisado" if abs(v - pv) > 1e-9 else "confirmado sin cambio"})
+            old.update({"value": v, "vintage": "final", "final_seen": today, "preliminary_value": pv})
+        elif old.get("vintage") == "preliminary":
+            old["value"] = v  # same-day refetch of the preliminary print
+        elif abs(float(old["value"]) - v) > 1e-9:
+            revs.append({"series": series_name, "date": d, "old_value": float(old["value"]), "new_value": v, "delta": round(v - float(old["value"]), 4),
+                         "delta_pct": None, "detected_at": today, "kind": "revisión de definitivo"})
+            old["value"] = v
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=VINTAGE_COLS)
+        w.writeheader()
+        for d in sorted(rows):
+            w.writerow({k: rows[d].get(k, "") for k in VINTAGE_COLS})
+    return revs
+
+
+def read_vintages(path: str) -> Dict[str, dict]:
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["date"]: r for r in csv.DictReader(f)}
 
 
 def merge_archive(path: str, fresh: Dict[str, Series]) -> Dict[str, Series]:

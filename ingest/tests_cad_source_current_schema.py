@@ -37,11 +37,11 @@ def test_source_current_series_validates(fails):
         return
     schema = json.loads(SCHEMA_PATH.read_text())
     doc = json.loads(FISCAL_PATH.read_text())
-    ser = doc["series"]["government_deposits_banks"]
+    ser = doc["series"]["rg_closing_balance"]  # t510u (orden de Sander): V36811 government_deposits_banks retired
     ser["status"] = "source_current"
     ser["next_publication"] = "2026-12-26"
     errs = list(jsonschema.Draft202012Validator(schema).iter_errors(doc))
-    check(errs == [], "fiscal.json with government_deposits_banks status source_current validates", fails)
+    check(errs == [], "fiscal.json with rg_closing_balance status source_current validates", fails)
     ser["status"] = "invented"
     bad = list(jsonschema.Draft202012Validator(schema).iter_errors(doc))
     check(any("invented" in e.message or "not one of" in e.message for e in bad),
