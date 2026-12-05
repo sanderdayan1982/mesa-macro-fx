@@ -3,7 +3,7 @@
  "block": "banking",
  "schema_version": "0.3.0",
  "config_version": "0.1.1",
- "generated_at": "2026-12-05T02:31:44+00:00",
+ "generated_at": "2026-12-05T02:34:02+00:00",
  "as_of": "2026-11-25",
  "equivalence_quality": "high",
  "equivalence_note": "H.8 Wednesday levels via FRED, published Friday 16:15 ET (22:15 WAT), seasonally adjusted. Traffic light exactly as the H.8 monitor v2.1: GREEN ≥ 3 series green, RED ≥ 3 red, else YELLOW; < 3 valid series → NO SIGNAL. All $M.",
@@ -270,18 +270,17 @@
    "unit": "USD millions (FRED $B × 1000)",
    "frequency": "weekly",
    "status": "fresh",
-   "value": 19918549.200000003,
-   "date": "2026-11-18",
-   "prev_value": 19825186.0,
-   "prev_date": "2026-11-11",
-   "change_abs": 93363.2,
-   "change_pct": 0.4709,
-   "zscore": 2.0622,
+   "value": 19899706.6,
+   "date": "2026-11-25",
+   "prev_value": 19919237.3,
+   "prev_date": "2026-11-18",
+   "change_abs": -19530.7,
+   "change_pct": -0.098,
+   "zscore": 1.7652,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    18554056.799999997,
     18525493.5,
     18564011.1,
     18580812.3,
@@ -325,22 +324,23 @@
     19661400.5,
     19572562.900000002,
     19638742.5,
-    19694454.099999998,
+    19694197.400000002,
     19764743.900000002,
-    19802523.700000003,
-    19775324.799999997,
-    19804919.900000002,
-    19862835.9,
-    19825186.0,
-    19918549.200000003
+    19802650.3,
+    19775582.299999997,
+    19805305.3,
+    19864040.9,
+    19826215.9,
+    19919237.3,
+    19899706.6
    ],
    "high_low": {
-    "high": 19918549.200000003,
+    "high": 19919237.3,
     "high_date": "2026-11-18",
     "low": 18525493.5,
     "low_date": "2025-12-03"
    },
-   "age_days": 17,
+   "age_days": 10,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -786,19 +786,18 @@
    "usd_analog": null,
    "unit": "%",
    "frequency": "weekly",
-   "status": "stale",
-   "value": 0.4709,
-   "date": "2026-11-18",
-   "prev_value": -0.1895,
-   "prev_date": "2026-11-11",
-   "change_abs": 0.6604,
-   "change_pct": 348.496,
-   "zscore": 1.2666,
+   "status": "fresh",
+   "value": -0.098,
+   "date": "2026-11-25",
+   "prev_value": 0.4692,
+   "prev_date": "2026-11-18",
+   "change_abs": -0.5672,
+   "change_pct": -120.8866,
+   "zscore": -0.7659,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    0.4208,
     -0.1539,
     0.2079,
     0.0905,
@@ -842,14 +841,15 @@
     0.4647,
     -0.4518,
     0.3381,
-    0.2837,
-    0.3569,
-    0.1911,
-    -0.1374,
-    0.1497,
-    0.2924,
-    -0.1895,
-    0.4709
+    0.2824,
+    0.3582,
+    0.1918,
+    -0.1367,
+    0.1503,
+    0.2966,
+    -0.1904,
+    0.4692,
+    -0.098
    ],
    "high_low": {
     "high": 0.6724,
@@ -857,17 +857,17 @@
     "low": -0.4518,
     "low_date": "2026-09-16"
    },
-   "age_days": 17,
-   "confidence": 85,
+   "age_days": 10,
+   "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "stale",
+   "calendar_status": "fresh",
    "thresholds": {
     "method": "absolute",
     "levels": {
      "WATCH": -0.1
     }
    },
-   "badge": "STABLE"
+   "badge": "FLAT"
   },
   "borrowings_wow_pct": {
    "source_id": null,
@@ -964,22 +964,22 @@
    "signal": "GREEN",
    "status": "fresh",
    "date": "2026-11-25",
-   "detail": "H.8: GREEN — Healthy Transmission · green 5 · red 0 · valid 5/5",
+   "detail": "H.8: GREEN — Healthy Transmission · green 4 · red 0 · valid 5/5",
    "inputs": {
     "bank_credit": 0.2404,
     "loans_leases": 0.1517,
     "ci_loans": 0.3373,
-    "deposits": 0.4709,
+    "deposits": -0.098,
     "borrowings": -0.5468
    }
   }
  },
  "signals": {
   "traffic_light": "GREEN",
-  "score": 2.0,
+  "score": 1.6,
   "label": "HEALTHY TRANSMISSION",
   "flags": [],
-  "detail": "H.8: GREEN — Healthy Transmission · bank credit EXPANDING · loans leases EXPANDING · ci loans EXPANDING · deposits STABLE · borrowings FALLING",
+  "detail": "H.8: GREEN — Healthy Transmission · bank credit EXPANDING · loans leases EXPANDING · ci loans EXPANDING · deposits FLAT · borrowings FALLING",
   "alerts": [
    {
     "metric": "loans_leases_wow_pct",
@@ -994,11 +994,11 @@
    {
     "metric": "deposits_wow_pct",
     "level": "SAFE",
-    "value": 0.4709,
+    "value": -0.098,
     "threshold": {
      "WATCH": -0.1
     },
-    "status": "stale",
+    "status": "fresh",
     "action_hint": "deposits weakening = funding stress"
    },
    {
@@ -1275,15 +1275,15 @@
     19661400.5,
     19572562.900000002,
     19638742.5,
-    19694454.099999998,
+    19694197.400000002,
     19764743.900000002,
-    19802523.700000003,
-    19775324.799999997,
-    19804919.900000002,
-    19862835.9,
-    19825186.0,
-    19918549.200000003,
-    null
+    19802650.3,
+    19775582.299999997,
+    19805305.3,
+    19864040.9,
+    19826215.9,
+    19919237.3,
+    19899706.6
    ],
    "borrowings": [
     2147140.5,
@@ -1545,15 +1545,15 @@
     0.4647,
     -0.4518,
     0.3381,
-    0.2837,
-    0.3569,
-    0.1911,
-    -0.1374,
-    0.1497,
-    0.2924,
-    -0.1895,
-    0.4709,
-    null
+    0.2824,
+    0.3582,
+    0.1918,
+    -0.1367,
+    0.1503,
+    0.2966,
+    -0.1904,
+    0.4692,
+    -0.098
    ],
    "borrowings_wow_pct": [
     0.2618,
@@ -1712,10 +1712,10 @@
     106.89,
     106.75,
     106.91,
-    107.22,
+    107.23,
     107.02,
     107.52,
-    null
+    107.42
    ],
    "borrowings_idx": [
     100.0,
@@ -1988,48 +1988,48 @@
      },
      {
       "date": "2026-09-30",
-      "pct": 0.2837,
-      "z": 0.5318
+      "pct": 0.2824,
+      "z": 0.5273
      },
      {
       "date": "2026-10-07",
-      "pct": 0.3569,
-      "z": 0.8066
+      "pct": 0.3582,
+      "z": 0.8114
      },
      {
       "date": "2026-10-14",
-      "pct": 0.1911,
-      "z": 0.1653
+      "pct": 0.1918,
+      "z": 0.1677
      },
      {
       "date": "2026-10-21",
-      "pct": -0.1374,
-      "z": -0.9804
+      "pct": -0.1367,
+      "z": -0.978
      },
      {
       "date": "2026-10-28",
-      "pct": 0.1497,
-      "z": 0.0375
+      "pct": 0.1503,
+      "z": 0.0394
      },
      {
       "date": "2026-11-04",
-      "pct": 0.2924,
-      "z": 0.5431
+      "pct": 0.2966,
+      "z": 0.5574
      },
      {
       "date": "2026-11-11",
-      "pct": -0.1895,
-      "z": -1.1336
+      "pct": -0.1904,
+      "z": -1.1373
      },
      {
       "date": "2026-11-18",
-      "pct": 0.4709,
-      "z": 1.2666
+      "pct": 0.4692,
+      "z": 1.2593
      },
      {
       "date": "2026-11-25",
-      "pct": null,
-      "z": null
+      "pct": -0.098,
+      "z": -0.7659
      }
     ]
    },
