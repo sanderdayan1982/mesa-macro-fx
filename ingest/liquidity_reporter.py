@@ -518,13 +518,14 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
         fi_action = "mantuvo estable su cuenta en el BoC (C$0,0 mm"
     fi_msg = (
         "🇨🇦 El Tesoro de Canadá (Receptor General) %s al %s, con saldo en cuenta de C$%s mm; "
-        "lectura fiscal semanal (−Δ caja del Gobierno en el BoC): Z %s; emisión neta al sector privado en 5 sesiones: C$%s mm, − = drenaje)."
+        "lectura fiscal semanal (−Δ caja del Gobierno en el BoC): Z %s; emisión neta al sector privado en 5 sesiones: C$%s mm%s)."
         % (
             fi_action,
             ga_d,
             _es_num(_div(ga_v, 1000.0), 2),
             _es_num(wr.get("z"), 2, signed=True),
-            _es_num(_div(ni5, 1000.0), 2, signed=True),
+            _es_num(_div(-ni5 if ni5 is not None else None, 1000.0), 2, signed=True),
+            "" if not ni5 else (", drena reservas" if ni5 < 0 else ", añade reservas"),
         )
     )
     return {
