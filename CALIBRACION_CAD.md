@@ -41,3 +41,20 @@ La verdad "tipo de cambio a 1–4 semanas" no funciona para el CAD y probablemen
 ## Corrección conjunta (v2, tras la triangulación)
 
 Re-ejecutado con el bloque A + B y el corte común 2025-01-01. A: BC p20 −1,00 / p80 +0,90 (INJ 20 % / DRAIN 22 %), Tesoro −0,59 / +0,62 (20 % / 20 %) — idénticos al piloto. B: BC a 4 semanas ρ −0,12, p 0,027, p bootstrap 0,009, pero q FDR conjunto 0,15 / 0,09: **no sobrevive** la corrección por 32 pruebas; sugerencia con signo MMT. Etiqueta `frecuencia_de_era`.
+
+## Mapa de series tras t510u (orden de Sander, 5-dic-2026)
+
+Los pesos del régimen no cambian (BC 0,45 · tipos 0,25 · fiscal 0,20 · banca 0,10). Cambia solo qué series alimentan cada capa
+(detalle y verificación en `actas/ACTA_CAD_PROXIES_20261205.md`):
+
+| Capa | Entra | Sale | Vota en el régimen |
+|---|---|---|---|
+| 1 · Banco central | TOTAL_SETTLEMENT_BALANCES (diaria, Lynx + RTR, ruptura 2026-11-04), ACTUAL, REAL_TIME_RAIL_AMOUNT, OR/ORR a la vista | V36691 (mensual) | sin cambios (B2 semanal + componentes v0.4 sobre Lynx) |
+| 2 · Tesoro / fiscal | GOCCADDEPAP, GOCCADDEPTOT, G4_WEEKLY (semanales); repos RG vivos y variación neta (diarios) | V36811 (mensual) | solo V36628 (anti doble conteo); las nuevas `regime_vote=false` |
+| 3 · Banca | bloque A: 8 tipos publicados semanales (CHARTERED_BANK_INTEREST) | V36691, V36811, V36875 | bloque A (regla «PENDIENTE DE DECISIÓN DE SANDER»); bloque B no vota |
+| 4 · Tipos | letras 1/6/12 m, CL.CDN.MOST.1DL, OPERATING.BAND.LO/HI; grupo «Presión repo CAD overnight» | — | sin cambios |
+
+La capa bancaria pasa de la regla mensual (H.8 v2.1, Δ% m/m de C1/C2) a la regla semanal del bloque A: mayoría estricta de los
+8 tipos publicados frente a 4 semanas antes (baja = GREEN +1,0 · sube = RED −1,5 · resto YELLOW 0). La calibración histórica
+de los cortes del régimen no se rehace en esta orden; la nueva regla queda aislada en `ingest/blocks.py`
+(`TRANSMISSION_PRICE_RULE`, `VOLUME_RULE`) a la espera de la decisión de Sander.
