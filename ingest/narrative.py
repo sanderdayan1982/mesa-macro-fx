@@ -25,7 +25,7 @@ REG_ES = {"INJECTION": "INYECCIÓN", "DRAIN": "DRENAJE", "NEUTRAL": "NEUTRAL", "
 GEN_ES = {"LIQUIDITY_INJECTION": "INYECCIÓN DE LIQUIDEZ", "LIQUIDITY_DRAIN": "DRENAJE DE LIQUIDEZ", "NEUTRAL": "NEUTRAL", "FLOOR_FRICTION": "FRICCIÓN DE SUELO", "LIQUIDITY_SCARCITY": "ESCASEZ DE LIQUIDEZ", "NO SIGNAL": "SIN SEÑAL"}
 GEN_ENUM = set(GEN_ES)
 BLOCK_ENUM = set(REG_ES)
-FRESH_ES = {"fresh": "fresco", "source_current": "AL DÍA CON LA FUENTE", "stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}
+FRESH_ES = {"fresh": "fresco", "reference": "referencia", "source_current": "AL DÍA CON LA FUENTE", "stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}
 
 # ───────────────────────────── per-currency vocabulary (what each slot reads) ─────────────────────────────
 # unit: divisor and display label for money amounts; bps/percent/ratio have their own formats.
@@ -100,7 +100,7 @@ SPEC: Dict[str, dict] = {
         "portfolio": [("central_bank", "series", "sovereign_bonds", "bonos del Gobierno de Canadá en cartera"), ("central_bank", "series", "bills", "letras en cartera")],
         "ops": [("central_bank", "series", "liquidity_repos", "repos de liquidez a plazo", "stock")],
         "govt": ("central_bank", "series", "government_account", "la cuenta del Receptor General en el BoC"),
-        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_7d_cum", "7 días"), "month": None, "q13": None, "label": "flujo fiscal proxy (−Δ cuenta del gobierno)"},
+        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly_valet", "semana"), "month": None, "q13": None, "label": "lectura fiscal semanal (−Δ caja del Gobierno en el BoC)"},
         "issuance": {"gross": ("fiscal", "derived", "issued_private"), "redemptions": ("fiscal", "derived", "matured_private"), "freq": "daily"},
         "auctions": [("fiscal", "derived", "rg_am_coverage", "subasta matinal del Receptor General: cobertura")],
         "spread": ("rates", "derived", "overnight_minus_policy_bps", "CORRA − tipo objetivo"), "friction": ("rates", "derived", "overnight_minus_policy_bps", "friction_confirmed"),
@@ -637,6 +637,10 @@ def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe
         if rc:
             out["fiscal_rg_confirmation"] = {"state": rc.get("state"), "text": rc.get("text"), "weekly_direction": rc.get("weekly_direction"),
                                              "monthly_direction": rc.get("monthly_direction"), "layer_mix": ((blocks.get("fiscal") or {}).get("signals") or {}).get("mix")}
+    if ccy == "cad":  # t514u: FRESCA / REFERENCIA only; series without a new print are named, never shown with their old value
+        out["sin_dato_nuevo"] = sorted({x for b in blocks.values() if isinstance(b, dict) for x in (b.get("sin_dato_nuevo") or [])})
+        out["publish_rule"] = "solo FRESCA o REFERENCIA; lo que no está al día figura en sin_dato_nuevo (detalle y causa en quality.json)"
+        out["closing_rules"] = "Cierre del modelo, 2–3 líneas, sin cifras salvo fechas del calendario: qué cambió respecto a ayer (ledger/streaks), qué vigilar mañana (calendar_next), series SIN DATO NUEVO (sin_dato_nuevo)."
     out["operator_takeaway"] = None  # the model's 2–3 closing lines go here (no digits except the calendar); the engine never writes them
     return out
 

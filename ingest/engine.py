@@ -142,6 +142,9 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
             shadow_prev = (prev.get("v03_shadow") or {}).get("state") or {}
         v3 = _blk_v03(name, shadow_prev)
         pr = compute_print(comp, blocks, hist_dir)
+        if ((blocks.get(name) or {}).get("signals") or {}).get("vote_gate"):
+            # t514u: the layer's vote inputs are not current → no v0.4 print from the archive either (never the old value)
+            pr = dict(pr, score=None, note="vote gate t514u: %s sin dato nuevo" % ", ".join(blocks[name]["signals"]["vote_gate"]["withheld"]))
         st = block_regime_step(pr["score"], cuts4, prev_state, pr["as_of"], dual.get("persistence"))
         st["engine"] = "0.4"
         out = {"regime": st["confirmed"] if pr["score"] is not None else "NO SIGNAL", "confirmed": st["confirmed"] if pr["score"] is not None else "NO SIGNAL", "canonical": "confirmed",
