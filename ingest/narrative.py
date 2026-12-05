@@ -527,7 +527,7 @@ def f7_treasury(me: str, T: dict, L: Ledger) -> str:
         return "Tesoro (%s): ranking no calculable hoy (%s)" % (T.get("label", "impulso fiscal"), T.get("reason", "sin panel"))
     items = []
     for r in T["ranking"]:
-        items.append("%s %s%s Z %s" % (L.num(r["rank"], "jefe.treasury.ranking.%s.rank" % r["ccy"], "int"), r["ccy"], " (proxy)" if r.get("proxy") else "",
+        items.append("%s %s%s Z %s" % (L.num(r["rank"], "jefe.treasury.ranking.%s.rank" % r["ccy"], "int"), r["ccy"], ((" (aproximación)" if me == "CAD" else " (proxy)") if r.get("proxy") else ""),  # t514u: CAD no muestra «proxy»
                                         L.num(r["z"], "jefe.treasury.ranking.%s.z" % r["ccy"], "pct", "Z", 2)))
     s = "Tesoro (viernes %s; %s; media 13 s del score de flujos v0.3 —el objeto validado—, percentil de era → Φ⁻¹, Z transversal; reloj a un trimestre, distinto del régimen fiscal vivo): %s" % (T["as_of_friday"], T["label"], "; ".join(items))
     mine = next((r for r in T["ranking"] if r["ccy"] == me), None)

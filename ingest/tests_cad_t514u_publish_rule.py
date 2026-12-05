@@ -70,6 +70,14 @@ def main() -> int:
     for w in FORBIDDEN_WORDS:
         if w in hdr:
             fails.append("agent.header contiene «%s»" % w)
+    for fk, line in (ag.get("daily_log") or {}).items():
+        lo = str(line).lower()
+        for w in ("(proxy)", "stale", "degradad", "degraded"):
+            if w in lo:
+                fails.append("agent.daily_log.%s contiene «%s»" % (fk, w))
+    tm = ((ag.get("liquidity_bulletin") or {}).get("treasury_message") or "")
+    if "acumulado de 7 días" in tm or "C$— mm" in tm:
+        fails.append("liquidity_bulletin.treasury_message usa el acumulado 7 d retirado o un hueco «C$— mm»")
     fi = load("fiscal")
     if fi["derived"]["fiscal_flow_weekly_valet"]["label"] != "Lectura fiscal semanal (−Δ caja del Gobierno en el BoC)":
         fails.append("fiscal_flow_weekly_valet sin la etiqueta del t514u")
@@ -92,9 +100,12 @@ def main() -> int:
     for k in sum(REMOVED.values(), []):
         if "'%s'" % k in html:
             fails.append("cad/index.html sigue pidiendo %s" % k)
-    for s in ("shadowCard('", "Fiscal flow 7d", "badge('unavailable')}</div><div class=\"kpi sm\">—"):
+    for s in ("shadowCard('", "Fiscal flow 7d", "degradado:", "target − 5 bp (since", "weekly Valet cross-check", "badge('unavailable')}</div><div class=\"kpi sm\">—"):
         if s in html:
             fails.append("cad/index.html contiene «%s»" % s)
+    for s_ in ("hash/integridad", "'\"incidencias\"'", "· incidencias: ", "deposit rate = OPERATING.BAND.LO", "lectura semanal V36628"):
+        if s_ not in html:
+            fails.append("cad/index.html sin el rótulo de SYSTEM/AGENT «%s»" % s_)
     # unit check of the cleaner itself
     sys.path.insert(0, ROOT)
     from ingest import publish_clean as PC
