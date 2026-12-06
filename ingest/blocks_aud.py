@@ -253,7 +253,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         freq = "weekly" if sc.get("lane") == "weekly" else "daily"
         if sid:
             raw[key] = _ser(data, sc)
-            E[key] = entry(key, raw[key], sc["label"], "event" if sc.get("freq") == "event" else freq, "AUD_mn" if "volume" in key else "%", cfg, sid, sc.get("usd_analog"))
+            E[key] = entry(key, raw[key], sc["label"], "event" if sc.get("freq") == "event" else freq, "AUD_mn" if "volume" in key else (sc.get("unit") or "%"), cfg, sid, sc.get("usd_analog"))
             if sc.get("freq") == "event" and raw[key]:
                 E[key]["status"] = clamp_status(E[key]["status"], "fresh")
         else:
