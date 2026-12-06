@@ -1579,7 +1579,7 @@ def english_twin(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict
     g = check(en, blocks, regime, lang="en")
     tw = {"header_en": en["header"], "daily_log_en": en["daily_log"], "narrative_en": en["narrative"], "numbers_en": en["numbers"], "verbs_en": en["verbs"],
           "glossary_en": en["glossary"], "glossary_used_en": en["glossary_used"], "structural_en": en["structural"], "hash_en": en["hash"], "gate_en": g, "published_en": bool(g["pass"]),
-          "prohibitions_en": list(PROHIBITIONS_EN)}
+          "prohibitions_en": list(PROHIBITIONS_EN), "degraded_en": list(en.get("degraded") or [])}
     if not g["pass"]:
         tw["narrative_withheld_en"] = en["narrative"]
         tw["narrative_en"] = "daily_log withheld by the anti-invention gate: " + "; ".join(g["failures"])
