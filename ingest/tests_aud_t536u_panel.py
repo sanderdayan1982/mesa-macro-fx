@@ -6,7 +6,8 @@ tests_cad_t531u_panel.py.
 
 El panel lee los JSON de main en GitHub; aquí esas peticiones se sirven desde los JSON de esta copia (data/aud, data/mesa).
 Sin playwright o sin chromium el test lo dice y sale 0; con T531U_REQUIRE_BROWSER=1 (navegador obligatorio) falla en ese caso.
-t546u · Las tarjetas visibles fuera de SYSTEM se comprueban por pastillas unavailable, stale o degraded."""
+t546u · Las tarjetas visibles fuera de SYSTEM se comprueban por pastillas unavailable, stale o degraded.
+t547u/t548u · el panel en inglés: fallan SAFE, el español visible, undefined y [x_en missing]; WATCH/STRESS son válidos."""
 from __future__ import annotations
 
 import functools
@@ -15,11 +16,20 @@ import os
 import re
 import threading
 
+try:
+    from ingest import texts_en as TE
+except ImportError:  # ejecutado como script desde ingest/
+    import texts_en as TE
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABS = ["command", "regime", "alerts", "agent", "calendar", "history", "system"]
-BARE = re.compile(r"\b(SAFE|WATCH|STRESS)\b")
+# t547u/t548u · orden expresa de Sander 6-dic-2026: el panel se ve entero en inglés. WATCH y STRESS ya son niveles válidos (ingleses);
+# fallan SAFE, cualquier palabra de nivel o de régimen en español, un «undefined» visible, un «[x_en missing]» (código sin inglés) y,
+# además, cualquier línea que delate texto español (ingest/texts_en.looks_spanish). Los titulares de noticias (fuente externa) no cuentan.
+BARE = re.compile(r"\b(SAFE|undefined)\b|_en missing|\b(FRICCI[ÓO]N|VIGILANCIA|ESTR[ÉE]S|REPOSICI[ÓO]N|NORMALIZACI[ÓO]N|ESTABLE|INYECCI[ÓO]N|DRENAJE|ESCASEZ|CONTRACCI[ÓO]N|EXPANSI[ÓO]N|NEUTRO)\b")
 # t532u · orden expresa de Sander 6-dic-2026: REPOSICION sin tilde no puede pintarse (REPOSICIÓN sí).
-REPO = re.compile(r"\bREPOSICION\b")
+# t547u/t548u: ya no se pinta ni REPOSICIÓN ni REPOSICION (lo caza BARE); la fase se ve en inglés: REPLENISHMENT.
+REPO = re.compile(r"(?!x)x")
 RAW = "https://raw.githubusercontent.com/sanderdayan1982/mesa-macro-fx/main/"
 
 
@@ -31,6 +41,10 @@ def scan(texts: dict) -> list:
             out.append("pestaña %s: «%s» suelto en «…%s…»" % (tab.upper(), m.group(0), txt[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
         for m in REPO.finditer(txt):
             out.append("pestaña %s: «REPOSICION» sin tilde en «…%s…»" % (tab.upper(), txt[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
+        # t547u/t548u: nada en español en el panel (línea a línea)
+        for line in txt.splitlines():
+            if TE.looks_spanish(line):
+                out.append("pestaña %s: texto en español «%s»" % (tab.upper(), line.strip()[:160]))
     return out
 
 
@@ -51,11 +65,13 @@ def scan_pills(cards: dict) -> list:
 
 def main() -> int:
     # sonda: el escáner debe detectar la palabra suelta y no confundirse con el código entre paréntesis
-    if not scan({"x": "nivel WATCH 12 · STRESS 13"}) or scan({"x": "FRICCIÓN DE SUELO (FLOOR_FRICTION) · funding_stress_5d · NORMAL"}):
-        print("FAIL el escáner de palabras sueltas no distingue SAFE/WATCH/STRESS de los códigos")
-        return 1
-    if not scan({"x": "fase REPOSICION"}) or scan({"x": "fase REPOSICIÓN · fase ESTABLE"}):
-        print("FAIL el escáner no distingue REPOSICION sin tilde de REPOSICIÓN")
+    # t547u/t548u · sondas: SAFE, español, undefined y código sin inglés fallan; WATCH/STRESS y los códigos entre paréntesis no
+    for bad in ("nivel SAFE 12", "FRICCIÓN DE SUELO (FLOOR_FRICTION)", "VIGILANCIA", "fase REPOSICIÓN", "ESTABLE", "valor undefined", "[label_en missing]", "saldos ES del día"):
+        if not scan({"x": bad}):
+            print("FAIL el escáner no detecta «%s»" % bad)
+            return 1
+    if scan({"x": "level WATCH 12 · STRESS 13 · FLOOR FRICTION (FLOOR_FRICTION) · funding_stress_5d · NORMAL · REPLENISHMENT"}):
+        print("FAIL el escáner confunde un texto inglés con español")
         return 1
     if not scan_pills({"command": [{"title": "x", "pills": ["unavailable"]}]}) or scan_pills({"command": [{"title": "x", "pills": ["FRESCA", "REFERENCIA"]}]}):
         print("FAIL el escáner de pastillas no distingue unavailable de FRESCA y REFERENCIA")
@@ -107,7 +123,8 @@ def main() -> int:
             for t in TABS:
                 pg.click('[data-tab="%s"]' % t)
                 pg.wait_for_timeout(800)
-                texts[t] = pg.evaluate("() => document.body.innerText")
+                # t548u: los titulares de noticias (#wire, fuente externa) se pintan tal cual y no se escanean
+                texts[t] = pg.evaluate("() => { const w = document.getElementById('wire'); const d = w ? w.style.display : null; if (w) w.style.display = 'none'; const t = document.body.innerText; if (w) w.style.display = d; return t; }")
                 if t != "system":
                     cards[t] = pg.evaluate("""() => Array.from(document.querySelectorAll('.card'))
                         .filter(el => el.offsetParent !== null)
@@ -132,8 +149,9 @@ def main() -> int:
     if any(len(texts.get(t, "")) < 200 for t in TABS):
         fails.append("alguna pestaña salió casi vacía: %s" % {t: len(texts.get(t, "")) for t in TABS})
     cmd = texts.get("command") or ""
-    if "REPOSICIÓN" not in cmd:
-        fails.append("pestaña COMMAND: no aparece «REPOSICIÓN» con tilde (tarjeta de fase o marca del blotter)")
+    # t547u/t548u · orden expresa de Sander 6-dic-2026: la fase REPOSICION se pinta «REPLENISHMENT» (antes se exigía «REPOSICIÓN»)
+    if "REPLENISHMENT" not in cmd:
+        fails.append("pestaña COMMAND: no aparece «REPLENISHMENT» (tarjeta de fase o marca del blotter)")
     for x in fails:
         print("FAIL", x)
     print("tests_aud_t536u_panel: %d fallos (pestañas %s, píldora «%s»)" % (len(fails), ", ".join(TABS), pill))

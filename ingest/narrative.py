@@ -308,8 +308,10 @@ def _annotate_obj_en(obj, path, missing, funding):
             elif k in ES_TO_EN:
                 ten[ES_TO_EN[k]] = v
             else:
-                ten[k] = v
-                if _is_code(k) and k not in _EN_VALUES:
+                from . import texts_en as TE
+                en, ok = TE.to_en(k)
+                ten[en] = v
+                if (_is_code(k) and k not in _EN_VALUES and en == k) or not ok:
                     missing.append("%s.threshold.%s" % (path, k))
         obj["threshold_en"] = ten
     thr = obj.get("thresholds")
@@ -326,8 +328,10 @@ def _annotate_obj_en(obj, path, missing, funding):
             elif k in ES_TO_EN:
                 len_[k] = ES_TO_EN[k]
             else:
-                len_[k] = k
-                if _is_code(k) and k not in _EN_VALUES:
+                from . import texts_en as TE
+                en, ok = TE.to_en(k)
+                len_[k] = en
+                if (_is_code(k) and k not in _EN_VALUES and en == k) or not ok:
                     missing.append("%s.thresholds.levels.%s" % (path, k))
         if len_:
             thr["levels_en"] = len_
@@ -414,7 +418,13 @@ def detail_en_from_note(note, missing=None, where="signal_log"):
     """t547u: gemelo inglés de detail_es_from_note (mismas palabras de nivel y fase, tablas *_EN)."""
     if not isinstance(note, str):
         return note
+    from . import texts_en as TE
+    en, ok = TE.to_en(note)
+    if ok and en != note:
+        return en
     out = _message_en(note, False)
+    if TE.looks_spanish(out) and missing is not None:
+        missing.append("%s.note=%s" % (where, note))
 
     def ph(m):
         en, miss = translate_phase(m.group(1), "en")
@@ -488,7 +498,16 @@ def annotate_rules(reg, missing, lang="es"):
     rules = reg.get("rules")
     if isinstance(rules, dict):
         if lang == "en":
-            reg["rules_en"] = {k: _message_en(v, "funding_stress" in str(v)) for k, v in rules.items()}
+            from . import texts_en as TE
+            out = {}
+            for k, v in rules.items():
+                en, ok = TE.to_en(v)
+                if not ok or en == v:
+                    en = _message_en(v, "funding_stress" in str(v))
+                if TE.looks_spanish(en):
+                    missing.append("regime.rules.%s=%s" % (k, v))
+                out[k] = en
+            reg["rules_en"] = out
         else:
             reg["rules_es"] = {k: _message_es(v, "funding_stress" in str(v)) for k, v in rules.items()}
 
@@ -610,7 +629,7 @@ def annotate_data_dir(data_dir, lang="es"):
 FREE_KEYS_EN = {
     "label", "note", "nota", "origin", "rule", "calendar_label", "action_hint", "equivalence_note", "equivalence_quality", "badge", "estado",
     "text", "detail", "causa", "cause", "serie", "capa", "name", "title", "role", "description", "market_notice", "omitted", "message", "unit",
-    "state", "direction", "etiqueta", "reason", "deviation", "source", "reconciliation", "flag", "decision", "formula", "publish_rule",
+    "state", "direction", "etiqueta", "series", "reason", "deviation", "source", "reconciliation", "flag", "decision", "formula", "publish_rule",
     "a_direction", "b_direction", "price_direction", "volume_direction", "weekly_direction", "monthly_direction", "bias", "condition",
     "confidence", "calibration", "mode", "injection", "drain", "engine_today", "vintage", "wat_offset_note", "bono", "fresh", "reference",
     "calendar_kind", "nivel", "b_confirmation", "sin_dato_nuevo", "states", "details", "errors",
@@ -902,7 +921,7 @@ SPEC_EN: Dict[str, dict] = {
     },
     "aud": {
         "cb": "RBA (Reserve Bank of Australia)", "tsy": "Australian Treasury / AOFM (Australian Office of Financial Management)",
-        "unit": (1000.0, "bn AUD", 1), "glossary": {"RBA": "Reserve Bank of Australia", "ES": "Exchange Settlement, settlement balances", "OMO": "open market operations", "AOFM": "Australian Office of Financial Management", "MMT": "Modern Monetary Theory", "CB": "central bank"},
+        "unit": (1000.0, "bn AUD", 1), "glossary": {"RBA": "Reserve Bank of Australia", "ES": "Exchange Settlement", "OMO": "open market operations", "AOFM": "Australian Office of Financial Management", "MMT": "Modern Monetary Theory", "CB": "central bank"},
         "reserves": ("central_bank", "series", "es_balances_daily", "the ES balances at the RBA", True),
         "portfolio": [("central_bank", "series", "aud_investments", "AUD investments held")],
         "ops": [("central_bank", "derived", "omo_outstanding", "OMO stock", "stock")],
@@ -1542,6 +1561,12 @@ PROHIBITIONS = ["compra/venta o posición", "objetivo de precio", "probabilidad 
                 "mecanismo que contradiga el signo del dato", "causalidad de eventos que no estén en el JSON", "predicción de decisiones de política", "proyección de valores futuros",
                 "intencionalidad del banco central (busca, pretende)", "adjetivos de magnitud sin percentil o Z (masivo, fuerte)", "vínculos con inflación, empleo o PIB",
                 "comparaciones entre divisas fuera de F7", "redondeo que cruce cero o un ancla", "las palabras «señal» y «recomendación» en el cierre"]
+# t548u: gemelo inglés de PROHIBITIONS para el panel (mismo orden, misma lista)
+PROHIBITIONS_EN = ["buy/sell or position", "price target", "probability or numerical confidence", "number, date, entity or proper name outside the day's JSON",
+                   "mechanism contradicting the sign of the datum", "causality of events not in the JSON", "prediction of policy decisions",
+                   "projection of future values", "central-bank intent (seeks, aims)", "magnitude adjectives without percentile or Z (massive, strong)",
+                   "links to inflation, employment or GDP", "cross-currency comparisons outside F7", "rounding that crosses zero or an anchor",
+                   "the words «signal» and «recommendation» in the close"]
 CLOSING_RULES = "Cierre del modelo, 2–3 líneas, sin cifras salvo fechas del calendario: qué cambió respecto a ayer (ledger/streaks), qué vigilar mañana (calendar_next), aviso stale/proxy/degradado (blocks_meta, degraded)."
 
 
@@ -1553,7 +1578,8 @@ def english_twin(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict
     en = build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, lang="en")
     g = check(en, blocks, regime, lang="en")
     tw = {"header_en": en["header"], "daily_log_en": en["daily_log"], "narrative_en": en["narrative"], "numbers_en": en["numbers"], "verbs_en": en["verbs"],
-          "glossary_en": en["glossary"], "glossary_used_en": en["glossary_used"], "structural_en": en["structural"], "hash_en": en["hash"], "gate_en": g, "published_en": bool(g["pass"])}
+          "glossary_en": en["glossary"], "glossary_used_en": en["glossary_used"], "structural_en": en["structural"], "hash_en": en["hash"], "gate_en": g, "published_en": bool(g["pass"]),
+          "prohibitions_en": list(PROHIBITIONS_EN)}
     if not g["pass"]:
         tw["narrative_withheld_en"] = en["narrative"]
         tw["narrative_en"] = "daily_log withheld by the anti-invention gate: " + "; ".join(g["failures"])

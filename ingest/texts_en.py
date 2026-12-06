@@ -67,6 +67,11 @@ def _price_detail(m) -> str:
 
 # ───────────── frases fijas de los generadores (español → inglés) ─────────────
 TEXT_EN = {
+    "ESTRÉS (> p97 + persistencia)": "STRESS (> p97 + persistence)",
+    "FRICCIÓN (> p80 y > 0 pb)": "FRICTION (> p80 and > 0 bp)",
+    "FRICCIÓN (> p80)": "FRICTION (> p80)",
+    "reserves within/above boc_target_range AND rates.funding_stress_5d >= WATCH (FRICCIÓN: CORRA − objetivo media 5 d > p80 de la era; t520u)":
+        "reserves within/above boc_target_range AND rates.funding_stress_5d >= FRICTION (FRICTION: CORRA − target 5-d mean > era p80; t520u)",
     "mensual · referencia": "monthly · reference",
     "terciles (techo de n/3) de las Z de BC y Tesoro + puerta de precio (regimes.general.price_gate); vulnerable sólo con puerta activa": "terciles (ceiling of n/3) of the CB and Treasury Z + price gate (regimes.general.price_gate); vulnerable only with the gate active",
     "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)": "RBA monthly (A3.1, A4, D1, D3) · month M is published within month M+1 (A3.1 on the 1st business day, A4 around the 19th, D1/D3 on the last business day)",
