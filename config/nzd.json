@@ -631,6 +631,32 @@
     "csa_daily_oia": "OIA daily CSA balance (historical)",
     "proxy_vs_csa_error": "Σ monthly residual − (−ΔCSA) over the overlap 2024-01 → 2025-10 (validation)",
     "components_v04": "shadow: omo_net_5d_pct + v0.3 settlement_cash_wow / settlement_cash_20d"
+   },
+   "phases": {
+    "order": "t556u",
+    "windows": [
+     {
+      "phase": "QE",
+      "from": "2020-03-23",
+      "to": "2021-07-23",
+      "origin": "LSAP: anuncio del MPC del 23-mar-2020; compras detenidas el 23-jul-2021 (https://www.rbnz.govt.nz/news-and-events/news/2021/07/monetary-stimulus-reduced)"
+     },
+     {
+      "phase": "QT",
+      "from": "2022-07-01",
+      "origin": "MPC 23-feb-2022: ventas a la NZDM de NZ$5.000 m por año fiscal desde julio de 2022 y sin reinversión de vencimientos (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/reserve-bank-financial-markets-statement---24-february-2022; detalles 9-jun-2022: https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/reserve-bank-details-planned-sales-of-new-zealand-government-bonds). Activa si la cartera LSAP (D3 reconstruida) baja"
+     },
+     {
+      "phase": "REPOSICION",
+      "from": "2026-04-02",
+      "origin": "OMO semanal de adjudicación plena para inyectar liquidez desde el 2-abr-2026 (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today). Activa si el libro OMO crece en 4 semanas"
+     },
+     {
+      "phase": "ESTABLE",
+      "origin": "ninguna de las anteriores"
+     }
+    ],
+    "rule": "por el activo que crece, con fechas de anuncio del RBNZ: QE en su ventana; REPOSICIÓN si desde el 2-abr-2026 el libro OMO (2.2) sube en 4 semanas; si no, QT si desde jul-2022 la cartera LSAP baja (ventas a la NZDM o vencimientos en las 4 semanas); si no, ESTABLE. Los vencimientos pagados por el Gobierno al RBNZ no drenan ESAS"
    }
   },
   "fiscal": {
@@ -1345,6 +1371,58 @@
      "stress_above": 25,
      "two_sided": true
     }
+   },
+   "funding_stress": {
+    "order": "t557u / t559u",
+    "label": "Overnight interbancario − OCR, media de 5 observaciones (pb)",
+    "label_en": "Overnight interbank − OCR, mean of 5 observations (bp)",
+    "metric": "(B2 INM.DN.NZK − INM.DP1.N) × 100 en fechas comunes",
+    "era_start": "2026-04-02",
+    "era_origin": "RBNZ: OMO semanal con adjudicación plena a OCR + 10 pb (7 y 28 días, jueves) desde el 2-abr-2026, anunciado en marzo de 2026 (https://www.rbnz.govt.nz/news-and-events/news/2026/03/rbnz-releases-summary-of-submissions-and-key-decisions-from-liquidity-management-consultation) y en vigor el 2-abr-2026 (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today). Cambio previo del marco: ORRF a OCR + 50 (17-jun-2025)",
+    "window": {
+     "last_observations": 5,
+     "max_business_days": 10,
+     "min_observations": 3,
+     "origin": "t559u punto 4 (Sander): m5 = media de las últimas 5 observaciones dentro de una ventana máxima de 10 días hábiles; con menos de 3 observaciones en esos 10 días no hay dato ese día (no vota; la gráfica deja el hueco). El overnight del RBNZ (B2) es disperso"
+    },
+    "min_n": 120,
+    "min_n_origin": "mínimo de observaciones de la era (igual que el CAD/AUD); con menos, era_thin: no puede dar ESTRÉS (t559u punto 4). FRICCIÓN sí, con la marca era_thin visible",
+    "percentiles": {
+     "watch_exit": "p70",
+     "watch": "p80",
+     "stress_exit": "p90",
+     "stress": "p97"
+    },
+    "percentiles_origin": "método del CAD (t519u–t522u): entrada p80/p97, salida p70/p90, era hasta la víspera",
+    "stress_floor": {
+     "mean5_at_least_bps": 10,
+     "origin": "t559u punto 4: suelo absoluto de ESTRÉS = +10 pb = precio de la OMO (OCR + 10), anuncio del RBNZ https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today"
+    },
+    "friction_floor": {
+     "mean5_above_bps": 0,
+     "origin": "t529u (regla común): FRICCIÓN exige m5 > p80 y m5 > 0 pb"
+    },
+    "intervention": {
+     "rule": "OMO ad hoc del RBNZ (operación de D3 fuera del jueves de la OMO semanal) o uso del ORRF (D12) en la ventana",
+     "origin": "anuncio del RBNZ: «ad hoc operations may be offered at the Reserve Bank’s discretion» (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today)"
+    },
+    "rule": "FRICCIÓN: m5 > p80 y > 0 (salida ≤ p70) · ESTRÉS: m5 > p97 + persistencia (intervención en la ventana y dato > 0) + m5 ≥ +10 pb + dato > p80, nunca con era_thin (salida si m5 ≤ p90 o dato ≤ p80)",
+    "validation_csv": "validation/nzd_funding_stress.csv"
+   },
+   "ocr_coherence": {
+    "odr": {
+     "spread_bps": 0,
+     "era_start": "2026-04-02",
+     "target_change_grace_days": 7,
+     "origin": "anuncio del RBNZ: «the overnight deposit rate (ODR) will remain at the OCR»"
+    },
+    "orrf_rate": {
+     "spread_bps": 50,
+     "era_start": "2025-06-17",
+     "target_change_grace_days": 7,
+     "origin": "ORRF a OCR + 50 pb (cambio del 17-jun-2025; https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/03/rbnz-statement-on-use-of-the-overnight-reverse-repurchase-facility)"
+    },
+    "rule": "t519u/t520u (CAD): un tipo administrado con diferencial fijo al OCR que no lo cumple (sin cambio del OCR en los 7 días previos) es «incoherente»: sale del panel y del voto y va a quality.json con su causa"
    }
   }
  },
@@ -1618,11 +1696,12 @@
     "category": "rates"
    },
    {
-    "id": "cfr_thin",
-    "metric": "banking.cfr_headroom_pp",
-    "when": "level >= WATCH",
+    "id": "transmission_tightening",
+    "metric": "banking.transmission_signal",
+    "when": "== RED",
     "severity": "WARNING",
-    "category": "banking"
+    "category": "banking",
+    "t557u": "rehecha sobre la lectura que vota (bloque A por precio): cfr_headroom_pp era un derivado mensual retirado"
    },
    {
     "id": "data_degraded",
@@ -1658,6 +1737,30 @@
     "when": "level >= WATCH",
     "severity": "INFO",
     "category": "fiscal"
+   },
+   {
+    "id": "funding_friction",
+    "metric": "rates.funding_stress_5d",
+    "when": "level >= WATCH",
+    "severity": "WARNING",
+    "category": "funding",
+    "t557u": "tensión de financiación (overnight − OCR, t559u)"
+   },
+   {
+    "id": "funding_stress",
+    "metric": "rates.funding_stress_5d",
+    "when": "level >= STRESS",
+    "severity": "CRITICAL",
+    "category": "funding",
+    "t557u": "tensión de financiación (overnight − OCR, t559u)"
+   },
+   {
+    "id": "fiscal_big_week",
+    "metric": "fiscal.govt_cash_influence_residual",
+    "when": "abs >= 3000",
+    "severity": "INFO",
+    "category": "fiscal",
+    "t557u": "flujo fiscal implícito semanal (aproximación) que vota en la capa fiscal"
    }
   ]
  },
@@ -1669,7 +1772,9 @@
     "name": "OMO-supplied ample (LSAP unwind absorbed)",
     "bias": "NEUTRAL",
     "min": 2,
-    "required": ["rates.bank_bill_30d_minus_ocr_bps level == SAFE"],
+    "required": [
+     "rates.bank_bill_30d_minus_ocr_bps level == SAFE"
+    ],
     "conditions": [
      "central_bank.omo_reliance_share level >= WATCH",
      "rates.bank_bill_30d_minus_ocr_bps level == SAFE",
@@ -1681,7 +1786,9 @@
     "name": "Reserve scarcity building",
     "bias": "RESERVE SCARCITY",
     "min": 2,
-    "required": ["rates.bank_bill_30d_minus_ocr_bps level >= WATCH"],
+    "required": [
+     "rates.bank_bill_30d_minus_ocr_bps level >= WATCH"
+    ],
     "conditions": [
      "central_bank.settlement_cash_daily level >= WATCH",
      "rates.bank_bill_30d_minus_ocr_bps level >= WATCH",
@@ -1693,11 +1800,14 @@
     "name": "Funding stress",
     "bias": "FUNDING STRESS",
     "min": 2,
-    "required": ["rates.bank_bill_30d_minus_ocr_bps level >= STRESS"],
+    "required": [
+     "rates.bank_bill_30d_minus_ocr_bps level >= STRESS"
+    ],
     "conditions": [
      "rates.bank_bill_30d_minus_ocr_bps level >= STRESS",
      "central_bank.orrf_usage_daily > 0",
-     "rates.friction_confirmed == true"
+     "rates.friction_confirmed == true",
+     "rates.funding_stress_5d level >= STRESS"
     ]
    },
    {
@@ -1705,10 +1815,12 @@
     "name": "Crown drain / supply indigestion",
     "bias": "FISCAL DRAIN",
     "min": 2,
-    "required": ["regime.fiscal == DRAIN"],
+    "required": [
+     "regime.fiscal == DRAIN"
+    ],
     "conditions": [
      "regime.fiscal == DRAIN",
-     "fiscal.fiscal_regime == DRAIN",
+     "fiscal.b_confirmation == CONFIRMA",
      "fiscal.bond_bid_to_cover level >= WATCH",
      "rates.bond_swap_spread_10y_bps level >= WATCH"
     ]
@@ -1718,10 +1830,12 @@
     "name": "Fiscal injection",
     "bias": "FISCAL INJECTION",
     "min": 2,
-    "required": ["regime.fiscal == INJECTION"],
+    "required": [
+     "regime.fiscal == INJECTION"
+    ],
     "conditions": [
      "regime.fiscal == INJECTION",
-     "fiscal.fiscal_regime == INJECTION",
+     "fiscal.b_confirmation == CONFIRMA",
      "central_bank.settlement_cash_wow level >= WATCH",
      "central_bank.residual_flow_5d_cum >= p80"
     ]
@@ -1737,7 +1851,25 @@
      "rates.curve_10y_2y_bps level >= WATCH"
     ]
    }
-  ]
+  ],
+  "t557u_changes": [
+   {
+    "id": "L4",
+    "from": "fiscal.fiscal_regime == DRAIN (derivado mensual de D10)",
+    "to": "fiscal.b_confirmation == CONFIRMA (estado de la capa: la referencia B confirma el DRENAJE de la lectura A semanal; regime.fiscal ya sale de A)"
+   },
+   {
+    "id": "L5",
+    "from": "fiscal.fiscal_regime == INJECTION (derivado mensual de D10)",
+    "to": "fiscal.b_confirmation == CONFIRMA"
+   },
+   {
+    "id": "L3",
+    "from": "—",
+    "to": "+ rates.funding_stress_5d level >= STRESS (tensión de financiación t559u)"
+   }
+  ],
+  "t557u_rule": "orden t557u regla 4: ninguna condición usa una serie mensual o trimestral directamente; L1, L2 y L6 ya eran diarias/semanales"
  },
  "calendar": {
   "rbnz_mpc_2026": [
@@ -1941,5 +2073,284 @@
   "matrix": "TRIANGULACION_NZD_matriz.md",
   "changes": "N1–N15",
   "ranking": "CodeWord > Qwen > DeepSeek > Gemini > Perplexity = Kimi (summaries only, no review)"
+ },
+ "t557u": {
+  "order": "ORDEN_ENZO_NZD_PROXIES (t557u, Sander 05-dic-2026) + decisiones t559u (Sander 06-dic-2026, 16:33 WAT)",
+  "publication_clock": {
+   "D12_D3_B2": "día hábil siguiente desde las 15:00 hora de NZ (≈03:00 WAT con horario de verano de NZ; ≈04:00 WAT en invierno). Resultados de OMO de D3: el mismo día de la operación",
+   "nzdm_tenders": "resultados desde las 14:35 NZ del día de subasta (letras: martes; bonos: jueves). Liquidación: letras T+1, bonos T+3 con festivos de NZ; se usa la fecha de liquidación impresa en cada resultado",
+   "R1_R3": "hacia el día 13–14 del mes siguiente",
+   "D10": "último día hábil del mes siguiente",
+   "nzdm_upcoming": "bonos: 11:30 NZ del primer día hábil de la semana; letras: 11:30 NZ del día hábil anterior a la subasta",
+   "treasury_ifs": "estados financieros mensuales de la Corona (interim): el mes M se publica unas 5–6 semanas después",
+   "origin": "orden t557u punto 0.4"
+  },
+  "decisions_t559u": {
+   "bond_maturities_subtract_lsap": {
+    "value": true,
+    "origin": "t559u punto 1 (Sander, 6-dic-2026): se restan las tenencias LSAP del RBNZ; la parte del RBNZ no inyecta (el pago va de la cuenta del Gobierno al RBNZ, no toca las ESAS). Misma regla que el AUD (solo lo que está en manos privadas). Alimenta 3.1 y 3.6"
+   },
+   "lsap_reconstructed_active": {
+    "value": false,
+    "origin": "t559u punto 2: no se activa; sobre 70 meses es peor que la referencia porque R1 va a valor de mercado. Queda como referencia B (0,15), solo para confirmar o contradecir"
+   },
+   "lgfa_sales_drain_esas": {
+    "value": true,
+    "origin": "t559u punto 3: las ventas de bonos LGFA del RBNZ (D3 «LSAP bond sales - LGFAs») SÍ drenan ESAS: quien compra paga desde un banco comercial (mismo caso que los semis en Australia). Serie separada de las ventas a la NZDM; la etiqueta «QT a la NZDM: no drena reservas ESAS» solo vale para las ventas a la NZDM"
+   },
+   "funding_m5": {
+    "value": "media de las últimas 5 observaciones dentro de una ventana máxima de 10 días hábiles; < 3 observaciones = sin dato",
+    "origin": "t559u punto 4 (Sander, 6-dic-2026): m5 = últimas 5 observaciones en ≤ 10 días hábiles; < 3 = sin dato (no vota, hueco en la gráfica). Era desde el 2-abr-2026 (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today); con menos de 120 observaciones de la era, era_thin: sin ESTRÉS, FRICCIÓN sí (> p80 y > 0) con la marca visible. Suelo de ESTRÉS +10 pb = precio de la OMO (OCR + 10). Detalle en blocks.rates.funding_stress"
+   },
+   "bonds_issued_include_non_market": {
+    "value": false,
+    "origin": "t559u punto 5: sin la emisión fuera de mercado; solo drena lo que se paga desde las ESAS (lo que compra el mercado). Reproduce la referencia (corr 0,992). Fuera de mercado = fichero NZDM «non-market issuance» (https://debtmanagement.treasury.govt.nz/investor-resources/data): colocaciones directas al RBNZ (Nominal Bond / Inflation-Indexed Bond, RBNZ) y a otras entidades del sector público (letras EQC, etc.)"
+   }
+  },
+  "a_direction_cuts": {
+   "central_bank": {
+    "injection_at_least": 0.25,
+    "drain_at_most": -0.25,
+    "origin": "misma convención que el AUD (score_label_cut ±0,25 sobre la puntuación A diaria del RBNZ)"
+   },
+   "fiscal": {
+    "residual_4w_bps_of": "suma 4 semanas del flujo fiscal implícito (3.1)",
+    "threshold_m": 1000,
+    "origin": "t561u (Sander, 6-dic-2026): el umbral fijo de ±1.000 m NO se aprueba; umbral = ±0,5 σ de la suma de 4 semanas del flujo fiscal implícito (3.1), con ventana expansiva sobre la era de datos disponible (desde 2020-10; sin mirar adelante en el histórico), mismo método que el CAD. min_weeks 26 = medio año de sumas antes de dar dirección. INYECTA > +umbral, DRENA < −umbral, ESTABLE entre medias. threshold_m (1.000) queda solo como comparación en validation/nzd_fiscal_threshold.csv",
+    "method": "sigma_expanding",
+    "k_sigma": 0.5,
+    "min_weeks": 26
+   },
+   "banking": {
+    "rule": "bloque A por precio: hipoteca especial 2 años aproximada y BKBM 90 d − OCR, cambio a 28 días, mayoría (blocks.price_direction, mínimo 2 válidas)",
+    "min_valid": 2,
+    "origin": "t561u (Sander, 6-dic-2026): regla del AUD: mayoría de las entradas válidas, mínimo floor(N/2) + 1. El bloque A de banca del NZD tiene N = 2 entradas (hipoteca especial 2 años aproximada y BKBM 90 d − OCR) → min_valid = floor(2/2) + 1 = 2 (las dos válidas y de acuerdo). El código lo comprueba (blocks_nzd_t557u.banking_min_valid)",
+    "inputs": [
+     "mortgage_2y_approx",
+     "bkbm90_minus_ocr"
+    ]
+   }
+  },
+  "b_reading": {
+   "central_bank": {
+    "series": {
+     "total_assets": 1,
+     "fx_investments": 1,
+     "net_foreign_assets": 1,
+     "currency_in_circulation": -1,
+     "reverse_repos_monthly": 1,
+     "lsap_holdings": 1,
+     "deposits_total": 1,
+     "d10_rbnz_transactions": 1,
+     "d10_fx": 1,
+     "d10_net_fx_swaps": 1,
+     "lsap_nominal_reconstructed": 1
+    },
+    "rule": "cada serie B: signo del último cambio mensual (flujos D10: signo del propio mes) × su convención (+1 = sube ⇒ inyecta; el efectivo en circulación −1: sube ⇒ drena ESAS); mayoría; ESTABLE = 0. Vota solo si su último dato está al día con su calendario",
+    "origin": "orden t557u, regla A + B"
+   },
+   "fiscal": {
+    "series": {
+     "govt_cash_influence_month": 1,
+     "bonds_issued_reference": -1,
+     "bond_maturities_month": 1,
+     "crown_settlement_account": -1,
+     "treasury_residual_cash": -1,
+     "nzgb_outstanding": -1
+    },
+    "rule": "D10 influencia de caja del Gobierno (+ = inyecta), vencimientos (+), caja de la Corona en el RBNZ (sube ⇒ drena), residual cash de la Corona (déficit ⇒ inyecta), NZGB en circulación (sube ⇒ drena); mayoría",
+    "origin": "orden t557u, regla A + B"
+   },
+   "banking": {
+    "series": [
+     "housing_lending",
+     "business_lending",
+     "agriculture_lending",
+     "consumer_lending",
+     "broad_money",
+     "private_sector_credit",
+     "loans_and_advances",
+     "core_funding",
+     "deposits_by_sector_total"
+    ],
+    "context_only": [
+     "core_funding_ratio",
+     "mismatch_ratio_1w",
+     "mortgage_rate_2y_special"
+    ],
+    "rule": "crecimiento m/m del último mes frente a la media de los 3 anteriores → ACELERA / FRENA / ESTABLE; mayoría simple de las válidas (mínimo 5). Ratios (CFR, desajuste 1 semana) y B21 se publican como referencia sin dirección propia (no son volumen)",
+    "prev_months": 3,
+    "min_valid": 5,
+    "origin": "orden t557u punto 5 (bloque B)"
+   }
+  },
+  "layer_mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "origin": "decisión de Sander 05-dic-2026 (orden t557u, «Peso de B»): puntuación de la capa = 0,85 × A + 0,15 × B; si B no está al día su 0,15 vuelve a A"
+  },
+  "retired": {
+   "central_bank": {
+    "lsap_sales_month": "sustituida por central_bank.lsap_sales_nzdm (D3 por evento, 2.1)",
+    "settlement_balances_monthly": "sustituida por settlement_cash_daily (D12)",
+    "monetary_base": "sustituida por monetary_base_approx (2.3)",
+    "d10_net_reverse_repos": "sustituida por omo_net_effect_daily (2.2)",
+    "d10_govt_cash_influence": "duplicado de fiscal.govt_cash_influence_month (punto 0.1): se deja solo en la capa fiscal"
+   },
+   "fiscal": {
+    "tbills_issued_month": "sustituida por tbills_issued_weekly (3.3)",
+    "tbills_matured_month": "sustituida por tbills_maturing (3.3)",
+    "tender_schedule_month": "sustituida por tender_schedule_weekly (3.5)",
+    "bonds_issued_month": "sustituida por bonds_issued_weekly (3.2; la validación reproduce la referencia: corr 0,992)"
+   },
+   "history_dir": "history/nzd/_retiradas/",
+   "history_files": [
+    "R3:UGEN.MR7019.csv",
+    "R3:MFS.MRL02211.DZZZZZA.csv",
+    "D10:net_reverse_repos.csv",
+    "D10:tbills_issued.csv",
+    "D10:tbills_matured.csv",
+    "D10:bonds_issued.csv"
+   ],
+   "history_note": "se mueven a history/nzd/_retiradas/ (no se borran) y el refresco deja de escribirlas en history/nzd/; las ventas LSAP mensuales (D3:lsap_sales_month) nunca tuvieron CSV propio: se agregaban al vuelo desde D3"
+  },
+  "no_usar": [
+   "C65, C66 y C0 (discontinuados)",
+   "ΔESAS sola como flujo fiscal",
+   "subastas de bonos sin sindicaciones como emisión total",
+   "nominal subastado como importe de un vencimiento",
+   "«Total FX swaps» de D12 como libro o efecto neto de swaps",
+   "espejos no oficiales de B2 u otras tablas"
+  ],
+  "decisiones_t561u": {
+   "fiscal_a_threshold": {
+    "value": "±0,5 σ expansiva de la suma 4 semanas",
+    "origin": "t561u (Sander, 6-dic-2026): el umbral fijo de ±1.000 m NO se aprueba; umbral = ±0,5 σ de la suma de 4 semanas del flujo fiscal implícito (3.1), con ventana expansiva sobre la era de datos disponible (desde 2020-10; sin mirar adelante en el histórico), mismo método que el CAD. min_weeks 26 = medio año de sumas antes de dar dirección. INYECTA > +umbral, DRENA < −umbral, ESTABLE entre medias. threshold_m (1.000) queda solo como comparación en validation/nzd_fiscal_threshold.csv"
+   },
+   "banking_a_min_valid": {
+    "value": 2,
+    "N": 2,
+    "origin": "t561u (Sander, 6-dic-2026): regla del AUD: mayoría de las entradas válidas, mínimo floor(N/2) + 1. El bloque A de banca del NZD tiene N = 2 entradas (hipoteca especial 2 años aproximada y BKBM 90 d − OCR) → min_valid = floor(2/2) + 1 = 2 (las dos válidas y de acuerdo). El código lo comprueba (blocks_nzd_t557u.banking_min_valid)"
+   },
+   "nzgb_outstanding_weekly_active": {
+    "value": true,
+    "origin": "t561u punto 2 (Sander, 6-dic-2026): 3.6 NZGB en circulación (semanal) se queda ACTIVO. Es peor que la referencia (corr de cambios 0,9533 frente a 0,988) solo porque ahora se restan las tenencias LSAP del RBNZ en los vencimientos (corrección conceptual aprobada en t559u punto 1); la dirección se mantiene en 69/69 y el MAE es del 0,28 %"
+   }
+  },
+  "external_context": {
+   "china_exports": {
+    "label": "Exportaciones de bienes a China, suma de 3 meses: variación interanual (Stats NZ, provisional) · mensual · contexto",
+    "label_en": "Goods exports to China, 3-month sum: year-on-year change (Stats NZ, provisional) · monthly · context",
+    "formula": "Stats NZ «Overseas merchandise trade», Table 3 (Exports by destination), fila CN; suma de los 3 meses terminados en el mes frente a los mismos 3 meses del año anterior",
+    "vote": "contexto: no vota (hueco 2, demanda china; t561u)",
+    "calendar": "statsnz_omt_m1",
+    "history_file": "history/nzd/STATSNZ:china_exports_3m.csv",
+    "dairy_by_country": "no publicada por país en la publicación mensual (Table 5 da lácteos en total, sin país): no se usa",
+    "origin": "t561u punto 1 (Sander, 6-dic-2026): hueco 2 con la publicación mensual oficial de Stats NZ «Overseas merchandise trade» (https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/), licencia Creative Commons Attribution 4.0 International; descarga automática permitida por robots.txt (solo /admin y /Security prohibidos; Crawl-delay 10 respetado). Octubre de 2026 publicado el 19-nov-2026 10:45 NZ; noviembre de 2026 anunciado para el 18-dic-2026. La serie semanal «Effects of COVID-19 on trade» cesó el 22-dic-2021",
+    "origin_en": "t561u point 1 (Sander, 6-Dec-2026): gap 2 with the official monthly Stats NZ release «Overseas merchandise trade» (https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/), licence Creative Commons Attribution 4.0 International; automated download allowed by robots.txt (only /admin and /Security disallowed; Crawl-delay 10 respected). October 2026 published on 19-Nov-2026 10:45 NZ; November 2026 announced for 18-Dec-2026. The weekly «Effects of COVID-19 on trade» release ceased on 22-Dec-2021"
+   }
+  }
+ },
+ "publish_rule": {
+  "order": "t514u/t557u",
+  "allowed_states": {
+   "fresh": "FRESCA",
+   "fresh_en": "FRESH",
+   "reference": "REFERENCIA",
+   "reference_en": "REFERENCE"
+  },
+  "bot_files": [
+   "agent",
+   "central_bank",
+   "fiscal",
+   "banking",
+   "rates",
+   "regime"
+  ],
+  "record_file": "quality",
+  "rule": "Solo FRESCA o REFERENCIA en los JSON de los bots y el panel; lo retenido va a quality.json (retenidas) con su causa y vuelve solo cuando la fuente publica.",
+  "vote_inputs": {
+   "central_bank": [
+    "settlement_cash_daily",
+    "omo_outstanding"
+   ],
+   "fiscal": [
+    "govt_cash_influence_residual"
+   ],
+   "rates": [
+    "ocr",
+    "bank_bill_30d",
+    "bank_bill_90d",
+    "nzgb_10y"
+   ],
+   "banking": "interno: bloque A (hipoteca 2A aproximada + BKBM 90 d − OCR); bloque B solo si está al día"
+  }
+ },
+ "charts": {
+  "order": "t550u",
+  "history_len": {
+   "daily": 120,
+   "weekly": 52,
+   "monthly": 24,
+   "default": 24,
+   "origin": "orden t550u de Sander: diario 120, semanal 52, mensual de referencia 24; el resto de frecuencias usa 24 (default)"
+  },
+  "momentum": {
+   "readings": 5,
+   "rule": "5 últimas lecturas = 4 cambios d1..d4. FLAT: todo |d| < noise_min, o los 4 cambios exactamente 0. TURNING: signo(d3) != signo(d4). GAINING: todos del mismo signo y |d1|<|d2|<|d3|<|d4|. FADING: todos del mismo signo y |d1|>|d2|>|d3|>|d4|. Si no aplica ninguno: sin pastilla (MIXED queda como propuesta, no aplicada).",
+   "origin": "orden t550u de Sander, punto 2.4 (regla fija); sin pastilla cuando no aplica ninguno de los 4 estados: decisión del 6-dic-2026 (t509u: MIXED no se aplica sin OK de Sander)",
+   "noise_min": {
+    "method": "p25_abs_change",
+    "percentile": 25,
+    "min_changes": 8,
+    "origin": "por métrica, de sus propios datos: percentil 25 de |Δ| entre lecturas consecutivas en la ventana history (la era actual publicada: 120 d / 52 sem / 24 meses), excluyendo Δ = 0. Un cambio menor que el que superan 3 de cada 4 movimientos propios se trata como ruido (cuartil inferior, bisagra de Tukey). Con menos de 8 cambios no se calcula y FLAT no se aplica. Hueco de la orden, pendiente de aprobación: con < 8 cambios no hay noise_min y FLAT solo aplica con los 4 cambios exactamente 0; si no, sin pastilla. Método pendiente de validar por Claude (t519u)."
+   }
+  },
+  "trend": {
+   "periods": 3,
+   "fit": "pendiente por mínimos cuadrados de las 5 últimas lecturas",
+   "origin": "orden t550u punto 2.5: no se dibuja con menos de 5 puntos ni con TURNING"
+  },
+  "exceptions": {
+   "banking.transmission_signal": {
+    "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+    "order": "t554u"
+   },
+   "banking.volume_confirmation": {
+    "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+    "order": "t554u"
+   },
+   "central_bank.balance_sheet_phase": {
+    "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+    "order": "t554u"
+   },
+   "central_bank.b_confirmation": {
+    "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+    "order": "t554u"
+   },
+   "fiscal.b_confirmation": {
+    "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+    "order": "t554u"
+   },
+   "central_bank.blf_usage_daily": {
+    "reason": "zero_if_empty: la hoja «Bond Lending Facility» de D12 solo trae filas los días con préstamo; la tarjeta pinta 0 el día sin uso y el archivo solo guarda los días con uso: se queda con la sparkline",
+    "order": "t557u"
+   }
+  }
+ },
+ "zero_if_empty": {
+  "order": "t556u (revisión serie a serie)",
+  "central_bank.blf_usage_daily": {
+   "zero_if_empty": true,
+   "origin": "D12 «Bond Lending Facility» es una hoja de eventos (solo filas con préstamo): sin fila ese día de liquidación = 0, anclado al último día de D12"
+  },
+  "central_bank.orrf_usage_daily": {
+   "zero_if_empty": false,
+   "origin": "D12 «Standing Facilities» publica un 0 explícito cada día (27 de 30 últimos días = 0); un día sin fila no es 0, es sin dato"
+  },
+  "central_bank.fx_swaps_daily": {
+   "zero_if_empty": false,
+   "origin": "D12 «Total FX Swaps» publica el valor (0 explícito) cada día; un día sin fila es sin dato"
+  }
  }
 }

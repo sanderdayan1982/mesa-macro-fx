@@ -1,16 +1,16 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-04T14:28:46+00:00",
+ "generated_at": "2026-12-06T16:36:38+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.325,
+ "weighted_score": -0.08,
  "block_scores": {
-  "central_bank": 0.25,
+  "central_bank": 0.0625,
   "rates": 0.25,
-  "fiscal": 0.0,
-  "banking": 1.0
+  "fiscal": 0.075,
+  "banking": -1.275
  },
  "weights": {
   "central_bank": 0.4,
@@ -24,7 +24,7 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.25,
+   "score": 0.0625,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-04",
@@ -38,12 +38,14 @@
    },
    "evidence": {
     "injection": "frecuencia_de_era",
-    "drain": "frecuencia_de_era"
+    "drain": "frecuencia_de_era",
+    "injection_en": "frecuencia_de_era",
+    "drain_en": "frecuencia_de_era"
    },
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.062,
+    "effective_score": -0.109,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-04",
@@ -62,10 +64,14 @@
      ],
      [
       "2026-12-04",
-      0.25
+      0.0625
      ]
     ],
-    "pending_days": null
+    "pending_days": null,
+    "raw_es": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "raw_en": "NEUTRAL",
+    "confirmed_en": "NEUTRAL"
    },
    "components": {
     "mode": "sum",
@@ -85,18 +91,28 @@
      1.5
     ],
     "score_v02": 0.25,
-    "score_flows_only": 0.5
-   }
+    "score_flows_only": 0.5,
+    "mode_en": "sum"
+   },
+   "regime_es": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "raw_regime_es": "NEUTRAL",
+   "label_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_en": "NEUTRAL",
+   "raw_regime_en": "NEUTRAL",
+   "label_en": "NEUTRAL",
+   "detail_en": "settlement cash 29867.0 (5d -544.0, 20d 220.0, NORMAL) · OMO stock 6725.0 (22.5%) · ORRF 0.0 · phase LSAP_UNWIND"
   },
   "fiscal": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
+   "score": 0.075,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-04",
-   "detail": "CSA 24944.0 (mom -666.0) · D10 govt cash 2235.0 · T-bill 2.62x at 3.053% · bond 4.56x tail 0.5 bp · settlements next 5d 250.0 · non-resident 55.7%",
+   "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±2117.2) · semana 2256.541 m",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.25,
@@ -106,12 +122,14 @@
    },
    "evidence": {
     "injection": "banda_por_diseño",
-    "drain": "banda_por_diseño"
+    "drain": "banda_por_diseño",
+    "injection_en": "band by design",
+    "drain_en": "band by design"
    },
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.1,
+    "effective_score": 0.115,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-04",
@@ -134,10 +152,14 @@
      ],
      [
       "2026-12-04",
-      0.0
+      0.075
      ]
     ],
-    "pending_days": null
+    "pending_days": null,
+    "raw_es": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "raw_en": "NEUTRAL",
+    "confirmed_en": "NEUTRAL"
    },
    "components": {
     "mode": "sum",
@@ -152,15 +174,25 @@
      0.5
     ],
     "score_v02": 0.0,
-    "score_flows_only": 0.0
-   }
+    "score_flows_only": 0.0,
+    "mode_en": "sum"
+   },
+   "regime_es": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "raw_regime_es": "NEUTRAL",
+   "label_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_en": "NEUTRAL",
+   "raw_regime_en": "NEUTRAL",
+   "label_en": "NEUTRAL",
+   "detail_en": "implied fiscal flow 4 weeks 1114.774 m (threshold ±2117.2) · week 2256.541 m"
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.15,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.15 shown for context",
+   "score": 0.068,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.07 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -192,16 +224,26 @@
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
-    "mode": "mean"
+    "mode": "mean",
+    "mode_en": "mean"
    },
    "level_weight": 1.0,
-   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)"
+   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)",
+   "regime_es": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_en": "NEUTRAL",
+   "rule_en": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.07 shown for context",
+   "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_LSAP_UNWIND",
+  "TRANSMISSION_FAILURE",
+  "PHASE_REPOSICION",
   "OMO_RELIANCE_RISING",
+  "BANCO_CENTRAL_DIVERGENTE",
+  "ERA_THIN",
   "OMO_DEPENDENCE"
  ],
  "overlays": {
@@ -214,7 +256,11 @@
   "reserves_above_range": true,
   "spread_level": "WATCH",
   "spread_bps": 34.0,
-  "friction_confirmed": false
+  "friction_confirmed": false,
+  "spread_level_es": "FRICCIÓN",
+  "reserves_level_es": "NORMAL",
+  "spread_level_en": "FRICTION",
+  "reserves_level_en": "NORMAL"
  },
  "rules": {
   "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: bank_bill_30d_minus_ocr_bps ≥ STRESS persistent AND friction_confirmed (overnight ≥ OCR + 10 or ORRF used) AND NOT (bill_curve_slope_bps > 0 and hike_pricing_bps ≥ p80); settlement cash anchors are dead-man switches, never triggers (N1/N3)",
@@ -239,17 +285,22 @@
    "details": [
     {
      "condition": "central_bank.omo_reliance_share level >= WATCH",
-     "met": true
+     "met": true,
+     "condition_en": "central_bank.omo_reliance_share level >= WATCH"
     },
     {
      "condition": "rates.bank_bill_30d_minus_ocr_bps level == SAFE",
-     "met": false
+     "met": false,
+     "condition_en": "rates.bank_bill_30d_minus_ocr_bps level == NORMAL"
     },
     {
      "condition": "central_bank.settlement_cash_daily level == SAFE",
-     "met": true
+     "met": true,
+     "condition_en": "central_bank.settlement_cash_daily level == NORMAL"
     }
-   ]
+   ],
+   "name_en": "OMO-supplied ample (LSAP unwind absorbed)",
+   "bias_en": "NEUTRAL"
   },
   {
    "id": "L2",
@@ -266,17 +317,22 @@
    "details": [
     {
      "condition": "central_bank.settlement_cash_daily level >= WATCH",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.settlement_cash_daily level >= WATCH"
     },
     {
      "condition": "rates.bank_bill_30d_minus_ocr_bps level >= WATCH",
-     "met": true
+     "met": true,
+     "condition_en": "rates.bank_bill_30d_minus_ocr_bps level >= WATCH"
     },
     {
      "condition": "central_bank.omo_takeup_wow level >= WATCH",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.omo_takeup_wow level >= WATCH"
     }
-   ]
+   ],
+   "name_en": "Reserve scarcity building",
+   "bias_en": "RESERVE SCARCITY"
   },
   {
    "id": "L3",
@@ -284,7 +340,7 @@
    "bias": "FUNDING STRESS",
    "active": false,
    "conditions_met": 0,
-   "total": 3,
+   "total": 4,
    "unknown": 1,
    "required": [
     "rates.bank_bill_30d_minus_ocr_bps level >= STRESS"
@@ -293,17 +349,27 @@
    "details": [
     {
      "condition": "rates.bank_bill_30d_minus_ocr_bps level >= STRESS",
-     "met": false
+     "met": false,
+     "condition_en": "rates.bank_bill_30d_minus_ocr_bps level >= STRESS"
     },
     {
      "condition": "central_bank.orrf_usage_daily > 0",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.orrf_usage_daily > 0"
     },
     {
      "condition": "rates.friction_confirmed == true",
-     "met": null
+     "met": null,
+     "condition_en": "rates.friction_confirmed == true"
+    },
+    {
+     "condition": "rates.funding_stress_5d level >= STRESS",
+     "met": false,
+     "condition_en": "rates.funding_stress_5d level >= STRESS"
     }
-   ]
+   ],
+   "name_en": "Funding stress",
+   "bias_en": "FUNDING STRESS"
   },
   {
    "id": "L4",
@@ -312,7 +378,7 @@
    "active": false,
    "conditions_met": 0,
    "total": 4,
-   "unknown": 1,
+   "unknown": 0,
    "required": [
     "regime.fiscal == DRAIN"
    ],
@@ -320,21 +386,27 @@
    "details": [
     {
      "condition": "regime.fiscal == DRAIN",
-     "met": false
+     "met": false,
+     "condition_en": "regime.fiscal == DRAIN"
     },
     {
-     "condition": "fiscal.fiscal_regime == DRAIN",
-     "met": null
+     "condition": "fiscal.b_confirmation == CONFIRMA",
+     "met": false,
+     "condition_en": "fiscal.b_confirmation == CONFIRMA"
     },
     {
      "condition": "fiscal.bond_bid_to_cover level >= WATCH",
-     "met": false
+     "met": false,
+     "condition_en": "fiscal.bond_bid_to_cover level >= WATCH"
     },
     {
      "condition": "rates.bond_swap_spread_10y_bps level >= WATCH",
-     "met": false
+     "met": false,
+     "condition_en": "rates.bond_swap_spread_10y_bps level >= WATCH"
     }
-   ]
+   ],
+   "name_en": "Crown drain / supply indigestion",
+   "bias_en": "FISCAL DRAIN"
   },
   {
    "id": "L5",
@@ -343,7 +415,7 @@
    "active": false,
    "conditions_met": 0,
    "total": 4,
-   "unknown": 1,
+   "unknown": 0,
    "required": [
     "regime.fiscal == INJECTION"
    ],
@@ -351,21 +423,27 @@
    "details": [
     {
      "condition": "regime.fiscal == INJECTION",
-     "met": false
+     "met": false,
+     "condition_en": "regime.fiscal == INJECTION"
     },
     {
-     "condition": "fiscal.fiscal_regime == INJECTION",
-     "met": null
+     "condition": "fiscal.b_confirmation == CONFIRMA",
+     "met": false,
+     "condition_en": "fiscal.b_confirmation == CONFIRMA"
     },
     {
      "condition": "central_bank.settlement_cash_wow level >= WATCH",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.settlement_cash_wow level >= WATCH"
     },
     {
      "condition": "central_bank.residual_flow_5d_cum >= p80",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.residual_flow_5d_cum >= p80"
     }
-   ]
+   ],
+   "name_en": "Fiscal injection",
+   "bias_en": "FISCAL INJECTION"
   },
   {
    "id": "L6",
@@ -380,22 +458,59 @@
    "details": [
     {
      "condition": "rates.nzgb_10y_5d_change_bps level >= WATCH",
-     "met": false
+     "met": false,
+     "condition_en": "rates.nzgb_10y_5d_change_bps level >= WATCH"
     },
     {
      "condition": "rates.hike_pricing_bps >= p90",
-     "met": false
+     "met": false,
+     "condition_en": "rates.hike_pricing_bps >= p90"
     },
     {
      "condition": "rates.curve_10y_2y_bps level >= WATCH",
-     "met": false
+     "met": false,
+     "condition_en": "rates.curve_10y_2y_bps level >= WATCH"
     }
-   ]
+   ],
+   "name_en": "Curve repricing (hiking cycle)",
+   "bias_en": "CURVE REPRICING"
   }
  ],
  "heartbeat": {
   "lane": "daily",
   "backfill": false,
   "errors": []
- }
+ },
+ "regime_es": "NEUTRAL",
+ "rules_es": {
+  "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: bank_bill_30d_minus_ocr_bps ≥ ESTRÉS persistent AND friction_confirmed (overnight ≥ OCR + 10 or ORRF used) AND NOT (bill_curve_slope_bps > 0 and hike_pricing_bps ≥ p80); settlement cash anchors are dead-man switches, never triggers (N1/N3)",
+  "FLOOR_FRICTION": "reserves ample AND friction_confirmed",
+  "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+  "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+  "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+ },
+ "flags_es": [
+  "TRANSMISSION_FAILURE",
+  "fase REPOSICIÓN",
+  "OMO_RELIANCE_RISING",
+  "BANCO_CENTRAL_DIVERGENTE",
+  "ERA_THIN",
+  "OMO_DEPENDENCE"
+ ],
+ "regime_en": "NEUTRAL",
+ "rules_en": {
+  "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: bank_bill_30d_minus_ocr_bps ≥ STRESS persistent AND friction_confirmed (overnight ≥ OCR + 10 or ORRF used) AND NOT (bill_curve_slope_bps > 0 and hike_pricing_bps ≥ p80); settlement cash anchors are dead-man switches, never triggers (N1/N3)",
+  "FLOOR_FRICTION": "reserves ample AND friction_confirmed",
+  "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+  "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+  "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+ },
+ "flags_en": [
+  "TRANSMISSION_FAILURE",
+  "phase REPLENISHMENT",
+  "OMO_RELIANCE_RISING",
+  "CENTRAL_BANK_DIVERGENT",
+  "ERA_THIN",
+  "OMO_DEPENDENCE"
+ ]
 }

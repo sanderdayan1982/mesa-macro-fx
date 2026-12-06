@@ -134,6 +134,32 @@ REAL_CALENDARS = {
     "rba_step": {"kind": "step",
                  "url": "https://www.rba.gov.au/statistics/tables/csv/a2-data.csv",
                  "label": "RBA A2 · tipos administrados: cambian solo en fechas de decisión; vigentes hasta el próximo cambio"},
+    # t557u (NZD, orden de Sander 05-dic-2026, punto 0.4): reloj de publicación del RBNZ / NZDM / Treasury. Festivos: config
+    # calendar.nz_public_holidays_<año>.
+    "rbnz_daily_t1": {"kind": "bd_after", "n": 1, "holidays": "nz_public_holidays",
+                      "url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
+                      "label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)"},
+    "rbnz_daily_sparse": {"kind": "bd_after", "n": 10, "holidays": "nz_public_holidays",
+                          "url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
+                          "label": "RBNZ B2 overnight interbancario · serie dispersa (no se publica todos los días): vale dentro de la ventana de 10 días hábiles (t559u)"},
+    "rbnz_omo_weekly": {"kind": "weekly_bd", "n": 0, "holidays": "nz_public_holidays",
+                        "url": "https://www.rbnz.govt.nz/statistics/series/reserve-bank/open-market-operations",
+                        "label": "RBNZ OMO semanal (jueves 11:30–11:45 NZ) · resultado en D3 el mismo día"},
+    "rbnz_weekly_d9": {"kind": "weekly_bd", "n": 1, "holidays": "nz_public_holidays",
+                       "url": "https://www.rbnz.govt.nz/statistics/series/registered-banks/government-bond-turnover",
+                       "label": "RBNZ D9 semanal (semana a viernes) · publicado el lunes"},
+    "rbnz_monthly_m1": {"kind": "monthly_next",
+                        "url": "https://www.rbnz.govt.nz/statistics",
+                        "label": "RBNZ / NZDM mensual (R1 y R3 hacia el día 13–14; D10, C5, C50 el último día hábil; D30 hacia el 18; L1, L2, S40, B21, D35) · el mes M se publica dentro del mes M+1"},
+    "treasury_ifs_m2": {"kind": "monthly_lag2",
+                        "url": "https://www.treasury.govt.nz/publications/financial-statements-government",
+                        "label": "The Treasury · estados financieros mensuales de la Corona (interim) · el mes M se publica unas 5–6 semanas después (dentro de M+2)"},
+    "statsnz_omt_m1": {"kind": "monthly_next",
+                       "url": "https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/",
+                       "label": "Stats NZ mensual «Overseas merchandise trade» · el mes M se publica en el mes M+1 a las 10:45 de NZ; la fecha de la PRÓXIMA publicación es la del calendario oficial de Stats NZ (bloque «Next release» de la publicación, https://www.stats.govt.nz/release-calendar/), no una regla de fin de mes (t562u)"},
+    "nzdm_event": {"kind": "step",
+                   "url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
+                   "label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad"},
     "aofm_event": {"kind": "step",
                    "url": "https://www.aofm.gov.au/data-hub",
                    "label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad"},
@@ -165,7 +191,10 @@ def _add_bd(d: date, n: int, hol: List[str]) -> date:
     return d
 
 
-def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optional[dict] = None) -> dict:
+def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optional[dict] = None,
+                            next_publication: Optional[date] = None, published_real: Optional[date] = None) -> dict:
+    """t562u: `next_publication` / `published` (opcionales) son las fechas REALES del calendario oficial de la fuente (p. ej. Stats NZ);
+    si se pasan, sustituyen a la regla de fin de mes del tipo monthly_next. Sin ellas se mantiene la regla (y se anota)."""
     spec = REAL_CALENDARS[calendar]
     hol = _holidays(cfg or {}, spec.get("holidays", "ca_market_holidays"))
     if spec["kind"] == "weekly_bd":
@@ -176,6 +205,10 @@ def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optiona
         # t526u: month M is published within month M+1 → the next observation (M+1) is due by the end of month M+2
         published = _month_end(_shift_month(date(last.year, last.month, 1), 1))
         nxt = _month_end(_shift_month(date(last.year, last.month, 1), 2))
+    elif spec["kind"] == "monthly_lag2":
+        # t557u: month M is published within month M+2 → the next observation (M+1) is due by the end of month M+3
+        published = _month_end(_shift_month(date(last.year, last.month, 1), 2))
+        nxt = _month_end(_shift_month(date(last.year, last.month, 1), 3))
     elif spec["kind"] == "bd_after":
         published = _add_bd(last, int(spec["n"]), hol)
         nxt = _add_bd(_next_bd(last, hol), int(spec["n"]), hol)
@@ -186,11 +219,17 @@ def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optiona
         published, nxt = last, None
     else:
         raise ValueError("unknown real calendar kind: %s" % spec.get("kind"))
+    src = "rule"
+    if spec["kind"] == "monthly_next" and next_publication is not None:
+        nxt, src = next_publication, "release_calendar"
+        if published_real is not None:
+            published = published_real
     st = "fresh" if (nxt is None or today <= nxt) else "stale"
     out = {"status": st, "published": published.isoformat(), "calendar": calendar,
            "calendar_url": spec["url"], "calendar_label": spec["label"]}
     if nxt is not None:
         out["next_publication"] = nxt.isoformat()
+        out["next_publication_source"] = src
     return out
 
 

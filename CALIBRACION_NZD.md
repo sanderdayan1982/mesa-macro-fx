@@ -41,3 +41,56 @@ Efecto FX: las letras "débiles" (≤ p10) dan Δ +0,25 % a 5 sesiones (t 2,2) e
 ## Corrección conjunta (v2, tras la triangulación)
 
 FDR conjunto: ninguna prueba B del NZD baja de q 0,35 (y el spread usado no es funding). Etiqueta `frecuencia_de_era` para el BC y `banda_por_diseño` para el Tesoro; sub-era del marco nuevo `provisional_era_corta`.
+
+---
+
+# t557u / t559u (diciembre de 2026) · proxies diarios/semanales del NZD, regla A + B
+
+Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `validation/nzd_t557u_validacion.json` · funding: `validation/nzd_funding_stress.csv`.
+
+## Regla por capa
+- Puntuación = **0,85 × A + 0,15 × B** (`t557u.layer_mix`). Si B no está vigente según su calendario real, la capa vale A y B tiene peso 0.
+- Estados de B:
+  - CONFIRMA cuando A y B van en el mismo sentido.
+  - SIN CONTRADICCIÓN cuando uno de los dos está ESTABLE.
+  - CONTRADICE cuando van en sentidos opuestos: bandera `<CAPA>_DIVERGENTE` y confianza un nivel menos.
+  - SIN DATO NUEVO cuando B está vencida.
+- Banco central A: puntuación diaria del RBNZ (D12/D3), con corte ±0,25. B: R1/R3/D10.
+- Fiscal A: suma de 4 semanas del flujo implícito 3.1, con umbral ±0,5 σ expansiva (t561u; hoy ±2.117 m). B: D10, R3, D30 y Treasury IFS.
+- Banca A: por precio, con la hipoteca especial 2 años aproximada y BKBM 90 d − OCR. Cambio a 28 días, mayoría, min_valid 2 = floor(N/2)+1 con N = 2 (t561u). B: crédito, dinero y depósitos mensuales.
+- Tipos: funding m5 (t559u):
+  - FRICCIÓN si m5 > p80 y > 0, con salida en ≤ p70.
+  - ESTRÉS si m5 > p97, hay persistencia (intervención en la ventana y dato > 0), m5 ≥ +10 pb y dato > p80. Salida si m5 ≤ p90 o dato ≤ p80.
+  - Nunca ESTRÉS con era_thin (menos de 120 observaciones desde el 2-abr-2026).
+
+## Resultados de validación (2021-01 → 2026-10) con los meses que fallan
+| Proxy | Resultado | Falla |
+|---|---|---|
+| 2.2 libro OMO | corr 0,9998 · 66/70 | 2021-02, 2021-03, 2021-05, 2026-10 |
+| 2.3 base monetaria aprox. | corr cambios 1,0 · 0,02 % | — |
+| 2.4 LSAP reconstruido | 51/70 frente a R1 → no se activa (B) | 19 meses de 2021–2024 |
+| 3.1 flujo fiscal implícito | corr 0,801 · signo 60/70 | 2021-03, 2021-08, 2022-08, 2023-02, 2023-06, 2023-08, 2024-08, 2025-05, 2025-09, 2026-03 |
+| 3.2 bonos (sin fuera de mercado) | corr 0,9924 · 70/70 | — |
+| 3.3 letras emisión / vencimientos | corr 0,9943 / 0,9975 | — |
+| 3.4 vencimientos sin LSAP | corr 0,9803 · MAE 137 m · abril de 2025: 8.487 frente a 6.942 | — |
+| 3.6 NZGB nominales (mensual / semanal) | 0,9855 / 0,9533 | 2021-07 |
+| 5 hipoteca 2 años aprox. | MAE 0,21 pp · 40/57 | 17 meses (ver acta) |
+
+## Funding en la era (2-abr → 3-dic-2026)
+- 11 días de FRICCIÓN en 3 episodios: 15–20 de abril, 13 de mayo y 4–11 de noviembre.
+- 0 días de ESTRÉS (era_thin, 62 de 120) y 46 días sin dato.
+- Cortes actuales: p80 7,67 · p97 8,8 pb.
+
+## Decisiones t561u (sustituyen a las constantes PENDIENTE)
+- **Fiscal A: umbral ±0,5 σ expansiva** de la suma de 4 semanas (sin mirar adelante, mínimo 26 sumas).
+  - Hoy ±2.117 m, frente a los 1.000 m fijos; ha ido entre 1.519 y 2.131 m.
+  - Semanas 2021–2026: σ da 160 INJECTION / 55 DRAIN / 80 NEUTRAL; 1.000 m daba 187 / 64 / 44. Cambian 36.
+  - Episodios del 30-jun y días de impuesto: cambia 1 de 35 (10-may-2024, de DRAIN a NEUTRAL). Detalle en `validation/nzd_fiscal_threshold*.csv`.
+- **Banca A: N = 2**, así que min_valid = floor(N/2) + 1 = 2 (regla del AUD).
+- **3.6 activo:** peor que la referencia solo por restar la LSAP (t559u). Dirección 69/69 · MAE 0,28 %.
+- **Capa externa (contexto, sin voto):** exportaciones de bienes a China, variación interanual de la suma de 3 meses (Stats NZ OMT, mensual, CC BY 4.0). Octubre de 2026: +8,44 %.
+
+## t562u · China: meses recuperados, calendario real y regla de huecos
+- Historia de China sin huecos (28 meses, 2024-07 a 2026-10): los 4 meses que faltaban existen en Stats NZ (el enlace del XLSX cambia de mayúsculas); sin interpolación.
+- Próxima publicación = fecha del calendario oficial de Stats NZ (noviembre 2026: 18-dic-2026), no fin de mes; la retención (STALE) usa esa fecha.
+- Gráficas CAD/AUD/NZD: un hueco en history (null o salto de fechas en series regulares) corta la línea; las series irregulares (eventos, escalones) solo se cortan por null.
