@@ -612,7 +612,7 @@ def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             return {}
         try:
             got = rba.fetch(T[table_key]["file"].replace(".csv", ""), ids, since=_since(back_days if a.backfill else inc_days), fixture_name=FIX.get(table_key))
-        except ProviderError as e:
+        except Exception as e:  # noqa (t526u: new tables may be missing in fixtures)
             errors.append("rba[%s]: %s" % (table_key, e))
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "rba_tables", "table": table_key, "error": str(e)})
             got = {i: [] for i in ids}
@@ -621,6 +621,7 @@ def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         return got
 
     data: Dict[str, Series] = {}
+    # t526u: every lane fetches its own tables and completes the rest from history, then rebuilds the four layers (full refresh)
     if "daily" in lanes or "weekly" in lanes:
         data.update(_tab("a3_es", _ids("central_bank", "a3_es"), 3 * 365, 45))
         data.update(_tab("f1", _ids("rates", "f1"), 3 * 365 + 30, 45))
@@ -629,28 +630,49 @@ def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         data.update(_tab("a1", _ids("central_bank", "a1") + _ids("fiscal", "a1"), 6 * 365, 90))
         data.update(_tab("f2", _ids("rates", "f2"), 3 * 365 + 30, 45))
         data.update(_tab("f11", [cfg["desk_exports"]["audusd"]["id"]], 3 * 365, 90))
-    if "monthly" in lanes or (a.backfill and "weekly" in lanes):
+        data.update(_tab("outright", _ids("central_bank", "outright"), 20 * 365, 20 * 365))
+    if "weekly" in lanes or "monthly" in lanes:
+        data.update(_tab("a31_summary", _ids("central_bank", "a31_summary"), 8 * 365, 400))
+        data.update(_tab("a4", _ids("central_bank", "a4"), 8 * 365, 400))
+        if not a.fixtures:
+            try:
+                from . import providers_aud_mfs as MFS
+                from .providers_nzd import _http as _ladder
+                got = MFS.fetch(lambda u: _ladder(u, timeout=60, retries=2))
+                data.update(_merge_hist(hist_dir, got, list(got)))
+            except Exception as e:  # noqa
+                errors.append("finance_mfs: %s (using history)" % e)
+                E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "finance_mfs", "error": str(e)})
+    if "monthly" in lanes or "weekly" in lanes:
         data.update(_tab("d1", _ids("banking", "d1"), 8 * 365, 400))
         data.update(_tab("d3", _ids("banking", "d3"), 8 * 365, 400))
     for i, ser in data.items():
         append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, ser)
-    # builders (daily lane rebuilds rates + central bank; weekly adds fiscal; monthly adds banking)
-    if "daily" in lanes or "weekly" in lanes:
-        if "weekly" not in lanes and not a.fixtures:  # daily lane: weekly A1/F2 series from history so the blocks stay complete
-            # (the merge ran after build_rates until 2026-09-11: the daily lane rebuilt rates without the F2 bonds → 9/13 → "stale")
-            data = _merge_hist(hist_dir, data, _ids("central_bank", "a1") + _ids("fiscal", "a1") + _ids("rates", "f2"))
-        blocks["rates"] = BA.build_rates(cfg, data, prev.get("rates"))
-        blocks["central_bank"] = BA.build_central_bank(cfg, data, prev.get("central_bank"))
-    if "weekly" in lanes:
-        blocks["fiscal"] = BA.build_fiscal(cfg, data, prev.get("fiscal"))
-    if "monthly" in lanes or (a.backfill and "weekly" in lanes):
-        blocks["banking"] = BA.build_banking(cfg, data, blocks.get("rates"), prev.get("banking"))
+    if not a.fixtures:
+        allids = [s["id"] for b in cfg["blocks"].values() for s in b["series"].values() if s.get("id")]
+        data = _merge_hist(hist_dir, data, [i for i in dict.fromkeys(allids) if i not in data or not data[i]])
+    blocks["rates"] = BA.build_rates(cfg, data, prev.get("rates"))
+    blocks["central_bank"] = BA.build_central_bank(cfg, data, prev.get("central_bank"))
+    blocks["fiscal"] = BA.build_fiscal(cfg, data, prev.get("fiscal"))
     if str(cfg.get("config_version", "")).startswith("0.4"):
         try:
             _aud_v04(cfg, a, blocks, data, hist_dir, oplog, errors, a.fixtures, raw_dir)
         except Exception as e:  # noqa
             errors.append("aud_v04: %s" % e)
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "aud_v04", "error": str(e)})
+    # t526u: funding stress with the CAD method + layers A/B, real calendars, phases, banking A by price
+    from . import funding_aud as FA
+    from . import blocks_aud_t526u as T6
+    rsc = cfg["blocks"]["rates"]["series"]
+    rr = {k: clean(data.get(rsc[k]["id"], [])) for k in ("overnight_rate", "policy_rate", "es_rate", "overnight_repo_rate")}
+    ops = data.pop("_omo_ops", [])
+    frows: list = []
+    try:
+        frows = FA.rows(cfg, rr, ops, clean(data.get("AESAT", [])))
+        FA.apply_rates(cfg, blocks["rates"], rr, ops, clean(data.get("AESAT", [])))
+    except Exception as e:  # noqa
+        errors.append("funding_aud: %s" % e)
+    T6.finalize(cfg, blocks, data, hist_dir, frows)
     return blocks
 
 
@@ -684,6 +706,7 @@ def _aud_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
 
     # 1 · RBA OMO per operation + unwinds
     ops, unw = [], []
+    data["_omo_ops"] = ops
     fx_aud = fx or os.path.join(ROOT, "fixtures", "aud")
     try:
         if fx:
@@ -703,6 +726,7 @@ def _aud_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
                 det = open(det_p if os.path.exists(det_p) else os.path.join(fx_aud, "rba_%s.csv" % O.RBA_OMO_DETAILS.replace("-", "_")), encoding="utf-8").read()
                 unt = open(unt_p if os.path.exists(unt_p) else os.path.join(fx_aud, "rba_%s.csv" % O.RBA_OMO_UNWINDS.replace("-", "_")), encoding="utf-8").read()
         ops, unw = O.parse_omo_details(det), O.parse_omo_unwinds(unt)
+        data["_omo_ops"] = ops  # t526u: funding intervention (additional OMO rounds)
     except Exception as e:  # noqa
         errors.append("rba_omo_v04: %s" % e)
         E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "rba_omo_v04", "error": str(e)})

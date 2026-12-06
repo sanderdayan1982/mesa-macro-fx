@@ -113,12 +113,23 @@
     },
     "a4": {
      "file": "a4-data.csv",
-     "freq": "monthly"
+     "freq": "monthly (hacia el 19 de M+1)",
+     "status": "t526u verified 2026-12-06; signo: compras (+), hoja Notes de a04hist.xlsx"
     },
     "a3_omo_unwinds": {
      "file": "a3-omo-repo-unwinds.csv",
      "freq": "daily forward schedule (~2 years; nonzero on maturity days)",
      "status": "v0.4: ARRRUNW = maturing repo agreements incl. accrued interest (published 9 296 vs implied 9 272 on 2026-09-16, +0.26 %); verified 2026-09-10"
+    },
+    "a31_summary": {
+     "file": "a3.1-summary.csv",
+     "freq": "monthly (1.er día hábil de M+1)",
+     "status": "t526u verified 2026-12-05"
+    },
+    "outright": {
+     "file": "a3-omo-outright-transaction-detail.csv",
+     "freq": "por operación",
+     "status": "t526u verified 2026-12-06 (tabla oficial, publicada 04-dic-2026)"
     }
    },
    "rate_limit_rule": "one GET per table per lane, ≥ 2 s apart, identifiable User-Agent; files are 60k+ lines (F2) — parse streaming, keep raw copy",
@@ -162,6 +173,13 @@
    "url": "https://www.rba.gov.au/statistics/tables/csv/a3.1-ags---bonds.csv",
    "format": "A3.1 AGS – Bonds: RBA holdings by Treasury Bond line ($m, month-end, since 2017-01; published ~1st business day of the next month; verified 2026-09-10: 21-Sep-2026 line 12,756 of 39,400)",
    "use": "round 2: Treasury Bond redemptions and coupons to the private sector = AOFM face − RBA holding (previous month-end); daily net history for the replay"
+  },
+  "finance_mfs": {
+   "url": "https://www.finance.gov.au/publications/commonwealth-monthly-financial-statements",
+   "auth": "none",
+   "format": "HTML por mes (tabla AGGREGATES, $b)",
+   "verified": "2026-12-06",
+   "parser": "ingest/providers_aud_mfs.py"
   }
  },
  "blocks": {
@@ -1901,9 +1919,6 @@
    "central_bank.rba_maturity_calendar": [
     "central_bank.apf_holdings_a31"
    ],
-   "central_bank.rba_outright_purchase": [
-    "central_bank.outright_bonds"
-   ],
    "central_bank.omo_takeup_weekly": [
     "central_bank.omo_takeup_weekly"
    ],
@@ -2004,6 +2019,13 @@
    ]
   },
   "aofm_daily_note": "las series AOFM por fecha de liquidación (diarias) y los eventos usan aofm_event: el último evento vale con su fecha real",
-  "holidays_note": "festivos de Sídney 2026 en calendar.au_holidays_2026; 2027 sin verificar, no incluidos"
+  "holidays_note": "festivos de Sídney 2026 en calendar.au_holidays_2026; 2027 sin verificar, no incluidos",
+  "derived_direct": {
+   "fiscal.tn_matured": "aofm_event",
+   "fiscal.tib_matured": "aofm_event",
+   "fiscal.buybacks_settled": "aofm_event",
+   "central_bank.rba_outright_purchase": "rba_step"
+  },
+  "derived_direct_note": "derivadas que son eventos de su fuente (vencimientos/recompras AOFM; compras en firme del RBA): calendario de evento, el último vale con su fecha real"
  }
 }
