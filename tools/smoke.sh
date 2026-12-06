@@ -14,8 +14,10 @@ done
 for t in ingest/tests_*.py; do
   m=$(basename "$t" .py)
   # t532u · orden expresa de Sander 6-dic-2026: el test del panel CAD no puede pasar en SKIP; el navegador es obligatorio.
+  # t535u · orden expresa de Sander 6-dic-2026: solo este test deja ver su salida (las 7 pestañas y la píldora); se mantiene CHECK.
   if [ "$m" = "tests_cad_t531u_panel" ]; then
-    run "$m" env T531U_REQUIRE_BROWSER=1 "$PY" -m "ingest.$m"
+    env T531U_REQUIRE_BROWSER=1 "$PY" -m "ingest.$m"
+    echo "CHECK $m $?"
   else
     run "$m" "$PY" -m "ingest.$m"
   fi
