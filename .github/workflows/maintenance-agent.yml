@@ -154,6 +154,19 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pyyaml
 
+      # t533u · orden expresa de Sander 6-dic-2026: el test del panel CAD (smoke.sh, T531U_REQUIRE_BROWSER=1) necesita navegador.
+      - name: Install playwright (pinned, requirements-test.txt)
+        run: pip install -r requirements-test.txt
+
+      - name: Cache playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-1.65.3
+
+      - name: Install chromium
+        run: python -m playwright install --with-deps chromium
+
       - uses: actions/download-artifact@v4
         with:
           name: agent-work
