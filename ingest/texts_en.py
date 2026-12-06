@@ -314,3 +314,20 @@ PATTERNS_EN += [
     (re.compile(r"hipoteca 2A aprox (?P<h>\S+) % · BKBM90 − OCR (?P<b>\S+) pb · (?P<p>RELAJA|ENDURECE|ESTABLE|SIN DATO) · volumen (?P<v>CONFIRMA|CONTRADICE|SIN CONTRADICCIÓN|SIN DATO NUEVO)"),
      lambda m: "approx 2Y mortgage %s %% · BKBM90 − OCR %s bp · %s · volume %s" % (m["h"], m["b"], _PRICE_EN.get(m["p"], "NO DATA"), _VOL_EN[m["v"]])),
 ]
+
+# t561u (orden de Sander, 6-dic-2026)
+TEXT_EN.update({
+    "t561u punto 2 (Sander, 6-dic-2026): 3.6 NZGB en circulación (semanal) se queda ACTIVO. Es peor que la referencia (corr de cambios 0,9533 frente a 0,988) solo porque ahora se restan las tenencias LSAP del RBNZ en los vencimientos (corrección conceptual aprobada en t559u punto 1); la dirección se mantiene en 69/69 y el MAE es del 0,28 %":
+        "t561u point 2 (Sander, 6-Dec-2026): 3.6 NZGBs outstanding (weekly) stays ACTIVE. It is worse than the reference (change correlation 0.9533 versus 0.988) only because RBNZ LSAP holdings are now subtracted from maturities (conceptual correction approved in t559u point 1); direction stays at 69/69 and MAE is 0.28 %",
+    "Exportaciones de bienes a China, suma de 3 meses: variación interanual (Stats NZ, provisional) · mensual · contexto":
+        "Goods exports to China, 3-month sum: year-on-year change (Stats NZ, provisional) · monthly · context",
+    "Stats NZ «Overseas merchandise trade», Table 3 (Exports by destination), fila CN; suma de los 3 meses terminados en el mes frente a los mismos 3 meses del año anterior":
+        "Stats NZ «Overseas merchandise trade», Table 3 (Exports by destination), row CN; sum of the 3 months ended in the month versus the same 3 months a year earlier",
+    "Stats NZ mensual «Overseas merchandise trade» · el mes M se publica hacia el día 18–20 del mes M+1 a las 10:45 de NZ":
+        "Stats NZ monthly «Overseas merchandise trade» · month M is published around day 18–20 of month M+1 at 10:45 NZ",
+    "contexto: no vota (hueco 2, demanda china; t561u)": "context: does not vote (gap 2, China demand; t561u)",
+})
+PATTERNS_EN += [
+    (re.compile(r"t561u: umbral ±(?P<t>\S+) m = 0,5 σ expansiva de la suma 4 semanas \(n = (?P<n>\d+)\)"),
+     lambda m: "t561u: threshold ±%s m = 0.5 σ expanding of the 4-week sum (n = %s)" % (m["t"], m["n"])),
+]

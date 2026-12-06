@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-06T15:54:16+00:00",
+ "generated_at": "2026-12-06T16:15:26+00:00",
  "as_of": "2026-12-04",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily cash statement (DTS analog) in New Zealand. Daily footprint = desk derivation autonomous_flow_daily (Layer 1); weekly = NZDM tender results (issuance drain on T+3 settlement) and the monthly tender schedule (known drain dates); monthly = R3 Crown settlement accounts (14th) and D10 government cash influence (end of following month); Treasury monthly financial statements ~6 weeks lag = confirmation. Weight 0.15 | v0.2: NZDM HTML result pages at 14:35 NZT (T-bills T+1, bonds T+3) are the primary weekly source; residual daily flow is coincident/noisy with a reconciliation band",
@@ -6017,6 +6017,8 @@
    "etiqueta_aproximacion": "aproximación",
    "formula": "suma de 4 semanas de la serie semanal 3.1",
    "validacion": "",
+   "a_threshold_m": 2117.193,
+   "a_threshold_method": "sigma_expanding",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -7780,6 +7782,7 @@
    "etiqueta_aproximacion": "aproximación",
    "formula": "último fin de mes del fichero on-issue (nominales) + emisión 3.2 − vencimientos − recompras",
    "validacion": "",
+   "origin": "t561u punto 2 (Sander, 6-dic-2026): 3.6 NZGB en circulación (semanal) se queda ACTIVO. Es peor que la referencia (corr de cambios 0,9533 frente a 0,988) solo porque ahora se restan las tenencias LSAP del RBNZ en los vencimientos (corrección conceptual aprobada en t559u punto 1); la dirección se mantiene en 69/69 y el MAE es del 0,28 %",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -7787,6 +7790,7 @@
    "unit_en": "NZD millions (display: bn = 10^9)",
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "formula_en": "latest month-end of the on-issue file (nominal) + 3.2 issuance − maturities − repurchases",
+   "origin_en": "t561u point 2 (Sander, 6-Dec-2026): 3.6 NZGBs outstanding (weekly) stays ACTIVE. It is worse than the reference (change correlation 0.9533 versus 0.988) only because RBNZ LSAP holdings are now subtracted from maturities (conceptual correction approved in t559u point 1); direction stays at 69/69 and MAE is 0.28 %",
    "estado_en": "FRESH",
    "chart": {
     "momentum": null,
@@ -7803,10 +7807,10 @@
   "b_confirmation": {
    "label": "Confirmación B (mensual · referencia)",
    "value": null,
-   "state": "CONFIRMA",
-   "a_direction": "INYECTA",
+   "state": "SIN CONTRADICCIÓN",
+   "a_direction": "ESTABLE",
    "b_direction": "INYECTA",
-   "text": "referencias fiscales mensuales (D10, R3, D30, Treasury, octubre de 2026): CONFIRMA la lectura A",
+   "text": "referencias fiscales mensuales (D10, R3, D30, Treasury, octubre de 2026): SIN CONTRADICCIÓN con la lectura A (no es confirmación)",
    "flag": null,
    "status": "fresh",
    "date": "2026-10-31",
@@ -7846,17 +7850,17 @@
    },
    "estado": "FRESCA",
    "label_en": "B confirmation (monthly · reference)",
-   "state_en": "CONFIRMS",
-   "a_direction_en": "INJECTS",
+   "state_en": "NO CONTRADICTION",
+   "a_direction_en": "STEADY",
    "b_direction_en": "INJECTS",
-   "text_en": "monthly fiscal references (D10, R3, D30, Treasury, October 2026): CONFIRMS reading A",
+   "text_en": "monthly fiscal references (D10, R3, D30, Treasury, October 2026): NO CONTRADICTION with reading A (not a confirmation)",
    "estado_en": "FRESH"
   }
  },
  "signals": {
-  "traffic_light": "GREEN",
-  "score": 0.5,
-  "label": "INJECTION",
+  "traffic_light": "YELLOW",
+  "score": 0.075,
+  "label": "NEUTRAL",
   "flags": [],
   "components": {
    "mode": "sum",
@@ -7874,30 +7878,30 @@
    "score_flows_only": 0.0,
    "mode_en": "sum"
   },
-  "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±1000) · semana 2256.541 m",
+  "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±2117.2) · semana 2256.541 m",
   "alerts": [
    {
     "metric": "govt_cash_influence_residual_4w",
-    "level": "WATCH",
-    "direction": "INYECTA",
+    "level": "SAFE",
+    "direction": "ESTABLE",
     "value": 1114.774,
     "threshold": {
-     "WATCH_high": 1000,
-     "WATCH_low": -1000
+     "WATCH_high": 2117.193,
+     "WATCH_low": -2117.193
     },
     "status": "fresh",
     "action_hint": "flujo fiscal implícito (aproximación), suma 4 semanas",
-    "level_es": "VIGILANCIA",
+    "level_es": "NORMAL",
     "threshold_es": {
-     "WATCH_high": 1000,
-     "WATCH_low": -1000
+     "WATCH_high": 2117.193,
+     "WATCH_low": -2117.193
     },
-    "level_en": "WATCH",
+    "level_en": "NORMAL",
     "threshold_en": {
-     "WATCH_high": 1000,
-     "WATCH_low": -1000
+     "WATCH_high": 2117.193,
+     "WATCH_low": -2117.193
     },
-    "direction_en": "INJECTS",
+    "direction_en": "STEADY",
     "action_hint_en": "implied fiscal flow (approximation), 4-week sum"
    },
    {
@@ -8074,23 +8078,23 @@
    }
   ],
   "confidence": "alta",
-  "b_confirmation": "CONFIRMA",
+  "b_confirmation": "SIN CONTRADICCIÓN",
   "mix": {
    "A": 0.85,
    "B": 0.15,
-   "score_a": 0.5,
+   "score_a": 0.0,
    "score_b": 0.5,
    "b_current": true,
-   "a_direction": "INYECTA",
+   "a_direction": "ESTABLE",
    "b_direction": "INYECTA",
-   "a_direction_en": "INJECTS",
+   "a_direction_en": "STEADY",
    "b_direction_en": "INJECTS"
   },
-  "label_es": "INYECCIÓN",
-  "label_en": "INJECTION",
-  "detail_en": "implied fiscal flow 4 weeks 1114.774 m (threshold ±1000) · week 2256.541 m",
+  "label_es": "NEUTRAL",
+  "label_en": "NEUTRAL",
+  "detail_en": "implied fiscal flow 4 weeks 1114.774 m (threshold ±2117.2) · week 2256.541 m",
   "confidence_en": "high",
-  "b_confirmation_en": "CONFIRMS"
+  "b_confirmation_en": "NO CONTRADICTION"
  },
  "history": {
   "dates": [
@@ -9674,16 +9678,16 @@
     "label_en": "INJECTION"
    },
    {
-    "date": "2026-09-30",
-    "label": "INJECTION",
-    "score": 0.5,
-    "label_en": "INJECTION"
+    "date": "2026-10-30",
+    "label": "NEUTRAL",
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
-    "date": "2026-09-30",
-    "label": "INJECTION",
-    "score": 0.5,
-    "label_en": "INJECTION"
+    "date": "2026-10-30",
+    "label": "NEUTRAL",
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",

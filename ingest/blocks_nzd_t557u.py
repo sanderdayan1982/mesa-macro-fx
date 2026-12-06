@@ -120,6 +120,67 @@ def _mix(cfg: dict, blk: dict, a_dir: Optional[str], a_score: Optional[float], b
                                         "regime_vote": bs is not None, "weight": mix["B"] if bs is not None else 0.0, **(extra or {})}
 
 
+def fiscal_sigma_path(weekly: Series, k: float, min_weeks: int) -> List[dict]:
+    """t561u (orden de Sander): umbral A fiscal = ±k·σ de la suma de 4 semanas del flujo fiscal implícito, con ventana EXPANSIVA
+    sobre la era de datos disponible (sin mirar adelante: el umbral de la semana t usa solo las sumas hasta t). Con menos de
+    `min_weeks` sumas no hay umbral (sin dirección)."""
+    import statistics as _st
+    s4 = S.rolling_sum(S.clean(weekly), 4)
+    out, vals = [], []
+    for d, v in s4:
+        if v is None:
+            continue
+        vals.append(v)
+        th = round(k * _st.pstdev(vals), 3) if len(vals) >= min_weeks else None
+        out.append({"date": d, "sum4": v, "threshold": th, "n": len(vals),
+                    "direction": None if th is None else ("INYECTA" if v > th else "DRENA" if v < -th else "ESTABLE")})
+    return out
+
+
+def fiscal_threshold(cfg: dict, weekly: Series) -> Optional[float]:
+    fc = cfg["t557u"]["a_direction_cuts"]["fiscal"]
+    if fc.get("method") != "sigma_expanding":
+        return fc["threshold_m"]
+    p = fiscal_sigma_path(weekly, float(fc["k_sigma"]), int(fc["min_weeks"]))
+    return p[-1]["threshold"] if p else None
+
+
+def banking_min_valid(cfg: dict) -> int:
+    """t561u (orden de Sander): misma regla que el AUD: mayoría de las entradas válidas, mínimo floor(N/2) + 1 (N = entradas del bloque A)."""
+    bc = cfg["t557u"]["a_direction_cuts"]["banking"]
+    n = len(bc["inputs"])
+    mv = n // 2 + 1
+    assert int(bc["min_valid"]) == mv, "config banking.min_valid %s ≠ floor(N/2)+1 = %s" % (bc["min_valid"], mv)
+    return mv
+
+
+def china_context(cfg: dict, hist_dir: str) -> Optional[dict]:
+    """t561u punto 1 · hueco 2: exportaciones de bienes a China (Stats NZ, mensual, provisional) como CONTEXTO sin voto.
+    Valor = variación interanual de la suma de 3 meses (el comercio es estacional). Calendario real statsnz_omt_m1; retención
+    como cualquier serie: si pasa su calendario, no se publica (queda en quality.json)."""
+    from . import china_trade_nzd as CT
+    spec = cfg["t557u"]["external_context"]["china_exports"]
+    rows = [r for r in CT.read_hist(hist_dir) if r.get("three_month_yoy_pct") not in (None, "")]
+    if not rows:
+        return None
+    last = rows[-1]
+    y, m = int(last["date"][:4]), int(last["date"][5:7])
+    me = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)).isoformat()
+    r = Q.real_calendar_freshness(date.fromisoformat(me), _today(), "statsnz_omt_m1", cfg)
+    prev = rows[-2] if len(rows) > 1 else None
+    dates = [(date(int(x["date"][:4]) + (int(x["date"][5:7]) == 12), int(x["date"][5:7]) % 12 + 1, 1) - timedelta(days=1)).isoformat() for x in rows]
+    vals = [float(x["three_month_yoy_pct"]) for x in rows]
+    return {"label": spec["label"], "label_en": spec["label_en"], "value": vals[-1], "unit": "%", "frequency": "monthly", "date": me,
+            "month": last["date"][:7], "prev_value": float(prev["three_month_yoy_pct"]) if prev else None, "prev_date": dates[-2] if prev else None,
+            "status": "reference" if r["status"] == "fresh" else "stale", "calendar_status": r["status"], "calendar": r["calendar"],
+            "calendar_label": r["calendar_label"], "calendar_url": r["calendar_url"], "next_publication": r.get("next_publication"),
+            "three_month_sum_m": float(last["three_month_sum"]), "three_month_sum_prev_year_m": float(last["three_month_sum_prev_year"]),
+            "month_value_m": float(last["month_value"]), "source_id": "Stats NZ OMT Table 3 · CN", "source_url": last["source_url"],
+            "formula": spec["formula"], "marca": "monthly · context", "provisional": True, "regime_vote": False, "vote": spec["vote"],
+            "origin": spec["origin"], "context_only": True,
+            "history": {"dates": dates[-36:], "values": vals[-36:]}, "sparkline": vals[-24:]}
+
+
 def retire(cfg: dict, blocks: Dict[str, dict]) -> List[str]:
     out = []
     for bname, keys in cfg["t557u"]["retired"].items():
@@ -322,12 +383,15 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
     D["nzgb_outstanding_weekly"] = _approx(_mk("nzgb_outstanding_weekly", nw, "NZGB nominales en circulación, semanal", "weekly", unit, cfg, "NZDM on issue + 3.2 + 3.4", "rbnz_daily_t1",
                                                anchor=L.get("onissue_last_snapshot")),
                                            "último fin de mes del fichero on-issue (nominales) + emisión 3.2 − vencimientos − recompras", val.get("3.6", ""))
+    D["nzgb_outstanding_weekly"]["origin"] = cfg["t557u"]["decisiones_t561u"]["nzgb_outstanding_weekly_active"]["origin"]
     # A + B
-    th = cfg["t557u"]["a_direction_cuts"]["fiscal"]["threshold_m"]
+    th = fiscal_threshold(cfg, L["residual_weekly"])  # t561u: ±0,5 σ expansiva (config a_direction_cuts.fiscal)
     s4 = D["govt_cash_influence_residual_4w"]
     v4 = s4.get("value")
-    a_dir = None if (v4 is None or not _cur(s4)) else ("INYECTA" if v4 > th else "DRENA" if v4 < -th else "ESTABLE")
+    a_dir = None if (v4 is None or th is None or not _cur(s4)) else ("INYECTA" if v4 > th else "DRENA" if v4 < -th else "ESTABLE")
     a_score = None if a_dir is None else 0.5 * DIR_SCORE[a_dir]
+    s4["a_threshold_m"] = th
+    s4["a_threshold_method"] = cfg["t557u"]["a_direction_cuts"]["fiscal"].get("method")
     br = cfg["t557u"]["b_reading"]["fiscal"]["series"]
     dirs, per = [], {}
     for k, sign in br.items():
@@ -343,7 +407,7 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
     sg = fi["signals"]
     sg["label"] = {"INYECTA": "INJECTION", "DRENA": "DRAIN", "ESTABLE": "NEUTRAL"}.get(a_dir, "NO DATA")
     sg["traffic_light"] = {"INYECTA": "GREEN", "DRENA": "RED", "ESTABLE": "YELLOW"}.get(a_dir, "NONE")
-    sg["detail"] = "flujo fiscal implícito 4 semanas %s m (umbral ±%s) · semana %s m" % (v4, th, (D["govt_cash_influence_residual"] or {}).get("value"))
+    sg["detail"] = "flujo fiscal implícito 4 semanas %s m (umbral ±%s) · semana %s m" % (v4, round(th, 1) if th is not None else "—", (D["govt_cash_influence_residual"] or {}).get("value"))
     b_date = max([v["date"] for v in per.values() if v.get("date")] or [None])
     _mix(cfg, fi, a_dir, a_score, b_dir, bool(dirs), 0.5 * DIR_SCORE[b_dir] if b_dir else None, "FISCAL_DIVERGENTE",
          "referencias fiscales mensuales (D10, R3, D30, Treasury, %s)" % month_es(b_date), b_date, extra={"per_series": per})
@@ -391,7 +455,7 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], L: dict) 
     import copy
     from . import blocks as B
     saved = copy.deepcopy(B.TRANSMISSION_PRICE_RULE)
-    B.TRANSMISSION_PRICE_RULE["min_valid"] = int(cfg["t557u"]["a_direction_cuts"]["banking"]["min_valid"])
+    B.TRANSMISSION_PRICE_RULE["min_valid"] = banking_min_valid(cfg)
     try:
         pdir = price_direction(araw, ok_a)
     finally:
@@ -555,4 +619,7 @@ def finalize(cfg: dict, blocks: Dict[str, dict], data: Dict[str, Series], hist_d
     rows = rates(cfg, blocks["rates"], data, L, hist_dir, root, _ser_of(data, "D12:overnight_reverse_repo"), O.Raw(raw_dir).omo_ops())
     banking(cfg, blocks["banking"], blocks["rates"], data, L)
     drop_pending(blocks)
-    return {"retired": gone, "errors": L["errors"], "funding_rows": len(rows), "last_day": L["last_day"], "history": hist}
+    cx = china_context(cfg, hist_dir)  # t561u: capa externa · CONTEXTO sin voto; si pasa su calendario la retiene publish_clean (quality.json)
+    if cx:
+        blocks["rates"].setdefault("derived", {})["china_exports_3m_yoy"] = cx
+    return {"retired": gone, "china_context": bool(cx), "errors": L["errors"], "funding_rows": len(rows), "last_day": L["last_day"], "history": hist}

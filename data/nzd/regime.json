@@ -1,15 +1,15 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-06T15:54:20+00:00",
+ "generated_at": "2026-12-06T16:15:30+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": -0.016,
+ "weighted_score": -0.08,
  "block_scores": {
   "central_bank": 0.0625,
   "rates": 0.25,
-  "fiscal": 0.5,
+  "fiscal": 0.075,
   "banking": -1.275
  },
  "weights": {
@@ -108,11 +108,11 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.5,
-   "label": "INJECTION",
-   "traffic_light": "GREEN",
+   "score": 0.075,
+   "label": "NEUTRAL",
+   "traffic_light": "YELLOW",
    "as_of": "2026-12-04",
-   "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±1000) · semana 2256.541 m",
+   "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±2117.2) · semana 2256.541 m",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.25,
@@ -129,7 +129,7 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.2,
+    "effective_score": 0.115,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-04",
@@ -152,7 +152,7 @@
      ],
      [
       "2026-12-04",
-      0.5
+      0.075
      ]
     ],
     "pending_days": null,
@@ -180,19 +180,19 @@
    "regime_es": "NEUTRAL",
    "confirmed_es": "NEUTRAL",
    "raw_regime_es": "NEUTRAL",
-   "label_es": "INYECCIÓN",
+   "label_es": "NEUTRAL",
    "regime_en": "NEUTRAL",
    "confirmed_en": "NEUTRAL",
    "raw_regime_en": "NEUTRAL",
-   "label_en": "INJECTION",
-   "detail_en": "implied fiscal flow 4 weeks 1114.774 m (threshold ±1000) · week 2256.541 m"
+   "label_en": "NEUTRAL",
+   "detail_en": "implied fiscal flow 4 weeks 1114.774 m (threshold ±2117.2) · week 2256.541 m"
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.238,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.24 shown for context",
+   "score": 0.068,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.07 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -233,7 +233,7 @@
    "confirmed_es": "NEUTRAL",
    "regime_en": "NEUTRAL",
    "confirmed_en": "NEUTRAL",
-   "rule_en": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.24 shown for context",
+   "rule_en": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.07 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)"
   }
  },
@@ -376,7 +376,7 @@
    "name": "Crown drain / supply indigestion",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 4,
    "unknown": 0,
    "required": [
@@ -391,7 +391,7 @@
     },
     {
      "condition": "fiscal.b_confirmation == CONFIRMA",
-     "met": true,
+     "met": false,
      "condition_en": "fiscal.b_confirmation == CONFIRMA"
     },
     {
@@ -413,7 +413,7 @@
    "name": "Fiscal injection",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 4,
    "unknown": 0,
    "required": [
@@ -428,7 +428,7 @@
     },
     {
      "condition": "fiscal.b_confirmation == CONFIRMA",
-     "met": true,
+     "met": false,
      "condition_en": "fiscal.b_confirmation == CONFIRMA"
     },
     {

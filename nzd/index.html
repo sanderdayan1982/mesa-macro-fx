@@ -360,7 +360,7 @@ function render(){
 
   // generic card per published entry (only FRESH / REFERENCE reach the JSON: publish_clean)
   const UNITF=ent=>{const u=String((ent&&ent.unit)||'');if(/^NZD millions/.test(u)) return /change|flow|dod|wow|net|residual|issued|maturing|sales|contribution|influence|effect/i.test(ent._k||'')?fM:fB;if(u==='bps') return fBps;if(u==='%') return /pct|mom|yoy|growth/i.test(ent._k||'')?fP:fR;if(u==='ratio') return fX;if(u==='z') return fZ;return v=>typeof v==='boolean'?(v?'yes':'no'):fN(v);};
-  const SKIP=new Set(['balance_sheet_phase','b_confirmation','volume_confirmation','transmission_signal','mmt_note']);
+  const SKIP=new Set(['balance_sheet_phase','b_confirmation','volume_confirmation','transmission_signal','mmt_note','china_exports_3m_yoy']);
   const blockCards=(blk,keys)=>{const b=D[blk]; if(!b) return ''; const seen=new Set(keys||[]); let out='';
     for(const sec of ['series','derived','series_v04']) for(const [k,v] of Object.entries(b[sec]||{})){ if(!v||typeof v!=='object'||SKIP.has(k)||seen.has(k)||!('value' in v)) continue; seen.add(k); v._k=k;
       const aprox=v.aproximada||/approximation/.test(v.label_en||'');
@@ -399,6 +399,11 @@ function render(){
     ${textCard('OCR coherence (target_coherence)',`<div class="note">${(()=>{const o=e('rates','ocr'),d=e('rates','odr'),r=e('rates','orrf_rate');if(!o||!d||!r)return 'no datum';const ok=Math.abs(d.value-o.value)<1e-6&&Math.abs(r.value-(o.value+0.5))<1e-6;return (ok?'<b>COHERENT</b>':'<b>INCOHERENT</b>')+` · OCR ${fR(o.value)} · ODR ${fR(d.value)} (= OCR) · ORRF ${fR(r.value)} (= OCR + 50 bp) · ${o.date||''}`;})()}</div>`,'g6')}
     ${blockCards('rates',['funding_stress_5d'])}
     ${textCard('Layer 4 alerts',alertsTable(rt&&rt.signals.alerts),'g12')}</div>`; }
+  // EXTERNAL · context only (t561u: gap 2, China demand; monthly Stats NZ, no vote)
+  L+=layerHdr('E','External layer — context (no vote)','Stats NZ «Overseas merchandise trade» (monthly, provisional, CC BY 4.0) · goods exports to China, 3-month sum vs the same 3 months a year earlier · seasonal series, so only year-on-year',null,null);
+  { const cx=e('rates','china_exports_3m_yoy');
+    L+=`<div class="grid">${cx?card('rates','china_exports_3m_yoy','Goods exports to China — 3-month sum, year on year',fP,{span:'g6',zero:true,nothr:true,sub:'<span class="badge ctx" data-mark="monthly-context">MONTHLY · CONTEXT</span> month '+(cx.month||'')+' · provisional (Stats NZ) · 3 months '+fN(cx.three_month_sum_m)+' vs '+fN(cx.three_month_sum_prev_year_m)+' NZ$ m · no vote'}):textCard('Goods exports to China (context)','<div class="note">No current monthly datum (withheld past its real calendar; see quality.json)</div>','g6')}
+    ${textCard('Gap 2 · source note',`<div class="note">The weekly Stats NZ «Effects of COVID-19 on trade» release ceased on 22-Dec-2021, so China demand is read monthly. Dairy exports by country are not in the monthly release (dairy is published in total only), so only total goods exports to China are shown.${cx&&cx.next_publication?' Next datum due by '+cx.next_publication+'.':''}</div>`,'g6')}</div>`; }
   $('layers').innerHTML=L;
 
   // ── REGIME TAB ──

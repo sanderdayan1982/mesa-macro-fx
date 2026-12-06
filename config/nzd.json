@@ -2116,12 +2116,19 @@
    "fiscal": {
     "residual_4w_bps_of": "suma 4 semanas del flujo fiscal implícito (3.1)",
     "threshold_m": 1000,
-    "origin": "PENDIENTE DE DECISIÓN DE SANDER (ver t557u.pendiente_decision_sander.fiscal_a_threshold_m): ±1.000 millones en 4 semanas; INYECTA > +1.000, DRENA < −1.000, ESTABLE entre medias"
+    "origin": "t561u (Sander, 6-dic-2026): el umbral fijo de ±1.000 m NO se aprueba; umbral = ±0,5 σ de la suma de 4 semanas del flujo fiscal implícito (3.1), con ventana expansiva sobre la era de datos disponible (desde 2020-10; sin mirar adelante en el histórico), mismo método que el CAD. min_weeks 26 = medio año de sumas antes de dar dirección. INYECTA > +umbral, DRENA < −umbral, ESTABLE entre medias. threshold_m (1.000) queda solo como comparación en validation/nzd_fiscal_threshold.csv",
+    "method": "sigma_expanding",
+    "k_sigma": 0.5,
+    "min_weeks": 26
    },
    "banking": {
     "rule": "bloque A por precio: hipoteca especial 2 años aproximada y BKBM 90 d − OCR, cambio a 28 días, mayoría (blocks.price_direction, mínimo 2 válidas)",
     "min_valid": 2,
-    "origin": "orden t557u punto 5; PENDIENTE DE DECISIÓN DE SANDER (ver t557u.pendiente_decision_sander.banking_a_min_valid)"
+    "origin": "t561u (Sander, 6-dic-2026): regla del AUD: mayoría de las entradas válidas, mínimo floor(N/2) + 1. El bloque A de banca del NZD tiene N = 2 entradas (hipoteca especial 2 años aproximada y BKBM 90 d − OCR) → min_valid = floor(2/2) + 1 = 2 (las dos válidas y de acuerdo). El código lo comprueba (blocks_nzd_t557u.banking_min_valid)",
+    "inputs": [
+     "mortgage_2y_approx",
+     "bkbm90_minus_ocr"
+    ]
    }
   },
   "b_reading": {
@@ -2215,39 +2222,32 @@
    "«Total FX swaps» de D12 como libro o efecto neto de swaps",
    "espejos no oficiales de B2 u otras tablas"
   ],
-  "pendiente_decision_sander": {
-   "marker": "PENDIENTE DE DECISIÓN DE SANDER",
-   "fiscal_a_threshold_m": {
-    "marker": "PENDIENTE DE DECISIÓN DE SANDER",
-    "value": 1000,
-    "used_at": "t557u.a_direction_cuts.fiscal.threshold_m",
-    "why": "la orden t557u no fija umbral para la dirección A fiscal (suma 4 semanas del flujo fiscal implícito 3.1)",
-    "evidence": {
-     "source": "history/nzd/t557u_govt_cash_influence_residual_weekly.csv (semanas 2021-01-01..2026-12-03, 307 sumas de 4 semanas)",
-     "abs_4w_percentiles_m": {
-      "p25": 1852,
-      "p40": 3007,
-      "p50": 3643,
-      "p60": 4273
-     },
-     "share_abs_above_1000_pct": 85.7,
-     "classification_2021_2026": {
-      "INYECTA": 196,
-      "DRENA": 67,
-      "ESTABLE": 44
-     },
-     "note": "±1.000 m queda hacia el p14 de |suma 4 semanas| (no el p40 que decía la primera nota, corregida): casi toda semana vota; un umbral en p40 sería ±3.000 m"
-    }
+  "decisiones_t561u": {
+   "fiscal_a_threshold": {
+    "value": "±0,5 σ expansiva de la suma 4 semanas",
+    "origin": "t561u (Sander, 6-dic-2026): el umbral fijo de ±1.000 m NO se aprueba; umbral = ±0,5 σ de la suma de 4 semanas del flujo fiscal implícito (3.1), con ventana expansiva sobre la era de datos disponible (desde 2020-10; sin mirar adelante en el histórico), mismo método que el CAD. min_weeks 26 = medio año de sumas antes de dar dirección. INYECTA > +umbral, DRENA < −umbral, ESTABLE entre medias. threshold_m (1.000) queda solo como comparación en validation/nzd_fiscal_threshold.csv"
    },
    "banking_a_min_valid": {
-    "marker": "PENDIENTE DE DECISIÓN DE SANDER",
     "value": 2,
-    "used_at": "t557u.a_direction_cuts.banking.min_valid",
-    "why": "el bloque A de banca del NZD tiene solo 2 series (hipoteca especial 2 años aproximada y BKBM 90 d − OCR)",
-    "evidence": {
-     "series_in_block": 2,
-     "note": "con min_valid 2 la mayoría exige las dos series válidas (mayoría de 2 = acuerdo); con 1 una sola serie decidiría la dirección. El CAD/AUD usan mayoría sobre más series"
-    }
+    "N": 2,
+    "origin": "t561u (Sander, 6-dic-2026): regla del AUD: mayoría de las entradas válidas, mínimo floor(N/2) + 1. El bloque A de banca del NZD tiene N = 2 entradas (hipoteca especial 2 años aproximada y BKBM 90 d − OCR) → min_valid = floor(2/2) + 1 = 2 (las dos válidas y de acuerdo). El código lo comprueba (blocks_nzd_t557u.banking_min_valid)"
+   },
+   "nzgb_outstanding_weekly_active": {
+    "value": true,
+    "origin": "t561u punto 2 (Sander, 6-dic-2026): 3.6 NZGB en circulación (semanal) se queda ACTIVO. Es peor que la referencia (corr de cambios 0,9533 frente a 0,988) solo porque ahora se restan las tenencias LSAP del RBNZ en los vencimientos (corrección conceptual aprobada en t559u punto 1); la dirección se mantiene en 69/69 y el MAE es del 0,28 %"
+   }
+  },
+  "external_context": {
+   "china_exports": {
+    "label": "Exportaciones de bienes a China, suma de 3 meses: variación interanual (Stats NZ, provisional) · mensual · contexto",
+    "label_en": "Goods exports to China, 3-month sum: year-on-year change (Stats NZ, provisional) · monthly · context",
+    "formula": "Stats NZ «Overseas merchandise trade», Table 3 (Exports by destination), fila CN; suma de los 3 meses terminados en el mes frente a los mismos 3 meses del año anterior",
+    "vote": "contexto: no vota (hueco 2, demanda china; t561u)",
+    "calendar": "statsnz_omt_m1",
+    "history_file": "history/nzd/STATSNZ:china_exports_3m.csv",
+    "dairy_by_country": "no publicada por país en la publicación mensual (Table 5 da lácteos en total, sin país): no se usa",
+    "origin": "t561u punto 1 (Sander, 6-dic-2026): hueco 2 con la publicación mensual oficial de Stats NZ «Overseas merchandise trade» (https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/), licencia Creative Commons Attribution 4.0 International; descarga automática permitida por robots.txt (solo /admin y /Security prohibidos; Crawl-delay 10 respetado). Octubre de 2026 publicado el 19-nov-2026 10:45 NZ; noviembre de 2026 anunciado para el 18-dic-2026. La serie semanal «Effects of COVID-19 on trade» cesó el 22-dic-2021",
+    "origin_en": "t561u point 1 (Sander, 6-Dec-2026): gap 2 with the official monthly Stats NZ release «Overseas merchandise trade» (https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/), licence Creative Commons Attribution 4.0 International; automated download allowed by robots.txt (only /admin and /Security disallowed; Crawl-delay 10 respected). October 2026 published on 19-Nov-2026 10:45 NZ; November 2026 announced for 18-Dec-2026. The weekly «Effects of COVID-19 on trade» release ceased on 22-Dec-2021"
    }
   }
  },

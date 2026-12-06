@@ -1565,6 +1565,12 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 _tbl("rbnz_s40", "S40", "l-s/s40/hs40.xlsx", m_since)
                 _tbl("rbnz_b21", "B21", "b/b21/hb21.xlsx", m_since)
                 _t557u_treasury(hist_dir, raw_dir, _err)
+                try:  # t561u punto 1: hueco 2, exportaciones a China (Stats NZ, mensual; Crawl-delay 10 respetado)
+                    from . import china_trade_nzd as _CT
+                    from datetime import date as _date
+                    _CT.update(hist_dir, _date.today(), back=3)
+                except Exception as _e:
+                    _err("statsnz_omt", _e)
         try:
             got = PN.RbnzD10Provider(fixtures_dir=fx, raw_dir=raw_dir).fetch_d10(m_since)
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)

@@ -6,7 +6,8 @@ Archivo nuevo (no modifica ningún test existente). Cubre:
   4. series retiradas ausentes de los JSON;  5. etiquetas de aproximación;  6. los cuatro estados B;
   7. herencia de calendario (prueba del «día 11» del calendario mensual M+1);  8. coherencia OCR (ODR = OCR, ORRF = OCR + 50);
   9. zero_if_empty;  10. fases del balance con origen;  11. escenarios sin series mensuales retiradas;
-  12. solo estados FRESCA/REFERENCIA en los JSON del bot;  13. decisiones t559u en config con su origin."""
+  12. solo estados FRESCA/REFERENCIA en los JSON del bot;  13. decisiones t559u/t561u en config con su origin;
+  14. t561u: umbral fiscal ±0,5 σ expansiva sin mirar adelante; banca min_valid = floor(N/2)+1; China como contexto mensual sin voto."""
 from __future__ import annotations
 
 import json
@@ -212,13 +213,55 @@ def t_decisions():
         check(needle in txt, "decisiones t559u: falta «%s»" % needle)
     check(SPEC["stress_floor"]["mean5_at_least_bps"] == 10 and SPEC["min_n"] == 120 and SPEC["era_start"] == "2026-04-02", "funding: suelo 10, min_n 120, era 2-abr-2026")
     check("rbnz.govt.nz" in SPEC["era_origin"], "funding: era sin enlace del RBNZ")
-    p = CFG["t557u"].get("pendiente_decision_sander") or {}
-    check({"fiscal_a_threshold_m", "banking_a_min_valid"} <= set(p), "constantes PENDIENTE aisladas: faltan")
+    d61 = CFG["t557u"]["decisiones_t561u"]
+    check({"fiscal_a_threshold", "banking_a_min_valid", "nzgb_outstanding_weekly_active"} <= set(d61) and all(v.get("origin") for v in d61.values()),
+          "decisiones t561u en config con origin")
+    check("69/69" in d61["nzgb_outstanding_weekly_active"]["origin"] and "0,28 %" in d61["nzgb_outstanding_weekly_active"]["origin"], "3.6: origin con 69/69 y 0,28 %")
+
+
+def t_fiscal_sigma():
+    # t561u: umbral = ±0,5 σ expansiva de la suma de 4 semanas, sin mirar adelante
+    fc = CFG["t557u"]["a_direction_cuts"]["fiscal"]
+    check(fc["method"] == "sigma_expanding" and fc["k_sigma"] == 0.5 and fc.get("origin"), "config fiscal: método σ expansiva 0,5")
+    wk = [("2025-%02d-%02d" % (1 + i // 28, 1 + i % 28), float(((i * 37) % 11 - 5) * 300)) for i in range(60)]
+    p = T.fiscal_sigma_path(wk, 0.5, 26)
+    check(all(r["threshold"] is None for r in p[:25]) and p[25]["threshold"] is not None, "σ: sin umbral antes de 26 sumas")
+    wk2 = wk[:40] + [(d, v * 10) for d, v in wk[40:]]  # el futuro cambia mucho: el pasado no puede cambiar
+    p2 = T.fiscal_sigma_path(wk2, 0.5, 26)
+    check([r["threshold"] for r in p[:30]] == [r["threshold"] for r in p2[:30]], "σ: el umbral histórico mira adelante")
+    import statistics as st
+    s4 = [r["sum4"] for r in p]
+    check(abs(p[-1]["threshold"] - 0.5 * st.pstdev(s4)) < 1e-2, "σ: el último umbral = 0,5 σ de todas las sumas")
+    th = T.fiscal_threshold(CFG, wk)
+    check(th == p[-1]["threshold"], "fiscal_threshold usa el método de config")
+    v = json.load(open(os.path.join(ROOT, "validation", "nzd_fiscal_threshold_resumen.json"), encoding="utf-8"))
+    check(v["threshold_fixed_m"] == 1000 and v["threshold_sigma_now_m"] > 0, "CSV de validación del umbral fiscal")
+
+
+def t_banking_min_valid():
+    bc = CFG["t557u"]["a_direction_cuts"]["banking"]
+    n = len(bc["inputs"])
+    check(n == 2 and T.banking_min_valid(CFG) == n // 2 + 1 == 2, "banca A: N=2 → min_valid floor(N/2)+1 = 2")
+
+
+def t_china_context():
+    spec = CFG["t557u"]["external_context"]["china_exports"]
+    check("creativecommons" in spec["origin"].lower() or "Creative Commons" in spec["origin"], "China: licencia en el origin")
+    r = Q.real_calendar_freshness(date(2026, 10, 31), date(2026, 12, 11), "statsnz_omt_m1", CFG)
+    check(r["status"] == "fresh" and r["next_publication"] == "2026-12-31", "China: calendario mensual M+1")
+    cx = data("rates")["derived"].get("china_exports_3m_yoy")
+    if cx:
+        check(cx["regime_vote"] is False and cx["marca"] == "monthly · context" and cx["status"] == "reference", "China: contexto sin voto, «monthly · context», REFERENCIA")
+        check(len(cx["history"]["values"]) >= 2, "China: historia para la gráfica")
+    q = data("quality") if os.path.exists(os.path.join(ROOT, "data", "nzd", "quality.json")) else {}
+    check(cx is not None or any("china" in str(x.get("clave", "")) for x in q.get("retenidas") or []), "China: ni publicada ni retenida")
+    for s in CFG["scenarios"]["items"]:
+        check(not any("china" in c for c in s.get("conditions", [])), "China no puede entrar en escenarios (no vota)")
 
 
 def main() -> int:
     for f in (t_stress_synthetic, t_window_gaps, t_lgfa_nzdm, t_retired, t_approx, t_b_states, t_calendar_day11, t_ocr_coherence,
-              t_zero_if_empty, t_phases, t_scenarios, t_publish_states, t_decisions):
+              t_zero_if_empty, t_phases, t_scenarios, t_publish_states, t_decisions, t_fiscal_sigma, t_banking_min_valid, t_china_context):
         try:
             f()
         except Exception as e:  # un caso que revienta es un fallo, no un SKIP
