@@ -68,6 +68,10 @@ def entries(ccy):
                     yield fn[:-5], sec, k, e
 
 
+def is_calendar(e):
+    return isinstance(e.get("calendar"), list) or isinstance(e.get("events"), list)
+
+
 def held(ccy):
     q = json.load(open(os.path.join(ROOT, "data", ccy, "quality.json"), encoding="utf-8"))
     return {(r.get("bloque"), r.get("clave")) for r in (q.get("retenidas") or []) if isinstance(r, dict)}
@@ -82,8 +86,9 @@ def data_checks(ccy, cfg) -> tuple:
             n_spark += 1
         h = e.get("history")
         if not h:
-            if e.get("sparkline") and (blk, k) not in held(ccy) and "%s.%s" % (blk, k) not in exc:
-                f.append("%s %s.%s tiene sparkline pero no history (ni excepción en config)" % (ccy, blk, k))
+            # t554u: toda entrada sin history es de calendario (barras), retenida o está en charts.exceptions con su motivo
+            if (blk, k) not in held(ccy) and not is_calendar(e) and "%s.%s" % (blk, k) not in exc:
+                f.append("%s %s.%s no tiene history ni barras ni excepción en config" % (ccy, blk, k))
             continue
         n_hist += 1
         ds, vs = h.get("dates") or [], h.get("values") or []
@@ -138,7 +143,15 @@ def browser(ccy, cfg) -> tuple:
                 times[t] = round(time.time() - t1, 2)
                 for m in pg.evaluate("""() => Array.from(document.querySelectorAll('[data-metric]')).filter(el => el.offsetParent !== null).map(el => {
                         const c = el.matches('[data-chart]') ? el : el.querySelector('[data-chart]');
+                        const ts = c ? Array.from(c.querySelectorAll('.hc-t')).filter(t => t.offsetParent !== null) : [];
+                        const rs = ts.map(t => t.getBoundingClientRect()), cr = el.getBoundingClientRect();
+                        const small = ts.filter(t => parseFloat(getComputedStyle(t).fontSize) < 10).map(t => t.textContent);
+                        const over = []; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+                            const a = rs[i], b = rs[j]; if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) over.push(ts[i].textContent + ' / ' + ts[j].textContent); }
+                        const out = ts.filter((t, i) => rs[i].left < cr.left - 0.5 || rs[i].right > cr.right + 0.5).map(t => t.textContent);
+                        const svgtext = c ? c.querySelectorAll('svg.hchart text').length : 0;
                         return {m: el.dataset.metric, chart: c ? c.dataset.chart : null, svg: !!(c && c.querySelector('svg.hchart')),
+                                small, over, out, svgtext, ntext: ts.length,
                                 bands: c ? Array.from(c.querySelectorAll('rect.band')).map(b => b.dataset.level) : [],
                                 trend: c ? !!c.querySelector('polyline.trend') : false, label: c && c.querySelector('.trend-label') ? c.querySelector('.trend-label').textContent : null,
                                 pill: (el.querySelector('.badge.mom') || {}).textContent || null};
@@ -148,8 +161,25 @@ def browser(ccy, cfg) -> tuple:
     finally:
         srv.shutdown()
     ents = {"%s.%s" % (b, k): e for b, s, k, e in entries(ccy)}
+    for key, e in sorted(ents.items()):
+        b, k = key.split(".", 1)
+        if is_calendar(e) and (b, k) not in held(ccy) and key not in seen:
+            fails.append("%s %s: métrica de calendario sin tarjeta de barras visible" % (ccy, key))
+        elif is_calendar(e) and key in seen and seen[key]["chart"] != "bars":
+            fails.append("%s %s: métrica de calendario sin barras" % (ccy, key))
     for key, m in sorted(seen.items()):
+        # t554u: texto de la gráfica ≥ 10 px reales, sin solapes, dentro de la tarjeta y nada de <text> escalado en el SVG
+        if m["small"]:
+            fails.append("%s %s: texto de la gráfica < 10 px: %s" % (ccy, key, m["small"][:3]))
+        if m["over"]:
+            fails.append("%s %s: textos solapados: %s" % (ccy, key, m["over"][:3]))
+        if m["out"]:
+            fails.append("%s %s: texto fuera de la tarjeta: %s" % (ccy, key, m["out"][:3]))
+        if m["svgtext"]:
+            fails.append("%s %s: %d <text> dentro del SVG (se escala con el viewBox)" % (ccy, key, m["svgtext"]))
         if key in exc:
+            if not (exc[key] or {}).get("reason"):
+                fails.append("%s %s: excepción sin motivo" % (ccy, key))
             continue
         if m["chart"] not in ("history", "bars") or not m["svg"]:
             fails.append("%s %s: tarjeta visible sin gráfica de historia (%s)" % (ccy, key, m["chart"]))

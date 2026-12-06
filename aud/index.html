@@ -232,34 +232,40 @@ function chBands(ent){ const lv=(ent.thresholds&&ent.thresholds.levels)||{}, le=
   let dir=t.length>1?Math.sign(t[t.length-1].v-t[0].v):0;
   if(!dir){ const cur=Number(ent.value); const inTier=CH_TIER(ent.level||'')>=t[0].tier; dir=Number.isFinite(cur)?((cur>=t[0].v)===inTier?1:-1):1; }
   return {bands:t,dir}; }
-function chText(k,dflt){ const t=(D&&D.central_bank&&D.central_bank.chart_text_en)||{}; return t[k]||('['+k+' missing]'); }
+function chText(k){ const t=(D&&D.central_bank&&D.central_bank.chart_text_en)||{}; return t[k]||('['+k+' missing]'); }
+// t554u: every chart text is HTML at 10 px real size (not SVG text, which the viewBox scaled down); positions in % of the real width
+const CH_TXT='font-family:JetBrains Mono,monospace;font-size:10px;line-height:12px;white-space:nowrap';
+function chAxis(items){ return `<div class="hc-axis" style="position:relative;height:13px;${CH_TXT};color:var(--text3)">${items.map(([p,a,t])=>`<span class="axis hc-t" style="position:absolute;left:${p}%;transform:translateX(${a==='start'?0:a==='end'?-100:-50}%)">${t}</span>`).join('')}</div>`; }
 function hchart(ent,opts={}){
-  const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(Number); const n=vals.length; if(n<1) return `<div style="color:var(--text3);font-size:12px;padding:6px 0">${chText('CHART_NO_DATA')}</div>`;
+  const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(Number); const n=vals.length; if(n<1) return `<div class="hc-t" style="${CH_TXT};color:var(--text3);padding:6px 0">${chText('CHART_NO_DATA')}</div>`;
   const c=ent.chart||{}, tr=Array.isArray(c.trend)?c.trend.map(Number):[]; const {bands,dir}=chBands(ent);
-  const W=opts.w||600,H=opts.h||110,PL=4,PR=150,PT=12,PB=16; const all=vals.concat(tr,bands.map(b=>b.v)); let mn=Math.min(...all),mx=Math.max(...all); if(mn===mx){mn-=1;mx+=1}
+  const W=600,H=opts.h||110,PL=4,PR=4,PT=6,PB=6; const all=vals.concat(tr,bands.map(b=>b.v)); let mn=Math.min(...all),mx=Math.max(...all); if(mn===mx){mn-=1;mx+=1}
   const r=mx-mn,lo=mn-r*.08,hi=mx+r*.08; const PW=W-PL-PR, WT=tr.length?PW*.14:0, WH=PW-WT;
   const x=i=>n<2&&!tr.length?PL+PW/2:(i<=n-1?PL+(n<2?0:i/(n-1)*WH):PL+WH+(i-(n-1))/tr.length*WT), y=v=>H-PB-((v-lo)/(hi-lo))*(H-PT-PB);
-  let s=''; const top=PT,bot=H-PB, labs=[];
-  bands.forEach((b,i)=>{ const nx=bands[i+1]; const y1=y(b.v), y2=nx?y(nx.v):(dir>0?top:bot); const a=Math.min(y1,y2), z=Math.max(y1,y2);
-    s+=`<rect class="band" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)')}" stroke-dasharray="4 4"/>`;
-    labs.push({y:y1,t:(x=>x.length>26?x.slice(0,25)+'…':x)(`${fN(b.v)} ${b.label}`),fill:'var(--text2)',w:400,cls:'bandlabel'}); });
+  let s=''; const top=PT,bot=H-PB, leg=[];
+  bands.forEach((b,i)=>{ const nx=bands[i+1]; const y1=y(b.v), y2=nx?y(nx.v):(dir>0?top:bot); const a=Math.min(y1,y2), z=Math.max(y1,y2); const ln=CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)');
+    s+=`<rect class="band" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${ln}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+    leg.push(`<span class="bandlabel hc-t" style="color:var(--text2)"><span style="display:inline-block;width:10px;height:8px;background:${ln};margin-right:3px"></span>${b.label} ${fN(b.v)}</span>`); });
   const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(lv.range_low!=null&&lv.range_high!=null) s+=`<rect x="${PL}" y="${y(lv.range_high)}" width="${PW}" height="${Math.max(0,y(lv.range_low)-y(lv.range_high))}" fill="rgba(66,190,101,.08)"/>`;
-  if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PL}" y1="${y(0)}" x2="${PL+PW}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/>`;
-  if(WT) s+=`<rect x="${PL+WH}" y="${PT}" width="${WT}" height="${H-PT-PB}" fill="rgba(255,255,255,.03)"/>`;
-  const col=opts.color||'var(--blue)'; s+=`<polyline points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linejoin="round"/>`;
-  const k0=Math.max(0,n-5); s+=`<polyline class="last5" points="${vals.slice(k0).map((v,i)=>x(k0+i)+','+y(v)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linejoin="round"/>`;
-  if(tr.length){ s+=`<polyline class="trend" points="${[vals[n-1]].concat(tr).map((v,i)=>x(n-1+i)+','+y(v)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 3"/><text class="trend-label" x="${PL+PW}" y="${PT-2}" text-anchor="end" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${c.trend_label_en||chText('CHART_TREND_LABEL')}</text>`; }
-  for(let i=k0;i<n;i++) s+=`<circle class="last5pt" cx="${x(i)}" cy="${y(vals[i])}" r="${i===n-1?4:2.6}" fill="${i===n-1?col:'#fff'}" stroke="#fff" stroke-width="${i===n-1?1.5:0}"/>`;
-  labs.push({y:y(vals[n-1]),t:`${fN(vals[n-1])} · ${dates[n-1]||''}`,fill:col,w:700,cls:'lastval',last:true});
-  labs.sort((a,b)=>a.y-b.y); for(let i=1;i<labs.length;i++) if(labs[i].y-labs[i-1].y<10) labs[i].y=labs[i-1].y+10; const ov=labs.length?labs[labs.length-1].y-(H-4):0; if(ov>0) labs.forEach(l=>l.y-=ov);
-  labs.forEach(l=>{ if(l.last) s+=`<line x1="${x(n-1+tr.length)+3}" y1="${y(tr.length?tr[tr.length-1]:vals[n-1])}" x2="${PL+PW+4}" y2="${l.y-3}" stroke="${col}" stroke-opacity=".35"/>`; s+=`<text class="${l.cls}" x="${PL+PW+6}" y="${l.y}" fill="${l.fill}" font-size="${l.last?9:8}" font-family="JetBrains Mono" font-weight="${l.w}">${l.t}</text>`; });
-  const mid=Math.floor((n-1)/2); (n>2?[[0,'start'],[mid,'middle'],[n-1,'end']]:n>1?[[0,'start'],[n-1,'end']]:[[0,'middle']]).forEach(([i,a])=>{ s+=`<text class="axis" x="${x(i)}" y="${H-3}" text-anchor="${a}" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${dates[i]||''}</text>`; });
+  if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PL}" y1="${y(0)}" x2="${PL+PW}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
+  if(WT) s+=`<rect x="${PL+WH}" y="${PT}" width="${WT}" height="${H-PT-PB}" fill="rgba(255,255,255,.04)"/>`;
+  const col=opts.color||'var(--blue)'; s+=`<polyline points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  const k0=Math.max(0,n-5); s+=`<polyline class="last5" points="${vals.slice(k0).map((v,i)=>x(k0+i)+','+y(v)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  if(tr.length) s+=`<polyline class="trend" points="${[vals[n-1]].concat(tr).map((v,i)=>x(n-1+i)+','+y(v)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
+  for(let i=k0;i<n;i++) s+=`<line class="last5pt" x1="${x(i)}" y1="${y(vals[i])}" x2="${x(i)}" y2="${y(vals[i])}" stroke="${i===n-1?col:'#fff'}" stroke-width="${i===n-1?8:5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  const mid=Math.floor((n-1)/2), pc=i=>(x(i)/W*100).toFixed(2);
+  const ax=n>2?[[pc(0),'start',dates[0]],[pc(mid),'middle',dates[mid]],[pc(n-1),tr.length?'middle':'end',dates[n-1]]]:n>1?[[pc(0),'start',dates[0]],[pc(n-1),tr.length?'middle':'end',dates[n-1]]]:[[pc(0),'middle',dates[0]]];
+  const last=`<span class="lastval hc-t" style="color:${col};font-weight:700">● ${fN(vals[n-1])} · ${dates[n-1]||''}</span>`;
+  const trl=tr.length?`<span class="hc-t" style="color:var(--text3)"><span style="letter-spacing:-1px">- - </span><span class="trend-label">${c.trend_label_en||chText('CHART_TREND_LABEL')}</span></span>`:'';
   const pill=c.momentum?`<span class="badge mom" data-momentum="${c.momentum}" style="color:${CH_MOM[c.momentum]||'var(--text3)'};border-color:currentColor" title="${chText('CHART_MOMENTUM_TITLE')}">${c.momentum_en||c.momentum}</span>`:'';
-  return `${pill}<svg class="hchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" height="${H}">${s}</svg>`; }
-function barsChart(cal,opts={}){ const pts=(cal||[]).filter(v=>Array.isArray(v)&&Number.isFinite(Number(v[1]))); if(!pts.length) return `<svg class="hchart bars" viewBox="0 0 600 40" preserveAspectRatio="none" height="40"><text x="300" y="24" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="JetBrains Mono">${chText('CHART_NO_DATES')}</text></svg>`;
-  const W=600,H=opts.h||90,PT=12,PB=16,P=6; const mx=Math.max(...pts.map(v=>Math.abs(Number(v[1])))) || 1; const bw=(W-2*P)/pts.length;
-  let s=''; pts.forEach((v,i)=>{ const hh=Math.abs(Number(v[1]))/mx*(H-PT-PB); const x0=P+i*bw+bw*.15; s+=`<rect class="bar" x="${x0}" y="${H-PB-hh}" width="${bw*.7}" height="${hh}" fill="var(--blue)" opacity=".75"/><text class="axis" x="${x0+bw*.35}" y="${H-3}" text-anchor="middle" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${v[0]}</text><text x="${x0+bw*.35}" y="${H-PB-hh-3}" text-anchor="middle" fill="var(--text2)" font-size="8" font-family="JetBrains Mono">${fM(Number(v[1]))}</text>`; });
-  return `<svg class="hchart bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" height="${H}">${s}</svg>`; }
+  return `${pill}<svg class="hchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" style="display:block">${s}</svg>${chAxis(ax)}<div class="hc-legend" style="display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;${CH_TXT}">${last}${trl}${leg.join('')}</div>`; }
+function barsChart(cal,opts={}){ const pts=(cal||[]).filter(v=>Array.isArray(v)&&Number.isFinite(Number(v[1]))); if(!pts.length) return `<div class="hc-t" style="${CH_TXT};color:var(--text3);padding:6px 0">${chText('CHART_NO_DATES')}</div><svg class="hchart bars" viewBox="0 0 600 4" preserveAspectRatio="none" width="100%" height="4"></svg>`;
+  const W=600,H=opts.h||80,PT=4,P=6; const mx=Math.max(...pts.map(v=>Math.abs(Number(v[1])))) || 1; const bw=(W-2*P)/pts.length; const fm=opts.fmt||fM;
+  let s=''; pts.forEach((v,i)=>{ const hh=Math.max(1,Math.abs(Number(v[1]))/mx*(H-PT)); s+=`<rect class="bar" x="${P+i*bw+bw*.15}" y="${H-hh}" width="${bw*.7}" height="${hh}" fill="var(--blue)" opacity=".75"/>`; });
+  const many=pts.length>6; const pc=i=>((P+i*bw+bw*.5)/W*100).toFixed(2);
+  const lab=many?[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>[pc(i),'middle',pts[i][0]]):pts.map((v,i)=>[pc(i),'middle',String(v[0]).slice(5)]);
+  const vals=many?'':`<div class="hc-axis" style="position:relative;height:13px;${CH_TXT};color:var(--text2)">${pts.map((v,i)=>`<span class="hc-t" style="position:absolute;left:${pc(i)}%;transform:translateX(-50%)">${fm(Number(v[1]))}</span>`).join('')}</div>`;
+  return `<svg class="hchart bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" style="display:block">${s}</svg>${chAxis(lab.map(([p,a,t])=>[p,a,t]))}${vals}`; }
 // ── metric card ──
 function card(block,key,title,fmt,opts={}){
   const ent=e(block,key); const span=opts.span||'g3';
@@ -360,7 +366,7 @@ function render(){
     L+=`<div class="grid">${card('central_bank','money_base_approx','Approximate monetary base (banknotes + ES balances, weekly)',fB,{nothr:true})}
     ${textCard('Balance-sheet phase (asset driving growth)',`<div class="kpi sm">${ph.phase_en||ph.phase||'—'}</div><div class="card-src">OMO Δ7d ${fB(ph.omo_change_7d)} · A3.1 holdings Δ monthly ${fB(ph.rba_bond_holdings_change_month)} · ${ph.date||''}<br>${EN(ph,'origin')||''}</div>`,'g6')}
     ${textCard('RBA outright purchases (alert)',`<div class="kpi sm">${oa.value?'ALERT':'no purchases'}</div><div class="card-src">last purchase ${oa.last_purchase?oa.last_purchase.fecha:'—'} · ${EN(oa,'origin')||''}</div>`,'g6')}
-    ${textCard('Maturities in RBA holdings (A3.1, upcoming events)',`<div class="card-src">${(mc.events||[]).map(x=>x.fecha+' · '+EN(x,'bono')+' · '+fB(x.tenencia_rba)).join('<br>')||'—'}<br>${EN(mc,'note')||''}</div>`,'g6')}
+    ${textCard('Maturities in RBA holdings (A3.1, upcoming events)',`<div class="chart" data-chart="bars" data-metric="central_bank.rba_maturity_calendar">${barsChart((mc.events||[]).map(x=>[x.fecha,x.tenencia_rba]))}</div><div class="card-src">${(mc.events||[]).map(x=>x.fecha+' · '+EN(x,'bono')+' · '+fB(x.tenencia_rba)).join('<br>')||'—'}<br>${EN(mc,'note')||''}</div>`,'g6')}
     ${bConf('central_bank','RBA foreign exchange transactions, A4')}
     ${textCard('Structural context: QE maturities without reinvestment',`<div class="kpi sm">${fB((e('central_bank','a31_context')||{}).value)} <span class="badge">CONTEXT</span></div><div class="card-src">RBA holdings (A3.1, total) · ${(e('central_bank','a31_context')||{}).date||''} · excluded from the vote<br>${EN(e('central_bank','a31_context'),'origin')||''}</div>`,'g6')}
     ${['a31_ags','a31_semis','fx_market','aud_investments','gold_fx'].map(k=>card('central_bank',k,EN(e('central_bank',k),'label')||k,fB,{nothr:true})).join('')}</div>`; }
