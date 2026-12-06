@@ -314,3 +314,19 @@ Resumen: {"1 BC": {"FRESCA": 35, "REFERENCIA": 11}, "2 Fiscal": {"REFERENCIA": 7
   («Overseas merchandise trade: November 2026 will be released on 18 December 2026»), guardado con la fecha real de publicación en
   `history/nzd/STATSNZ:omt_release_calendar.csv` (octubre 2026 publicado el 19-nov-2026; noviembre 2025 el 19-dic-2025). La regla de retención usa esa
   fecha: el 19-dic sin dato nuevo la serie queda STALE y se retiene. La nota «Next release» de la tarjeta «Gap 2 · source note» la muestra.
+
+## t563u · cierre de las etiquetas en inglés, barrera de publicación y lista explícita de series de eventos (6-dic-2026)
+
+- Causa del fallo «[LABEL_EN MISSING]» en /nzd/ COMMAND: las 3 series bancarias nuevas de `extra_ids` en `ingest/blocks_nzd_t557u.py`
+  (L1 `mismatch_ratio_1w`, S40 `deposits_by_sector_total`, B21 `mortgage_rate_2y_special`) no traían `label_en`. Arreglado en la fuente.
+  El «49/49 a 0» de t562u se midió antes del refresco posterior a la fusión, que trajo esas series: falso verde (incidencia).
+- Test estático nuevo `ingest/tests_t563u_labels_en_static.py` (8 monedas): toda serie que puede emitir el código o la config lleva label_en.
+- Barrera de publicación `tools/t563u_refresh_gate.py` en los 8 workflows de refresco, antes de «Commit data»: 0 label_en ausentes
+  (CAD, AUD, NZD, donde el panel pinta inglés), 0 «undefined/NaN», 0 español en campos *_en. Si falla: no se publica, se restauran los datos
+  del último refresco bueno, se anota en `logs/<ccy>/refresh_gate.json` y el run termina en rojo. Se eligió la comprobación de JSON y no el
+  test del panel con navegador: es rápida y sin dependencia frágil en cada refresco, cubre las 8 monedas (5 no tienen test de panel) y
+  revisa justo los campos que pinta el panel. El smoke también la pasa sobre los JSON actuales.
+- Decisión t509u de Sander: se retira el umbral automático de t562u. Lista explícita `charts.event_series` en `config/cad.json`,
+  `config/aud.json` y `config/nzd.json` (con motivo y origen); la ingesta marca `chart.event_series`. Las series de la lista solo cortan
+  la línea con un null; el resto corta en cada salto de fecha. Test: `ingest/tests_t563u_event_series.py` (navegador obligatorio).
+  Gráficas que cambian: `validation/t563u_event_series.txt` (CAD 1, AUD 6, NZD 15).

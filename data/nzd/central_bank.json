@@ -3,7 +3,7 @@
  "block": "central_bank",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-06T16:46:38+00:00",
+ "generated_at": "2026-12-06T17:01:54+00:00",
  "as_of": "2026-12-04",
  "equivalence_quality": "high",
  "equivalence_note": "Settlement cash (ESAS balances) DAILY from D12 = WRESBAL analog with a one-day lag; weekly OMO reverse repos (D3) are the supply valve under the 2026 framework (full allotment at OCR + 10 bp → quantity is the signal, price is fixed); ORRF use = standing-facility stress; R1/R3 monthly for the balance-sheet composition (LSAP run-off, reverse repos, FX, CSA)",
@@ -2036,7 +2036,10 @@
     "noise_min": 26.0,
     "readings": 5,
     "trend": null,
-    "momentum_en": "TURNING"
+    "momentum_en": "TURNING",
+    "event_series": true,
+    "event_kind": "event",
+    "event_reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
    }
   },
   "bmls_holdings": {
@@ -4164,7 +4167,10 @@
     "noise_min": 415.0,
     "readings": 5,
     "trend": null,
-    "momentum_en": "TURNING"
+    "momentum_en": "TURNING",
+    "event_series": true,
+    "event_kind": "step",
+    "event_reason_en": "reconstructed stock: changes only on LSAP sale / maturity settlement dates"
    }
   }
  },
@@ -11084,7 +11090,10 @@
      415.0
     ],
     "momentum_en": "FLAT",
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend_label_en": "trend if unchanged — not a forecast",
+    "event_series": true,
+    "event_kind": "event",
+    "event_reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
    }
   },
   "lsap_sales_lgfa": {
@@ -11193,7 +11202,10 @@
     "noise_min": null,
     "readings": 5,
     "trend": null,
-    "momentum_en": "TURNING"
+    "momentum_en": "TURNING",
+    "event_series": true,
+    "event_kind": "event",
+    "event_reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
    }
   },
   "b_confirmation": {
@@ -13332,12 +13344,6 @@
     "label_en": "NEUTRAL"
    },
    {
-    "date": "2026-11-04",
-    "label": "NEUTRAL",
-    "score": 0.25,
-    "label_en": "NEUTRAL"
-   },
-   {
     "date": "2026-11-05",
     "label": "NEUTRAL",
     "score": 0.0,
@@ -13935,6 +13941,12 @@
     "date": "2026-12-02",
     "label": "NEUTRAL",
     "score": 0.0,
+    "label_en": "NEUTRAL"
+   },
+   {
+    "date": "2026-12-03",
+    "label": "NEUTRAL",
+    "score": 0.25,
     "label_en": "NEUTRAL"
    },
    {

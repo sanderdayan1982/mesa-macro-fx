@@ -94,3 +94,11 @@ Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `val
 - Historia de China sin huecos (28 meses, 2024-07 a 2026-10): los 4 meses que faltaban existen en Stats NZ (el enlace del XLSX cambia de mayúsculas); sin interpolación.
 - Próxima publicación = fecha del calendario oficial de Stats NZ (noviembre 2026: 18-dic-2026), no fin de mes; la retención (STALE) usa esa fecha.
 - Gráficas CAD/AUD/NZD: un hueco en history (null o salto de fechas en series regulares) corta la línea; las series irregulares (eventos, escalones) solo se cortan por null.
+
+## t563u · label_en de L1, S40 y B21; barrera de publicación; series de eventos por lista
+
+- `mismatch_ratio_1w` → «1-week mismatch ratio (%) · L1»; `deposits_by_sector_total` → «Total bank deposits (gross) · S40»;
+  `mortgage_rate_2y_special` → «New 2-year special mortgage rate (month-end average) · B21» (fuente: `ingest/blocks_nzd_t557u.py`).
+- `charts.event_series` (18 series NZD: recompras y stock LSAP, subastas de bonos y letras, vencimientos y sumas semanales de subasta),
+  con `event_series_origin`. `overnight_interbank`, su diferencial con la OCR y `band_position` quedan fuera: cortan en cada hueco real.
+- Barrera de publicación t563u en `refresh-nzd.yml` (ver acta).

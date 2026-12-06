@@ -386,14 +386,14 @@
      "id": "AROMOBFVD",
      "table": "outright",
      "freq": "event",
-     "label": "Compras en firme del RBA: bonos, valor nominal (A3)",
+     "label": "Compras en firme del RBA: bonos, valor nominal (A3)", "label_en": "RBA outright purchases: bonds, face value (A3)",
      "alarm_only": true
     },
     "outright_discount": {
      "id": "AROMODFVD",
      "table": "outright",
      "freq": "event",
-     "label": "Compras en firme del RBA: valores descontados (A3)",
+     "label": "Compras en firme del RBA: valores descontados (A3)", "label_en": "RBA outright purchases: discount securities (A3)",
      "alarm_only": true
     }
    },
@@ -533,7 +533,7 @@
     "a31_holdings": {
       "direction": "CONTEXTO", "direction_en": "CONTEXT",
       "active": false,
-      "label": "contexto estructural: vencimientos del QE sin reinversión",
+      "label": "contexto estructural: vencimientos del QE sin reinversión", "label_en": "structural context: QE maturities without reinvestment",
       "etiqueta": "CONTEXTO", "etiqueta_en": "CONTEXT",
       "origin": "t529u (decisión de Sander, 6-dic-2026): A3.1 no vota; se muestra como contexto estructural. Motivo contable: cuando vence un bono que tiene el RBA, el Gobierno lo paga desde su cuenta en el RBA y eso no toca las reservas de los bancos; el drenaje llega cuando el Tesoro emite deuda al sector privado para rehacer esa cuenta, y eso ya lo mide la capa fiscal. Contarlo también aquí sería contarlo dos veces. El Informe Anual 2025/26 (p. 87) describe la caída de la liquidez como «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf", "origin_en": "t529u (Sander's decision, 6-Dec-2026): A3.1 does not vote; it is shown as structural context. Accounting reason: when a bond held by the RBA matures, the Government pays it from its account at the RBA and that does not touch bank reserves; the drain comes when the Treasury issues debt to the private sector to rebuild that account, and the fiscal layer already measures that. Counting it here too would count it twice. The 2025/26 Annual Report (p. 87) describes the fall in liquidity as «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf",
       "allowed": ["CONTEXTO"]
@@ -652,7 +652,7 @@
      "formula": "-diff(government_account,1)",
      "usd_analog": "−ΔTGA",
      "sign": "positive = government deposits fell = net injection into ES balances (spending/redemptions > receipts/issuance)",
-     "label": "Caja del Commonwealth en el RBA: −Δ semanal"
+     "label": "Caja del Commonwealth en el RBA: −Δ semanal", "label_en": "Commonwealth cash at the RBA: weekly −Δ"
     },
     "fiscal_flow_4w_cum": {
      "formula": "rolling_sum(fiscal_flow_weekly,4)"
@@ -822,7 +822,7 @@
     "origin": "regla t511u (0,85 A / 0,15 B), aprobada por Sander"
    },
    "block_a": {
-    "label": "Transmisión por precio",
+    "label": "Transmisión por precio", "label_en": "Price transmission",
     "keys": {
      "funding": "rates.derived.funding_stress_5d",
      "bond_2y": "rates.series.bond_2y",
@@ -2054,6 +2054,50 @@
   "derived_direct_note": "derivadas que son eventos de su fuente (vencimientos/recompras AOFM; compras en firme del RBA): calendario de evento, el último vale con su fecha real"
  },
   "charts": {
+        "event_series_origin": "t563u (orden de Sander, 6-dic-2026, decisión t509u): lista EXPLÍCITA de series de eventos o escalones; solo estas cortan la línea únicamente con un null. Toda serie que no está en la lista corta la línea en cada salto de fecha (diaria > 7 días, semanal > 11, mensual > 42, trimestral > 110). Sustituye al umbral automático de t562u (más de max(2, 5 %) de saltos), que podía colar una serie normal con huecos reales.",
+    "event_series_origin_en": "t563u (Sander's order, 6-Dec-2026, t509u decision): EXPLICIT list of event or step series; only these break the line on a null only. Every series not on the list breaks the line at every date jump (daily > 7 days, weekly > 11, monthly > 42, quarterly > 110). Replaces the t562u automatic threshold (more than max(2, 5 %) jumps), which could let a normal series with real gaps pass as an event.",
+    "event_series": {
+     "fiscal.series.aofm_bond_tenders": {
+      "kind": "event",
+      "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+      "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+     },
+     "fiscal.series.aofm_note_tenders": {
+      "kind": "event",
+      "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+      "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+     },
+     "fiscal.derived.tb_settled": {
+      "kind": "event",
+      "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+      "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+     },
+     "fiscal.derived.tn_settled": {
+      "kind": "event",
+      "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+      "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+     },
+     "fiscal.derived.tib_settled": {
+      "kind": "event",
+      "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+      "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+     },
+     "fiscal.derived.tn_matured": {
+      "kind": "event",
+      "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+      "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+     },
+     "fiscal.derived.tib_matured": {
+      "kind": "event",
+      "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+      "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+     },
+     "fiscal.derived.buybacks_settled": {
+      "kind": "event",
+      "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+      "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+     }
+    },
     "order": "t550u",
     "history_len": {
       "daily": 120,

@@ -425,11 +425,14 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
 def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], L: dict) -> None:
     E = bk["series"]
     val = cfg["t557u"].get("validation") or {}
-    extra_ids = {"mismatch_ratio_1w": ("L1:LIQ.MBA3.M11ZZZZR4", "Ratio de desajuste a 1 semana (%) · L1", "%"),
-                 "deposits_by_sector_total": ("S40:BSCA.MAC1L1.A", "Depósitos bancarios totales (bruto) · S40", cfg["units"]["balance_sheet"]),
-                 "mortgage_rate_2y_special": ("B21:INRL.MAL2.D2", "Hipoteca especial nueva a 2 años (media fin de mes) · B21", "%")}
-    for k, (sid, lab, u) in extra_ids.items():
-        E[k] = _mk(k, _ser_of(data, sid), lab, "monthly", u, cfg, sid, "rbnz_monthly_m1")
+    # t563u (orden de Sander, 6-dic-2026): cada serie lleva su etiqueta inglesa en la fuente (label_en), no a mano en el JSON
+    extra_ids = {"mismatch_ratio_1w": ("L1:LIQ.MBA3.M11ZZZZR4", "Ratio de desajuste a 1 semana (%) · L1", "%", "1-week mismatch ratio (%) · L1"),
+                 "deposits_by_sector_total": ("S40:BSCA.MAC1L1.A", "Depósitos bancarios totales (bruto) · S40", cfg["units"]["balance_sheet"],
+                                              "Total bank deposits (gross) · S40"),
+                 "mortgage_rate_2y_special": ("B21:INRL.MAL2.D2", "Hipoteca especial nueva a 2 años (media fin de mes) · B21", "%",
+                                              "New 2-year special mortgage rate (month-end average) · B21")}
+    for k, (sid, lab, u, lab_en) in extra_ids.items():
+        E[k] = _mk(k, _ser_of(data, sid), lab, "monthly", u, cfg, sid, "rbnz_monthly_m1", label_en=lab_en)
     for k in list(E):
         if isinstance(E[k], dict):
             sid = E[k].get("source_id")

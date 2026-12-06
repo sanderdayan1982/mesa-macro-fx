@@ -331,3 +331,32 @@ PATTERNS_EN += [
     (re.compile(r"t561u: umbral ±(?P<t>\S+) m = 0,5 σ expansiva de la suma 4 semanas \(n = (?P<n>\d+)\)"),
      lambda m: "t561u: threshold ±%s m = 0.5 σ expanding of the 4-week sum (n = %s)" % (m["t"], m["n"])),
 ]
+
+# t563u (orden de Sander, 6-dic-2026): etiquetas de series que el código puede emitir y que no tenían inglés (prueba estática
+# ingest/tests_t563u_labels_en_static.py). Las que ya están en inglés se registran tal cual para que el panel no pinte «label_en missing».
+TEXT_EN.update({
+    "M3 y/y % (D3)": "M3 y/y % (D3)",
+    "Domestic loans — y/y %": "Domestic loans — y/y %",
+    "Domestic mortgages — y/y %": "Domestic mortgages — y/y %",
+    "Customer deposits — y/y %": "Customer deposits — y/y %",
+    "Credit impulse (z of 3m change in loans y/y) — housing/collateral signal, not in the score":
+        "Credit impulse (z of 3m change in loans y/y) — housing/collateral signal, not in the score",
+    "M3 — y/y %": "M3 — y/y %",
+    "M4Lex growth y/y %": "M4Lex growth y/y %",
+    "Loans y/y % (calculated, all surveyed banks)": "Loans y/y % (calculated, all surveyed banks)",
+    "Deposits + CDs y/y %": "Deposits + CDs y/y %",
+    "M2 y/y %": "M2 y/y %",
+    "M1 y/y %": "M1 y/y %",
+    "Credit impulse = Z of Δ(loans y/y)": "Credit impulse = Z of Δ(loans y/y)",
+    "Housing lending y/y %": "Housing lending y/y %",
+    "Business + agriculture lending y/y % (productive credit)": "Business + agriculture lending y/y % (productive credit)",
+    "Broad money y/y %": "Broad money y/y %",
+    "Private sector credit y/y %": "Private sector credit y/y %",
+    "Credit impulse (Δ3m of housing y/y, pp) — display": "Credit impulse (Δ3m of housing y/y, pp) — display",
+    "Nominal LSAP reconstruido (D3 compras − ventas por línea)": "Reconstructed LSAP nominal (D3 purchases − sales by line)",
+    "Net Liquidity Δ% w/w (≥ +2% NL UP · ≤ −2% NL DOWN; heurística heredada, sin dirección)":
+        "Net Liquidity Δ% w/w (≥ +2% NL UP · ≤ −2% NL DOWN; inherited heuristic, no direction)",
+    "Ratio de desajuste a 1 semana (%) · L1": "1-week mismatch ratio (%) · L1",
+    "Depósitos bancarios totales (bruto) · S40": "Total bank deposits (gross) · S40",
+    "Hipoteca especial nueva a 2 años (media fin de mes) · B21": "New 2-year special mortgage rate (month-end average) · B21",
+})
