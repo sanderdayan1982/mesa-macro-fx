@@ -99,6 +99,8 @@ def main() -> int:
     for b in ("central_bank", "fiscal", "banking", "rates", "regime"):
         _walk_text(J(b), b, pairs)
     for p, t in pairs:
+        if p.endswith("_en"):  # t548u: el escaneo se limita a los textos españoles (*_es y campos base); los gemelos *_en del panel dicen WATCH/STRESS
+            continue
         if p.endswith(("action_hint", "detail", "text", "etiqueta", "nivel", "label", "equivalence_note", "note", "rule")) or ".alerts[" in p:
             if ENG.search(t):
                 fails.append("texto de tarjeta/alerta AUD con etiqueta en inglés en %s: %s" % (p, t[:100]))
@@ -111,11 +113,14 @@ def main() -> int:
     html = open(os.path.join(ROOT, "aud", "index.html"), encoding="utf-8").read()
     static = re.sub(r"<script.*?</script>|<style.*?</style>", "", html, flags=re.S)
     static = re.sub(r"<[^>]+>", " ", static)
-    if ENG.search(static):
-        fails.append("HTML estático del panel AUD con etiqueta en inglés: %s" % ENG.search(static).group(0))
+    # t548u (invertido, orden de Sander): el panel está en inglés; el HTML no lleva palabras de nivel en español ni SAFE
+    ES_LV = re.compile(r"\b(SAFE|FRICCI[ÓO]N|VIGILANCIA|ESTR[ÉE]S|REPOSICI[ÓO]N|NORMALIZACI[ÓO]N|ESTABLE|INYECCI[ÓO]N|DRENAJE)\b")
+    if ES_LV.search(static):
+        fails.append("HTML estático del panel AUD con palabra de nivel en español: %s" % ES_LV.search(static).group(0))
     # t536u (orden de Sander: «sin diccionarios propios»): el panel ya no lleva NV/nv()/txES; pinta los campos *_es del motor.
-    if "const NV=" in html or "const nv=" in html or "const txES=" in html or "function regimeTxt" not in html or "level_es" not in html:
-        fails.append("el panel AUD debe pintar los niveles desde los campos *_es (sin diccionario propio NV/nv/txES)")
+    # t548u (invertido): el panel pinta los niveles desde los campos *_en del motor (sin diccionario propio y sin leer *_es)
+    if "const NV=" in html or "const nv=" in html or "const txES=" in html or "function regimeTxt" not in html or "level_en" not in html or "level_es" in html:
+        fails.append("el panel AUD debe pintar los niveles desde los campos *_en (sin diccionario propio NV/nv/txES ni *_es)")
     for lv in ("SAFE", "WATCH", "STRESS", "CRISIS"):
         blk = {"rates": {"derived": {"funding_stress_5d": {"value": 6.0, "level": lv, "nivel": FA.LABEL_ES[lv], "friction_confirmed": lv != "SAFE"}}}}
         out6 = N.f6_price("aud", blk, N.Ledger(), N.SPEC["aud"])

@@ -2612,6 +2612,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             q["labels_es_missing"] = _miss
             save_json(qpath, q)
             print("labels_es missing: %s" % _miss)
+        # t548u (orden expresa de Sander, 6-dic-2026): el panel del CAD y del AUD pinta solo *_en; se escriben al lado de los códigos y los *_es,
+        # sin tocarlos (GEN_EN, X_en de config/<ccy>.json y texts_en). Lo que no tenga inglés queda en quality.json y hace fallar el test.
+        _miss_en = _Nlab.annotate_en_data_dir(data_dir, ccy, root=ROOT)
+        if _miss_en:
+            qpath = os.path.join(data_dir, "quality.json")
+            q = load_json(qpath) or quality
+            q["labels_en_missing"] = _miss_en
+            save_json(qpath, q)
+            print("labels_en missing: %s" % _miss_en)
 
     print("regime=%s score=%s flags=%s blocks=%s errors=%s" % (regime["regime"], regime["weighted_score"], regime["flags"], list(blocks), errors))
     return 0 if not errors else 2

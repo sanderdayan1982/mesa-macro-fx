@@ -103,7 +103,7 @@ def main() -> int:
     for s in ("shadowCard('", "Fiscal flow 7d", "degradado:", "target − 5 bp (since", "weekly Valet cross-check", "badge('unavailable')}</div><div class=\"kpi sm\">—"):
         if s in html:
             fails.append("cad/index.html contiene «%s»" % s)
-    for s_ in ("hash/integridad", "'\"incidencias\"'", "· incidencias: ", "deposit rate = OPERATING.BAND.LO", "lectura semanal V36628"):
+    for s_ in ("hash/integrity", "'\"issues\"'", "· issues: ", "deposit rate = OPERATING.BAND.LO", "weekly V36628 reading"):  # t548u: rótulos ingleses exactos del panel (antes hash/integridad, "incidencias", · incidencias:, lectura semanal V36628)
         if s_ not in html:
             fails.append("cad/index.html sin el rótulo de SYSTEM/AGENT «%s»" % s_)
     # unit check of the cleaner itself
@@ -196,14 +196,14 @@ def main() -> int:
         fails.append("t515u: F1 no abre con el diario TOTAL_SETTLEMENT_BALANCES (valor, fecha, 5 y 20 sesiones) con el semanal de control")
     # ── t517u (orden de Sander 6-dic-2026): header «Reserves» card = freshest print (daily total), weekly V36636 as control ──
     i0 = html.find('<div class="card-title">Reserves</div>')
-    card_src = html[i0:html.find("</div></div>", html.find("nivel según el semanal", i0 if i0 >= 0 else 0)) + 12] if i0 >= 0 else ""
-    if i0 < 0 or "rd.value" not in card_src or "totales diarios (Lynx + RTR)" not in card_src or "en 5 sesiones" not in card_src:
+    card_src = html[i0:html.find("</div></div>", html.find("level based on weekly data", i0 if i0 >= 0 else 0)) + 12] if i0 >= 0 else ""  # t548u: antes «nivel según el semanal»
+    if i0 < 0 or "rd.value" not in card_src or "daily total settlement balances (Lynx + RTR)" not in card_src or "over 5 sessions" not in card_src:  # t548u: antes «totales diarios (Lynx + RTR)», «en 5 sesiones»
         fails.append("t517u: la tarjeta Reserves no toma el diario (settlement_total) con fecha y variación de 5 sesiones")
-    if "semanal al ${res.date} (control)" not in card_src or "nivel según el semanal" not in card_src:
+    if "weekly cross-check as of ${res.date}" not in card_src or "level based on weekly data" not in card_src:  # t548u: antes «semanal al … (control)», «nivel según el semanal»
         fails.append("t517u: la tarjeta Reserves sin la línea de control semanal ni «nivel según el semanal»")
     if "const rd=e('central_bank','settlement_total')" not in html:
         fails.append("t517u: la tarjeta Reserves no lee central_bank.settlement_total")
-    if "fB(res&&res.value)}</div>" in card_src.split("saldos de liquidación")[0] and "rd&&rd.value!=null?fB(rd.value)" not in card_src:
+    if "fB(res&&res.value)}</div>" in card_src.split("daily total settlement balances")[0] and "rd&&rd.value!=null?fB(rd.value)" not in card_src:
         fails.append("t517u: el valor principal de la tarjeta Reserves sigue siendo el semanal")
     cbj2 = load("central_bank")
     std, wk_ = (cbj2.get("series_v04") or {}).get("settlement_total") or {}, (cbj2.get("series") or {}).get("reserves") or {}

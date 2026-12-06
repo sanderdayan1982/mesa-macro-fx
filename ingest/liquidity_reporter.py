@@ -655,6 +655,130 @@ BUILDERS = {
 }
 
 
+# ───────────── t547u · orden expresa de Sander 6-dic-2026: boletín en inglés para el panel (solo CAD y AUD) ─────────────
+# Gemelas de _build_cad / _build_aud: las mismas entradas, las mismas cifras (formato inglés, «bn» en vez de «mm») y la misma estructura.
+# El boletín español no cambia; el inglés viaja aparte en agent.json → liquidity_bulletin_en.
+def _en_num(v: Optional[float], dec: int = 1, signed: bool = False) -> str:
+    if v is None:
+        return "—"
+    while dec < 4 and v != 0 and round(v, dec) == 0:
+        dec += 1
+    s = ("{:,.%df}" % dec).format(abs(v))
+    if v < 0:
+        return "−" + s
+    if signed and v > 0:
+        return "+" + s
+    return s
+
+
+def _build_cad_en(cb: dict, fi: dict, reg: dict) -> dict:
+    res_v = _val(cb, "series", "reserves")
+    res_d = _dt(cb, "series", "reserves")
+    res_chg = _chg(cb, "series", "reserves", 1)
+    repo_v = _val(cb, "series", "liquidity_repos")
+    repo_chg = _chg(cb, "series", "liquidity_repos", 1)
+    bonds_chg = _chg(cb, "series", "sovereign_bonds", 1)
+    cb_dir = _tri(res_chg, "injects liquidity", "drains liquidity", "keeps settlement balances stable", "no datum on the liquidity change")
+    cb_msg = (
+        "🇨🇦 The Bank of Canada (BoC) %s: reserves (settlement balances) change C$%s bn to C$%s bn (%s), "
+        "with term liquidity repos at C$%s bn (Δ C$%s bn) and a change in sovereign bonds held of C$%s bn."
+        % (
+            cb_dir,
+            _en_num(_div(res_chg, 1000.0), 2, signed=True),
+            _en_num(_div(res_v, 1000.0), 2),
+            res_d,
+            _en_num(_div(repo_v, 1000.0), 2),
+            _en_num(_div(repo_chg, 1000.0), 2, signed=True),
+            _en_num(_div(bonds_chg, 1000.0), 2, signed=True),
+        )
+    )
+    ga_v = _val(cb, "series", "government_account")
+    ga_d = _dt(cb, "series", "government_account")
+    ga_chg = _chg(cb, "series", "government_account", 1)
+    wr = ((fi or {}).get("signals") or {}).get("weekly_reading") or {}
+    ni5 = _val(fi, "derived", "net_issuance")
+    if ga_chg is None:
+        fi_action = "does not publish the change in its BoC account (no datum"
+    elif ga_chg > 0:
+        fi_action = "made a net deposit into its BoC account of C$%s bn (reserve drain" % _en_num(_div(ga_chg, 1000.0, absolute=True), 2)
+    elif ga_chg < 0:
+        fi_action = "made a net withdrawal/disbursement from its BoC account of C$%s bn (reserve injection" % _en_num(_div(ga_chg, 1000.0, absolute=True), 2)
+    else:
+        fi_action = "kept its BoC account stable (C$0.0 bn"
+    fi_msg = (
+        "🇨🇦 The Government of Canada Treasury (Receiver General) %s as of %s, with an account balance of C$%s bn; "
+        "weekly fiscal reading (−Δ Government cash at the BoC): Z %s; net issuance to the private sector over 5 sessions: C$%s bn%s)."
+        % (
+            fi_action,
+            ga_d,
+            _en_num(_div(ga_v, 1000.0), 2),
+            _en_num(wr.get("z"), 2, signed=True),
+            _en_num(_div(-ni5 if ni5 is not None else None, 1000.0), 2, signed=True),
+            "" if not ni5 else (", drains reserves" if ni5 < 0 else ", adds reserves"),
+        )
+    )
+    return {"cb_message": cb_msg, "treasury_message": fi_msg}
+
+
+def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
+    es_v = _val(cb, "series", "es_balances_daily")
+    es_d = _dt(cb, "series", "es_balances_daily")
+    es_chg = _chg(cb, "series", "es_balances_daily", 1)
+    omo_v = _val(cb, "derived", "omo_outstanding")
+    inv_chg = _chg(cb, "series", "aud_investments", 1)
+    cb_dir = _tri(es_chg, "injects liquidity", "drains liquidity", "keeps the ES accounts stable", "no datum on the liquidity change")
+    cb_msg = (
+        "🇦🇺 The Reserve Bank of Australia (RBA) %s: settlement balances (ES balances) change A$%s bn to A$%s bn (%s), "
+        "with OMO outstanding at A$%s bn and a weekly change in AUD bonds of A$%s bn."
+        % (
+            cb_dir,
+            _en_num(_div(es_chg, 1000.0), 2, signed=True),
+            _en_num(_div(es_v, 1000.0), 2),
+            es_d,
+            _en_num(_div(omo_v, 1000.0), 2),
+            _en_num(_div(inv_chg, 1000.0), 2, signed=True),
+        )
+    )
+    ga_v = _val(cb, "series", "government_account")
+    ga_d = _dt(cb, "series", "government_account")
+    ff_w = _val(fi, "derived", "fiscal_flow_weekly")
+    ni5 = _val(fi, "derived", "net_issuance_5d")
+    if ff_w is None:
+        fi_action = "does not publish the weekly flow of its RBA account (no datum"
+    elif ff_w < 0:
+        fi_action = "made a net deposit into its RBA account of A$%s bn in the week (reserve drain" % _en_num(_div(ff_w, 1000.0, absolute=True), 2)
+    elif ff_w > 0:
+        fi_action = "made net payments from its RBA account of A$%s bn in the week (reserve injection" % _en_num(_div(ff_w, 1000.0), 2)
+    else:
+        fi_action = "kept its RBA account unchanged (A$0.0 bn"
+    fi_msg = (
+        "🇦🇺 The Australian Treasury (AOFM) %s as of %s, bringing the official balance to A$%s bn; "
+        "net issuance of AGS and Treasury Notes over 5 sessions: A$%s bn)."
+        % (
+            fi_action,
+            ga_d,
+            _en_num(_div(ga_v, 1000.0), 2),
+            _en_num(_div(ni5, 1000.0), 2, signed=True),
+        )
+    )
+    return {"cb_message": cb_msg, "treasury_message": fi_msg}
+
+
+BUILDERS_EN = {"cad": _build_cad_en, "aud": _build_aud_en}
+
+
+def build_en_for_ccy(ccy: str, root: str = ROOT) -> Optional[dict]:
+    """t547u: liquidity_bulletin_en (solo CAD y AUD): los mensajes del boletín en inglés, con las mismas entradas que el español."""
+    c = ccy.lower()
+    if c not in BUILDERS_EN:
+        return None
+    d = os.path.join(root, "data", c)
+    cb = _rj(os.path.join(d, "central_bank.json")) or {}
+    fi = _rj(os.path.join(d, "fiscal.json")) or {}
+    reg = _rj(os.path.join(d, "regime.json")) or {}
+    return BUILDERS_EN[c](cb, fi, reg)
+
+
 def build_for_ccy(ccy: str, root: str = ROOT, write_agent: bool = True) -> dict:
     c = ccy.lower()
     d = os.path.join(root, "data", c)

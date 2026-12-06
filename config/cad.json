@@ -486,7 +486,7 @@
      "source": "valet:SETTLEMENT_BALANCES",
      "frequency": "daily",
      "calendar": "boc_settlement_t0",
-     "label": "Saldos de liquidación totales (Lynx + RTR) — diario",
+     "label": "Saldos de liquidación totales (Lynx + RTR) — diario", "label_en": "Total settlement balances (Lynx + RTR) — daily",
      "break": {
       "date": "2026-11-04",
       "note": "desde 2026-11-04 el total incluye RTR; antes la serie solo existe desde 2026-10-15 y es igual a Lynx (ACTUAL). No se empalma con la serie antigua de solo Lynx."
@@ -499,7 +499,7 @@
      "source": "valet:SETTLEMENT_BALANCES",
      "frequency": "daily",
      "calendar": "boc_settlement_t0",
-     "label": "Saldos asignados a RTR (Real-Time Rail) — diario",
+     "label": "Saldos asignados a RTR (Real-Time Rail) — diario", "label_en": "Balances allocated to RTR (Real-Time Rail) — daily",
      "first_obs": "2026-11-04",
      "verified": "verificado en Valet 2026-12-05 (t510u)"
     },
@@ -561,7 +561,7 @@
     "treasury_cash_outside_boc": {
      "id": "GOCCADDEPAP",
      "group": "GOCCADDEP_WEEKLY",
-     "label": "Caja del Tesoro fuera del BoC",
+     "label": "Caja del Tesoro fuera del BoC", "label_en": "Treasury cash outside the BoC",
      "frequency": "weekly",
      "calendar": "boc_weekly_goccaddep_ap",
      "regime_vote": false,
@@ -570,7 +570,7 @@
     "debt_held_boc": {
      "id": "DTBOCTOTUAW",
      "group": "G4_WEEKLY",
-     "label": "Deuda del Gobierno en manos del BoC (total, par)",
+     "label": "Deuda del Gobierno en manos del BoC (total, par)", "label_en": "Government debt held by the BoC (total, par)",
      "frequency": "weekly",
      "calendar": "boc_weekly_b2",
      "regime_vote": false,
@@ -579,7 +579,7 @@
     "debt_held_goc": {
      "id": "DTGOCTOTUAW",
      "group": "G4_WEEKLY",
-     "label": "Deuda del Gobierno en cuentas del Gobierno (total, par)",
+     "label": "Deuda del Gobierno en cuentas del Gobierno (total, par)", "label_en": "Government debt in Government accounts (total, par)",
      "frequency": "weekly",
      "calendar": "boc_weekly_b2",
      "regime_vote": false,
@@ -588,7 +588,7 @@
     "debt_held_public": {
      "id": "DTGPTOTUAW",
      "group": "G4_WEEKLY",
-     "label": "Deuda del Gobierno en manos del público (total, par)",
+     "label": "Deuda del Gobierno en manos del público (total, par)", "label_en": "Government debt held by the public (total, par)",
      "frequency": "weekly",
      "calendar": "boc_weekly_b2",
      "regime_vote": false,
@@ -603,7 +603,7 @@
      "status_expected": "fresh/stale (~1 week lag)",
      "lag_allowance_days": 7,
      "role": "reference_monthly",
-     "badge": "mensual · referencia",
+     "badge": "mensual · referencia", "badge_en": "monthly · reference",
      "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     },
     "rg_term_deposits": {
@@ -615,7 +615,7 @@
      "note": "cash transferred from BoC to banks: adds reserves, is NOT fiscal flow",
      "lag_allowance_days": 7,
      "role": "reference_monthly",
-     "badge": "mensual · referencia",
+     "badge": "mensual · referencia", "badge_en": "monthly · reference",
      "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     },
     "rg_prudential_fund": {
@@ -627,7 +627,7 @@
      "display_only": true,
      "lag_allowance_days": 7,
      "role": "reference_monthly",
-     "badge": "mensual · referencia",
+     "badge": "mensual · referencia", "badge_en": "monthly · reference",
      "t511u": "CSV PSPC en lotes mensuales (catálogo P1M): referencia mensual, vota solo vía layer_mix B (0,15)"
     },
     "treasury_cash_total": {
@@ -636,8 +636,8 @@
       "GOCCADDEPAP",
       "V36628"
      ],
-     "formula": "GOCCADDEPAP + V36628 (≡ GOCCADDEPBOC) hasta la última fecha común",
-     "label": "Caja total del Tesoro (calculada: AP + BoC)",
+     "formula": "GOCCADDEPAP + V36628 (≡ GOCCADDEPBOC) hasta la última fecha común", "formula_en": "GOCCADDEPAP + V36628 (≡ GOCCADDEPBOC) up to the last common date",
+     "label": "Caja total del Tesoro (calculada: AP + BoC)", "label_en": "Total Treasury cash (computed: AP + BoC)",
      "frequency": "weekly",
      "calendar": "boc_weekly_b2",
      "regime_vote": false,
@@ -648,7 +648,7 @@
    "derived": {
     "fiscal_flow_weekly_valet": {
      "formula": "-diff(government_account_cb, 1)",
-     "label": "Lectura fiscal semanal (−Δ caja del Gobierno en el BoC)",
+     "label": "Lectura fiscal semanal (−Δ caja del Gobierno en el BoC)", "label_en": "Weekly fiscal reading (−Δ Government cash at the BoC)",
      "status": "fresh",
      "calendar": "boc_weekly_b2",
      "note": "lectura A que vota (0,85): z de −Δ semanal de V36628 ≥ 0,5 INYECTA, ≤ −0,5 DRENA (t513u)"
@@ -795,7 +795,7 @@
    "frequency": "weekly (bloque A, tipos publicados) + monthly reference (bloque B, no vota)",
    "publication_lag_days_approx": 75,
    "equivalence_quality": "medium-low",
-   "equivalence_note": "t510u: la capa bancaria del régimen se calcula con el bloque A «Transmisión por precio» (tipos publicados por la banca, semanales, CHARTERED_BANK_INTEREST). El bloque B (5 series mensuales «mensual · referencia») no vota: solo confirma o contradice el volumen. Nunca se repite ni interpola como diario o semanal.",
+   "equivalence_note": "t510u: la capa bancaria del régimen se calcula con el bloque A «Transmisión por precio» (tipos publicados por la banca, semanales, CHARTERED_BANK_INTEREST). El bloque B (5 series mensuales «mensual · referencia») no vota: solo confirma o contradice el volumen. Nunca se repite ni interpola como diario o semanal.", "equivalence_note_en": "t510u: the banking layer of the regime is computed with block A «Price transmission» (rates published by the banks, weekly, CHARTERED_BANK_INTEREST). Block B (5 monthly series «monthly · reference») does not vote: it only confirms or contradicts the volume. It is never repeated or interpolated as daily or weekly.",
    "series": {
     "prime": {
      "id": "V80691311",
@@ -946,7 +946,7 @@
      ]
     },
     "transmission_signal": {
-     "rule": "bloque A (aprobada por Sander, t511u 5-dic-2026): cada uno de los 8 tipos publicados frente a su valor de hace 28 días (observación anterior más cercana); mayoría estricta de los válidos (mínimo 4) a la baja = RELAJA (GREEN, +1,0), al alza = ENDURECE (RED, −1,5), resto = ESTABLE (YELLOW, 0); < 4 válidos = NO SIGNAL. Constantes: blocks.TRANSMISSION_PRICE_RULE.",
+     "rule": "bloque A (aprobada por Sander, t511u 5-dic-2026): cada uno de los 8 tipos publicados frente a su valor de hace 28 días (observación anterior más cercana); mayoría estricta de los válidos (mínimo 4) a la baja = RELAJA (GREEN, +1,0), al alza = ENDURECE (RED, −1,5), resto = ESTABLE (YELLOW, 0); < 4 válidos = NO SIGNAL. Constantes: blocks.TRANSMISSION_PRICE_RULE.", "rule_en": "block A (approved by Sander, t511u 5-Dec-2026): each of the 8 published rates versus its value 28 days ago (nearest earlier observation); strict majority of valid inputs (minimum 4) down = EASES (GREEN, +1.0), up = TIGHTENS (RED, −1.5), otherwise = STABLE (YELLOW, 0); < 4 valid = NO SIGNAL. Constants: blocks.TRANSMISSION_PRICE_RULE.",
      "inherited_from": "t510u (sustituye a la regla mensual H.8 v2.1)"
     },
     "volume_confirmation": {
@@ -1086,7 +1086,7 @@
      "id": null,
      "derived_from": "OPERATING.BAND.LO",
      "formula": "OPERATING.BAND.LO en vigor en cada fecha (serie oficial, por escalones)",
-     "label": "Deposit rate (suelo de la banda operativa, OPERATING.BAND.LO)",
+     "label": "Deposit rate (suelo de la banda operativa, OPERATING.BAND.LO)", "label_en": "Deposit rate (floor of the operating band, OPERATING.BAND.LO)",
      "usd_analog": "IORB",
      "calendar": "boc_step_band",
      "identity_check": "t514u 2026-12-05: el cálculo anterior (objetivo − 0,05 desde 2025-01-30) es idéntico a OPERATING.BAND.LO en todas las fechas desde 2020-03-27 (ventana de umbrales 750 d intacta); antes de 2020 el cálculo anterior era erróneo (corredor de 25 pb)",
@@ -1137,7 +1137,7 @@
     },
     "overnight_mm_financing": {
      "id": "CL.CDN.MOST.1DL",
-     "label": "Overnight money market financing rate (OMMFR, V39050) — contraste de CORRA",
+     "label": "Overnight money market financing rate (OMMFR, V39050) — contraste de CORRA", "label_en": "Overnight money market financing rate (OMMFR, V39050) — CORRA cross-check",
      "calendar": "boc_daily_t2",
      "verified": "verificado en Valet 2026-12-05 (t510u)"
     },
@@ -1266,17 +1266,17 @@
     "Deposit rate = target - 5 bp since 2025-01-30 (BoC notice 2025-01-29). Reviewers claiming a +/-25 bp corridor with deposit = target - 25 were wrong: Bank Rate is target + 25, deposit is target - 5."
    ],
    "repo_pressure": {
-    "label": "Presión repo CAD overnight",
+    "label": "Presión repo CAD overnight", "label_en": "CAD overnight repo pressure",
     "members": [
      "overnight_minus_policy_bps",
      "corra_dispersion_bps",
      "corra_total_volume"
     ],
-    "note": "precio y volumen, no saldo (t510u punto 3)"
+    "note": "precio y volumen, no saldo (t510u punto 3)", "note_en": "price and volume, not balance (t510u point 3)"
    },
    "funding_stress": {
     "order": "t519u",
-    "label": "CORRA − objetivo, media de 5 días hábiles (pb)",
+    "label": "CORRA − objetivo, media de 5 días hábiles (pb)", "label_en": "CORRA − target, 5-business-day mean (bp)",
     "metric": "(AVG.INTWO − V39079) × 100 en fechas comunes; 0 = CORRA en el objetivo",
     "metric_origin": "orden t519u punto 2.1: se mide contra el objetivo (donde el Banco quiere CORRA), no contra el depósito; CORRA − depósito queda como contexto",
     "era_start": "2025-01-30",
@@ -1320,7 +1320,7 @@
      "STRESS": "ESTRÉS («FUNDING STRESS», rojo)",
      "CRISIS": "CRISIS"
     },
-    "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS (entrada, todas): media5 > p97, media5 ≥ +5 pb, dato del día > p80, persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) y era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70; ESTRÉS baja a FRICCIÓN si media5 ≤ p90 o el dato del día ≤ p80 · cortes sin mirar adelante",
+    "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS (entrada, todas): media5 > p97, media5 ≥ +5 pb, dato del día > p80, persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) y era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70; ESTRÉS baja a FRICCIÓN si media5 ≤ p90 o el dato del día ≤ p80 · cortes sin mirar adelante", "rule_en": "NORMAL mean5 ≤ p80 · FRICTION mean5 > p80 · STRESS (entry, all): mean5 > p97, mean5 ≥ +5 bp, day's datum > p80, persistence (day's intervention in the window and CORRA > target, or reserves < range) and era ≥ 120 days · CRISIS band_position ≥ 0.5 three days in a row · hysteresis: FRICTION until mean5 ≤ p70; STRESS drops to FRICTION if mean5 ≤ p90 or the day's datum ≤ p80 · cuts without look-ahead",
     "validation_csv": "validation/cad_funding_t519u.csv (python -m ingest.replay_funding_cad_t519u)",
     "intervention": {
      "order": "t520u (b)",
@@ -1461,7 +1461,7 @@
       "lag": 0,
       "sign": 1,
       "denominator": "central_bank.reserves",
-      "reconciliation": "cuenta del gobierno (Valet) — identidad"
+      "reconciliation": "cuenta del gobierno (Valet) — identidad", "reconciliation_en": "government account (Valet) — identity"
      },
      "cuts": {
       "injection_enter": 2.2412,
@@ -2000,29 +2000,29 @@
   {
    "order": 1,
    "block": "central_bank",
-   "name": "Banco central (Banco de Canadá)"
+   "name": "Banco central (Banco de Canadá)", "name_en": "Central bank (Bank of Canada)"
   },
   {
    "order": 2,
    "block": "fiscal",
-   "name": "Tesoro / fiscal (Gobierno de Canadá, Receiver General)"
+   "name": "Tesoro / fiscal (Gobierno de Canadá, Receiver General)", "name_en": "Treasury / fiscal (Government of Canada, Receiver General)"
   },
   {
    "order": 3,
    "block": "banking",
-   "name": "Transmisión bancaria y crédito bancario"
+   "name": "Transmisión bancaria y crédito bancario", "name_en": "Bank transmission and bank credit"
   },
   {
    "order": 4,
    "block": "rates",
-   "name": "Tipos y mercado monetario"
+   "name": "Tipos y mercado monetario", "name_en": "Rates and money market"
   }
  ],
  "publish_rule": {
   "order": "t514u",
   "allowed_states": {
-   "fresh": "FRESCA",
-   "reference": "REFERENCIA"
+   "fresh": "FRESCA", "fresh_en": "FRESH",
+   "reference": "REFERENCIA", "reference_en": "REFERENCE"
   },
   "bot_files": [
    "agent",
