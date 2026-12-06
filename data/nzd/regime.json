@@ -1,16 +1,16 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-04T14:28:46+00:00",
+ "generated_at": "2026-12-06T15:44:27+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.325,
+ "weighted_score": -0.016,
  "block_scores": {
-  "central_bank": 0.25,
+  "central_bank": 0.0625,
   "rates": 0.25,
-  "fiscal": 0.0,
-  "banking": 1.0
+  "fiscal": 0.5,
+  "banking": -1.275
  },
  "weights": {
   "central_bank": 0.4,
@@ -24,7 +24,7 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.25,
+   "score": 0.0625,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-04",
@@ -43,7 +43,7 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.062,
+    "effective_score": -0.109,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-04",
@@ -62,7 +62,7 @@
      ],
      [
       "2026-12-04",
-      0.25
+      0.0625
      ]
     ],
     "pending_days": null
@@ -92,11 +92,11 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
-   "label": "NEUTRAL",
-   "traffic_light": "YELLOW",
+   "score": 0.5,
+   "label": "INJECTION",
+   "traffic_light": "GREEN",
    "as_of": "2026-12-04",
-   "detail": "CSA 24944.0 (mom -666.0) · D10 govt cash 2235.0 · T-bill 2.62x at 3.053% · bond 4.56x tail 0.5 bp · settlements next 5d 250.0 · non-resident 55.7%",
+   "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±1000) · semana 2256.541 m",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.25,
@@ -111,7 +111,7 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.1,
+    "effective_score": 0.2,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-04",
@@ -134,7 +134,7 @@
      ],
      [
       "2026-12-04",
-      0.0
+      0.5
      ]
     ],
     "pending_days": null
@@ -159,8 +159,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.15,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.15 shown for context",
+   "score": 0.238,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.24 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -200,8 +200,11 @@
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_LSAP_UNWIND",
+  "TRANSMISSION_FAILURE",
+  "PHASE_REPOSICION",
   "OMO_RELIANCE_RISING",
+  "BANCO_CENTRAL_DIVERGENTE",
+  "ERA_THIN",
   "OMO_DEPENDENCE"
  ],
  "overlays": {

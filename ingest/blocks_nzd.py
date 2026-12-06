@@ -42,7 +42,7 @@ MAP_RT = {"ocr": "B2:INM.DP1.N", "odr": "B2:INM.DD1.N", "orrf_rate": "B2:INM.DD2
           "bank_bill_60d": "B2:INM.DB02.NZZV", "bank_bill_90d": "B2:INM.DB03.NZZV", "nzgb_1y": "B2:INM.DG101.NZZCF", "nzgb_2y": "B2:INM.DG102.NZZCF",
           "nzgb_5y": "B2:INM.DG105.NZZCF", "nzgb_10y": "B2:INM.DG110.NZZCF", "swap_1y": "B2:INM.DS01.NZZC", "swap_2y": "B2:INM.DS02.NZZC", "swap_10y": "B2:INM.DS10.NZZC",
           "swap_2_10_spread_bps": "B2:INM.DS61.NZZC", "nzgb_turnover_weekly": "D9:BTO.WAF"}
-ZERO_IF_EMPTY_CB = ("orrf_usage_daily", "fx_swaps_daily", "blf_usage_daily")
+ZERO_IF_EMPTY_CB = ("blf_usage_daily",)  # t556u: revisión serie a serie (config zero_if_empty): D12 publica 0 explícito para ORRF y FX swaps
 RANK = {"NO DATA": -1, "SAFE": 0, "WATCH": 1, "STRESS": 2, "CRISIS": 3}
 
 

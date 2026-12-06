@@ -1549,7 +1549,7 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                         _err("nzdm_%s_result[%s]" % (kind, c.get("number")), e_res)
             except Exception as e:  # noqa
                 _err("nzdm_%s" % kind, e)
-    need_d10 = not os.path.exists(os.path.join(hist_dir, "D10:bonds_issued.csv"))
+    need_d10 = not os.path.exists(os.path.join(hist_dir, "D10:govt_cash_influence.csv"))  # t557u: D10:bonds_issued retirada a _retiradas/
     if "monthly" in lanes or (a.backfill and "daily" in lanes) or need_d10:
         m_since = "2019-01-01" if (a.backfill or need_d10) else _since(0, 120)
         if "monthly" in lanes or (a.backfill and "daily" in lanes):
@@ -1559,6 +1559,12 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             _tbl("rbnz_c5", "C5", "c/c5/hc5.xlsx", m_since)
             _tbl("rbnz_c50", "C50", "c/c50/hc50.xlsx", m_since)
             _tbl("rbnz_l2", "L2", "l-s/l2/hl2.xlsx", m_since)
+            if cfg.get("t557u"):  # t557u punto 0.2: referencias B que no tenían dato (rutas verificadas en la página de cada tabla, 2026-12-06)
+                _tbl("rbnz_d35", "D35", "d/d35/hd35.xlsx", m_since)
+                _tbl("rbnz_l1", "L1", "l-s/l1/hl1.xlsx", m_since)
+                _tbl("rbnz_s40", "S40", "l-s/s40/hs40.xlsx", m_since)
+                _tbl("rbnz_b21", "B21", "b/b21/hb21.xlsx", m_since)
+                _t557u_treasury(hist_dir, raw_dir, _err)
         try:
             got = PN.RbnzD10Provider(fixtures_dir=fx, raw_dir=raw_dir).fetch_d10(m_since)
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
@@ -1570,6 +1576,14 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 for kind in ("tbill", "bond"):
                     for x in N.history(kind, "2019-01-01" if a.backfill else _since(0, 120), links):
                         tender_rows.append(dict(x, kind=kind, source="xlsx"))
+                if cfg.get("t557u") and not fx:  # t557u 3.2: sindicaciones y emisión fuera de mercado (NZDM data page; snapshot en logs/nzd/raw)
+                    for pat, tag in ((r"syndicat", "nzdm_syndication.xlsx"), (r"non[ -]?market", "nzdm_non_market_issuance.xlsx")):
+                        try:
+                            href = N.find_data_link(pat)
+                            if href:
+                                N._get(href, tag, binary=True)
+                        except Exception as e_s:  # noqa
+                            _err("nzdm_%s" % tag.split(".")[0], e_s)
                 data["_bonds_on_issue_all"] = N.bonds_on_issue_all(links)  # type: ignore  # every month-end (v0.4 two-sided bond flows)
                 data["_bonds_on_issue"] = PN.latest_month_end(data["_bonds_on_issue_all"])  # type: ignore
             except Exception as e:  # noqa
@@ -1603,8 +1617,9 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         for k, ser in ts.items():
             data["NZDM:%s_%s" % (kind, k)] = ser
     # history CSVs (Series only)
+    retired_csv = set(((cfg.get("t557u") or {}).get("retired") or {}).get("history_files") or [])  # t557u: retiradas → history/nzd/_retiradas/
     for i, ser in list(data.items()):
-        if ser and not i.startswith("_") and isinstance(ser, list) and ser and isinstance(ser[0], tuple):
+        if ser and not i.startswith("_") and isinstance(ser, list) and ser and isinstance(ser[0], tuple) and "%s.csv" % i not in retired_csv:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, ser)
     if not fx:
         need = sorted(set(v for m in (BN.MAP_CB, BN.MAP_FI, BN.MAP_BK, BN.MAP_RT) for v in m.values() if v) | {"D10:cash_end", "D10:rbnz_transactions", "D10:fx", "D9:BTO.WAF"} |
@@ -1631,7 +1646,41 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     except Exception as e:  # noqa — never block the lane
         errors.append("nzd_v04: %s" % e)
         E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "nzd_v04", "error": str(e)})
+    if cfg.get("t557u") and not fx:  # t557u/t559u: series diarias/semanales, regla A + B, tensión de financiación, retiradas
+        from . import blocks_nzd_t557u as N7
+        res7 = N7.finalize(cfg, blocks, data, hist_dir, raw_dir, ROOT, data.get("_tender_rows") or [], data.get("_upcoming_tenders") or [])
+        for k, ser in (res7.pop("history", None) or {}).items():
+            append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ser)
+        E.log_event(oplog, "NZD_T557U", "system", res7)
     return blocks
+
+
+def _t557u_treasury(hist_dir: str, raw_dir: Optional[str], _err) -> None:
+    """The Treasury, estados financieros mensuales de la Corona: «Core Crown residual cash» acumulado del año fiscal (referencia B)."""
+    from . import ops_nzd_t557u as O7
+    from .providers_nzd import _http
+    try:
+        html = _http(O7.TREASURY_FSG_PAGE, timeout=60)
+        links = O7.treasury_statement_links(html)
+        p = os.path.join(hist_dir, "TSY:core_crown_residual_cash_ytd.csv")
+        have = {r[0] for r in csv.reader(open(p)) if r} if os.path.exists(p) else set()
+        got = []
+        for end, url in links[-3:]:
+            if end in have:
+                continue
+            x = O7.treasury_xlsx_link(_http(url, timeout=60))
+            if not x:
+                continue
+            blob = _http(x, timeout=120, binary=True)
+            tmp = os.path.join(raw_dir or "/tmp", "treasury_ifs_%s.xlsx" % end[:7])
+            open(tmp, "wb").write(blob)
+            v = O7.parse_residual_cash_xlsx(tmp)
+            if v is not None:
+                got.append((end, v))
+        if got:
+            append_history_csv(p, "core_crown_residual_cash_ytd", got)
+    except Exception as e:  # noqa
+        _err("treasury_residual_cash", e)
 
 
 def _nzd_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, d3_rows, hist_dir: str, oplog: str, errors: List[str], fx, N) -> None:

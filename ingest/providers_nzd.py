@@ -672,6 +672,14 @@ class NzdmProvider:
     def data_links_all(self) -> Dict[str, str]:
         return self.data_links()
 
+    def find_data_link(self, pattern: str) -> Optional[str]:
+        """t557u: first .xlsx link on the NZDM data page whose URL matches `pattern` (e.g. syndication, non-market issuance)."""
+        html = self._get("/investor-resources/data", "nzdm_data.html")
+        for h in re.findall(r'href="([^"]+\.xlsx?)"', html, re.I):
+            if re.search(pattern, h.replace("%20", " "), re.I):
+                return h
+        return None
+
     def history(self, kind: str, since: str = "2024-01-01", links: Optional[Dict[str, str]] = None) -> List[dict]:
         """rows [{tender_date, maturity, coupon?, tender_no, offered, bids_n, success_n, bid, accepted, coverage, low_acc, high_acc, wavg}] newest first in file → sorted ascending"""
         if self.fixtures_dir:

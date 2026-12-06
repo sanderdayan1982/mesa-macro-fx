@@ -74,7 +74,10 @@ def prev_month(m):
 
 
 def hist_csv(name, hist_dir=None):
-    p = os.path.join(hist_dir or os.path.join(ROOT, "history", "nzd"), name + ".csv")
+    base = hist_dir or os.path.join(ROOT, "history", "nzd")
+    p = os.path.join(base, name + ".csv")
+    if not os.path.exists(p):
+        p = os.path.join(base, "_retiradas", name + ".csv")  # t557u: series retiradas (siguen sirviendo de referencia en la validación)
     if not os.path.exists(p):
         return {}
     out = {}
@@ -565,11 +568,14 @@ def live(raw_dir: str, hist_dir: str, tender_rows: Optional[List[dict]], sw: dic
             continue
         m = d[:7]
         if m not in margins:
+            # los 12 últimos meses PASADOS con B21 publicado (si el B21 del mes anterior aún no ha salido, la ventana empieza un mes antes)
             past, k = [], m
-            for _ in range(12):
+            for _ in range(15):
                 k = prev_month(k)
                 if k in b21 and k in swm:
                     past.append(b21[k] - swm[k])
+                if len(past) == 12:
+                    break
             margins[m] = sum(past) / 12 if len(past) == 12 else None
         if margins[m] is not None:
             mort.append((d, round(swd[d] + margins[m], 4)))
