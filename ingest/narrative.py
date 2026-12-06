@@ -1659,6 +1659,7 @@ def add_en(ccy: str, root: str = ROOT) -> List[str]:
         pass
     with open(ap, "w", encoding="utf-8") as f:
         json.dump(agent, f, indent=1, ensure_ascii=False)
+        f.write("\n")
     return annotate_en_data_dir(os.path.join(root, "data", ccy), ccy, root=root)
 
 
