@@ -5,7 +5,8 @@ paréntesis como «(LIQUIDITY_INJECTION)» no cuentan), si REPOSICION sale sin t
 tests_cad_t531u_panel.py.
 
 El panel lee los JSON de main en GitHub; aquí esas peticiones se sirven desde los JSON de esta copia (data/aud, data/mesa).
-Sin playwright o sin chromium el test lo dice y sale 0; con T531U_REQUIRE_BROWSER=1 (navegador obligatorio) falla en ese caso."""
+Sin playwright o sin chromium el test lo dice y sale 0; con T531U_REQUIRE_BROWSER=1 (navegador obligatorio) falla en ese caso.
+t546u · Las tarjetas visibles fuera de SYSTEM se comprueban por pastillas unavailable, stale o degraded."""
 from __future__ import annotations
 
 import functools
@@ -33,6 +34,21 @@ def scan(texts: dict) -> list:
     return out
 
 
+# t546u · orden expresa de Sander 6-dic-2026: el test de las 7 pestañas falla si una tarjeta de serie muestra una pastilla unavailable, stale o degraded.
+PILL_BAD = ("unavailable", "stale", "degraded")
+
+
+def scan_pills(cards: dict) -> list:
+    out = []
+    for tab, tab_cards in cards.items():
+        for card in tab_cards:
+            for pill in card["pills"]:
+                label = pill.strip().lower()
+                if label in PILL_BAD:
+                    out.append(f'pestaña {tab.upper()}: tarjeta «{card["title"]}» con pastilla «{label}»')
+    return out
+
+
 def main() -> int:
     # sonda: el escáner debe detectar la palabra suelta y no confundirse con el código entre paréntesis
     if not scan({"x": "nivel WATCH 12 · STRESS 13"}) or scan({"x": "FRICCIÓN DE SUELO (FLOOR_FRICTION) · funding_stress_5d · NORMAL"}):
@@ -40,6 +56,9 @@ def main() -> int:
         return 1
     if not scan({"x": "fase REPOSICION"}) or scan({"x": "fase REPOSICIÓN · fase ESTABLE"}):
         print("FAIL el escáner no distingue REPOSICION sin tilde de REPOSICIÓN")
+        return 1
+    if not scan_pills({"command": [{"title": "x", "pills": ["unavailable"]}]}) or scan_pills({"command": [{"title": "x", "pills": ["FRESCA", "REFERENCIA"]}]}):
+        print("FAIL el escáner de pastillas no distingue unavailable de FRESCA y REFERENCIA")
         return 1
     try:
         from playwright.sync_api import sync_playwright
@@ -56,6 +75,7 @@ def main() -> int:
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     port = srv.server_address[1]
     texts, js_errors, served = {}, [], set()
+    cards = {}
     try:
         with sync_playwright() as p:
             try:
@@ -88,9 +108,23 @@ def main() -> int:
                 pg.click('[data-tab="%s"]' % t)
                 pg.wait_for_timeout(800)
                 texts[t] = pg.evaluate("() => document.body.innerText")
+                if t != "system":
+                    cards[t] = pg.evaluate("""() => Array.from(document.querySelectorAll('.card'))
+                        .filter(el => el.offsetParent !== null)
+                        .map(el => {
+                            const title = el.querySelector('.card-title');
+                            const header = el.querySelector('.card-hdr');
+                            const pills = header ? header.querySelectorAll('.badge')
+                                : title?.parentElement.querySelectorAll(':scope > .badge');
+                            return {
+                                title: title?.innerText.trim() || el.innerText.trim().slice(0, 60),
+                                pills: Array.from(pills || [], pill => pill.innerText)
+                            };
+                        })""")
             br.close()
     finally:
         srv.shutdown()
+    fails += scan_pills(cards)
     if "data/aud/regime.json" not in served:
         fails.append("el panel no leyó data/aud/regime.json (no hay datos que comprobar)")
     fails += scan(texts)
