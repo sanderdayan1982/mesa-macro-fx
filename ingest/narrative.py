@@ -27,6 +27,189 @@ GEN_ENUM = set(GEN_ES)
 BLOCK_ENUM = set(REG_ES)
 FRESH_ES = {"fresh": "fresco", "reference": "referencia", "source_current": "AL DÍA CON LA FUENTE", "stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}
 
+# t528u · diccionario único (opción B): GEN_ES / REG_ES no cambian de texto;
+# se amplían aquí los niveles de funding y del resto de series.
+LEVEL_ES_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
+LEVEL_ES_SERIES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
+# Unión para régimen / bloque (mismo texto que ya usaban narrative y notify).
+REGIME_ES = {**REG_ES, **GEN_ES}
+for _k, _v in list(REGIME_ES.items()):
+    _alt = _k.replace("_", " ")
+    if _alt not in REGIME_ES:
+        REGIME_ES[_alt] = _v
+
+_FUNDING_KEYS = {"funding_stress_5d"}
+_SKIP_NEST = {
+    "history", "history_daily", "sparkline", "signal_log", "weeks",
+    "numbers", "verbs", "ledger", "calendar", "daily_log", "glossary_used",
+}
+_LEVEL_KEYS = {"SAFE", "WATCH", "STRESS", "CRISIS", "NO DATA", "NODATA"}
+_ALREADY_ES = ("FRICCIÓN", "ESTRÉS", "VIGILANCIA", "INYECCIÓN", "DRENAJE", "ESCASEZ", "NORMAL", "SIN DATO", "SIN SEÑAL")
+_CODE_RE = re.compile(r"^[A-Z][A-Z0-9_ ]{1,40}$")
+
+
+def _lookup(code, table):
+    """Traduce un código. Si no está, devuelve el código tal cual y missing=True."""
+    if code is None:
+        return None, False
+    s = str(code)
+    if s in table:
+        return table[s], False
+    alt = s.replace(" ", "_")
+    if alt in table:
+        return table[alt], False
+    return s, True
+
+
+def _is_code(s):
+    return isinstance(s, str) and bool(_CODE_RE.fullmatch(s))
+
+
+def _already_spanish(s):
+    if not isinstance(s, str) or not s:
+        return False
+    u = s.upper()
+    return any(w in u for w in _ALREADY_ES)
+
+
+def translate_level(code, funding=False):
+    return _lookup(code, LEVEL_ES_FUNDING if funding else LEVEL_ES_SERIES)
+
+
+def translate_regime(code):
+    return _lookup(code, REGIME_ES)
+
+
+def _message_es(msg, funding=False):
+    if not isinstance(msg, str) or not msg:
+        return msg
+    table = LEVEL_ES_FUNDING if funding else LEVEL_ES_SERIES
+
+    def repl(m):
+        w = m.group(0)
+        return table[w] if w in table else w
+
+    return re.sub(r"\b(SAFE|WATCH|STRESS|CRISIS)\b", repl, msg)
+
+
+def annotate_obj(obj, path="", missing=None, funding=False):
+    """Escribe campos *_es junto a los códigos, sin tocar los códigos. Acumula códigos sin traducción en missing."""
+    if missing is None:
+        missing = []
+    if isinstance(obj, list):
+        for i, x in enumerate(obj):
+            annotate_obj(x, "%s[]" % path, missing, funding)
+        return missing
+    if not isinstance(obj, dict):
+        return missing
+    name = path.rsplit(".", 1)[-1] if path else ""
+    is_fund = funding or name in _FUNDING_KEYS
+    if "level" in obj and not isinstance(obj.get("level"), (dict, list)):
+        es, miss = translate_level(obj["level"], is_fund)
+        obj["level_es"] = es
+        if miss and obj["level"] not in (None, ""):
+            missing.append("%s.level=%s" % (path or name, obj["level"]))
+    thr = obj.get("thresholds")
+    if isinstance(thr, dict) and isinstance(thr.get("levels"), dict):
+        les = {}
+        for k in thr["levels"]:
+            if k in ("range_low", "range_high"):
+                continue
+            if k in (LEVEL_ES_FUNDING if is_fund else LEVEL_ES_SERIES) or k in _LEVEL_KEYS:
+                es, miss = translate_level(k, is_fund)
+                les[k] = es
+                if miss:
+                    missing.append("%s.thresholds.levels.%s" % (path, k))
+            elif _already_spanish(k):
+                les[k] = k
+            else:
+                les[k] = k
+                if _is_code(k):
+                    missing.append("%s.thresholds.levels.%s" % (path, k))
+        if les:
+            thr["levels_es"] = les
+    for src, dst, fund in (
+        ("regime", "regime_es", False),
+        ("confirmed", "confirmed_es", False),
+        ("raw_regime", "raw_regime_es", False),
+        ("etiqueta", "etiqueta_es", False),
+        ("spread_level", "spread_level_es", True),
+        ("reserves_level", "reserves_level_es", False),
+        ("old", "old_es", False),
+        ("new", "new_es", False),
+        ("current", "current_es", False),
+    ):
+        if src in obj and isinstance(obj[src], str) and obj[src] and _is_code(obj[src]):
+            table_fund = fund or is_fund
+            if src in ("spread_level",) or table_fund and src in ("level",):
+                es, miss = translate_level(obj[src], True)
+            elif src in ("reserves_level",):
+                es, miss = translate_level(obj[src], False)
+            else:
+                es, miss = translate_regime(obj[src])
+                # old/new de changelog o etiqueta de funding: si no está en régimen, prueba niveles
+                if miss:
+                    es2, miss2 = translate_level(obj[src], is_fund)
+                    if not miss2:
+                        es, miss = es2, miss2
+            obj[dst] = es
+            if miss:
+                missing.append("%s.%s=%s" % (path, src, obj[src]))
+    lab = obj.get("label")
+    if isinstance(lab, str) and lab and (_is_code(lab) or lab in REGIME_ES or lab.replace(" ", "_") in REGIME_ES or lab.replace("_", " ") in REGIME_ES):
+        if lab in REGIME_ES or lab.replace(" ", "_") in REGIME_ES or lab.replace("_", " ") in REGIME_ES:
+            es, miss = translate_regime(lab)
+            obj["label_es"] = es
+            if miss:
+                missing.append("%s.label=%s" % (path, lab))
+    if isinstance(obj.get("message"), str) and ("level" in obj or re.search(r"\b(SAFE|WATCH|STRESS)\b", obj["message"])):
+        met = str(obj.get("metric") or path)
+        fund_msg = "funding_stress" in met
+        obj["message_es"] = _message_es(obj["message"], fund_msg)
+    st = obj.get("state")
+    if isinstance(st, dict):
+        for sk, dk in (("raw", "raw_es"), ("candidate", "candidate_es")):
+            if isinstance(st.get(sk), str) and _is_code(st[sk]):
+                es, miss = translate_regime(st[sk])
+                st[dk] = es
+                if miss:
+                    missing.append("%s.state.%s=%s" % (path, sk, st[sk]))
+    for k, v in list(obj.items()):
+        if k in _SKIP_NEST or k.endswith("_es"):
+            continue
+        if isinstance(v, (dict, list)):
+            child_fund = is_fund or k in _FUNDING_KEYS
+            annotate_obj(v, "%s.%s" % (path, k) if path else k, missing, child_fund)
+    return missing
+
+
+def annotate_cad_data_dir(data_dir):
+    """Recorre los JSON publicados del CAD y escribe los *_es. Devuelve la lista de códigos sin traducción."""
+    missing = []
+    if not os.path.isdir(data_dir):
+        return missing
+    for fn in sorted(os.listdir(data_dir)):
+        if not fn.endswith(".json"):
+            continue
+        if fn in ("news.json", "oplog.json", "notify_state.json", "revisions.json"):
+            continue
+        path = os.path.join(data_dir, fn)
+        try:
+            obj = json.load(open(path, encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        local = []
+        annotate_obj(obj, fn, local, False)
+        # NEUTRAL_PARTIAL / NEUTRAL_CONFLICT del replay v0.3 no tienen español en GEN_ES;
+        # se escriben tal cual en el changelog y no se inventan. No entran en la lista
+        # que publica quality.json (los 7 JSON de los bots + alertas).
+        if fn not in ("regime_changelog.json", "regime_history.json"):
+            missing.extend(local)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(obj, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+    return missing
+
 # ───────────────────────────── per-currency vocabulary (what each slot reads) ─────────────────────────────
 # unit: divisor and display label for money amounts; bps/percent/ratio have their own formats.
 SPEC: Dict[str, dict] = {

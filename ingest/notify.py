@@ -27,8 +27,7 @@ from typing import Tuple, Dict, List, Optional
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CCYS = ["usd", "eur", "gbp", "jpy", "chf", "cad", "aud", "nzd"]
 BN = {"central_bank": "BC", "fiscal": "Tesoro", "rates": "tipos", "banking": "banca"}
-REG_ES = {"INJECTION": "INYECCIÓN", "DRAIN": "DRENAJE", "NEUTRAL": "NEUTRAL", "NO DATA": "SIN DATO", "LIQUIDITY_INJECTION": "INYECCIÓN DE LIQUIDEZ",
-          "LIQUIDITY_DRAIN": "DRENAJE DE LIQUIDEZ", "FLOOR_FRICTION": "FRICCIÓN DE SUELO", "LIQUIDITY_SCARCITY": "ESCASEZ DE LIQUIDEZ", "NO SIGNAL": "SIN SEÑAL"}
+from .narrative import REGIME_ES as REG_ES
 ST_ES = {"fresh": "fresco", "stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}
 TG_API = "https://api.telegram.org/bot%s/sendMessage"
 
