@@ -24,6 +24,16 @@ STRUCTURAL = [r"\bF[1-7]\.", r"T1–T3", r"\bT4\b", r"Δ13", r"p20", r"(?<=\d)\.
 POS_VERBS = {"subieron", "creció", "subió", "alimenta", "por encima"}
 NEG_VERBS = {"cayeron", "cayó", "bajó", "drena", "por debajo"}
 ZERO_VERBS = {"no variaron", "no varió", "no mueve", "al nivel"}
+# t547u · orden expresa de Sander 6-dic-2026: la puerta se aplica también a la narrativa inglesa del panel (CAD y AUD), con las mismas cifras
+# (formato inglés 1,234.5; «bn» en vez de «mm»). Con lang="es" (por defecto) la puerta es la de siempre, byte a byte.
+NUM_EN = re.compile(r"[−\-+]?\d[\d,]*(?:\.\d+)?")
+STRUCTURAL_EN = [r"\bF[1-7]\.", r"T1–T3", r"\bT4\b", r"Δ13", r"p20", r"\bH\.4\.1\b",
+                 r"8–13 w", r"13–26 w \(firmer at 26\)", r"\b13 w mean\b", r"\b13 w ago\b",
+                 r"\bv0\.[34]\b", r"\b13 weeks\b", r"\bfive sessions\b"]
+POS_VERBS_EN = {"rose", "grew", "feeds", "above"}
+NEG_VERBS_EN = {"fell", "drains", "below"}
+ZERO_VERBS_EN = {"were unchanged", "was unchanged", "does not move", "at the level of"}
+DEGRADED_WORDS_EN = {"stale": "stale", "proxy": "proxy", "unavailable": "unavailable", "degraded": "degraded"}
 BLACKLIST_CLOSING = ["busca", "pretende", "quiere", "intenta", "inflación", "empleo", "pib", "señal", "recomendación", "recomend", "comprar", "vender", "compra", "venta", "objetivo", "probabilidad", "seguirá", "continuará", "masivo", "fuerte", "enorme"]
 
 
@@ -39,7 +49,14 @@ def _dates_in(obj, acc: set) -> None:
             acc.add(m)
 
 
-def check(out: dict, blocks: Optional[dict] = None, regime: Optional[dict] = None) -> dict:
+def _ord_en(n: int) -> str:
+    return "%d%s" % (n, "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
+
+
+def check(out: dict, blocks: Optional[dict] = None, regime: Optional[dict] = None, lang: str = "es") -> dict:
+    en = lang == "en"
+    num_rx, structural = (NUM_EN, STRUCTURAL_EN) if en else (NUM, STRUCTURAL)
+    pos_v, neg_v, zero_v = (POS_VERBS_EN, NEG_VERBS_EN, ZERO_VERBS_EN) if en else (POS_VERBS, NEG_VERBS, ZERO_VERBS)
     fails: List[str] = []
     text = out.get("narrative", "")
     # 1 — numeric traceability
@@ -57,9 +74,9 @@ def check(out: dict, blocks: Optional[dict] = None, regime: Optional[dict] = Non
     body = DATE.sub(" ", body)
     for lit in out.get("structural") or []:
         body = re.sub(r"(?<![\w.,])" + re.escape(lit) + r"(?!\w)", " ", body)
-    for pat in STRUCTURAL:
+    for pat in structural:
         body = re.sub(pat, " ", body)
-    for m in NUM.finditer(body):
+    for m in num_rx.finditer(body):
         tok = m.group(0).lstrip("+")
         if tok in allowed or tok.lstrip("−-") in allowed or tok.replace("-", "−") in allowed:
             continue
@@ -69,7 +86,7 @@ def check(out: dict, blocks: Optional[dict] = None, regime: Optional[dict] = Non
     # 2 — verbs vs sign
     for v in out.get("verbs", []):
         w, s = v["verb"], v["sign"]
-        ok = (w in POS_VERBS and s > 0) or (w in NEG_VERBS and s < 0) or (w in ZERO_VERBS and s == 0)
+        ok = (w in pos_v and s > 0) or (w in neg_v and s < 0) or (w in zero_v and s == 0)
         if not ok:
             fails.append("A2 verb/sign mismatch: %s %s (%s)" % (w, s, v["field"]))
         if w not in text:
@@ -87,11 +104,11 @@ def check(out: dict, blocks: Optional[dict] = None, regime: Optional[dict] = Non
             if d is not None and ((d > 0) - (d < 0)) != v["sign"]:
                 fails.append("A2 recomputed sign differs: %s" % f)
     # 3 — enum + regime + streaks
-    from .narrative import GEN_ENUM, BLOCK_ENUM, GEN_ES
+    from .narrative import GEN_ENUM, BLOCK_ENUM, GEN_ES, GEN_EN
     lab = out.get("regime")
     if lab not in GEN_ENUM:
         fails.append("A3 F5 label outside enum: %s" % lab)
-    if GEN_ES.get(lab, lab) not in out.get("daily_log", {}).get("F5", ""):
+    if (GEN_EN if en else GEN_ES).get(lab, lab) not in out.get("daily_log", {}).get("F5", ""):
         fails.append("A3 F5 text does not carry the engine label")
     if regime is not None:
         rg = (regime.get("regimes", {}).get("general") or {}).get("regime") or regime.get("regime")
@@ -111,7 +128,7 @@ def check(out: dict, blocks: Optional[dict] = None, regime: Optional[dict] = Non
                 break
         if max(cnt, 1) != n:
             fails.append("A3 streak ≠ ledger: %s %s vs %s" % (k, n, cnt))
-        if ("%d.ª" % n) not in text:
+        if ((_ord_en(n) if en else "%d.ª" % n)) not in text:
             fails.append("A3 streak not in text: %s" % k)
     # 4 — glossary first-use expansion
     for ac, exp in (out.get("glossary") or {}).items():
@@ -127,7 +144,7 @@ def check(out: dict, blocks: Optional[dict] = None, regime: Optional[dict] = Non
     for b, m in (out.get("blocks_meta") or {}).items():
         st = m.get("status")
         if st and st != "fresh":
-            word = {"stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}.get(st, st)
+            word = (DEGRADED_WORDS_EN if en else {"stale": "stale", "proxy": "proxy", "unavailable": "no disponible", "degraded": "degradado"}).get(st, st)
             if word not in out.get("header", ""):
                 fails.append("A5 degraded block not announced: %s=%s" % (b, st))
     # closing lines (model) — blacklist and digits
