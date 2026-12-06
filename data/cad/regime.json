@@ -437,5 +437,12 @@
   "backfill": false,
   "errors": []
  },
- "regime_es": "FRICCIÓN DE SUELO"
+ "regime_es": "FRICCIÓN DE SUELO",
+ "rules_es": {
+  "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= ESTRÉS (t520u)",
+  "FLOOR_FRICTION": "reserves within/above boc_target_range AND rates.funding_stress_5d >= FRICCIÓN (FRICCIÓN: CORRA − objetivo media 5 d > p80 de la era; t520u)",
+  "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+  "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+  "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+ }
 }

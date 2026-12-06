@@ -31,6 +31,8 @@ FRESH_ES = {"fresh": "fresco", "reference": "referencia", "source_current": "AL 
 # se amplían aquí los niveles de funding y del resto de series.
 LEVEL_ES_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
 LEVEL_ES_SERIES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
+# t531u · fases del balance en español (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN); un código que no esté aquí sale tal cual y un test falla.
+PHASE_ES = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN"}
 # Unión para régimen / bloque (mismo texto que ya usaban narrative y notify).
 REGIME_ES = {**REG_ES, **GEN_ES}
 for _k, _v in list(REGIME_ES.items()):
@@ -103,12 +105,26 @@ def annotate_obj(obj, path="", missing=None, funding=False):
     if not isinstance(obj, dict):
         return missing
     name = path.rsplit(".", 1)[-1] if path else ""
-    is_fund = funding or name in _FUNDING_KEYS
+    is_fund = funding or name in _FUNDING_KEYS or str(obj.get("metric") or "").split(".")[-1] in _FUNDING_KEYS
     if "level" in obj and not isinstance(obj.get("level"), (dict, list)):
         es, miss = translate_level(obj["level"], is_fund)
         obj["level_es"] = es
         if miss and obj["level"] not in (None, ""):
             missing.append("%s.level=%s" % (path or name, obj["level"]))
+    ath = obj.get("threshold")
+    if isinstance(ath, dict) and "metric" in obj:  # t531u: umbrales de las tablas «Layer alerts»
+        tes = {}
+        for k, v in ath.items():
+            if k in _LEVEL_KEYS:
+                es, miss = translate_level(k, is_fund)
+                tes[es] = v
+                if miss:
+                    missing.append("%s.threshold.%s" % (path, k))
+            else:
+                tes[k] = v
+                if _is_code(k) and not _already_spanish(k):
+                    missing.append("%s.threshold.%s" % (path, k))
+        obj["threshold_es"] = tes
     thr = obj.get("thresholds")
     if isinstance(thr, dict) and isinstance(thr.get("levels"), dict):
         les = {}
@@ -183,6 +199,66 @@ def annotate_obj(obj, path="", missing=None, funding=False):
     return missing
 
 
+def translate_phase(code):
+    return _lookup(code, PHASE_ES)
+
+
+_NOTE_PHASE = re.compile(r"phase (\S+)")
+
+
+def detail_es_from_note(note, missing=None, where="signal_log"):
+    """Entrada antigua sin componentes: se traducen solo las palabras de nivel (GEN_ES) y la fase; el resto del texto no se toca."""
+    if not isinstance(note, str):
+        return note
+    out = _message_es(note, False)
+
+    def ph(m):
+        es, miss = translate_phase(m.group(1))
+        if miss and missing is not None:
+            missing.append("%s.phase=%s" % (where, m.group(1)))
+        return "phase " + es
+
+    return _NOTE_PHASE.sub(ph, out)
+
+
+def detail_es_from_components(sig, lvl, in_range, phase, missing=None, where="signal_log"):
+    """Entrada de hoy: se genera desde los componentes (señal de Net Liquidity, nivel de reservas, rango, fase)."""
+    lv, miss1 = translate_level(lvl, False)
+    ph, miss2 = translate_phase(phase)
+    if missing is not None:
+        if miss1:
+            missing.append("%s.reserves_level=%s" % (where, lvl))
+        if miss2:
+            missing.append("%s.phase=%s" % (where, phase))
+    return "NetLiq %s · reserves %s (%s) · phase %s" % (sig, lv, "in range" if in_range else "out of range", ph)
+
+
+def annotate_signal_log(blk, missing, stats=None):
+    """t531u: detail_es para cada entrada del Signal log que tenga note; la note original no se toca."""
+    log = ((blk.get("history") or {}).get("signal_log")) or []
+    cur = ((blk.get("signals") or {}).get("detail"))
+    D = blk.get("derived") or {}
+    S = blk.get("series") or {}
+    for en in log:
+        if not isinstance(en, dict) or not isinstance(en.get("note"), str):
+            continue
+        if en["note"] == cur and (D.get("net_liquidity_wow_pct") or {}).get("signal") and (S.get("reserves") or {}).get("level") and (D.get("balance_sheet_phase") or {}).get("phase"):
+            en["detail_es"] = detail_es_from_components(D["net_liquidity_wow_pct"]["signal"], S["reserves"]["level"], S["reserves"].get("in_range"), D["balance_sheet_phase"]["phase"], missing, "history.signal_log[%s]" % en.get("date"))
+            if stats is not None:
+                stats["componentes"] = stats.get("componentes", 0) + 1
+        else:
+            en["detail_es"] = detail_es_from_note(en["note"], missing, "history.signal_log[%s]" % en.get("date"))
+            if stats is not None:
+                stats["palabras_de_nivel"] = stats.get("palabras_de_nivel", 0) + 1
+
+
+def annotate_rules(reg, missing):
+    """t531u: rules_es (una regla_es por regla, misma clave); rules no cambia."""
+    rules = reg.get("rules")
+    if isinstance(rules, dict):
+        reg["rules_es"] = {k: _message_es(v, "funding_stress" in str(v)) for k, v in rules.items()}
+
+
 def annotate_cad_data_dir(data_dir):
     """Recorre los JSON publicados del CAD y escribe los *_es. Devuelve la lista de códigos sin traducción."""
     missing = []
@@ -200,6 +276,10 @@ def annotate_cad_data_dir(data_dir):
             continue
         local = []
         annotate_obj(obj, fn, local, False)
+        if fn == "regime.json":
+            annotate_rules(obj, local)
+        if fn in ("central_bank.json", "fiscal.json", "banking.json", "rates.json"):
+            annotate_signal_log(obj, local)
         # NEUTRAL_PARTIAL / NEUTRAL_CONFLICT del replay v0.3 no tienen español en GEN_ES;
         # se escriben tal cual en el changelog y no se inventan. No entran en la lista
         # que publica quality.json (los 7 JSON de los bots + alertas).
