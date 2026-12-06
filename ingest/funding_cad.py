@@ -168,7 +168,7 @@ def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
             "level": L["level"], "nivel": ES[L["level"]], "etiqueta": LABEL[L["level"]],
             "thresholds": {"method": "percentiles de la era sobre la media de 5 días (t519u)", "levels": lv, "era_start": spec["era_start"], "n": L.get("n"),
                            "p70": cuts.get("watch_exit"), "p80": cuts.get("watch"), "p90": cuts.get("stress_exit"), "p97": cuts.get("stress")},
-            "era_thin": L.get("era_thin", False),
+            "era_thin": L.get("era_thin", False), "friction_confirmed": _RANK[L["level"]] >= _RANK["WATCH"],
             "persistence": {"or_in_window": L["or_in_window"], "term_repo_upsized_in_window": L["term_repo_up"], "market_notice": "inactivo (sin dato diario verificable)", "corra_above_target": L["corra_minus_target_bps"] > 0,
                             "reserves_daily": L["reserves_daily"], "reserves_below_range": L["reserves_below_range"], "met": L["persistence"]},
             "band_position": L["band_position"], "crisis_3d": L["crisis_3d"],

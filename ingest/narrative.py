@@ -107,7 +107,7 @@ SPEC: Dict[str, dict] = {
         "reserves_control": "semanal",
         "issuance": {"gross": ("fiscal", "derived", "issued_private"), "redemptions": ("fiscal", "derived", "matured_private"), "freq": "daily"},
         "auctions": [("fiscal", "derived", "rg_am_coverage", "subasta matinal del Receptor General: cobertura")],
-        "spread": ("rates", "derived", "overnight_minus_policy_bps", "CORRA − tipo objetivo"), "friction": ("rates", "derived", "overnight_minus_policy_bps", "friction_confirmed"),
+        "spread": ("rates", "derived", "funding_stress_5d", "CORRA − tipo objetivo (media de 5 días)"), "friction": ("rates", "derived", "funding_stress_5d", "friction_confirmed"),
     },
     "aud": {
         "cb": "RBA (Reserve Bank of Australia)", "tsy": "Tesoro australiano / AOFM (Australian Office of Financial Management)",
