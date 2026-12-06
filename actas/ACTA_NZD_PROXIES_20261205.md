@@ -330,3 +330,8 @@ Resumen: {"1 BC": {"FRESCA": 35, "REFERENCIA": 11}, "2 Fiscal": {"REFERENCIA": 7
   `config/aud.json` y `config/nzd.json` (con motivo y origen); la ingesta marca `chart.event_series`. Las series de la lista solo cortan
   la línea con un null; el resto corta en cada salto de fecha. Test: `ingest/tests_t563u_event_series.py` (navegador obligatorio).
   Gráficas que cambian: `validation/t563u_event_series.txt` (CAD 1, AUD 6, NZD 15).
+
+## t564u · umbrales de texto y restauración tras la barrera (6-dic-2026)
+
+- En COMMAND → THRESHOLDS de CAD, AUD y NZD, los umbrales numéricos conservan su formato y los descriptivos se muestran como texto, con preferencia por `threshold_en`. Los tres tests de panel fallan si aparece «NaN» en cualquiera de las siete pestañas.
+- Si falla la barrera, los ocho workflows restauran los datos y el historial de la moneda y de la mesa al último commit, y limpian los archivos no rastreados en esas rutas. El commit de incidencia y la recuperación del rebase se limitan a `logs/<ccy>/refresh_gate.json`. El smoke comprueba la restauración en un repositorio temporal, las rutas del commit y los ocho workflows.

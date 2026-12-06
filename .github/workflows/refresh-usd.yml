@@ -81,14 +81,17 @@ jobs:
           else
             echo "ok=false" >> $GITHUB_OUTPUT
             echo "::error::t563u publish gate failed for usd: refresh NOT published, last good data/usd kept (incident in logs/usd/refresh_gate.json)"
-            git checkout -- data/usd data/mesa history/mesa
-            git clean -fdq data/usd
+            # t564u: restaura datos e historial de la moneda y de la mesa.
+            bash tools/t564u_on_gate_fail.sh "usd"
           fi
       - name: Commit data
         run: |
           git config user.name "mesa-macro-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/usd history/usd logs/usd data/mesa history/mesa
+          # t564u: si falla la barrera, publica solo el diagnóstico, también al recuperar el rebase.
+          commit_paths="$(bash tools/t564u_commit_paths.sh "usd" "${{ steps.pubgate.outputs.ok }}")"
+          mapfile -t paths <<< "$commit_paths"
+          git add -- "${paths[@]}"
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "data(usd): ${{ steps.lane.outputs.lane }} refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           # eight workflows push to main concurrently and all write data/mesa/*: a plain pull --rebase leaves a conflict behind and
@@ -101,7 +104,7 @@ jobs:
               git rebase --abort 2>/dev/null || true
               git fetch origin ${{ github.ref_name }}
               git reset --hard origin/${{ github.ref_name }}
-              git checkout "$OURS" -- data/usd history/usd logs/usd data/mesa history/mesa
+              git checkout "$OURS" -- "${paths[@]}"
               git commit -m "$MSG" || true
             fi
             if git push; then exit 0; fi

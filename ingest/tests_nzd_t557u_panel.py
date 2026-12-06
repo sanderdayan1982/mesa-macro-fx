@@ -4,7 +4,9 @@ el panel NZD generado (nzd/index.html, tools/panel_src/build_nzd_panel.py) se ab
 sin SAFE suelto, sin español, sin undefined, sin pastillas unavailable/stale/degraded, sin errores de JS) y además, propio del NZD:
 la marca era_thin del funding, las etiquetas de aproximación, el aviso estacional fiscal, la fase REPLENISHMENT, la coherencia OCR,
 la etiqueta «QT to NZDM: does not drain ESAS reserves» solo en las ventas a la NZDM y huecos (no ceros) en la gráfica del funding.
-Archivo nuevo: no modifica ningún test existente."""
+Archivo nuevo: no modifica ningún test existente.
+t564u · Un NaN visible en cualquiera de las 7 pestañas falla igual que undefined.
+"""
 from __future__ import annotations
 
 import functools
@@ -23,7 +25,7 @@ TABS = ["command", "regime", "alerts", "agent", "calendar", "history", "system"]
 # t547u/t548u · orden expresa de Sander 6-dic-2026: el panel se ve entero en inglés. WATCH y STRESS ya son niveles válidos (ingleses);
 # fallan SAFE, cualquier palabra de nivel o de régimen en español, un «undefined» visible, un «[x_en missing]» (código sin inglés) y,
 # además, cualquier línea que delate texto español (ingest/texts_en.looks_spanish). Los titulares de noticias (fuente externa) no cuentan.
-BARE = re.compile(r"\b(SAFE|undefined)\b|_en missing|\b(FRICCI[ÓO]N|VIGILANCIA|ESTR[ÉE]S|REPOSICI[ÓO]N|NORMALIZACI[ÓO]N|ESTABLE|INYECCI[ÓO]N|DRENAJE|ESCASEZ|CONTRACCI[ÓO]N|EXPANSI[ÓO]N|NEUTRO)\b")
+BARE = re.compile(r"\b(SAFE|undefined|NaN)\b|_en missing|\b(FRICCI[ÓO]N|VIGILANCIA|ESTR[ÉE]S|REPOSICI[ÓO]N|NORMALIZACI[ÓO]N|ESTABLE|INYECCI[ÓO]N|DRENAJE|ESCASEZ|CONTRACCI[ÓO]N|EXPANSI[ÓO]N|NEUTRO)\b")
 # t532u · orden expresa de Sander 6-dic-2026: REPOSICION sin tilde no puede pintarse (REPOSICIÓN sí).
 # t547u/t548u: ya no se pinta ni REPOSICIÓN ni REPOSICION (lo caza BARE); la fase se ve en inglés: REPLENISHMENT.
 # t549u · orden expresa de Sander 6-dic-2026: media, alta, baja, semanas, semana, aproximado, aproximada, DIVERGENTE, «Banco central», capa, dato, saldo, caja, objetivo, vencimientos, liquidez
@@ -74,7 +76,7 @@ def scan_pills(cards: dict) -> list:
 def main() -> int:
     # sonda: el escáner debe detectar la palabra suelta y no confundirse con el código entre paréntesis
     # t547u/t548u · sondas: SAFE, español, undefined y código sin inglés fallan; WATCH/STRESS y los códigos entre paréntesis no
-    for bad in ("nivel SAFE 12", "FRICCIÓN DE SUELO (FLOOR_FRICTION)", "VIGILANCIA", "fase REPOSICIÓN", "ESTABLE", "valor undefined", "[label_en missing]", "saldos ES del día"):
+    for bad in ("nivel SAFE 12", "FRICCIÓN DE SUELO (FLOOR_FRICTION)", "VIGILANCIA", "fase REPOSICIÓN", "ESTABLE", "valor undefined", "WATCH NaN", "[label_en missing]", "saldos ES del día"):
         if not scan({"x": bad}):
             print("FAIL el escáner no detecta «%s»" % bad)
             return 1

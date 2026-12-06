@@ -23,6 +23,7 @@ for t in ingest/tests_*.py; do
     env T531U_REQUIRE_BROWSER=1 "$PY" -m "ingest.$m"
     echo "CHECK $m $?"
   else
+    # t564u: tests_t564u_refresh_gate_revert emite su CHECK sin salida del test.
     run "$m" "$PY" -m "ingest.$m"
   fi
 done

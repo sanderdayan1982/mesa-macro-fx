@@ -4,17 +4,17 @@ Uso: python tools/panel_src/build_nzd_panel.py"""
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 A = open(os.path.join(ROOT, 'aud/index.html'), encoding='utf-8').read().split('\n')
-assert A[351].strip().startswith('// ── EXECUTIVE HEADER'), A[351]
-assert A[415].strip() == "$('layers').innerHTML=L;", A[415]
-assert A[462].lstrip().startswith("$('histGrid')"), A[462][:40]
-assert A[469].strip().startswith('// ── SYSTEM'), A[469]
+assert A[357].strip().startswith('// ── EXECUTIVE HEADER'), A[357]
+assert A[421].strip() == "$('layers').innerHTML=L;", A[421]
+assert A[468].lstrip().startswith("$('histGrid')"), A[468][:40]
+assert A[475].strip().startswith('// ── SYSTEM'), A[475]
 lay = open(os.path.join(ROOT, 'tools/panel_src/nzd_layers.js'), encoding='utf-8').read().rstrip('\n').split('\n')
 hist = r"""  $('histGrid').innerHTML=textCard('Central bank — daily ESAS settlement cash and OMO (90 d)',histTable('central_bank',['settlement_cash_daily','settlement_cash_dod','omo_outstanding','omo_reliance_share','monetary_base_approx'],[fB,fM,fB,fX,fB],90),'g6')
     +textCard('Rates — daily (60 d; funding m5 gaps shown as —)',histTable('rates',['funding_stress_5d','overnight_interbank_minus_ocr_bps','bank_bill_90d_minus_ocr_bps','band_position','curve_10y_2y_bps'],[fBps,fBps,fBps,fX,fBps],60),'g6')
     +textCard('Fiscal — weekly implied flow (approximation, 52 w)',histTable('fiscal',['govt_cash_influence_residual','govt_cash_influence_residual_4w','govt_cash_influence_residual_13w','bonds_issued_weekly','tbills_issued_weekly'],[fM,fM,fM,fB,fB],52),'g6')
     +textCard('Banking — daily price transmission (90 d)',histTable('banking',['mortgage_2y_approx'],[fR],90),'g6')
     +textCard('Signal log (central bank)',`<div style="max-height:300px;overflow:auto">${((cb&&cb.history.signal_log)||[]).slice().reverse().map(s=>`<div class="ops"><span>${s.date}</span><span style="color:var(--white)">${EN(s,'label')}</span><span>${s.score}</span><span>${EN(s,'detail')||EN(s,'note')||''}</span></div>`).join('')}</div>`,'g12');"""
-out = A[:351] + lay + A[416:462] + hist.split('\n') + A[468:]
+out = A[:357] + lay + A[422:468] + hist.split('\n') + A[474:]
 s = '\n'.join(out)
 rep = [('<title>AUD COMMAND CENTER — Liquidity</title>', '<title>NZD COMMAND CENTER — Liquidity</title>'),
        ('<div class="hdr-logo">AUD</div>', '<div class="hdr-logo">NZD</div>'), ('<span class="hdr-title">AUD COMMAND CENTER</span>', '<span class="hdr-title">NZD COMMAND CENTER</span>'),

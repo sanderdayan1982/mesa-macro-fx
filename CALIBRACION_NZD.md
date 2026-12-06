@@ -102,3 +102,7 @@ Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `val
 - `charts.event_series` (18 series NZD: recompras y stock LSAP, subastas de bonos y letras, vencimientos y sumas semanales de subasta),
   con `event_series_origin`. `overnight_interbank`, su diferencial con la OCR y `band_position` quedan fuera: cortan en cada hueco real.
 - Barrera de publicación t563u en `refresh-nzd.yml` (ver acta).
+
+## t564u · umbrales de texto y barrera de publicación
+
+COMMAND → THRESHOLDS muestra como texto los umbrales descriptivos de transmisión y confirmación de volumen, con preferencia por `threshold_en`. El test de panel falla ante cualquier «NaN» visible. Si falla la barrera de publicación, se conservan los últimos datos e historiales buenos y solo se publica `logs/nzd/refresh_gate.json`.
