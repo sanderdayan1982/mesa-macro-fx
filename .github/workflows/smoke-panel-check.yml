@@ -35,4 +35,14 @@ jobs:
       - name: Smoke (panel browser required)
         env:
           T531U_REQUIRE_BROWSER: "1"
-        run: bash tools/smoke.sh
+        # t554u · orden expresa de Sander 6-dic-2026: la puerta falla si CUALQUIER «CHECK <nombre> <rc>» no es 0
+        # (smoke.sh sigue saliendo 0 para la compuerta base/rama del maintenance-agent; aquí se cuenta cada CHECK).
+        run: |
+          set -o pipefail
+          bash tools/smoke.sh | tee smoke_checks.txt
+          total=$(grep -c '^CHECK ' smoke_checks.txt || true)
+          bad=$(grep -E '^CHECK [^ ]+ [0-9]+$' smoke_checks.txt | awk '$3 != 0' || true)
+          echo "CHECKS: $total"
+          if [ "$total" -eq 0 ]; then echo "::error::smoke.sh no escribió ningún CHECK"; exit 1; fi
+          if [ -n "$bad" ]; then echo "::error::CHECK distinto de 0:"; echo "$bad"; exit 1; fi
+          echo "todos los CHECK en 0"
