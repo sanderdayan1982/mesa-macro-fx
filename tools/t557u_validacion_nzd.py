@@ -27,301 +27,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 START, END = "2021-01", "2026-10"
 
 
-def iso(x):
-    if isinstance(x, dt.datetime):
-        return x.date().isoformat()
-    if isinstance(x, dt.date):
-        return x.isoformat()
-    if isinstance(x, str):
-        s = x.strip()
-        for f in ("%d %b %Y", "%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y"):
-            try:
-                return dt.datetime.strptime(s, f).date().isoformat()
-            except ValueError:
-                pass
-    return None
-
-
-def num(x):
-    if isinstance(x, (int, float)) and not isinstance(x, bool):
-        return float(x)
-    try:
-        return float(str(x).replace(",", ""))
-    except (TypeError, ValueError):
-        return None
-
-
-def rows(path, sheet):
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    out = list(wb[sheet].iter_rows(values_only=True))
-    if len(out) < 6:  # some RBNZ files carry a wrong <dimension>: read them in full mode
-        wb = openpyxl.load_workbook(path, data_only=True)
-        out = list(wb[sheet].iter_rows(values_only=True))
-    return out
-
-
-def months(a=START, b=END):
-    y, m = int(a[:4]), int(a[5:])
-    out = []
-    while "%04d-%02d" % (y, m) <= b:
-        out.append("%04d-%02d" % (y, m))
-        m += 1
-        if m > 12:
-            y, m = y + 1, 1
-    return out
-
-
-def prev_month(m):
-    y, mo = int(m[:4]), int(m[5:])
-    return "%04d-%02d" % (y - 1, 12) if mo == 1 else "%04d-%02d" % (y, mo - 1)
-
-
-def hist_csv(name):
-    p = os.path.join(ROOT, "history", "nzd", name + ".csv")
-    out = {}
-    with open(p) as f:
-        for r in csv.reader(f):
-            if r and r[0][:2] in ("19", "20") and len(r) > 1:
-                v = num(r[1])
-                if v is not None:
-                    out[r[0][:10]] = v
-    return out
-
-
-def by_month_last(series):
-    out = {}
-    for d in sorted(series):
-        out[d[:7]] = series[d]
-    return out
-
-
-def corr(a, b):
-    n = len(a)
-    if n < 3:
-        return None
-    ma, mb = sum(a) / n, sum(b) / n
-    va = sum((x - ma) ** 2 for x in a)
-    vb = sum((y - mb) ** 2 for y in b)
-    if va == 0 or vb == 0:
-        return None
-    return round(sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb), 4)
-
-
-def sgn(x, eps=0.0):
-    return 0 if abs(x) <= eps else (1 if x > 0 else -1)
-
-
-def stats(pred, ref, kind, ms=None, eps=0.5):
-    """kind='stock' → niveles + cambios m/m y acierto de dirección del cambio; kind='flow' → flujo mensual y acierto de signo."""
-    ms = [m for m in (ms or months()) if m in pred and m in ref]
-    P, R = [pred[m] for m in ms], [ref[m] for m in ms]
-    err = [p - r for p, r in zip(P, R)]
-    out = {"n": len(ms), "desde": ms[0] if ms else None, "hasta": ms[-1] if ms else None,
-           "error_medio": round(sum(err) / len(err), 2) if err else None,
-           "error_abs_medio": round(sum(abs(e) for e in err) / len(err), 2) if err else None}
-    fails = []
-    if kind == "stock":
-        out["corr_niveles"] = corr(P, R)
-        dm = [m for m in ms if prev_month(m) in pred and prev_month(m) in ref]
-        dP = [pred[m] - pred[prev_month(m)] for m in dm]
-        dR = [ref[m] - ref[prev_month(m)] for m in dm]
-        out["corr_cambios"] = corr(dP, dR)
-        hit = [sgn(p, eps) == sgn(r, eps) for p, r in zip(dP, dR)]
-        out["acierto_direccion_pct"] = round(100 * sum(hit) / len(hit), 1) if hit else None
-        out["acierto_direccion"] = "%d/%d" % (sum(hit), len(hit))
-        fails = [m for m, h in zip(dm, hit) if not h]
-        if R and all(r for r in R):
-            out["error_abs_medio_pct"] = round(100 * sum(abs(e) / abs(r) for e, r in zip(err, R)) / len(R), 2)
-    else:
-        out["corr_flujo"] = corr(P, R)
-        hit = [sgn(p, eps) == sgn(r, eps) for p, r in zip(P, R)]
-        out["acierto_signo_pct"] = round(100 * sum(hit) / len(hit), 1) if hit else None
-        out["acierto_signo"] = "%d/%d" % (sum(hit), len(hit))
-        fails = [m for m, h in zip(ms, hit) if not h]
-    out["meses_fallo"] = fails
-    big = sorted(zip(ms, err), key=lambda t: -abs(t[1]))[:6]
-    out["mayores_errores"] = [{"mes": m, "error": round(e, 1)} for m, e in big]
-    return out
-
-
-class Raw:
-    def __init__(self, raw):
-        self.raw = raw
-        self._bd = None
-
-    def p(self, name):
-        return os.path.join(self.raw, name)
-
-    # D12 settlement cash, daily (also the NZ business-day calendar: D12 publishes every settlement day)
-    def d12(self):
-        out = {}
-        for r in rows(self.p("D12.xlsx"), "Standing Facilities")[5:]:
-            d, v = iso(r[0]), num(r[1])
-            if d and v is not None:
-                out[d] = v
-        return out
-
-    def bdays(self):
-        if self._bd is None:
-            self._bd = sorted(self.d12())
-        return self._bd
-
-    def bd_add(self, d, n):
-        bd = self.bdays()
-        i = bisect.bisect_right(bd, d) - 1 if n >= 0 else bisect.bisect_left(bd, d)
-        j = i + n
-        if 0 <= j < len(bd):
-            return bd[j]
-        x = dt.date.fromisoformat(bd[-1] if j >= len(bd) else bd[0])
-        k = j - (len(bd) - 1) if j >= len(bd) else j
-        step = 1 if k > 0 else -1
-        while k != 0:
-            x += dt.timedelta(days=step)
-            if x.weekday() < 5:
-                k -= step
-        return x.isoformat()
-
-    def omo_ops(self):
-        ops = []
-        for r in rows(self.p("D3.xlsx"), "RR - OMO up to 01 Apr 26")[4:]:
-            d, m, a = iso(r[0]), iso(r[1]), num(r[5])
-            if d and m and a:
-                ops.append((d, m, a))
-        for r in rows(self.p("D3.xlsx"), "Reverse Repo - OMO")[4:]:
-            d, m, a = iso(r[0]), iso(r[1]), num(r[2])
-            if d and m and a:
-                ops.append((d, m, a))
-        return ops
-
-    def d10(self):
-        rr = rows(self.p("D10.xlsx"), "History_D10 (Jan 08 onwards)")
-        col = {"govt_cash": 2, "rbnz_tx": 3, "bonds_issued": 4, "bond_maturities": 5, "tbills_issued": 6, "tbills_matured": 7, "debt_other": 8,
-               "fx": 9, "net_reverse_repos": 11, "net_fx_swaps": 13, "net_orrf": 15, "net_blf": 17, "cash_end": 22, "rr_stock": 24, "lsap_face": 32}
-        out = defaultdict(dict)
-        for r in rr[5:]:
-            d = iso(r[0])
-            if not d:
-                continue
-            for k, c in col.items():
-                v = num(r[c]) if c < len(r) else None
-                if v is not None:
-                    out[k][d[:7]] = v
-        return out
-
-    def lsap_purchases(self):
-        out = []
-        for r in rows(self.p("D3.xlsx"), "LSAP - NZGBs")[4:]:
-            d, a = iso(r[0]), num(r[5])
-            if d and a:
-                out.append((d, str(r[1]).strip(), a))
-        return out
-
-    def lsap_sales(self, sheet="LSAP bond sales - NZGBs"):
-        out = []
-        for r in rows(self.p("D3.xlsx"), sheet)[4:]:
-            d, s, b, f = iso(r[0]), iso(r[1]), iso(r[2]), num(r[3])
-            if d and f:
-                out.append((d, s or d, b, f / 1e6))
-        return out
-
-    def repurchases(self):
-        out = []
-        for r in rows(self.p("D3.xlsx"), "Govt Bond Repurchases")[4:]:
-            d, s, b, f = iso(r[0]), iso(r[1]), iso(r[2]), num(r[3])
-            if d and f:
-                out.append((d, s or d, b, f / 1e6))
-        return out
-
-    def onissue(self):
-        """[(month_end, maturity, type, total, rbnz, market)]"""
-        out = []
-        for r in rows(self.p("nzdm_bonds_on_issue_history.xlsx"), "Month_end")[6:]:
-            me, mat = iso(r[0]), iso(r[4])
-            if me and mat:
-                out.append((me, mat, str(r[5] or ""), num(r[6]) or 0.0, num(r[7]) or 0.0, num(r[10]) or 0.0))
-        return out
-
-    def bond_tenders(self):
-        out = []
-        for r in rows(self.p("nzdm_bond_history.xlsx"), "Nominals")[5:]:
-            d, m, a = iso(r[0]), iso(r[1]), num(r[9])
-            if d and m and a:
-                out.append((d, m, a, "nominal"))
-        for r in rows(self.p("nzdm_bond_history.xlsx"), "IIBs")[5:]:
-            d, m, a = iso(r[0]), iso(r[2]), num(r[10])
-            if d and m and a:
-                out.append((d, m, a, "iib"))
-        return out
-
-    def syndications(self):
-        out = []
-        for sh in ("Syndication", "Syndicated Tap"):
-            for r in rows(self.p("nzdm_syndication.xlsx"), sh)[5:]:
-                d, s, m, a = iso(r[0]), iso(r[1]), iso(r[2]), num(r[5])
-                if d and s and a:
-                    out.append((d, s, m, a, str(r[4])))
-        return sorted(set(out))
-
-    def non_market(self):
-        out = []
-        for r in rows(self.p("nzdm_non_market_issuance.xlsx"), "Sheet1")[7:]:
-            s, m, t, inst, a = iso(r[0]), iso(r[1]), str(r[2] or ""), str(r[3] or ""), num(r[4])
-            if s and a is not None:
-                out.append((s, m, t, inst, a))
-        return out
-
-    def tbill_tenders(self):
-        out = []
-        for r in rows(self.p("nzdm_tbill_history.xlsx"), "Sheet1")[5:]:
-            d, m, a, y = iso(r[0]), iso(r[1]), num(r[7]), num(r[11])
-            if d and m and a:
-                out.append((d, m, a, y))
-        return out
-
-    def b21_2y(self):
-        out = {}
-        for r in rows(self.p("B21.xlsx"), "Data")[5:]:
-            d, v = iso(r[0]), num(r[4])
-            if d and v is not None:
-                out[d[:7]] = v
-        return out
-
-    def b2(self, sid):
-        rr = rows(self.p("B2.xlsx"), "Data")
-        ids = list(rr[4])
-        c = ids.index(sid)
-        out = {}
-        for r in rr[5:]:
-            d, v = iso(r[0]), num(r[c]) if c < len(r) else None
-            if d and v is not None:
-                out[d] = v
-        return out
-
-
-def omo_book(ops, days):
-    """libro de repos inversos de OMO: Σ adjudicado con liquidación (= fecha de operación, D3 no publica otra) ≤ día < vencimiento"""
-    ev = defaultdict(float)
-    for d, m, a in ops:
-        ev[d] += a
-        ev[m] -= a
-    out, lvl, keys, i = {}, 0.0, sorted(ev), 0
-    for d in days:
-        while i < len(keys) and keys[i] <= d:
-            lvl += ev[keys[i]]
-            i += 1
-        out[d] = round(lvl, 3)
-    return out
-
-
-def month_end_value(daily):
-    return by_month_last(daily)
-
-
-def monthly_sum(daily):
-    out = defaultdict(float)
-    for d, v in daily.items():
-        out[d[:7]] += v
-    return dict(out)
+sys.path.insert(0, ROOT)
+from ingest.ops_nzd_t557u import (Raw, by_month_last, corr, hist_csv, iso, month_end_value, monthly_sum, months, num,  # noqa: E402
+                                  omo_book, prev_month, rows, sgn, stats)
+from ingest import ops_nzd_t557u as O  # noqa: E402
 
 
 def run(raw_dir):
@@ -563,16 +272,64 @@ def run(raw_dir):
     return res
 
 
+def decisions_t559u(raw_dir):
+    """t559u (Sander, 6-dic-2026): validación con las 5 decisiones aplicadas, calculada con el mismo código que publica el bloque
+    (ingest/ops_nzd_t557u.live): 3.4 resta la tenencia LSAP del RBNZ · 3.2 sin emisión fuera de mercado · ventas LGFA drenan ESAS."""
+    R = Raw(raw_dir)
+    D10 = R.d10()
+    tr = []
+    side = os.path.join(ROOT, "history", "nzd", "_side.json")
+    if os.path.exists(side):
+        tr = json.load(open(side)).get("tender_rows") or []
+    o = O.live(raw_dir, os.path.join(ROOT, "history", "nzd"), tr, {"bond_maturities_subtract_lsap": True, "bonds_issued_include_non_market": False})
+    ms = months()
+    msum_ = lambda ser: {m: v for m, v in monthly_sum(dict(ser)).items()}
+    res = {}
+    bi = {m: -v for m, v in msum_(o["bonds_issued_daily"]).items()}
+    for m in ms:
+        bi.setdefault(m, 0.0)
+    res["3.2_emision_sin_fuera_de_mercado"] = stats(bi, D10["bonds_issued"], "flow")
+    bm = defaultdict(float)
+    for r in o["bond_maturities"]:
+        bm[r["pay"][:7]] += r["amount"]
+    for m in ms:
+        bm.setdefault(m, 0.0)
+    res["3.4_vencimientos_restando_lsap"] = stats(dict(bm), D10["bond_maturities"], "flow")
+    res["3.4_abril2025"] = {"aproximacion": round(bm.get("2025-04", 0.0), 1), "D10_real": D10["bond_maturities"].get("2025-04"),
+                            "lineas": [r for r in o["bond_maturities"] if r["pay"][:7] == "2025-04"]}
+    res["3.1_residuo_con_decisiones"] = stats(msum_(o["residual_daily"]), D10["govt_cash"], "flow")
+    d30 = by_month_last(hist_csv("D30:ROSI.MAA1.P1"))
+    w = {}
+    for d, v in o["nzgb_outstanding_weekly"]:
+        w[d[:7]] = v  # último dato semanal del mes
+    me_val = {}
+    days = R.bdays()
+    for m in ms:
+        md = [d for d in days if d[:7] == m]
+        if not md:
+            continue
+        # nivel a fin de mes con la misma fórmula (semana que contiene el último día hábil del mes, recortada a ese día)
+        me_val[m] = w.get(m)
+    res["3.6_nzgb_nominales_vs_D30"] = stats({m: v for m, v in me_val.items() if v is not None}, d30, "stock")
+    res["ventas_lgfa"] = [{"operacion": d, "liquidacion": s_, "bono": b, "nominal": f} for d, s_, b, f in o["lsap_sales_lgfa"]]
+    nm_types = sorted({(x[2], x[3]) for x in o["non_market"] if x[0] >= "2021-01-01"})
+    res["fuera_de_mercado_excluido"] = {"fuente": "NZDM non-market issuance (https://debtmanagement.treasury.govt.nz/investor-resources/data)",
+                                        "tipos_desde_2021": nm_types,
+                                        "importe_bonos_2021_2026": round(sum(x[4] for x in o["non_market"] if x[0] >= "2021-01-01" and "bill" not in x[2].lower()), 1)}
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=os.path.join(ROOT, "logs", "nzd", "raw"))
     ap.add_argument("--out", default=os.path.join(ROOT, "validation", "nzd_t557u_validacion.json"))
     a = ap.parse_args()
     res = run(a.raw)
+    res["decisiones_t559u"] = decisions_t559u(a.raw)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
-    for k, v in res.items():
+    for k, v in list(res.items()) + [("t559u." + x, y) for x, y in res["decisiones_t559u"].items()]:
         if isinstance(v, dict) and "n" in v:
             print(k, {x: v[x] for x in v if x not in ("mayores_errores",)})
         elif k.endswith("referencia") or k.endswith("2025") or k.endswith("2026") or "margen" in k or "cobertura" in k or "sin_casar" in k:
