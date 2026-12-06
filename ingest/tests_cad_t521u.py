@@ -79,8 +79,9 @@ def main() -> int:
     lo = CFG["blocks"]["central_bank"]["thresholds"]["reserves"]["primary_absolute"]["boc_target_range"][0]
     rows = F.path(fs, hist("AVG.INTWO"), hist("V39079"), hist("OPERATING.BAND.LO"), hist("V39078"), hist("SPRA_OUT"), ops, resd, lo, end="2026-12-03")
     st = [r for r in rows if r["level"] == "STRESS"]
-    if len(st) != 34:
-        fails.append("días ESTRÉS en la era %d, se esperaban 34" % len(st))
+    # t523u · orden expresa de Sander 6-dic-2026: 34→29 por la salida de ESTRÉS aprobada en t522u (dato del día ≤ p80)
+    if len(st) != 29:
+        fails.append("días ESTRÉS en la era %d, se esperaban 29" % len(st))
     prev = None
     for r in rows:
         if r["level"] == "STRESS" and prev != "STRESS":  # entrada: todas las condiciones

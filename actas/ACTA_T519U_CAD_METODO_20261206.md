@@ -179,3 +179,7 @@ Días ESTRÉS que quedan (29):
 Test nuevo: `ingest/tests_cad_t522u.py` (04-nov ESTRÉS, 05-nov FRICCIÓN).
 
 **Bloqueo, sin tocar el test:** `ingest/tests_cad_t521u.py` sigue exigiendo 34 días de ESTRÉS. Con la regla nueva son 29, así que ese test falla. La regla de la mesa prohíbe modificar un test existente sin orden expresa, así que no lo he cambiado. El smoke no puede quedar a 0 hasta que Sander autorice actualizar esa cifra a 29.
+
+## t523u · cifra del test t521u (6-dic-2026)
+
+Orden expresa de Sander: en `ingest/tests_cad_t521u.py` el número esperado de días de ESTRÉS pasa de 34 a 29, con un comentario que remite a t522u. Nada más del test cambia. La cifra 34 era correcta con la regla de t521u; el 29 es la consecuencia de la salida de ESTRÉS aprobada en t522u.
