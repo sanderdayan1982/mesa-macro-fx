@@ -177,12 +177,12 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], L: dict, unit: st
                                               "TLF": "0 desde el 2026-07-29 (programa cerrado; D12 «Term Lending Facility»)", "FLP": "cerrado (D12 «Funding for Lending Programme», sin saldo)",
                                               "note": "no es el «reverse repo» de R1 (perímetro mayor: en oct-2026 15.409 frente a 11.134)"}
     net = [(d, v) for d, v in L["omo_net"] if d >= "2024-01-01"]
-    D["omo_net_effect_daily"] = _mk("omo_net_effect_daily", net, "Efecto neto diario de los repos de OMO (Δ libro; + inyecta)", "daily", unit, cfg, "D3 por operación", "rbnz_daily_t1",
+    D["omo_net_effect_daily"] = _mk("omo_net_effect_daily", net, "Efecto neto diario de los repos de OMO (Δ libro; + inyecta)", "daily", unit, cfg, "D3 (by operation)", "rbnz_daily_t1",
                                     validacion=val.get("2.2"))
     n5 = S.rolling_sum(net, 5)
-    D["omo_net_effect_5d"] = _mk("omo_net_effect_5d", n5, "Efecto neto de los repos de OMO, suma 5 sesiones", "daily", unit, cfg, "D3 por operación", "rbnz_daily_t1")
+    D["omo_net_effect_5d"] = _mk("omo_net_effect_5d", n5, "Efecto neto de los repos de OMO, suma 5 sesiones", "daily", unit, cfg, "D3 (by operation)", "rbnz_daily_t1")
     mb = [(d, v) for d, v in L["monetary_base_approx"] if d >= "2024-01-01"]
-    e = _mk("monetary_base_approx", mb, "Base monetaria diaria", "daily", unit, cfg, "D12 settlement cash + R3 efectivo en circulación", "rbnz_daily_t1",
+    e = _mk("monetary_base_approx", mb, "Base monetaria diaria", "daily", unit, cfg, "D12 settlement cash + R3 currency", "rbnz_daily_t1",
             components={"settlement_cash": (E.get("settlement_cash_daily") or {}).get("value"), "currency_r3": L["cic_used"]},
             seasonal_warning="En diciembre y enero el error sube (efectivo estacional): el efectivo es el del último R3 publicado")
     D["monetary_base_approx"] = _approx(e, "settlement cash de D12 del día + efectivo en circulación del último R3 publicado (2.3)", val.get("2.3", ""))
@@ -276,7 +276,7 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
     for n in (4, 13):
         s = S.rolling_sum(rw, n)
         D["govt_cash_influence_residual_%dw" % n] = _approx(_mk("govt_cash_influence_residual_%dw" % n, s, "Flujo fiscal implícito, suma %d semanas" % n, "weekly", unit, cfg,
-                                                                "semanal 3.1", "rbnz_daily_t1"), "suma de %d semanas de la serie semanal 3.1" % n, val.get("3.1", ""))
+                                                                "weekly 3.1 sum", "rbnz_daily_t1"), "suma de %d semanas de la serie semanal 3.1" % n, val.get("3.1", ""))
     # 3.2 emisión de bonos semanal
     bi = O.weekly_sum({d: v for d, v in L["bonds_issued_daily"] if d >= "2024-01-01"}, last)
     e = _mk("bonds_issued_weekly", bi, "Emisión de bonos semanal (subastas + sindicaciones, por liquidación)", "weekly", unit, cfg, "NZDM tender history + syndication", "rbnz_daily_t1",
@@ -374,7 +374,7 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], L: dict) 
     mg = L["mortgage_margin"]
     m_last = mg.get(mort[-1][0][:7]) if mort else None
     swap = (rates.get("series") or {}).get("swap_2y")
-    e = _mk("mortgage_2y_approx", mort, "Hipoteca especial 2 años diaria (swap 2A + margen B21)", "daily", "%", cfg, "B2 INM.DS02.NZZC + margen B21", "rbnz_daily_t1",
+    e = _mk("mortgage_2y_approx", mort, "Hipoteca especial 2 años diaria (swap 2A + margen B21)", "daily", "%", cfg, "B2 INM.DS02.NZZC + B21 margin", "rbnz_daily_t1",
             margin_pp=m_last, margin_month=mort[-1][0][:7] if mort else None)
     # hereda el calendario del swap diario (el margen es una media de meses pasados de B21: no caduca con el swap del día)
     inherit_calendar(e, [swap], ["rates.swap_2y"])
@@ -443,7 +443,7 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], L: dict) 
                      "value": None, "threshold": {"WATCH": "price direction TIGHTENS (28-day change, majority of 2)"}, "status": "fresh",
                      "action_hint": "transmisión por precio (hipoteca 2A aprox + BKBM90 − OCR)"},
                     {"metric": "volume_confirmation", "level": "WATCH" if state == "CONTRADICE" else "SAFE" if state in ("CONFIRMA", "SIN CONTRADICCIÓN") else "NO DATA", "state": state,
-                     "value": None, "threshold": {"WATCH": "B CONTRADICTS (TRANSMISION_DIVERGENTE)"}, "status": "fresh", "action_hint": "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE"}]
+                     "value": None, "threshold": {"WATCH": "B CONTRADICTS (TRANSMISSION_DIVERGENT)"}, "status": "fresh", "action_hint": "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE"}]
     a_date = D["transmission_signal"].get("date")
     if a_date:
         bk["as_of"] = a_date

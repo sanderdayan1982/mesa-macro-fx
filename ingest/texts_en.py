@@ -249,6 +249,8 @@ TEXT_EN.update({
     "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)":
         "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
     "REPOSICIÓN": "REPLENISHMENT",
+    "BANCO_CENTRAL_DIVERGENTE": "CENTRAL_BANK_DIVERGENT",
+    "BANCA_DIVERGENTE": "BANKING_DIVERGENT",
     "Residual cash del núcleo de la Corona (mes; Treasury, estados financieros mensuales)": "Core Crown residual cash (month; Treasury, monthly financial statements)",
     "Settlement cash level (ESAS balances) — daily (pata diaria)": "Settlement cash level (ESAS balances) — daily (daily leg)",
     "Subastas anunciadas (oferta prevista, no adjudicación)": "Announced tenders (planned offer, not allotment)",
@@ -277,7 +279,7 @@ TEXT_EN.update({
     "por línea no vencida: compras liquidadas − ventas liquidadas (nominal, no valor razonable)": "per unmatured line: settled purchases − settled sales (nominal, not fair value)",
     "ESTRÉS (> p97 + persistencia)": "STRESS (> p97 + persistence)",
     "ESTRÉS además exige m5 ≥ +10 pb y dato del día > p80, y nunca con era_thin": "STRESS also requires m5 ≥ +10 bp and the day's datum > p80, and never with era_thin",
-    "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE": "B reference: TRANSMISION_DIVERGENTE if it CONTRADICTS",
+    "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE": "B reference: TRANSMISSION_DIVERGENT if it CONTRADICTS",
     "replay v0.3 (calibration/nzd_v03/v03_regimes.csv): rejilla semanal dentro de la era, cortes e histéresis vivos, regla de acuerdo para el general":
         "v0.3 replay (calibration/nzd_v03/v03_regimes.csv): weekly grid within the era, live cuts and hysteresis, agreement rule for the general regime",
     "se queda v0.3: ONE_SIDED por economía (sin pata del gasto; el Tesoro NZ no publica cuenta diaria/semanal)": "stays v0.3: ONE_SIDED by economics (no spending leg; the NZ Treasury publishes no daily/weekly account)",
