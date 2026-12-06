@@ -208,8 +208,9 @@ def test_outputs(fails):
     cb = json.loads((DATA / "central_bank.json").read_text(encoding="utf-8"))
     st = cb["series_v04"].get("settlement_total") or {}
     check(st.get("source_id") == "TOTAL_SETTLEMENT_BALANCES" and (st.get("break") or {}).get("date") == "2026-11-04", "daily total with RTR break published", fails)
-    for lbl in ("Caja del Tesoro fuera del BoC", "Caja total del Tesoro", "Repos RG vivos", "Variación neta diaria = colocado − vencido", "Presión repo CAD overnight",
-                "Transmisión por precio", "mensual · referencia"):
+    # t548u: los mismos siete rótulos, con su equivalente inglés exacto del panel
+    for lbl in ("Treasury cash outside the BoC", "Total Treasury cash", "RG repos outstanding", "Daily net change = placements − maturities", "CAD overnight repo pressure",  # t548u
+                "Price transmission", "monthly · reference"):  # t548u
         check(lbl in HTML, "panel label «%s»" % lbl, fails)
     check("reserves_on_bank_books" not in HTML and "borrowings_interbank" not in HTML, "retired cards gone from the panel", fails)
     i1, i2, i3, i4 = (HTML.index("layerHdr(%d," % n) for n in (1, 2, 3, 4))

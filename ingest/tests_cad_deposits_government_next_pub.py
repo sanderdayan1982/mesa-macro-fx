@@ -60,7 +60,7 @@ def test_rendered_card_src_contains_26_dic(fails):
                           (" · próxima publicación esperada %s" % nxt) if nxt else "")
     check("dato 2026-09-01" in src and "próxima publicación esperada 2026-12-26" in src,
           "card source line paints 2026-09-01 and next publication 2026-12-26", fails)
-    check("dato ${ent.date||'—'}${ent.published?' · publicado '+ent.published:''}${nextPub}" in HTML,
+    check("data dated ${ent.date||'—'}${ent.published?' · published '+ent.published:''}${nextPub}" in HTML,  # t548u: rótulo inglés exacto (antes «dato … · publicado …»)
           "card() paints the real data date and the publication date", fails)
 
 
