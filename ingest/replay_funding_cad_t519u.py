@@ -3,7 +3,7 @@
   python -m ingest.replay_funding_cad_t519u [--cache DIR] [--out validation/cad_funding_t519u.csv] [--end 2026-12-03]
 
 Columnas: fecha, CORRA − objetivo (pb), media de 5 días, nivel antiguo (motor vigente hasta el t519u: CORRA − depósito,
-percentil 750 d con ancla 2020-03-23 + absoluto secundario 5/10/20, histéresis p70/p80/p90), nivel nuevo (motor t519u, cortes
+percentil 750 d con ancla 2020-03-23 + absoluto secundario 5/10/20, histéresis p70/p80/p90), nivel nuevo (motor t519u/t520u, cortes
 de la era hasta el día anterior), nivel nuevo con los cortes de la era completa, OR ese día, OR en la ventana, ampliación de repos
 a plazo en la ventana, fin de mes / trimestre, reservas diarias (Lynx + RTR) frente al rango 50–70 mm, band_position."""
 from __future__ import annotations
@@ -78,7 +78,7 @@ def main(argv=None) -> int:
     cfg = json.load(open(os.path.join(ROOT, "config", "cad.json"), encoding="utf-8"))
     spec = cfg["blocks"]["rates"]["funding_stress"]
     S = {k: load(k, a.cache) for k in IDS}
-    tro = [(r[0], float(r[1])) for r in csv.reader(open(os.path.join(ROOT, "history", "cad", "term_repo_outstanding.csv"))) if r and r[0] != "date"]
+    tro = list(csv.DictReader(open(os.path.join(ROOT, "history", "cad", "groups", "TERM_REPO_RESULTS.csv"), encoding="utf-8")))
     res = reserves_daily(S["ACTUAL"], S["REAL_TIME_RAIL_AMOUNT"])
     lo = cfg["blocks"]["central_bank"]["thresholds"]["reserves"]["primary_absolute"]["boc_target_range"][0]
     args = (spec, S["AVG.INTWO"], S["V39079"], S["OPERATING.BAND.LO"], S["V39078"], S["SPRA_OUT"], tro, res, lo)
@@ -90,7 +90,7 @@ def main(argv=None) -> int:
     me = month_end_flags([r["date"] for r in eng])
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     cols = ["fecha", "corra_menos_objetivo_pb", "media5_pb", "corra_menos_deposito_pb", "nivel_antiguo", "nivel_nuevo", "nivel_nuevo_cortes_era_completa",
-            "or_ese_dia", "or_en_5_dias", "ampliacion_repos_plazo_5_dias", "fin_de_mes_o_trimestre", "reservas_diarias_mm", "reservas_vs_rango_50_70",
+            "or_ese_dia", "or_en_5_dias", "repo_plazo_ampliado_en_5_dias", "intervencion_en_5_dias", "era_thin", "fin_de_mes_o_trimestre", "reservas_diarias_mm", "reservas_vs_rango_50_70",
             "band_position", "p80_dia", "p97_dia"]
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -102,7 +102,7 @@ def main(argv=None) -> int:
             c = r.get("cuts") or {}
             w.writerow([d, r["corra_minus_target_bps"], r.get("mean5_bps") if r.get("mean5_bps") is not None else "", o.get("value", ""),
                         F.ES.get(o.get("level"), o.get("level") or ""), F.ES[r["level"]], F.ES[full[d]["level"]],
-                        "sí" if (ordaily.get(d) or 0) > 0 else "no", "sí" if r.get("or_in_window") else "no", "sí" if r.get("term_repo_up") else "no",
+                        "sí" if (ordaily.get(d) or 0) > 0 else "no", "sí" if r.get("or_in_window") else "no", "sí" if r.get("term_repo_up") else "no", "sí" if r.get("intervention") else "no", "sí" if r.get("era_thin") else "no",
                         me.get(d, ""), "" if rv is None else round(rv / 1000, 1),
                         "" if rv is None else ("por debajo" if rv < lo else "dentro" if rv <= 70000 else "por encima"),
                         "" if r.get("band_position") is None else r["band_position"], c.get("watch", ""), c.get("stress", "")])

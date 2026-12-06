@@ -109,6 +109,52 @@ def _base(ccy: str, block: str, cfg: dict, bcfg: dict, entries: dict, derived: d
             "signals": signals, "history": history}
 
 
+def phase_cad(spec: dict, d: Optional[str], sbw: float, bw: float, rw: float):
+    """t519u/t520u (CAD): QE = announced QE window and bonds growing; QT = QT window and bonds falling; REPOSICION = after QT,
+    term repos, bills or bonds growing (ordinary balance-sheet management); ESTABLE otherwise. Growth = sign of the w/w change.
+    Returns (phase, announced phase in force on d). Without the config «phases» list the pre-t519u rule is kept."""
+    ph = spec.get("phases")
+    if not ph:
+        return ("QE" if sbw > 0.5 else "QT" if sbw < -0.5 and bw <= 0 and rw <= 0 else "NORMALIZATION" if (bw > 0 or rw > 0) else "STEADY"), None
+    ann = None
+    for x in ph:
+        if d and x["from"] <= d and (x.get("to") is None or d <= x["to"]):
+            ann = x["phase"]
+    if ann == "QE":
+        return ("QE" if sbw > 0 else "ESTABLE"), ann
+    if ann == "QT":
+        return ("QT" if sbw < 0 else "ESTABLE"), ann
+    if ann == "REPOSICION":
+        return ("REPOSICION" if (rw > 0 or bw > 0 or sbw > 0) else "ESTABLE"), ann
+    return "ESTABLE", ann
+
+
+def target_coherence(spec: dict, ser: Series, target: Series) -> Optional[dict]:
+    """t519u/t520u: coherence with the target for a posted rate with a fixed documented spread (only the prime, config).
+    Last print d: prime − target (target in force on d) ≠ spread and no target change in the 7 days before d → incoherent."""
+    from datetime import date as _d, timedelta as _td
+    if not ser or not target:
+        return None
+    d, v = ser[-1]
+    tg = sorted(target)
+    t = None
+    for dd, vv in tg:
+        if dd > d:
+            break
+        t = vv
+    if t is None or d < spec.get("era_start", ""):
+        return None
+    diff = round((v - t) * 100)
+    lo = (_d.fromisoformat(d) - _td(days=int(spec.get("target_change_grace_days", 7)))).isoformat()
+    win = [vv for dd, vv in tg if lo <= dd <= d]
+    prev = [vv for dd, vv in tg if dd < lo]
+    changed = len(set(win + prev[-1:])) > 1
+    ok = diff == spec["spread_bps"] or changed
+    fmt = lambda x: ("%.2f" % x).replace(".", ",")
+    return {"ok": ok, "date": d, "value": v, "target": t, "spread_bps": diff, "expected_bps": spec["spread_bps"], "target_changed_7d": changed,
+            "cause": None if ok else "la fuente publica un valor incoherente con el objetivo (%s con objetivo %s)" % (fmt(v), fmt(t))}
+
+
 # ═══════════════════════ 1 · CENTRAL BANK LIQUIDITY ═══════════════════════
 def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
     b = cfg["blocks"]["central_bank"]
@@ -150,9 +196,9 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     sbw = D["sovereign_bonds_wow_pct"]["value"] or 0.0
     bw = D["bills_wow_pct"]["value"] or 0.0
     rw = D["liquidity_repos_wow_pct"]["value"] or 0.0
-    phase = "QE" if sbw > 0.5 else "QT" if sbw < -0.5 and bw <= 0 and rw <= 0 else "NORMALIZATION" if (bw > 0 or rw > 0) else "STEADY"
+    phase, ann = phase_cad(b.get("derived", {}).get("balance_sheet_phase", {}), E["total_assets"]["date"], sbw, bw, rw)
     D["balance_sheet_phase"] = {"label": "Balance-sheet phase", "value": None, "phase": phase, "status": "fresh", "date": E["total_assets"]["date"],
-                                "note": "informational; post-QT BoC offsets currency growth with term repo, bills (Q4 2025) and bonds (late 2026)"}
+                                "announced": ann, "note": "t519u/t520u: fase por el activo que crece y las fechas de los anuncios del Banco (config central_bank.derived.balance_sheet_phase)"}
     # score & signals
     C = Comps(cfg, "mean2")
     sig = D["net_liquidity_wow_pct"]["signal"]
@@ -443,6 +489,15 @@ def build_banking(cfg: dict, valet: Dict[str, Series], rates_block: Optional[dic
         if sc.get("block") == "B" and not sc.get("volume_calc", True):
             E[k]["volume_calc"] = False
             E[k]["equivalence_note"] = sc.get("volume_note", "anomalía en la fuente (StatCan/Valet), no entra en el cálculo")
+    # t519u/t520u: coherence with the target (only series with a fixed documented spread: the prime); incoherent → withheld, no imputation
+    tgt_ser = S.clean(valet.get((b.get("coherence_with_target") or {}).get("series", {}).get("prime", {}).get("target_id") or "V39079", []))
+    for k, csp in ((b.get("coherence_with_target") or {}).get("series") or {}).items():
+        if k in E and E[k].get("value") is not None:
+            ch = target_coherence(csp, raw.get(k, []), tgt_ser)
+            if ch:
+                E[k]["coherence"] = ch
+                if not ch["ok"]:
+                    E[k]["status"] = "incoherent"
     ok_a = [k for k in a_keys if E[k]["status"] in ("fresh", "source_current")]
     pdir = price_direction(raw, ok_a)
     tl, score = TRANSMISSION_PRICE_RULE["map"].get(pdir["direction"], ("NONE", 0.0))

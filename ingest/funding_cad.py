@@ -54,8 +54,42 @@ def band_position(corra: Series, deposit_step: Series, bank_rate: Series) -> Dic
     return out
 
 
+def _term_bucket(days, spec: dict) -> Optional[str]:
+    try:
+        x = float(days)
+    except (TypeError, ValueError):
+        return None
+    for name, (lo, hi) in spec["intervention"]["term_repo_upsized"]["term_buckets_days"].items():
+        if lo <= x <= hi:
+            return name
+    return None
+
+
+def term_repo_upsized_dates(rows: List[dict], spec: dict) -> List[str]:
+    """t520u (b)(2): operation dates where a term repo was allotted MORE than the previous operation of the same term and type
+    (Valet TERM_REPO_RESULTS, TR_ALLOCATED_AMOUNT); several operations of the same term on one date are summed."""
+    agg: Dict[tuple, float] = {}
+    for r in rows or []:
+        d, b = r.get("TR_OPERATION_DATE"), _term_bucket(r.get("TR_TERM_DAYS"), spec)
+        try:
+            a = float(r.get("TR_ALLOCATED_AMOUNT"))
+        except (TypeError, ValueError):
+            continue
+        if not d or not b:
+            continue
+        k = (b, (r.get("TR_TYPE") or "Regular").strip(), str(d)[:10])
+        agg[k] = agg.get(k, 0.0) + a
+    out, last = [], {}
+    for (b, t, d) in sorted(agg, key=lambda k: k[2]):
+        a = agg[(b, t, d)]
+        if (b, t) in last and a > last[(b, t)]:
+            out.append(d)
+        last[(b, t)] = a
+    return sorted(set(out))
+
+
 def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_rate: Series,
-         or_daily: Series, term_repo_out: Series, reserves_daily: Series, range_low: Optional[float],
+         or_daily: Series, term_repo_ops: List[dict], reserves_daily: Series, range_low: Optional[float],
          end: Optional[str] = None, fixed_cuts: Optional[Dict[str, float]] = None) -> List[dict]:
     """One row per CORRA date of the era (≤ end). fixed_cuts = {p70,p80,p90,p97} → use those (validation with full-era cuts)."""
     era = spec["era_start"]
@@ -65,7 +99,7 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
     sp = [(d, v) for d, v in spread_bps(corra, target) if d >= era and (end is None or d <= end)]
     bp = band_position(corra, deposit_step, bank_rate)
     ord_ = dict(clean(or_daily))
-    tro = clean(term_repo_out)
+    trup = term_repo_upsized_dates(term_repo_ops, spec)
     rows: List[dict] = []
     m5_hist: List[float] = []
     prev = None
@@ -80,33 +114,34 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
                 n = None
             else:
                 n = len(m5_hist)
-                cuts = {k: percentile_value(m5_hist, float(p[1:])) for k, p in pc.items()} if n >= min_n else None
+                # t520u (c): no look-ahead (era up to the day before); with fewer than min_n era days the cuts come from the thin era
+                # sample (≥ 5, the percentile floor of thresholds.percentile_level) and the level is capped at FRICCIÓN (era_thin)
+                cuts = {k: percentile_value(m5_hist, float(p[1:])) for k, p in pc.items()} if n >= 5 else None
             or5 = any((ord_.get(x) or 0) > 0 for x in wdates)
-            before = sp[i - win][0] if i - win >= 0 else None
-            t0 = step_value(tro, before) if before else None
-            t1 = step_value(tro, d)
-            tr_up = t0 is not None and t1 is not None and t1 > t0
+            tr_up = any(wdates[0] <= x <= d for x in trup)
             res = step_value(reserves_daily, d)
             res_below = res is not None and range_low is not None and res < range_low
-            persist = ((or5 or tr_up) and v > 0) or res_below
+            interv = or5 or tr_up  # criterion 3 (market notice) inactive: no daily verifiable series (config)
+            persist = (interv and v > 0) or res_below
             last3 = [bp.get(x[0]) for x in sp[max(0, i - 2):i + 1]]
             crisis = len(last3) == 3 and all(x is not None and x >= spec["crisis"]["band_position_at_least"] for x in last3)
+            thin = fixed_cuts is None and n < min_n
             lvl = "SAFE"
             if cuts:
                 if m5 > cuts["watch"]:
                     lvl = "WATCH"
-                if m5 > cuts["stress"] and persist:
+                if m5 > cuts["stress"] and persist and not thin:
                     lvl = "STRESS"
             if crisis:
                 lvl = "CRISIS"
             # hysteresis (thresholds.py semantics): stay in the previous level while still beyond its exit percentile
-            if cuts and prev in ("WATCH", "STRESS") and _RANK[prev] > _RANK[lvl]:
+            if cuts and prev in ("WATCH", "STRESS") and _RANK[prev] > _RANK[lvl] and not (thin and prev == "STRESS"):
                 ex = cuts["watch_exit"] if prev == "WATCH" else cuts["stress_exit"]
                 if m5 > ex:
                     lvl = prev
             r.update({"level": lvl, "cuts": cuts, "n": n, "or_in_window": or5, "term_repo_up": tr_up, "reserves_daily": res,
                       "reserves_below_range": res_below, "persistence": persist, "band_position": round(bp[d], 4) if d in bp else None,
-                      "crisis_3d": crisis, "window": wdates})
+                      "crisis_3d": crisis, "window": wdates, "era_thin": thin, "intervention": interv})
             m5_hist.append(m5)
             prev = lvl
         rows.append(r)
@@ -133,7 +168,46 @@ def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
             "level": L["level"], "nivel": ES[L["level"]], "etiqueta": LABEL[L["level"]],
             "thresholds": {"method": "percentiles de la era sobre la media de 5 días (t519u)", "levels": lv, "era_start": spec["era_start"], "n": L.get("n"),
                            "p70": cuts.get("watch_exit"), "p80": cuts.get("watch"), "p90": cuts.get("stress_exit"), "p97": cuts.get("stress")},
-            "persistence": {"or_in_window": L["or_in_window"], "term_repo_up": L["term_repo_up"], "corra_above_target": L["corra_minus_target_bps"] > 0,
+            "era_thin": L.get("era_thin", False),
+            "persistence": {"or_in_window": L["or_in_window"], "term_repo_upsized_in_window": L["term_repo_up"], "market_notice": "inactivo (sin dato diario verificable)", "corra_above_target": L["corra_minus_target_bps"] > 0,
                             "reserves_daily": L["reserves_daily"], "reserves_below_range": L["reserves_below_range"], "met": L["persistence"]},
             "band_position": L["band_position"], "crisis_3d": L["crisis_3d"],
             "sparkline": [r["mean5_bps"] for r in ok[-hist:]], "rule": spec.get("rule"), "order": "t519u"}
+
+
+def apply_rates(cfg: dict, rates: dict, raw: Dict[str, Series], or_daily: Series, term_repo_ops: List[dict], reserves_daily: Series) -> dict:
+    """t519u/t520u: rates.funding_stress_5d is THE funding level (block label, regime price gate, scenario L1/L4, «funding» alerts);
+    CORRA − depósito and the daily CORRA − objetivo stay as context without a level (the 750-day window is retired for this measure)."""
+    spec = cfg["blocks"]["rates"].get("funding_stress")
+    if not spec or not rates:
+        return rates
+    lo = cfg["blocks"]["central_bank"]["thresholds"]["reserves"]["primary_absolute"]["boc_target_range"][0]
+    rows = path(spec, raw.get("overnight_rate", []), raw.get("policy_rate", []), raw.get("band_low", []), raw.get("bank_rate", []),
+                or_daily, term_repo_ops, reserves_daily, lo)
+    ent = entry_from_path(spec, rows)
+    D = rates["derived"]
+    D["funding_stress_5d"] = ent
+    for k in ("overnight_minus_deposit_bps", "overnight_minus_policy_bps"):
+        e = D.get(k)
+        if isinstance(e, dict):
+            for x in ("level", "percentile", "thresholds", "secondary_level", "window", "friction_confirmed"):
+                e.pop(x, None)
+            e["role"] = "contexto (t520u: el nivel de funding es rates.funding_stress_5d)"
+    lvl = ent["level"]
+    sg = rates["signals"]
+    curve = (D.get("curve_10y_2y_bps") or {}).get("level")
+    comps = [{"SAFE": 0.5, "WATCH": -0.5, "STRESS": -1.5, "CRISIS": -2.0}.get(lvl, 0.0),
+             {"SAFE": 0.5, "WATCH": 0.0, "STRESS": -0.5, "CRISIS": -1.0}.get(curve, 0.0),
+             {"SAFE": 0.25, "WATCH": 0.0, "STRESS": -0.5}.get((D.get("policy_minus_3m_bps") or {}).get("level"), 0.0)]
+    ok = ent.get("value") is not None
+    sg["score"] = round(max(-2.0, min(2.0, sum(comps))), 2) if ok else sg.get("score")
+    sg["label"] = LABEL[lvl] if ok else "NO SIGNAL"
+    sg["traffic_light"] = "NONE" if not ok else "RED" if lvl in ("STRESS", "CRISIS") else "YELLOW" if lvl == "WATCH" or curve in ("STRESS", "CRISIS") else "GREEN"
+    sg["detail"] = "CORRA − objetivo media 5 d %s pb (%s) · diario %s pb · band %s · curve %s" % (ent.get("value"), ES[lvl], ent.get("daily_bps"), (D.get("band_position") or {}).get("value"), (D.get("curve_10y_2y_bps") or {}).get("curve_state"))
+    al = [a for a in sg.get("alerts", []) if a.get("metric") not in ("overnight_minus_deposit_bps", "overnight_minus_policy_bps")]
+    sg["alerts"] = [{"metric": "funding_stress_5d", "level": lvl, "value": ent.get("value"), "threshold": (ent.get("thresholds") or {}).get("levels"),
+                     "status": ent.get("status"), "action_hint": "CORRA − objetivo, media 5 d: > p80 fricción · > p97 + intervención = estrés"}] + al
+    if rates.get("history", {}).get("signal_log"):
+        rates["history"]["signal_log"][-1]["label"] = sg["label"]
+        rates["history"]["signal_log"][-1]["score"] = sg["score"]
+    return rates
