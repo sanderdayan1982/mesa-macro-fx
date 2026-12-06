@@ -17,7 +17,7 @@ from .blocks import (entry, inherit_calendar, confirm_state, confirm_text, layer
                      TRANSMISSION_PRICE_RULE, DIRECTION_SIGN)
 from .series import Series
 
-NIVEL_ES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "TENSIÓN", "CRISIS": "CRISIS", "NO DATA": "SIN DATO"}
+NIVEL_ES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO"}
 LABEL_ES = {"INJECTION": "INYECCIÓN", "DRAIN": "DRENAJE", "NEUTRAL": "NEUTRAL", "NO SIGNAL": "SIN SEÑAL", "NO DATA": "SIN DATO",
             "GREEN": "VERDE", "RED": "ROJO", "YELLOW": "AMARILLO"}
 OK = ("fresh", "source_current")
@@ -119,7 +119,7 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], hist_dir: str) ->
     mb = S.merge_series(notes, res, lambda a, r: round(a + r, 1))
     D["money_base_approx"] = entry("money_base_approx", mb, "Base monetaria aproximada (billetes ARBALNOIW + saldos ES ARBALESBW, semanal)", "weekly", unit, cfg,
                                    source_id="ARBALNOIW + ARBALESBW", status="fresh" if mb else "unavailable",
-                                   equivalence_note="aproximada: sustituye a DMAMMB (mensual, retirada). Componentes: billetes %s · saldos ES %s" % (
+                                   equivalence_note="aproximada: sustituye a la serie mensual de base monetaria retirada (CSV en history/aud/_retiradas/). Componentes: billetes %s · saldos ES %s" % (
                                        notes[-1][1] if notes else "—", res[-1][1] if res else "—"))
     D["money_base_approx"]["components"] = {"ARBALNOIW": notes[-1][1] if notes else None, "ARBALESBW": res[-1][1] if res else None}
     D["money_base_approx"]["aproximada"] = True
@@ -363,16 +363,34 @@ def rates(cfg: dict, rt: dict, data: Dict[str, Series]) -> None:
 
 
 # ═══════════════ labels ═══════════════
+_ES_WORDS = [(r"\bSAFE\b", "NORMAL"), (r"\bWATCH\b", "VIGILANCIA"), (r"\bSTRESS\b", "ESTRÉS"), (r"\bBAND_HIGH\b", "banda alta"), (r"\bBAND_LOW\b", "banda baja"),
+             (r"\bNEUTRAL\b", "neutral"), (r"\babove demand range\b", "por encima del rango de demanda"), (r"\binside demand range\b", "dentro del rango de demanda"),
+             (r"\bbelow demand range\b", "por debajo del rango de demanda"), (r"\bBS liq\b", "liquidez del balance"), (r"\bES\b(?= NORMAL| VIGILANCIA| ESTRÉS)", "saldos ES")]
+
+
+def es_text(t: str) -> str:
+    import re
+    t = t.replace("(above demand range)", "(por encima del rango de demanda)").replace("(inside demand range)", "(dentro del rango de demanda)").replace("(below demand range)", "(por debajo del rango de demanda)")
+    for pat, rep in _ES_WORDS:
+        t = re.sub(pat, rep, t)
+    return t
+
+
 def spanish(blocks: Dict[str, dict]) -> None:
     for bname, blk in blocks.items():
         sg = blk.get("signals") or {}
+        if isinstance(sg.get("detail"), str):
+            sg["detail"] = es_text(sg["detail"])
+        for x in (blk.get("history") or {}).get("signal_log", []) or []:
+            if isinstance(x.get("note"), str):
+                x["note"] = es_text(x["note"])
         if bname != "rates":
             sg["etiqueta"] = sg.get("etiqueta") or LABEL_ES.get(sg.get("label"), sg.get("label"))
         for a in sg.get("alerts", []) or []:
             if "level" in a:
                 a["nivel"] = a.get("nivel") or (NIVEL_ES.get(a["level"]) if a.get("metric") != "funding_stress_5d" else a.get("nivel"))
             if a.get("action_hint"):
-                a["action_hint"] = a["action_hint"].replace("STRESS", "TENSIÓN").replace("WATCH", "VIGILANCIA").replace("CRISIS", "CRISIS")
+                a["action_hint"] = a["action_hint"].replace("STRESS", "ESTRÉS").replace("WATCH", "VIGILANCIA").replace("CRISIS", "CRISIS")
         for c in ("series", "derived"):
             for e in (blk.get(c) or {}).values():
                 if isinstance(e, dict) and e.get("level") in NIVEL_ES and "nivel" not in e:
