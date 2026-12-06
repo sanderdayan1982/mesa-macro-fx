@@ -1,0 +1,110 @@
+"""t536u · orden expresa de Sander 6-dic-2026 (AUD = todo lo del CAD posterior al #21): el panel AUD generado se abre en un navegador
+sin interfaz (playwright/chromium), se recorren las 7 pestañas pulsándolas (COMMAND, REGIME, ALERTS, AGENT, CALENDAR, HISTORY, SYSTEM)
+y se mira el texto ya pintado. Falla si aparece SAFE, WATCH o STRESS como palabra suelta (límite de palabra; los códigos entre
+paréntesis como «(LIQUIDITY_INJECTION)» no cuentan), si REPOSICION sale sin tilde o si hay errores de JS. Mismo patrón que
+tests_cad_t531u_panel.py.
+
+El panel lee los JSON de main en GitHub; aquí esas peticiones se sirven desde los JSON de esta copia (data/aud, data/mesa).
+Sin playwright o sin chromium el test lo dice y sale 0; con T531U_REQUIRE_BROWSER=1 (navegador obligatorio) falla en ese caso."""
+from __future__ import annotations
+
+import functools
+import http.server
+import os
+import re
+import threading
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TABS = ["command", "regime", "alerts", "agent", "calendar", "history", "system"]
+BARE = re.compile(r"\b(SAFE|WATCH|STRESS)\b")
+# t532u · orden expresa de Sander 6-dic-2026: REPOSICION sin tilde no puede pintarse (REPOSICIÓN sí).
+REPO = re.compile(r"\bREPOSICION\b")
+RAW = "https://raw.githubusercontent.com/sanderdayan1982/mesa-macro-fx/main/"
+
+
+def scan(texts: dict) -> list:
+    """texts: pestaña → texto pintado. Devuelve los fallos (palabra suelta con su contexto)."""
+    out = []
+    for tab, txt in texts.items():
+        for m in BARE.finditer(txt):
+            out.append("pestaña %s: «%s» suelto en «…%s…»" % (tab.upper(), m.group(0), txt[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
+        for m in REPO.finditer(txt):
+            out.append("pestaña %s: «REPOSICION» sin tilde en «…%s…»" % (tab.upper(), txt[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
+    return out
+
+
+def main() -> int:
+    # sonda: el escáner debe detectar la palabra suelta y no confundirse con el código entre paréntesis
+    if not scan({"x": "nivel WATCH 12 · STRESS 13"}) or scan({"x": "FRICCIÓN DE SUELO (FLOOR_FRICTION) · funding_stress_5d · NORMAL"}):
+        print("FAIL el escáner de palabras sueltas no distingue SAFE/WATCH/STRESS de los códigos")
+        return 1
+    if not scan({"x": "fase REPOSICION"}) or scan({"x": "fase REPOSICIÓN · fase ESTABLE"}):
+        print("FAIL el escáner no distingue REPOSICION sin tilde de REPOSICIÓN")
+        return 1
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as e:  # pragma: no cover
+        if os.environ.get("T531U_REQUIRE_BROWSER") == "1":
+            print("FAIL sin playwright: %s" % e)
+            return 1
+        print("SKIP sin playwright (%s): no se puede abrir el panel" % e)
+        return 0
+    fails = []
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+    handler.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+    texts, js_errors, served = {}, [], set()
+    try:
+        with sync_playwright() as p:
+            try:
+                br = p.chromium.launch(headless=True)
+            except Exception as e:
+                if os.environ.get("T531U_REQUIRE_BROWSER") == "1":
+                    print("FAIL sin chromium: %s" % e)
+                    return 1
+                print("SKIP sin chromium (%s): no se puede abrir el panel" % str(e).splitlines()[0])
+                return 0
+            pg = br.new_context(viewport={"width": 1500, "height": 1000}).new_page()
+            pg.on("pageerror", lambda e: js_errors.append("pageerror: %s" % e))
+            pg.on("console", lambda m: js_errors.append("console.error: %s" % m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+
+            def route(r):
+                rel = r.request.url.split("/main/", 1)[1].split("?")[0]
+                fp = os.path.join(ROOT, rel)
+                if os.path.isfile(fp):
+                    served.add(rel)
+                    r.fulfill(path=fp, headers={"access-control-allow-origin": "*", "content-type": "application/json"})
+                else:
+                    r.fulfill(status=404, body="")
+            pg.route(RAW + "**", route)
+            pg.goto("http://127.0.0.1:%d/aud/index.html" % port, wait_until="networkidle", timeout=60000)
+            pg.wait_for_function("() => { const e = document.getElementById('regimePill'); return e && e.textContent !== 'LOADING'; }", timeout=30000)
+            pg.wait_for_timeout(1500)
+            pill = pg.evaluate("() => document.getElementById('regimePill').innerText")
+            texts["cabecera"] = pg.evaluate("() => document.querySelector('header, .hdr, body').innerText.slice(0, 600)") + " " + pill
+            for t in TABS:
+                pg.click('[data-tab="%s"]' % t)
+                pg.wait_for_timeout(800)
+                texts[t] = pg.evaluate("() => document.body.innerText")
+            br.close()
+    finally:
+        srv.shutdown()
+    if "data/aud/regime.json" not in served:
+        fails.append("el panel no leyó data/aud/regime.json (no hay datos que comprobar)")
+    fails += scan(texts)
+    fails += js_errors
+    if any(len(texts.get(t, "")) < 200 for t in TABS):
+        fails.append("alguna pestaña salió casi vacía: %s" % {t: len(texts.get(t, "")) for t in TABS})
+    cmd = texts.get("command") or ""
+    if "REPOSICIÓN" not in cmd:
+        fails.append("pestaña COMMAND: no aparece «REPOSICIÓN» con tilde (tarjeta de fase o marca del blotter)")
+    for x in fails:
+        print("FAIL", x)
+    print("tests_aud_t536u_panel: %d fallos (pestañas %s, píldora «%s»)" % (len(fails), ", ".join(TABS), pill))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

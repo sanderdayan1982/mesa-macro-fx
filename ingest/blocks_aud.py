@@ -1,6 +1,6 @@
 """AUD block builders (RBA ample-reserves, demand-driven framework). Four layers, same schema as CAD/GBP:
   1 central bank  — A3 ES balances DAILY (total, surplus, standing facility at +25, OMO repos) + A1 weekly balance sheet;
-                    reserves vs the RBA demand estimate ($70–100bn, Jacobs 2026-08-25); Net Liquidity = assets − government deposits
+                    reserves vs the RBA demand estimate ($70–105bn, RBA Annual Report 2025/26 p.88); Net Liquidity = assets − government deposits
   2 fiscal        — Australian Government deposits at the RBA (weekly, TGA analogue): flow = −Δ, 4-week cumulative, Z; AOFM events pending
   3 banking       — D1 growth rates (credit ex-financial, housing, business, personal, M3, broad money) + D3 levels; confirmation layer
   4 rates         — AONIA − target (anchored at target since OMO at +10), band position in the −10/+25 corridor, BBSW 3M − target,
@@ -98,7 +98,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     rng = th["reserves"]["primary_absolute"]["boc_target_range"]
     dist = [(d, v - rng[1]) for d, v in es]
     D["es_vs_demand_ceiling"] = entry("es_vs_demand_ceiling", dist, "ES total − RBA demand estimate ceiling (%d bn)" % (rng[1] // 1000), "daily", unit, cfg, status="fresh" if dist else "unavailable",
-                                      equivalence_note="distance to the top of the RBA's $70–100bn demand estimate (Jacobs 2026-08-25)")
+                                      equivalence_note="distance to the top of the RBA's $70–105bn demand estimate (RBA Annual Report 2025/26, p.88)")
     inv = raw["aud_investments"]
     inv13 = [(inv[i][0], round(inv[i][1] - inv[i - 13][1], 1)) for i in range(13, len(inv))]
     D["aud_investments_13w_change"] = entry("aud_investments_13w_change", inv13, "AUD investments Δ 13 weeks (bond-portfolio run-off)", "weekly", unit, cfg, status="fresh" if inv13 else "unavailable")
@@ -122,7 +122,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     if sfm > 0:
         C.event("standing_facility", -2.0)
     score = C.score()
-    alerts = [_alert("es_balances_daily", E["es_balances_daily"], "below the RBA demand range 70–100bn = scarcity zone (price must confirm)"),
+    alerts = [_alert("es_balances_daily", E["es_balances_daily"], "below the RBA demand range 70–105bn = scarcity zone (price must confirm)"),
               _alert("sf_repos_margin", E["sf_repos_margin"], "standing facility at +25 bp > 0 = a bank paid the ceiling"),
               _alert("es_balances_dod", D["es_balances_dod"], "daily ES drop below p10 = drain day (tax/issuance/AOFM)"),
               _alert("omo_share_of_es", D["omo_share_of_es"], "informational unless AONIA > target")]
@@ -223,7 +223,7 @@ def build_banking(cfg: dict, data: Dict[str, Series], rates_block: Optional[dict
     signals = {"traffic_light": tl, "score": score, "label": sig, "flags": [], "detail": "%d/5 series valid · %d strong / %d weak · monthly, ~1-month lag (APRA D2A transition risk)" % (n_valid, grn, red), "alerts": alerts}
     ct = _ser(data, b["series"]["credit_total_mom"])
     hd = [d for d, _ in S.tail(ct, 24)]
-    history = {"dates": hd, "rows": {k: [dict(_ser(data, b["series"][k])).get(d) for d in hd] for k in growth_keys + ["m3_level", "money_base"]},
+    history = {"dates": hd, "rows": {k: [dict(_ser(data, b["series"][k])).get(d) for d in hd] for k in growth_keys + ["m3_level"]},
                "signal_log": ((prev or {}).get("history", {}).get("signal_log", []) + ([{"date": hd[-1], "label": sig, "score": score}] if hd else []))[-24:]}
     return _base(cfg["currency"], "banking", cfg, b, E, D, signals, history)
 
@@ -264,16 +264,10 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         E["overnight_repo_rate"] = entry("overnight_repo_rate", ceil, b["series"]["overnight_repo_rate"]["label"], "daily", "%", cfg, b["series"]["overnight_repo_rate"].get("id"), b["series"]["overnight_repo_rate"].get("usd_analog"), status="fresh")
     D: Dict[str, dict] = {}
     sp = S.merge_series(on, pol, lambda a, c: round((a - c) * 100, 2))
-    D["overnight_minus_target_bps"] = entry("overnight_minus_target_bps", sp, "AONIA − cash rate target (bps)", "daily", "bps", cfg, usd_analog="EFFR − target",
-                                            status="fresh" if sp else "unavailable", spec=th["overnight_minus_target_bps"], prev_level=pl.get("overnight_minus_target_bps"), z_window=30)
-    absr = th["overnight_minus_target_bps"]["secondary_absolute"]
-    pers = _persistent_level([v for _, v in sp], absr)
-    D["overnight_minus_target_bps"]["percentile_level"] = D["overnight_minus_target_bps"]["level"]
-    D["overnight_minus_target_bps"]["level"] = pers
-    last3 = [v for _, v in sp[-3:]]
-    D["overnight_minus_target_bps"]["friction_confirmed"] = bool(len(last3) == 3 and all(v >= absr["stress"] for v in last3))
-    D["overnight_minus_target_bps"]["excess_side"] = bool(len(last3) == 3 and all(v <= absr.get("low_side_excess", -5) for v in last3))
-    D["overnight_minus_deposit_bps"] = dict(D["overnight_minus_target_bps"], label="alias (regime key)")
+    # t526u: AONIA − objetivo diario = contexto sin nivel; el nivel de financiación es rates.funding_stress_5d (funding_aud, método del CAD)
+    D["overnight_minus_target_bps"] = entry("overnight_minus_target_bps", sp, "AONIA − objetivo (pb, diario; contexto)", "daily", "bps", cfg, usd_analog="EFFR − target",
+                                            status="fresh" if sp else "unavailable", z_window=30)
+    pers = "SAFE" if sp else "NO DATA"
     oe = S.merge_series(on, es_rate, lambda a, c: round((a - c) * 100, 2))
     D["overnight_minus_es_rate_bps"] = entry("overnight_minus_es_rate_bps", oe, "AONIA − ES rate (bps; distance from the floor, normal ≈ +10)", "daily", "bps", cfg, usd_analog="SOFR − IORB",
                                              status="fresh" if oe else "unavailable", z_window=30)
@@ -294,10 +288,9 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         p_lvl = _bb["level"]
         _bb["percentile_level"] = p_lvl
         _bb["level"] = a_lvl if a_lvl in ("STRESS", "CRISIS") else ("WATCH" if (p_lvl in ("WATCH", "STRESS", "CRISIS") or a_lvl == "WATCH") else "SAFE")
-    D["bbsw_ois_3m_bps"] = {"label": "BBSW 3M − OIS 3M", "value": None, "status": "unavailable", "date": None, "level": "NO DATA", "unit": "bps", "equivalence_note": "OIS discontinued in F1 (Dec-2022)"}
     disp = S.merge_series(raw.get("overnight_high", []), raw.get("overnight_low", []), lambda a, c: round((a - c) * 100, 2))
     D["cash_market_dispersion_bps"] = entry("cash_market_dispersion_bps", disp, "Cash market dispersion: highest − lowest AONIA trade (bps)", "daily", "bps", cfg, status="fresh" if disp else "unavailable",
-                                            spec={"method": "percentile", "window": "750d", "watch_above": "p80", "stress_above": "p90", "crisis_above": "p97", "hysteresis": {"exit_on": "p70/p80/p90"}},
+                                            spec={"method": "percentile", "window": "750d", "watch_above": "p80", "stress_above": "p90", "crisis_above": "p97", "hysteresis": {"exit_on": "p70/p80/p90"}},  # anchored to regime.dual.era_start (thresholds._sample)
                                             prev_level=pl.get("cash_market_dispersion_bps"), z_window=30)
     if D["cash_market_dispersion_bps"]["value"] == 0:
         D["cash_market_dispersion_bps"]["level"] = "SAFE"  # zero dispersion can never be stress (ties in the percentile sample)
@@ -321,12 +314,11 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     score = round(max(-2.0, min(2.0, sum(comps))), 2)
     label = "NO SIGNAL" if not sp else "FUNDING STRESS" if lvl in ("STRESS", "CRISIS") else "FLOOR FRICTION" if lvl == "WATCH" else "CORRIDOR CALM"
     tl = "NONE" if not sp else "RED" if lvl in ("STRESS", "CRISIS") else "YELLOW" if lvl == "WATCH" or D["bbsw_minus_target_bps"].get("level") in ("STRESS", "CRISIS") else "GREEN"
-    alerts = [_alert("overnight_minus_target_bps", D["overnight_minus_target_bps"], "≥ +3 early flag; ≥ +5 for 3 sessions = STRESS; ≥ +15 = CRISIS (ceiling +25)"),
-              _alert("band_position", D["band_position"], "0.29 = at target; 1.0 = at the standing-facility ceiling"),
+    alerts = [_alert("band_position", D["band_position"], "0.29 = at target; 1.0 = at the standing-facility ceiling"),
               _alert("bbsw_minus_target_bps", D["bbsw_minus_target_bps"], "percentile primary; > 45 bp absolute = STRESS"),
               _alert("cash_market_dispersion_bps", D["cash_market_dispersion_bps"], "wide high−low = uneven reserves"),
               _alert("curve_10y_2y_bps", D["curve_10y_2y_bps"], "negative = inverted")]
-    signals = {"traffic_light": tl, "score": score, "label": label, "flags": ["AONIA_BELOW_FLOOR_SIDE"] if D["overnight_minus_target_bps"]["excess_side"] else [],
+    signals = {"traffic_light": tl, "score": score, "label": label, "flags": [],
                "detail": "AONIA−target %s bps (%s) · band %s · BBSW−target %s (%s) · 10Y−2Y %s" % (D["overnight_minus_target_bps"]["value"], lvl, bv, D["bbsw_minus_target_bps"]["value"],
                                                                                                 D["bbsw_minus_target_bps"].get("level"), D["curve_10y_2y_bps"].get("curve_state")), "alerts": alerts}
     hd = [d for d, _ in S.tail(sp, 120)]

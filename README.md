@@ -91,12 +91,14 @@ and change `CCY`. The engine, thresholds, quality, alerts and schema are shared.
 - Offline test: `python -m ingest.run --ccy gbp --lane all --backfill --fixtures fixtures/gbp --no-rss && python -m ingest.validate --ccy gbp`
 - Netlify: second site from the same repo (publish ".", e.g. `gbp-command-center`), dashboard at `/gbp/`.
 
-## AUD Command Center (config/aud.json v0.2.1)
+## AUD Command Center (config/aud.json, t526u / t529u)
 
-- Sources: RBA statistical tables CSV — A3 ES balances (DAILY: total, surplus, standing facility at +25, OMO repos), A1 weekly balance sheet (ES, Australian Government deposits = TGA analogue, assets, AUD investments), A2 corridor, F1 daily (AONIA, BBSW), F2 weekly-updated AGS curve, D1/D3 monthly aggregates. AOFM tenders and OMO take-up parser pending (Phase 3).
-- Anchor: RBA demand estimate for reserves $70–100bn (Jacobs, "The Road to Ample", 25 Aug 2026); OMO full allotment at target + 10 bp since 9 Apr 2025; open repo ends early 2027.
+- Sources: RBA statistical tables CSV — A3 ES balances (DAILY: total, surplus, standing facility at +25, OMO repos), A1 weekly balance sheet (ES, Australian Government deposits = TGA analogue, assets, notes, AUD investments), A2 corridor, F1 daily (AONIA, BBSW, cash-market transactions), F2 weekly-updated AGS curve, D1/D3 monthly aggregates, A3.1 holdings (context, no vote), A4 FX transactions (B). Finance Monthly Financial Statements (headline cash balance, B). AOFM tenders and settlement calendar. Validation of funding stress: `validation/aud_funding_t526u.csv`.
+- Anchor: RBA estimate of ample reserves **$70–105bn**, Annual Report 2025/26 p. 88 (Governance Board approved the financial statements on 9 Sep 2026). Literal: «Estimates for this ample level remain imprecise, with a recent survey of banks pointing to a range of between $70 billion and $105 billion.» (https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf). Jacobs, "The Road to Ample", 25 Aug 2026, had $70–100bn («But that has since declined to around $70–100 billion – well below the current level of reserves.», https://www.rba.gov.au/speeches/2026/sp-so-2026-08-25.html); the Annual Report supersedes it. The RBA defines the ample regime by demand, not a level, so the range is a guide, not a target. OMO full allotment at target + 10 bp since 9 Apr 2025 (era start; Kent, 2 Apr 2025). Open repo ends early 2027.
+- Funding: AONIA − target, 5-day mean, CAD method (NORMAL / FRICCIÓN / ESTRÉS / CRISIS). FRICCIÓN also requires the 5-day mean > 0 bp. Stress floor +10 bp (band geometry). Intervention = additional OMO round only; main OMO upsizing inactive.
+- Layers 0.85 A / 0.15 B. A3.1 is structural context (QE maturities without reinvestment), label CONTEXTO, no vote. Approximate weekly money base = notes (ARBALNOIW) + ES (ARBALESBW); monthly DMAMMB retired.
 - Lanes: `.github/workflows/refresh-aud.yml` — daily 02:30 UTC, weekly Fri 08:00 UTC, monthly 2nd, backfill 1st.
-- Offline test: `python -m ingest.run --ccy aud --lane all --backfill --fixtures fixtures/aud --no-rss && python -m ingest.validate --ccy aud`
+- Offline test: `python -m ingest.run --ccy aud --lane all --backfill --fixtures fixtures/aud --no-rss && python -m ingest.validate --ccy aud`. Method tests: `python -m ingest.tests_aud_t526u` and `python -m ingest.tests_aud_t529u`. Acta: `actas/ACTA_T526U_AUD_20261206.md`.
 
 ## NZD Command Center (config/nzd.json v0.2.1)
 

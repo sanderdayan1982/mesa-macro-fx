@@ -33,12 +33,23 @@ LEVEL_ES_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS",
 LEVEL_ES_SERIES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
 # t531u/t532u · fases del balance en español (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN; STEADY → ESTABLE); un código que no esté aquí sale tal cual y un test falla.
 PHASE_ES = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN", "STEADY": "ESTABLE"}
+# t536u · orden de Sander 6-dic-2026 (AUD = opción B del CAD): las traducciones que necesita el AUD viven aquí, junto a GEN_ES,
+# en tablas aparte para no ampliar GEN_ENUM (enumeración del régimen general que leen gate.py y agent.json del CAD).
+TRANSMISSION_ES = {"GREEN": "RELAJA", "RED": "ENDURECE", "YELLOW": "ESTABLE", "NO SIGNAL": "SIN SEÑAL"}
+ROLE_ES = {"context": "CONTEXTO", "vote": "VOTA"}
+SIGNAL_ES = {"BAND_LOW": "BANDA BAJA", "BAND_HIGH": "BANDA ALTA", "BAND_MID": "BANDA MEDIA", **TRANSMISSION_ES}
+NOTE_ES_WORDS = [(r"\bSAFE\b", "NORMAL"), (r"\bWATCH\b", "VIGILANCIA"), (r"\bSTRESS\b", "ESTRÉS"), (r"\bBAND_HIGH\b", "banda alta"), (r"\bBAND_LOW\b", "banda baja"),
+                 (r"\bNEUTRAL\b", "neutral"), (r"\babove demand range\b", "por encima del rango de demanda"), (r"\binside demand range\b", "dentro del rango de demanda"),
+                 (r"\bbelow demand range\b", "por debajo del rango de demanda"), (r"\bBS liq\b", "liquidez del balance"), (r"(?<!saldos )\bES\b(?= NORMAL| VIGILANCIA| ESTRÉS)", "saldos ES")]
 # Unión para régimen / bloque (mismo texto que ya usaban narrative y notify).
 REGIME_ES = {**REG_ES, **GEN_ES}
 for _k, _v in list(REGIME_ES.items()):
     _alt = _k.replace("_", " ")
     if _alt not in REGIME_ES:
         REGIME_ES[_alt] = _v
+
+# t536u: valor que ya es la salida en español de estas tablas (p. ej. «etiqueta» del AUD): se copia, no es un código sin traducir.
+_ES_VALUES = set().union(*(set(t.values()) for t in (REGIME_ES, LEVEL_ES_FUNDING, LEVEL_ES_SERIES, PHASE_ES, TRANSMISSION_ES, ROLE_ES, SIGNAL_ES)))
 
 _FUNDING_KEYS = {"funding_stress_5d"}
 _SKIP_NEST = {
@@ -168,6 +179,8 @@ def annotate_obj(obj, path="", missing=None, funding=False):
                     es2, miss2 = translate_level(obj[src], is_fund)
                     if not miss2:
                         es, miss = es2, miss2
+                if miss and src == "etiqueta" and obj[src] in _ES_VALUES:  # t536u
+                    es, miss = obj[src], False
             obj[dst] = es
             if miss:
                 missing.append("%s.%s=%s" % (path, src, obj[src]))
@@ -196,7 +209,7 @@ def annotate_obj(obj, path="", missing=None, funding=False):
                 if miss:
                     missing.append("%s.state.%s=%s" % (path, sk, st[sk]))
     for k, v in list(obj.items()):
-        if k in _SKIP_NEST or k.endswith("_es"):
+        if k in _SKIP_NEST or (k.endswith("_es") and k[:-3] in obj):  # t536u: «omo_share_of_es» (ES = exchange settlement) no es un campo traducido
             continue
         if isinstance(v, (dict, list)):
             child_fund = is_fund or k in _FUNDING_KEYS
@@ -238,7 +251,18 @@ def detail_es_from_components(sig, lvl, in_range, phase, missing=None, where="si
     return "NetLiq %s · reserves %s (%s) · phase %s" % (sig, lv, "in range" if in_range else "out of range", ph)
 
 
-def annotate_signal_log(blk, missing, stats=None):
+# t537u · orden expresa de Sander 6-dic-2026: palabras que el fallo de t526u (traducir otra vez un texto ya traducido) dejó repetidas
+# («saldos saldos saldos ES»). Única clase (a) encontrada en data/aud y data/cad; el resto de repeticiones, si las hubiera, no se tocan.
+REPAIR_REPEATS = ("saldos",)
+_REPAIR_RX = re.compile(r"\b(%s)(\s+\1\b)+" % "|".join(REPAIR_REPEATS))
+
+
+def repair_repeats(text):
+    """Junta en una sola las repeticiones seguidas de clase (a): «saldos saldos saldos ES» → «saldos ES». Determinista e idempotente."""
+    return _REPAIR_RX.sub(lambda m: m.group(1), text) if isinstance(text, str) else text
+
+
+def annotate_signal_log(blk, missing, stats=None, components=True):
     """t531u: detail_es para cada entrada del Signal log que tenga note; la note original no se toca."""
     log = ((blk.get("history") or {}).get("signal_log")) or []
     cur = ((blk.get("signals") or {}).get("detail"))
@@ -247,7 +271,7 @@ def annotate_signal_log(blk, missing, stats=None):
     for en in log:
         if not isinstance(en, dict) or not isinstance(en.get("note"), str):
             continue
-        if en["note"] == cur and (D.get("net_liquidity_wow_pct") or {}).get("signal") and (S.get("reserves") or {}).get("level") and (D.get("balance_sheet_phase") or {}).get("phase"):
+        if components and en["note"] == cur and (D.get("net_liquidity_wow_pct") or {}).get("signal") and (S.get("reserves") or {}).get("level") and (D.get("balance_sheet_phase") or {}).get("phase"):
             en["detail_es"] = detail_es_from_components(D["net_liquidity_wow_pct"]["signal"], S["reserves"]["level"], S["reserves"].get("in_range"), D["balance_sheet_phase"]["phase"], missing, "history.signal_log[%s]" % en.get("date"))
             if stats is not None:
                 stats["componentes"] = stats.get("componentes", 0) + 1
@@ -281,7 +305,7 @@ def annotate_flags(reg, missing):
     reg["flags_es"] = out
 
 
-def annotate_cad_data_dir(data_dir):
+def annotate_cad_data_dir(data_dir, components=True):
     """Recorre los JSON publicados del CAD y escribe los *_es. Devuelve la lista de códigos sin traducción."""
     missing = []
     if not os.path.isdir(data_dir):
@@ -302,12 +326,46 @@ def annotate_cad_data_dir(data_dir):
             annotate_rules(obj, local)
             annotate_flags(obj, local)
         if fn in ("central_bank.json", "fiscal.json", "banking.json", "rates.json"):
-            annotate_signal_log(obj, local)
+            annotate_signal_log(obj, local, components=components)
         # NEUTRAL_PARTIAL / NEUTRAL_CONFLICT del replay v0.3 no tienen español en GEN_ES;
         # se escriben tal cual en el changelog y no se inventan. No entran en la lista
         # que publica quality.json (los 7 JSON de los bots + alertas).
         if fn not in ("regime_changelog.json", "regime_history.json"):
             missing.extend(local)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(obj, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+    return missing
+
+
+def annotate_data_dir(data_dir):
+    """t536u (AUD): el mismo anotador que el CAD. El Signal log del AUD no tiene los componentes del CAD (NetLiq/reserves/phase):
+    detail_es sale de la note con las palabras de nivel y la fase; nada se inventa."""
+    missing = annotate_cad_data_dir(data_dir, components=False)
+    # señales de banda / semáforo de transmisión (campo «signal»): signal_es desde SIGNAL_ES; sin traducción → código en missing
+    for fn in ("central_bank.json", "fiscal.json", "banking.json", "rates.json"):
+        path = os.path.join(data_dir, fn)
+        try:
+            obj = json.load(open(path, encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+
+        def walk(o, where):
+            if isinstance(o, list):
+                for x in o:
+                    walk(x, where + "[]")
+            elif isinstance(o, dict):
+                sg = o.get("signal")
+                if isinstance(sg, str) and _is_code(sg):
+                    es, miss = _lookup(sg, SIGNAL_ES)
+                    o["signal_es"] = es
+                    if miss:
+                        missing.append("%s.signal=%s" % (where, sg))
+                for k, v in o.items():
+                    if k not in _SKIP_NEST and not (k.endswith("_es") and k[:-3] in o) and isinstance(v, (dict, list)):
+                        walk(v, "%s.%s" % (where, k))
+
+        walk(obj, fn)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(obj, f, indent=1, ensure_ascii=False)
             f.write("\n")
@@ -401,11 +459,13 @@ SPEC: Dict[str, dict] = {
         "reserves": ("central_bank", "series", "es_balances_daily", "los saldos ES en el RBA", True),
         "portfolio": [("central_bank", "series", "aud_investments", "inversiones en AUD en cartera")],
         "ops": [("central_bank", "derived", "omo_outstanding", "OMO vivas", "stock")],
-        "govt": ("central_bank", "series", "government_account", "la cuenta del gobierno en el RBA"),
-        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly", "semana"), "month": ("fiscal", "derived", "fiscal_flow_4w_cum", "4 semanas"), "q13": None, "label": "flujo fiscal (−Δ cuenta del gobierno)"},
+        "govt": ("central_bank", "series", "government_account", "la caja del Commonwealth en el RBA"),
+        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly", "semana"), "month": ("fiscal", "derived", "fiscal_flow_4w_cum", "4 semanas"),
+                   "q13": ("fiscal", "derived", "fiscal_flow_13w_cum", "13 semanas"), "q13_name": "trimestre", "label": "lectura fiscal semanal (−Δ caja del Commonwealth en el RBA)"},
         "issuance": {"gross": ("fiscal", "derived", "aofm_issued_gross"), "redemptions": ("fiscal", "derived", "aofm_redeemed_gross"), "freq": "daily"},
         "auctions": [("fiscal", "derived", "tender_coverage", "tenders de la AOFM: cobertura"), ("fiscal", "derived", "tb_tail_bp", "tail del bono")],
-        "spread": ("rates", "derived", "overnight_minus_target_bps", "cash rate − objetivo"), "friction": ("rates", "derived", "overnight_minus_target_bps", "friction_confirmed"),
+        # t526u: funding level = AONIA − objetivo, media 5 d (método del CAD); F6 uses its Spanish «nivel»
+        "spread": ("rates", "derived", "funding_stress_5d", "AONIA − tipo objetivo (media de 5 días)"), "friction": ("rates", "derived", "funding_stress_5d", "friction_confirmed"),
     },
     "nzd": {
         "cb": "RBNZ (Reserve Bank of New Zealand)", "tsy": "Tesoro neozelandés / NZDM (New Zealand Debt Management)",

@@ -113,12 +113,23 @@
     },
     "a4": {
      "file": "a4-data.csv",
-     "freq": "monthly"
+     "freq": "monthly (hacia el 19 de M+1)",
+     "status": "t526u verified 2026-12-06; signo: compras (+), hoja Notes de a04hist.xlsx"
     },
     "a3_omo_unwinds": {
      "file": "a3-omo-repo-unwinds.csv",
      "freq": "daily forward schedule (~2 years; nonzero on maturity days)",
      "status": "v0.4: ARRRUNW = maturing repo agreements incl. accrued interest (published 9 296 vs implied 9 272 on 2026-09-16, +0.26 %); verified 2026-09-10"
+    },
+    "a31_summary": {
+     "file": "a3.1-summary.csv",
+     "freq": "monthly (1.er día hábil de M+1)",
+     "status": "t526u verified 2026-12-05"
+    },
+    "outright": {
+     "file": "a3-omo-outright-transaction-detail.csv",
+     "freq": "por operación",
+     "status": "t526u verified 2026-12-06 (tabla oficial, publicada 04-dic-2026)"
     }
    },
    "rate_limit_rule": "one GET per table per lane, ≥ 2 s apart, identifiable User-Agent; files are 60k+ lines (F2) — parse streaming, keep raw copy",
@@ -162,6 +173,13 @@
    "url": "https://www.rba.gov.au/statistics/tables/csv/a3.1-ags---bonds.csv",
    "format": "A3.1 AGS – Bonds: RBA holdings by Treasury Bond line ($m, month-end, since 2017-01; published ~1st business day of the next month; verified 2026-09-10: 21-Sep-2026 line 12,756 of 39,400)",
    "use": "round 2: Treasury Bond redemptions and coupons to the private sector = AOFM face − RBA holding (previous month-end); daily net history for the replay"
+  },
+  "finance_mfs": {
+   "url": "https://www.finance.gov.au/publications/commonwealth-monthly-financial-statements",
+   "auth": "none",
+   "format": "HTML por mes (tabla AGGREGATES, $b)",
+   "verified": "2026-12-06",
+   "parser": "ingest/providers_aud_mfs.py"
   }
  },
  "blocks": {
@@ -291,7 +309,8 @@
      "freq": "weekly",
      "usd_analog": "SOMA",
      "status": "verified",
-     "verified": "2026-09-02 = 243713"
+     "verified": "2026-09-02 = 243713",
+     "note": "incluye repos OMO y valoración: no es el QT exacto"
     },
     "gold_fx": {
      "id": "ARBAAGFXW",
@@ -299,7 +318,8 @@
      "label": "Gold and foreign exchange",
      "freq": "weekly",
      "status": "verified",
-     "display_only": true
+     "display_only": true,
+     "note": "mezcla transacciones y valoración: no es intervención"
     },
     "omo_takeup_weekly": {
      "id": null,
@@ -314,24 +334,65 @@
      "table": "a3.1-summary",
      "label": "RBA holdings of AGS and semis (run-off of the bond portfolio)",
      "freq": "monthly",
-     "status": "pending (Phase 2)",
-     "role": "structural driver of reserve decline"
+     "status": "verified (A3.1 por bono, suma Treasury Bonds)",
+     "role": "reference_monthly",
+     "block": "B"
     },
-    "securities_lending": {
-     "id": null,
-     "table": "a3.2-rba-securities-lending",
-     "label": "RBA securities lending (own + on behalf of AOFM)",
-     "freq": "event",
-     "status": "pending (Phase 3)",
-     "role": "collateral squeeze flag"
-    },
-    "fx_transactions": {
-     "id": null,
-     "table": "a4-data",
-     "label": "RBA net FX transactions / official reserve assets (A4 monthly; A5 daily intervention, rare)",
+    "a31_total": {
+     "id": "AGSSHTOT",
+     "table": "a31_summary",
      "freq": "monthly",
-     "status": "pending (Phase 3)",
-     "role": "binary flag FX_OPERATION; not a regular liquidity tool today"
+     "block": "B",
+     "label": "Tenencias del RBA de valores del Gobierno y semigobierno, total (A3.1)",
+     "status": "verified 2026-12-05 (a3.1-summary.csv)"
+    },
+    "a31_ags": {
+     "id": "AGBTNHTOT",
+     "table": "a31_summary",
+     "freq": "monthly",
+     "block": "B",
+     "label": "Tenencias del RBA de bonos y notas del Gobierno australiano (A3.1)",
+     "status": "verified 2026-12-05 (a3.1-summary.csv)"
+    },
+    "a31_semis": {
+     "id": "SEMISHTOT",
+     "table": "a31_summary",
+     "freq": "monthly",
+     "block": "B",
+     "label": "Tenencias del RBA de bonos de estados y territorios (A3.1)",
+     "status": "verified 2026-12-05 (a3.1-summary.csv)"
+    },
+    "fx_market": {
+     "id": "ARFXORFXM",
+     "table": "a4",
+     "freq": "monthly",
+     "block": "B",
+     "label": "Transacciones de divisas del RBA con el mercado (A4)",
+     "status": "verified 2026-12-06 (a4-data.csv)",
+     "note": "mensual · referencia; la intervención cambiaria no tiene observación diaria/semanal (A5 no se usa)"
+    },
+    "fx_total": {
+     "id": "ARFXORFXT",
+     "table": "a4",
+     "freq": "monthly",
+     "block": "B",
+     "label": "Transacciones de divisas, total (A4)",
+     "status": "verified 2026-12-06",
+     "display_only": true
+    },
+    "outright_bonds": {
+     "id": "AROMOBFVD",
+     "table": "outright",
+     "freq": "event",
+     "label": "Compras en firme del RBA: bonos, valor nominal (A3)",
+     "alarm_only": true
+    },
+    "outright_discount": {
+     "id": "AROMODFVD",
+     "table": "outright",
+     "freq": "event",
+     "label": "Compras en firme del RBA: valores descontados (A3)",
+     "alarm_only": true
     }
    },
    "derived": {
@@ -370,16 +431,22 @@
      "primary_absolute": {
       "boc_target_range": [
        70000,
-       100000
+       105000
       ],
       "range_name": "RBA estimate of banks' demand for reserves in an ample regime",
-      "source": "Jacobs, 'The Road to Ample', 2026-08-25: demand estimated $70–100bn (was $100–200bn in 2024); ES ~$200bn Aug 2026",
+      "source": "RBA Annual Report 2025/26 (aprobado el 9-sep-2026), p. 88: survey of banks, $70–105bn (supersedes Jacobs 2026-08-25 $70–100bn)",
       "below_range_watch": 70000,
       "stress_below": 60000,
       "crisis_below": 50000,
-      "above_range_note": "> 100bn = ample; the RBA explicitly does not target a level — scarcity is read in PRICE (AONIA vs target, OMO take-up)",
-      "in_range_note": "inside 70–100bn = approaching ample; informational WATCH, escalate only with price/OMO confirmation",
-      "review_rule": "re-check at every RBA speech/SMP that updates the demand estimate"
+      "above_range_note": "> 105bn = ample; the RBA explicitly does not target a level — scarcity is read in PRICE (AONIA vs target, OMO take-up)",
+      "in_range_note": "inside 70–105bn = approaching ample; informational WATCH, escalate only with price/OMO confirmation",
+      "review_rule": "re-check at every RBA speech/SMP that updates the demand estimate",
+      "origin": "Informe Anual del RBA 2025/26, cuyos estados financieros aprobó el Governance Board el 9-sep-2026 (p. 31), p. 88 (sección 2.2 Operations in Financial Markets): «Estimates for this ample level remain imprecise, with a recent survey of banks pointing to a range of between $70 billion and $105 billion.» https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf . Es posterior al discurso de Jacobs del 25-ago-2026 («The Road to Ample», https://www.rba.gov.au/speeches/2026/sp-so-2026-08-25.html: «But that has since declined to around $70–100 billion – well below the current level of reserves.»), así que gana el Informe (decisión de Sander, t529u). NOTA: según el RBA, el régimen amplio se define por la demanda y no por un nivel concreto de reservas; el rango es una estimación orientativa, no un objetivo.",
+      "citas_literales": {
+        "informe_anual_2025_26": {"frase": "Estimates for this ample level remain imprecise, with a recent survey of banks pointing to a range of between $70 billion and $105 billion.", "pagina": 88, "url": "https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf", "aprobado": "2026-09-09 (Governance Board, p. 31)"},
+        "discurso_jacobs_2026_08_25": {"frase": "But that has since declined to around $70–100 billion – well below the current level of reserves.", "url": "https://www.rba.gov.au/speeches/2026/sp-so-2026-08-25.html"}
+      },
+      "stress_below_estado": "PENDIENTE DE DECISIÓN DE SANDER (60000/50000 sin origen oficial)"
      },
      "percentile_note": "no percentile on the LEVEL (structural decline under run-off); percentiles on es_balances_dod, reserves_wow_pct, and on es_surplus_daily wow since 2025-02 (ample-reserves regime window), not 3y"
     },
@@ -390,7 +457,8 @@
      "risk_off_below": "p15",
      "hysteresis": {
       "exit_on": "p75/p25"
-     }
+     },
+     "origin": "percentiles de la distribución de la era (regime.dual.era_start 2025-04-09, anchor_percentiles; Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html)"
     },
     "reserves_wow_pct": {
      "method": "percentile",
@@ -401,7 +469,8 @@
      "crisis_below": "p3",
      "hysteresis": {
       "exit_on": "p30/p20/p10"
-     }
+     },
+     "origin": "percentiles de la distribución de la era (regime.dual.era_start 2025-04-09, anchor_percentiles; Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html)"
     },
     "es_balances_dod": {
      "method": "percentile",
@@ -410,28 +479,31 @@
      "stress_below": "p3",
      "hysteresis": {
       "exit_on": "p20/p10"
-     }
+     },
+     "origin": "percentiles de la distribución de la era (regime.dual.era_start 2025-04-09, anchor_percentiles; Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html)"
     },
     "sf_repos_margin": {
      "method": "absolute",
      "watch_above": 0,
      "stress_above": 500,
      "crisis_above": 2000,
-     "origin": "any penalty-rate standing facility use = flag (analogue of Advances > 0)"
+     "origin": "0 = definición oficial (cualquier uso de la facilidad a +25 pb); 500/2000: PENDIENTE DE DECISIÓN DE SANDER"
     },
     "omo_share_of_es": {
      "method": "percentile",
      "window": "156w",
      "watch_above": "p80",
      "stress_above": "p90",
-     "escalation_requires": "rates.overnight_minus_target_bps >= 0 persistent"
+     "escalation_requires": "rates.overnight_minus_target_bps >= 0 persistent",
+     "origin": "percentiles de la distribución de la era (regime.dual.era_start 2025-04-09, anchor_percentiles; Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html)"
     },
     "omo_takeup_weekly": {
      "method": "percentile",
      "window": "since 2025-04-09",
      "watch_above": "p80",
      "stress_above": "p90",
-     "note": "OMO_TAKEUP_SURGE flag"
+     "note": "OMO_TAKEUP_SURGE flag",
+     "origin": "percentiles de la distribución de la era (regime.dual.era_start 2025-04-09, anchor_percentiles; Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html)"
     }
    },
    "derived_v04": {
@@ -440,6 +512,66 @@
     "omo_takeup_7d / omo_takeup_28d / omo_wa_spread_bp": "A3: take-up by term and weighted-average spread per operation day",
     "omo_unwinds_next_4w / unwinds_vs_implied_pct": "A4: RBA published unwind schedule (ARRRUNW) and its reconciliation with dealt + term",
     "components_v04": "shadow: omo_net_5d_pct, omo_takeup_week_pct, omo_stock_share (% of ES balances)"
+   },
+   "b_reading": {
+    "order": "t526u",
+    "rule": "lectura B (mensual · referencia) del banco central: vota 0,15 solo si está al día con su calendario; si no, A recibe el 100 %",
+    "a4_fx_market": {
+     "direction": "compra (+) = INYECTA, venta (−) = DRENA, 0 = ESTABLE",
+     "active": true,
+     "origin": "RBA A4, hoja Notes de a04hist.xlsx: «‘RBA FX transactions’… sales (-) and purchases (+)». Comprar divisa contra AUD paga AUD a la banca (sube reservas). ESTABLE solo con 0 (definicional); banda ESTABLE más ancha: PENDIENTE DE DECISIÓN DE SANDER"
+    },
+    "a31_holdings": {
+      "direction": "CONTEXTO",
+      "active": false,
+      "label": "contexto estructural: vencimientos del QE sin reinversión",
+      "etiqueta": "CONTEXTO",
+      "origin": "t529u (decisión de Sander, 6-dic-2026): A3.1 no vota; se muestra como contexto estructural. Motivo contable: cuando vence un bono que tiene el RBA, el Gobierno lo paga desde su cuenta en el RBA y eso no toca las reservas de los bancos; el drenaje llega cuando el Tesoro emite deuda al sector privado para rehacer esa cuenta, y eso ya lo mide la capa fiscal. Contarlo también aquí sería contarlo dos veces. El Informe Anual 2025/26 (p. 87) describe la caída de la liquidez como «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf",
+      "allowed": ["CONTEXTO"]
+    }
+   },
+   "interpretation_rule": "Un vencimiento de un bono en manos del RBA no drena reservas en ese momento: baja el activo del RBA y la caja del Gobierno. −ΔARBAAASTW no es «drenaje»: incluye repos OMO y valoración (no es el QT exacto).",
+   "outright_alarm": {
+    "order": "t526u",
+    "flag": "RBA_OUTRIGHT_PURCHASE",
+    "after": "2022-02-10",
+    "source": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-outright-transaction-detail.csv",
+    "origin": "Fin del programa de compra de bonos: compras finales el 10-feb-2022 (RBA mr-22-02, https://www.rba.gov.au/media-releases/2022/mr-22-02.html). Cualquier compra en firme posterior (AROMOBFVD/AROMODFVD > 0) levanta la alarma. Tabla oficial del RBA listada en https://www.rba.gov.au/statistics/tables/"
+   },
+   "phases": {
+    "order": "t526u (5)",
+    "rule": "fase por el activo que crece: REPOSICIÓN si el saldo OMO (AORROMO + AORROMOTRI) sube en la semana dentro de la era; si no, QT si la cartera de bonos del RBA (A3.1) baja sin compras; QE dentro de la ventana del programa; si no, ESTABLE",
+    "windows": [
+     {
+      "phase": "QE",
+      "from": "2020-03-20",
+      "to": "2022-02-10",
+      "origin": "RBA mr-20-08 (19-mar-2020, compras «commence tomorrow»): https://www.rba.gov.au/media-releases/2020/mr-20-08.html ; programa de 100.000 M (mr-20-28, 3-nov-2020): https://www.rba.gov.au/media-releases/2020/mr-20-28.html ; compras finales 10-feb-2022 (mr-22-02): https://www.rba.gov.au/media-releases/2022/mr-22-02.html"
+     },
+     {
+      "phase": "ESTABLE",
+      "from": "2022-02-11",
+      "to": "2022-05-03",
+      "origin": "entre el fin de las compras (mr-22-02) y la decisión de no reinvertir (mr-22-12)"
+     },
+     {
+      "phase": "QT",
+      "from": "2022-05-04",
+      "to": null,
+      "origin": "RBA mr-22-12 (3-may-2022): «does not plan to reinvest the proceeds of maturing government bonds», https://www.rba.gov.au/media-releases/2022/mr-22-12.html"
+     },
+     {
+      "phase": "REPOSICIÓN",
+      "from": "2025-04-09",
+      "to": null,
+      "origin": "Kent, 2-abr-2025 (https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html): OMO a objetivo + 10 pb con adjudicación plena y nuevo plazo de 7 días: las OMO son la fuente marginal de reservas; se marca REPOSICIÓN cuando el saldo OMO crece en la semana"
+     }
+    ]
+   },
+   "score_label_cut": {
+    "injection_at_least": 0.5,
+    "drain_at_most": -0.5,
+    "origin": "corte vigente del motor v0.2 para la etiqueta del bloque; PENDIENTE DE DECISIÓN DE SANDER"
    }
   },
   "fiscal": {
@@ -450,7 +582,7 @@
     "government_account": {
      "id": "ARBALDOGIAGW",
      "table": "a1",
-     "label": "Australian Government deposits at the RBA (weekly)",
+     "label": "Caja del Commonwealth en el RBA (depósitos del Gobierno australiano)",
      "freq": "weekly",
      "usd_analog": "WTREGEN",
      "status": "verified"
@@ -468,19 +600,6 @@
      "freq": "event",
      "status": "pending"
     },
-    "headline_cash_balance": {
-     "id": null,
-     "label": "Australian Government headline cash balance (monthly)",
-     "freq": "monthly",
-     "status": "pending",
-     "source": "aofm headline_cash_balance.csv / Finance monthly statements"
-    },
-    "receipts_payments_monthly": {
-     "id": null,
-     "label": "Receipts and payments (Finance monthly statements)",
-     "freq": "monthly",
-     "status": "pending (Phase 3)"
-    },
     "tnotes_on_issue": {
      "id": null,
      "label": "Treasury Notes on issue (AOFM, weekly estimate)",
@@ -493,13 +612,38 @@
      "label": "AGS maturity calendar (large redemptions > $20bn = fiscal event)",
      "freq": "event",
      "status": "pending"
+    },
+    "mfs_headline_cash_balance": {
+     "id": "MFS_HCB",
+     "table": "mfs",
+     "freq": "monthly",
+     "block": "B",
+     "label": "Saldo de caja headline del Commonwealth (Finance MFS)",
+     "status": "verified 2026-12-06 (finance.gov.au MFS, octubre 2026)"
+    },
+    "mfs_receipts": {
+     "id": "MFS_RECEIPTS",
+     "table": "mfs",
+     "freq": "monthly",
+     "block": "B",
+     "label": "Ingresos de caja del Commonwealth (Finance MFS)",
+     "status": "verified 2026-12-06 (finance.gov.au MFS, octubre 2026)"
+    },
+    "mfs_payments": {
+     "id": "MFS_PAYMENTS",
+     "table": "mfs",
+     "freq": "monthly",
+     "block": "B",
+     "label": "Pagos de caja del Commonwealth (Finance MFS)",
+     "status": "verified 2026-12-06 (finance.gov.au MFS, octubre 2026)"
     }
    },
    "derived": {
     "fiscal_flow_weekly": {
      "formula": "-diff(government_account,1)",
      "usd_analog": "−ΔTGA",
-     "sign": "positive = government deposits fell = net injection into ES balances (spending/redemptions > receipts/issuance)"
+     "sign": "positive = government deposits fell = net injection into ES balances (spending/redemptions > receipts/issuance)",
+     "label": "Caja del Commonwealth en el RBA: −Δ semanal"
     },
     "fiscal_flow_4w_cum": {
      "formula": "rolling_sum(fiscal_flow_weekly,4)"
@@ -522,13 +666,19 @@
     "fiscal_big_week": {
      "formula": "abs(fiscal_flow_weekly) >= 15000 OR abs(fiscal_flow_zscore) >= 2",
      "note": "seasonally annotated: 21st monthly PAYG/GST, 28th after quarter-end BAS, company tax instalments, super guarantee 28 Jul/Oct/Jan/Apr, EOFY 30-Jun (cash rebuild Jul–Oct), AOFM cash-buffer management — none of these is scarcity"
+    },
+    "fiscal_flow_net_approx": {
+     "label": "Flujo fiscal neto aproximado (semanal)",
+     "formula": "−ΔARBALDOGIAGW + emisión neta AOFM por fecha de liquidación de la semana (TB, TN, indexados; cupones y amortizaciones netos de tb_coupons_net_daily / tb_redemptions_net_daily)",
+     "anti_doble_conteo": "contexto, no vota: la caja del Commonwealth ya incluye el efectivo de la emisión; en el régimen cada movimiento de caja cuenta una sola vez (vía −ΔARBALDOGIAGW)"
     }
    },
    "thresholds": {
     "fiscal_flow_zscore": {
      "method": "absolute",
      "normal_within": 1.0,
-     "extraordinary_above": 2.0
+     "extraordinary_above": 2.0,
+     "origin": "|z| ≥ 2 extraordinario: misma regla aprobada para el CAD (t515u)"
     },
     "fiscal_flow_4w_cum": {
      "method": "percentile",
@@ -537,7 +687,8 @@
      "risk_off_below": "p20",
      "hysteresis": {
       "exit_on": "p70/p30"
-     }
+     },
+     "origin": "percentiles p80/p20 de la era (anclados a 2025-04-09)"
     }
    },
    "derived_v04": {
@@ -548,6 +699,22 @@
     "tb_redemptions_gross_next_12m / tb_coupons_gross_next_4w / tb_face_total": "portfolio FaceValue by line (RBA holdings included); semi-annual coupons on the maturity day-of-month",
     "aofm_settlements_ahead / tn_maturities_next_4w": "calendars",
     "components_v04": "shadow: net_issuance_5d_pct (% of ES), tender_coverage_latest"
+   },
+   "b_reading": {
+    "order": "t526u",
+    "mfs": {
+     "direction": "saldo headline < 0 (pagos > ingresos) = INYECTA; > 0 = DRENA; 0 = ESTABLE",
+     "active": true,
+     "origin": "misma convención de signo que la capa A (flujo fiscal = −Δ caja del Commonwealth: un pago neto al sector privado sube reservas). ESTABLE solo con 0 (definicional); banda ESTABLE: PENDIENTE DE DECISIÓN DE SANDER"
+    }
+   },
+   "big_week": {
+    "abs_at_least": 15000,
+    "origin": "PENDIENTE DE DECISIÓN DE SANDER (15000 sin origen); la rama |z| ≥ 2 tiene origen (t515u)"
+   },
+   "a_direction_cut": {
+    "z": 0.5,
+    "origin": "mismo corte que el CAD (FISCAL_DIR_Z, t513u); PENDIENTE DE DECISIÓN DE SANDER para el AUD"
    }
   },
   "banking": {
@@ -560,42 +727,48 @@
      "table": "d1",
      "label": "Credit; Total excluding financial businesses — monthly growth %",
      "freq": "monthly",
-     "status": "verified 2026-07 = 0.6"
+     "status": "verified 2026-07 = 0.6",
+     "block": "B"
     },
     "credit_housing_mom": {
      "id": "DGFACHM",
      "table": "d1",
      "label": "Credit; Housing — monthly growth %",
      "freq": "monthly",
-     "status": "verified"
+     "status": "verified",
+     "block": "B"
     },
     "credit_business_mom": {
      "id": "DGFACBNFM",
      "table": "d1",
      "label": "Credit; Non-financial business — monthly growth %",
      "freq": "monthly",
-     "status": "verified 2026-07 = 0.9"
+     "status": "verified 2026-07 = 0.9",
+     "block": "B"
     },
     "credit_personal_mom": {
      "id": "DGFACOPM",
      "table": "d1",
      "label": "Credit; Other personal — monthly growth %",
      "freq": "monthly",
-     "status": "verified"
+     "status": "verified",
+     "block": "B"
     },
     "m3_mom": {
      "id": "DGFAM3M",
      "table": "d1",
      "label": "M3 — monthly growth %",
      "freq": "monthly",
-     "status": "verified"
+     "status": "verified",
+     "block": "B"
     },
     "broad_money_yoy": {
      "id": "DGFABM12",
      "table": "d1",
      "label": "Broad money — 12-month growth %",
      "freq": "monthly",
-     "status": "verified"
+     "status": "verified",
+     "block": "B"
     },
     "m3_level": {
      "id": "DMAM3S",
@@ -603,21 +776,13 @@
      "label": "M3 seasonally adjusted (level)",
      "freq": "monthly",
      "status": "verified 2026-07 = 3497.2",
-     "unit": "AUD billions"
-    },
-    "money_base": {
-     "id": "DMAMMB",
-     "table": "d3",
-     "label": "Money base",
-     "freq": "monthly",
-     "status": "verified",
-     "display_only": true,
-     "unit": "AUD billions"
+     "unit": "AUD billions",
+     "block": "B"
     }
    },
    "derived": {
     "transmission_signal": {
-     "rule": "green if ≥3 of {credit total, housing, business, M3, broad money} growth > 0 with z ≥ 0; red if ≥3 z ≤ −1; NO SIGNAL if < 3 valid"
+     "rule": "bloque A (precio): AONIA − objetivo media 5 d y AGS 2/3/5/10 años frente a hace 28 días; mayoría de válidos (mínimo 4). B (D1/D3) solo confirma o contradice (TRANSMISION_DIVERGENTE)"
     },
     "heatmap_zscore": {
      "window": 24
@@ -628,7 +793,52 @@
     "min_series_valid": 3,
     "role": "confirmation layer"
    },
-   "code_policy": "series ids resolved from the CSV 'Series ID' header row at ingest (parse by column name, never by position); fail loudly if an id disappears"
+   "code_policy": "series ids resolved from the CSV 'Series ID' header row at ingest (parse by column name, never by position); fail loudly if an id disappears",
+   "retired": {
+    "money_base": {
+     "id": "DMAMMB",
+     "table": "d3",
+     "label": "Money base",
+     "freq": "monthly",
+     "status": "verified",
+     "display_only": true,
+     "unit": "AUD billions",
+     "retired": "t518u: sustituida por la base monetaria aproximada semanal (ARBALNOIW + ARBALESBW); CSV movido a history/aud/_retiradas/"
+    }
+   },
+   "layer_mix": {
+    "A": 0.85,
+    "B": 0.15,
+    "origin": "regla t511u (0,85 A / 0,15 B), aprobada por Sander"
+   },
+   "block_a": {
+    "label": "Transmisión por precio",
+    "keys": {
+     "funding": "rates.derived.funding_stress_5d",
+     "bond_2y": "rates.series.bond_2y",
+     "bond_3y": "rates.series.bond_3y",
+     "bond_5y": "rates.series.bond_5y",
+     "bond_10y": "rates.series.bond_10y"
+    },
+    "rule": {
+     "lookback_days": 28,
+     "min_valid": 4,
+     "origin": "regla de precio del CAD (t511u): mayoría de los tipos válidos, 28 días"
+    },
+    "omitted": "tensión de financiación BBSW90 − OIS3: no se puede calcular (OIS sin dato en F1 desde dic-2022; OIS FENICS no se integra, repo público)"
+   },
+   "volume_rule": {
+    "prev_months": 3,
+    "majority": 4,
+    "min_valid": 4,
+    "origin": "adaptación de la regla de volumen del CAD (t511u) a 7 series: tasas de crecimiento frente a la media de los 3 meses anteriores; mayoría estricta 4 de 7: PENDIENTE DE DECISIÓN DE SANDER"
+   },
+   "coherence_with_target": {
+    "order": "t526u (4)",
+    "series": {},
+    "not_applicable": "AONIA (FIRMMCRID): 13 diferenciales distintos frente al objetivo desde 2011-01-04; BBSW 1M: 89; BBSW 3M: 131 → sin diferencial fijo, sin control. En el AUD no hay tipos publicados por la banca (sin equivalente de la prime del CAD)",
+    "fixed_spread_series": "tipos administrados del RBA en rates: es_rate (−10 pb desde 2020-11-04), overnight_repo_rate (+25 pb desde 1994-12-14) → control en rates.coherence_with_target"
+   }
   },
   "rates": {
    "title": "4 · Rates & money market — cash rate corridor, BBSW/OIS, AGS curve",
@@ -689,30 +899,6 @@
      "status": "verified",
      "verified": "4.62 (2026-09-07)"
     },
-    "ois_1m": {
-     "table": "f1",
-     "label": "1M OIS",
-     "freq": "daily",
-     "status": "unavailable (F1 column empty since Dec-2022)",
-     "id_note": "FIRMMOIS1D",
-     "id": null
-    },
-    "ois_3m": {
-     "table": "f1",
-     "label": "3M OIS",
-     "freq": "daily",
-     "status": "unavailable (F1 column empty since Dec-2022)",
-     "id_note": "FIRMMOIS3D",
-     "id": null
-    },
-    "tnote_3m": {
-     "table": "f1",
-     "label": "3M Treasury Note",
-     "freq": "daily",
-     "status": "unavailable (F1 column empty since Dec-2022)",
-     "id_note": "FIRMMTN3D",
-     "id": null
-    },
     "bond_2y": {
      "id": "FCMYGBAG2D",
      "table": "f2",
@@ -762,6 +948,13 @@
      "freq": "event",
      "status": "verified",
      "verified": "4.60 (2026-05-06)"
+    },
+    "cash_market_transactions": {
+     "id": "FIRMMCRIN",
+     "table": "f1",
+     "freq": "daily",
+     "status": "verified 2026-12-05",
+     "label": "Operaciones del mercado interbancario overnight (número, F1)"
     }
    },
    "derived": {
@@ -778,11 +971,6 @@
     "band_position": {
      "formula": "(overnight_rate - es_rate) / (overnight_repo_rate - es_rate)",
      "note": "0 = floor, 1 = ceiling; normal ≈ 0.29"
-    },
-    "bbsw_ois_3m_bps": {
-     "formula": "(bbsw_3m - ois_3m) * 100",
-     "status": "unavailable (OIS discontinued in F1)",
-     "note": "kept for lineage"
     },
     "cash_market_dispersion_bps": {
      "formula": "(overnight_high - overnight_low) * 100",
@@ -802,47 +990,25 @@
     }
    },
    "thresholds": {
-    "overnight_minus_target_bps": {
-     "method": "percentile",
-     "window": "750d",
-     "watch_above": "p80",
-     "stress_above": "p90",
-     "crisis_above": "p97",
-     "hysteresis": {
-      "exit_on": "p70/p80/p90"
-     },
-     "secondary_absolute": {
-      "watch": 3,
-      "stress": 5,
-      "crisis": 15,
-      "persistence": {
-       "stress_and_above": "3 consecutive sessions",
-       "exclude_dates": [
-        "quarter_end",
-        "tax_days_21_28",
-        "EOFY_30_jun"
-       ]
-      },
-      "origin": "AONIA normally within ±2 bp of target; +25 = ceiling (standing facility)",
-      "low_side_excess": -5
-     }
-    },
     "curve_10y_2y_bps": {
      "method": "absolute",
      "deep_inversion_below": -50,
      "inverted_below": 0,
-     "flat_below": 25
+     "flat_below": 25,
+     "origin": "0 = inversión (definicional); −50 / +25: PENDIENTE DE DECISIÓN DE SANDER"
     },
     "target_minus_2y_bps": {
      "method": "absolute",
      "normal_below": 10,
      "elevated_below": 30,
-     "tight_above": 30
+     "tight_above": 30,
+     "origin": "PENDIENTE DE DECISIÓN DE SANDER (10/30 sin origen)"
     },
     "band_position": {
      "method": "absolute",
      "watch_above": 0.6,
-     "stress_above": 0.85
+     "stress_above": 0.85,
+     "origin": "CRISIS de financiación usa 0,5714 (funding_stress.crisis); 0,6/0,85 de la tarjeta de contexto: PENDIENTE DE DECISIÓN DE SANDER"
     },
     "bbsw_minus_target_bps": {
      "method": "percentile",
@@ -859,12 +1025,106 @@
       "crisis": 70
      },
      "rule": "absolute is binding for STRESS/CRISIS; percentile alone caps at WATCH (BBSW−target embeds rate expectations: a hiking cycle is p99 but not funding stress)",
-     "origin": "v0.2.2 after first live run (p98.9 at 27 bp)"
+     "origin": "percentiles de la era; absolutos 30/45/70 fijados con «el valor de hoy» (v0.2.2): PENDIENTE DE DECISIÓN DE SANDER"
+    },
+    "cash_market_dispersion_bps": {
+     "method": "percentile",
+     "origin": "percentiles de la era (2025-04-09); dispersión = 100 × (FIRMMCRIH − FIRMMCRIL)"
     }
    },
    "note_f2": "F2 values are daily but the file is updated WEEKLY with ~2-business-day lag (Kimi, verified: last row 2026-09-02 on 2026-09-08); F1 is daily. Curve cards carry 'weekly' cadence; semis yields removed from F2 in 2023 → unavailable",
    "derived_v04": {
     "tn_wa_yield / tn_yield_minus_target_bps": "A6: Treasury Note tender yield vs the cash rate target (context)"
+   },
+   "retired": {
+    "ois_1m/ois_3m/tnote_3m": "F1: columnas vacías desde dic-2022 (OIS/TN muertas); OIS FENICS y BAB180 no se integran (repo público)"
+   },
+   "coherence_with_target": {
+    "order": "t526u (4)",
+    "series": {
+     "es_rate": {
+      "id": "ARBAMPNRPESB",
+      "spread_bps": -10,
+      "era_start": "2020-11-04",
+      "target_change_grace_days": 7,
+      "origin": "A2 (a2-data.csv) ES rate − objetivo en todas las decisiones: −10 desde 1994-12-14, −25 desde 1997-10-01, −15 desde 2020-03-20, −10 desde 2020-11-04 sin excepciones; Informe Anual 2025/26: «10 basis points» durante todo el año"
+     },
+     "overnight_repo_rate": {
+      "id": "ARBAMPNORR",
+      "spread_bps": 25,
+      "era_start": "1994-12-14",
+      "target_change_grace_days": 7,
+      "origin": "A2: tipo repo overnight (facilidad permanente) − objetivo = +25 pb en todas las decisiones desde 1994-12-14"
+     }
+    },
+    "rule": "si el diferencial se rompe sin cambio de objetivo en los 7 días anteriores, la serie se retiene (quality.json retenidas) con su causa literal; sin imputación"
+   },
+   "funding_stress": {
+    "order": "t526u",
+    "label": "AONIA − objetivo, media de 5 días hábiles (pb)",
+    "metric": "(FIRMMCRID − FIRMMCRTD) × 100 en fechas comunes; 0 = AONIA en el objetivo",
+    "metric_origin": "orden t526u punto 2: se mide contra el objetivo (donde el RBA quiere el cash rate). En la era el tipo ES = objetivo − 10 siempre, así que AONIA − ES = (AONIA − objetivo) + 10: no aporta información y queda como contexto",
+    "era_start": "2025-04-09",
+    "era_origin": "Último cambio del marco operativo del RBA: OMO a objetivo + 10 pb con adjudicación plena y nuevo plazo de 7 días desde el 9-abr-2025, anunciado por Kent el 2-abr-2025 (https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html). En la era: tipo ES = objetivo − 10 pb, facilidad overnight = objetivo + 25 pb (A2 verificado)",
+    "window_days": 5,
+    "window_origin": "orden t526u punto 2: media de 5 días hábiles",
+    "min_n": 120,
+    "min_n_origin": "mínimo de muestra diaria del motor (thresholds.percentile_level min_n daily = 120), igual que el CAD",
+    "percentiles": {
+     "watch_exit": "p70",
+     "watch": "p80",
+     "stress_exit": "p90",
+     "stress": "p97"
+    },
+    "percentiles_origin": "orden t526u punto 2 (método del CAD t519u–t522u): entrada p80/p97, salida p70/p90; interpolación lineal sobre la era hasta la víspera",
+    "stress_floor": {
+     "mean5_at_least_bps": 10,
+     "origin": "geometría de la banda del RBA (t529u, aprobado por Sander): suelo = tipo ES = objetivo − 10 pb; precio de la OMO = objetivo + 10 pb (A2; Informe Anual 2025/26, p. 88: «These OMO repos are priced at a floating rate equal to 10 basis points over the average cash rate target»; https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html). El overnight tiene que estar al menos tan por encima del objetivo como el suelo está por debajo: +10 pb, el nivel del precio de la OMO o por encima"
+    },
+    "friction_floor": {
+      "mean5_above_bps": 0,
+      "origin": "t529u (orden de Sander 6-dic-2026, regla común a todas las monedas): el objetivo de la política es que el overnight esté en el objetivo, así que estar en él o por debajo no es fricción. FRICCIÓN exige media5 > p80 de la era Y media5 > 0 pb. Corrige el artefacto de la era corta (57 días de FRICCIÓN, 8-sep a 25-nov-2025, con p80 = −1 pb)"
+    },
+    "stress_exit": "salida de ESTRÉS si media5 ≤ p90 o dato del día ≤ p80 (t522u)",
+    "crisis": {
+     "band_position_at_least": 0.5714,
+     "consecutive_days": 3,
+     "origin": "AONIA en el precio de las OMO (objetivo + 10) durante 3 días: (10 + 10) / (10 + 25) = 0,5714 en la banda ES (−10) / facilidad (+25); Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html"
+    },
+    "intervention": {
+     "rule": "actuación del RBA del día en la ventana de 5 días",
+     "additional_omo_round": {
+      "active": true,
+      "origin": "t529u: cuenta como intervención solo una ronda OMO adicional, fuera del calendario semanal (A3 a3-omo-repo-transaction-details, ronda «additional»): actuación discrecional del RBA ese día, no la fija la demanda; 0 en la era. La ampliación de la OMO principal queda inactiva (main_omo_upsized)"
+     },
+     "main_omo_upsized": {
+      "active": false,
+      "origin": "full allotment desde 9-abr-2025: el tamaño lo fija la demanda (discurso de Kent, 2-abr-2025)",
+      "source_url": "https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html",
+      "dato_de_la_era": "sube frente a la anterior del mismo plazo en el 52 % de las operaciones de la era (45 de 86); no se cuenta como intervención. Es un parámetro de config: active=true la reactivaría",
+      "decision": "t529u: inactiva (orden de Sander 6-dic-2026)"
+     },
+     "term_repo_upsized": {
+      "term_buckets_days": {
+       "7d": [
+        1,
+        14
+       ],
+       "28d": [
+        15,
+        45
+       ]
+      }
+     },
+     "market_notice": {
+      "active": false,
+      "origin": "sin serie diaria verificable de avisos de mercado del RBA"
+     }
+    },
+    "reserves_branch": {
+     "origin": "rama de persistencia por reservas bajo el rango: límite inferior 70000 (Informe Anual RBA 2025/26, p. 88: 70–105 mm), igual que el CAD"
+    },
+    "rule": "NORMAL: media5 ≤ p80 o ≤ 0 pb · FRICCIÓN: media5 > p80 Y > 0 pb · ESTRÉS: media5 > p97 Y media5 ≥ +10 pb Y dato del día > p80 Y intervención del RBA en 5 días (y ≥ 120 días de era) · salida si media5 ≤ p90 o día ≤ p80 · CRISIS: posición en banda ≥ 0,5714 3 días"
    }
   }
  },
@@ -876,7 +1136,7 @@
    "banking": 0.1
   },
   "weights_note": "v0.2: kept 0.40/0.25/0.25/0.10 — reviewers split (Qwen/Claude 0.15–0.20 fiscal, CodeWord ≥0.30, Kimi/DeepSeek/Perplexity 0.25). Median = proposal. Recalibrate with live history (regime.calibration).",
-  "stress_spread_metric": "rates.overnight_minus_target_bps",
+  "stress_spread_metric": "rates.funding_stress_5d",
   "values": [
    "LIQUIDITY_INJECTION",
    "LIQUIDITY_DRAIN",
@@ -885,8 +1145,8 @@
    "NEUTRAL"
   ],
   "rules": {
-   "LIQUIDITY_SCARCITY": "surplus ES balances at/below p10 (156w) AND overnight_minus_target_bps ≥ STRESS persistent (or sf_repos_margin > 0)",
-   "FLOOR_FRICTION": "ES ample AND overnight_minus_target_bps ≥ WATCH persistent",
+   "LIQUIDITY_SCARCITY": "surplus ES balances at/below p10 AND rates.funding_stress_5d ≥ ESTRÉS (or sf_repos_margin > 0)",
+   "FLOOR_FRICTION": "ES ample AND rates.funding_stress_5d ≥ FRICCIÓN",
    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
@@ -1174,18 +1434,20 @@
     "category": "emergency"
    },
    {
-    "id": "aonia_above_target",
-    "metric": "rates.overnight_minus_target_bps",
-    "when": "level >= WATCH",
+    "id": "aonia_friction",
+    "metric": "rates.funding_stress_5d",
+    "when": "level == WATCH",
     "severity": "WARNING",
-    "category": "funding"
+    "category": "funding",
+    "changed": "t526u: misma medida que la etiqueta del bloque de tipos"
    },
    {
     "id": "aonia_stress",
-    "metric": "rates.overnight_minus_target_bps",
+    "metric": "rates.funding_stress_5d",
     "when": "level >= STRESS",
     "severity": "CRITICAL",
-    "category": "funding"
+    "category": "funding",
+    "changed": "t526u: misma medida que la etiqueta del bloque de tipos"
    },
    {
     "id": "bbsw_stress",
@@ -1206,7 +1468,8 @@
     "metric": "fiscal.fiscal_flow_4w_cum",
     "when": "<= drain",
     "severity": "WARNING",
-    "category": "fiscal"
+    "category": "fiscal",
+    "changed": "t526u: sobre la lectura que vota (−Δ caja del Commonwealth, 4 semanas)"
    },
    {
     "id": "curve_inversion",
@@ -1239,12 +1502,15 @@
     "name": "ES Scarcity Approach",
     "bias": "RESERVE SCARCITY",
     "min": 2,
-    "required": ["rates.overnight_minus_target_bps level >= WATCH"],
+    "required": [
+     "rates.funding_stress_5d level >= WATCH"
+    ],
     "conditions": [
      "central_bank.es_balances_dod level >= WATCH",
-     "rates.overnight_minus_target_bps level >= WATCH",
+     "rates.funding_stress_5d level >= WATCH",
      "central_bank.reserves_wow_pct <= p20"
-    ]
+    ],
+    "t526u": "condición de financiación → rates.funding_stress_5d (misma medida que la etiqueta y la alerta)"
    },
    {
     "id": "L2",
@@ -1253,16 +1519,20 @@
     "min": 2,
     "conditions": [
      "central_bank.omo_share_of_es >= p80",
-     "rates.overnight_minus_target_bps level == SAFE",
+     "rates.funding_stress_5d level == SAFE",
      "central_bank.reserves level == SAFE"
-    ]
+    ],
+    "required": [],
+    "t526u": "condición de financiación → rates.funding_stress_5d (misma medida que la etiqueta y la alerta)"
    },
    {
     "id": "L3",
     "name": "Fiscal Drain (tax week / issuance)",
     "bias": "FISCAL DRAIN",
     "min": 2,
-    "required": ["regime.fiscal == DRAIN"],
+    "required": [
+     "regime.fiscal == DRAIN"
+    ],
     "conditions": [
      "regime.fiscal == DRAIN",
      "fiscal.fiscal_flow_4w_cum <= drain",
@@ -1275,19 +1545,24 @@
     "name": "Funding Stress",
     "bias": "FUNDING STRESS",
     "min": 2,
-    "required": ["rates.overnight_minus_target_bps level >= STRESS"],
+    "required": [
+     "rates.funding_stress_5d level >= STRESS"
+    ],
     "conditions": [
-     "rates.overnight_minus_target_bps level >= STRESS",
+     "rates.funding_stress_5d level >= STRESS",
      "rates.bbsw_minus_target_bps level >= STRESS",
      "central_bank.sf_repos_margin > 0"
-    ]
+    ],
+    "t526u": "condición de financiación → rates.funding_stress_5d (misma medida que la etiqueta y la alerta)"
    },
    {
     "id": "L5",
     "name": "Fiscal Injection",
     "bias": "FISCAL INJECTION",
     "min": 2,
-    "required": ["regime.fiscal == INJECTION"],
+    "required": [
+     "regime.fiscal == INJECTION"
+    ],
     "conditions": [
      "regime.fiscal == INJECTION",
      "fiscal.fiscal_flow_4w_cum >= injection",
@@ -1302,9 +1577,11 @@
     "min": 2,
     "conditions": [
      "banking.transmission_signal == RED",
-     "banking.credit_business_mom mom_pct zscore <= -1",
-     "banking.m3_mom mom_pct zscore <= -1"
-    ]
+     "rates.cash_market_dispersion_bps level >= WATCH",
+     "banking.volume_confirmation == CONTRADICE"
+    ],
+    "required": [],
+    "t526u": "sin series mensuales directas: credit_business/m3 z sustituidas por banking.volume_confirmation == CONTRADICE"
    }
   ]
  },
@@ -1422,5 +1699,346 @@
   "Sander's OK on v0.2 → Fase 2 AUD"
  ],
  "version": "0.4.1",
- "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): central_bank=omo_net_5d, fiscal=govt_delta"
+ "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): central_bank=omo_net_5d, fiscal=govt_delta",
+ "layers": [
+  {
+   "order": 1,
+   "block": "central_bank",
+   "name": "Banco central (Reserve Bank of Australia)"
+  },
+  {
+   "order": 2,
+   "block": "fiscal",
+   "name": "Tesoro / fiscal (Commonwealth, AOFM, Finance)"
+  },
+  {
+   "order": 3,
+   "block": "banking",
+   "name": "Transmisión bancaria y crédito bancario"
+  },
+  {
+   "order": 4,
+   "block": "rates",
+   "name": "Tipos y mercado monetario"
+  }
+ ],
+ "publish_rule": {
+  "order": "t514u/t526u",
+  "allowed_states": {
+   "fresh": "FRESCA",
+   "reference": "REFERENCIA"
+  },
+  "bot_files": [
+   "agent",
+   "central_bank",
+   "fiscal",
+   "banking",
+   "rates",
+   "regime"
+  ],
+  "record_file": "quality",
+  "rule": "Solo FRESCA o REFERENCIA en los JSON de los bots y el panel; lo retenido va a quality.json (retenidas) con su causa y vuelve solo cuando la fuente publica.",
+  "vote_inputs": {
+   "central_bank": [
+    "es_balances_daily",
+    "es_balances_dod",
+    "total_assets",
+    "government_account",
+    "net_liquidity",
+    "net_liquidity_wow_pct",
+    "sf_repos_margin"
+   ],
+   "fiscal": [
+    "government_account",
+    "fiscal_flow_weekly",
+    "fiscal_flow_zscore",
+    "fiscal_flow_4w_cum"
+   ],
+   "rates": [
+    "overnight_rate",
+    "policy_rate",
+    "funding_stress_5d",
+    "bbsw_3m",
+    "bbsw_minus_target_bps",
+    "bond_2y",
+    "bond_10y",
+    "curve_10y_2y_bps"
+   ],
+   "banking": "interno: bloque A vota con los tipos válidos (mínimo 4 de 5); bloque B solo si está al día"
+  },
+  "score_inputs": {
+   "order": "t526u (3)",
+   "rule": "componente del score → entradas que lo calculan; todas en vote_inputs",
+   "central_bank": {
+    "es_vs_range": [
+     "es_balances_daily"
+    ],
+    "es_dod_level": [
+     "es_balances_dod"
+    ],
+    "balance_sheet_band": [
+     "net_liquidity_wow_pct",
+     "net_liquidity",
+     "total_assets",
+     "government_account"
+    ],
+    "standing_facility": [
+     "sf_repos_margin"
+    ]
+   },
+   "fiscal": {
+    "fiscal_flow_z": [
+     "fiscal_flow_zscore",
+     "fiscal_flow_weekly",
+     "government_account"
+    ],
+    "fiscal_4w": [
+     "fiscal_flow_4w_cum"
+    ]
+   },
+   "rates": {
+    "funding_stress_5d": [
+     "funding_stress_5d",
+     "overnight_rate",
+     "policy_rate"
+    ],
+    "bbsw_minus_target": [
+     "bbsw_minus_target_bps",
+     "bbsw_3m",
+     "policy_rate"
+    ],
+    "curve_10y_2y": [
+     "curve_10y_2y_bps",
+     "bond_10y",
+     "bond_2y"
+    ]
+   },
+   "banking": "interno"
+  },
+  "vote_gate": "si una entrada de voto de una capa no está al día, la capa sale del voto (SIN DATO NUEVO)",
+  "shadow_file": "history/aud/_shadow_v04.json"
+ },
+ "calendars_t526u": {
+  "order": "t526u (3)",
+  "rule": "cada serie con su calendario real (ingest/quality.REAL_CALENDARS); cada derivada hereda el de sus orígenes: next_publication = el más tardío; retenida solo si algún origen está retenido",
+  "series": {
+   "central_bank.es_balances_daily": "rba_daily_t1",
+   "central_bank.es_surplus_daily": "rba_daily_t1",
+   "central_bank.sf_repos_surplus_rate": "rba_daily_t1",
+   "central_bank.sf_repos_margin": "rba_daily_t1",
+   "central_bank.omo_reverse_repos": "rba_daily_t1",
+   "central_bank.omo_triparty": "rba_daily_t1",
+   "central_bank.omo_repos_absorb": "rba_daily_t1",
+   "central_bank.reserves": "rba_weekly_wed_bd2",
+   "central_bank.government_account": "rba_weekly_wed_bd2",
+   "central_bank.state_deposits": "rba_weekly_wed_bd2",
+   "central_bank.notes_in_circulation": "rba_weekly_wed_bd2",
+   "central_bank.overseas_deposits": "rba_weekly_wed_bd2",
+   "central_bank.total_assets": "rba_weekly_wed_bd2",
+   "central_bank.aud_investments": "rba_weekly_wed_bd2",
+   "central_bank.gold_fx": "rba_weekly_wed_bd2",
+   "central_bank.omo_takeup_weekly": "rba_omo_weekly_t0",
+   "central_bank.apf_holdings_a31": "rba_monthly_m1",
+   "central_bank.a31_total": "rba_monthly_m1",
+   "central_bank.a31_ags": "rba_monthly_m1",
+   "central_bank.a31_semis": "rba_monthly_m1",
+   "central_bank.fx_market": "rba_monthly_m1",
+   "central_bank.fx_total": "rba_monthly_m1",
+   "central_bank.outright_bonds": "rba_step",
+   "central_bank.outright_discount": "rba_step",
+   "fiscal.government_account": "rba_weekly_wed_bd2",
+   "fiscal.aofm_bond_tenders": "aofm_event",
+   "fiscal.aofm_note_tenders": "aofm_event",
+   "fiscal.tnotes_on_issue": "aofm_event",
+   "fiscal.ags_redemptions": "aofm_event",
+   "fiscal.mfs_headline_cash_balance": "finance_mfs_monthly",
+   "fiscal.mfs_receipts": "finance_mfs_monthly",
+   "fiscal.mfs_payments": "finance_mfs_monthly",
+   "banking.credit_total_mom": "rba_monthly_m1",
+   "banking.credit_housing_mom": "rba_monthly_m1",
+   "banking.credit_business_mom": "rba_monthly_m1",
+   "banking.credit_personal_mom": "rba_monthly_m1",
+   "banking.m3_mom": "rba_monthly_m1",
+   "banking.broad_money_yoy": "rba_monthly_m1",
+   "banking.m3_level": "rba_monthly_m1",
+   "rates.policy_rate": "rba_daily_t1",
+   "rates.overnight_rate": "rba_daily_t1",
+   "rates.overnight_high": "rba_daily_t1",
+   "rates.overnight_low": "rba_daily_t1",
+   "rates.cash_market_volume": "rba_daily_t1",
+   "rates.bbsw_1m": "rba_daily_t1",
+   "rates.bbsw_3m": "rba_daily_t1",
+   "rates.bond_2y": "rba_weekly_wed_bd2",
+   "rates.bond_3y": "rba_weekly_wed_bd2",
+   "rates.bond_5y": "rba_weekly_wed_bd2",
+   "rates.bond_10y": "rba_weekly_wed_bd2",
+   "rates.es_rate": "rba_step",
+   "rates.overnight_repo_rate": "rba_step",
+   "rates.cash_market_transactions": "rba_daily_t1"
+  },
+  "derived": {
+   "central_bank.net_liquidity": [
+    "central_bank.total_assets",
+    "central_bank.government_account"
+   ],
+   "central_bank.net_liquidity_wow_pct": [
+    "central_bank.total_assets",
+    "central_bank.government_account"
+   ],
+   "central_bank.reserves_wow_pct": [
+    "central_bank.reserves"
+   ],
+   "central_bank.es_balances_dod": [
+    "central_bank.es_balances_daily"
+   ],
+   "central_bank.es_surplus_share": [
+    "central_bank.es_surplus_daily",
+    "central_bank.es_balances_daily"
+   ],
+   "central_bank.omo_outstanding": [
+    "central_bank.omo_reverse_repos",
+    "central_bank.omo_triparty"
+   ],
+   "central_bank.a31_context": [
+    "central_bank.a31_total"
+   ],
+   "central_bank.omo_share_of_es": [
+    "central_bank.omo_reverse_repos",
+    "central_bank.omo_triparty",
+    "central_bank.es_balances_daily"
+   ],
+   "central_bank.currency_drain": [
+    "central_bank.notes_in_circulation"
+   ],
+   "central_bank.es_vs_demand_ceiling": [
+    "central_bank.es_balances_daily"
+   ],
+   "central_bank.aud_investments_13w_change": [
+    "central_bank.aud_investments"
+   ],
+   "central_bank.money_base_approx": [
+    "central_bank.notes_in_circulation",
+    "central_bank.reserves"
+   ],
+   "central_bank.money_base_approx_wow": [
+    "central_bank.notes_in_circulation",
+    "central_bank.reserves"
+   ],
+   "central_bank.balance_sheet_phase": [
+    "central_bank.omo_reverse_repos",
+    "central_bank.omo_triparty",
+    "central_bank.apf_holdings_a31"
+   ],
+   "central_bank.rba_maturity_calendar": [
+    "central_bank.apf_holdings_a31"
+   ],
+   "central_bank.omo_takeup_weekly": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_dealt_daily": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_matured_daily": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_net_daily": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_stock_daily": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_takeup_7d": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_takeup_28d": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_net_5d": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_wa_spread_bp": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "central_bank.omo_stock_vs_a3_error": [
+    "central_bank.omo_takeup_weekly",
+    "central_bank.omo_reverse_repos"
+   ],
+   "fiscal.fiscal_flow_weekly": [
+    "fiscal.government_account"
+   ],
+   "fiscal.fiscal_flow_zscore": [
+    "fiscal.government_account"
+   ],
+   "fiscal.fiscal_flow_4w_cum": [
+    "fiscal.government_account"
+   ],
+   "fiscal.fiscal_flow_13w_cum": [
+    "fiscal.government_account"
+   ],
+   "fiscal.fiscal_flow_net_approx": [
+    "fiscal.government_account",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "fiscal.fiscal_flow_net_approx_4w": [
+    "fiscal.government_account",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "fiscal.fiscal_flow_net_approx_13w": [
+    "fiscal.government_account",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "fiscal.tb_face_total": [
+    "fiscal.aofm_bond_tenders"
+   ],
+   "fiscal.tb_rba_share": [
+    "central_bank.apf_holdings_a31",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "fiscal.tb_rba_total": [
+    "central_bank.apf_holdings_a31"
+   ],
+   "rates.funding_stress_5d": [
+    "rates.overnight_rate",
+    "rates.policy_rate"
+   ],
+   "rates.overnight_minus_target_bps": [
+    "rates.overnight_rate",
+    "rates.policy_rate"
+   ],
+   "rates.overnight_minus_es_rate_bps": [
+    "rates.overnight_rate",
+    "rates.es_rate"
+   ],
+   "rates.band_position": [
+    "rates.overnight_rate",
+    "rates.es_rate",
+    "rates.overnight_repo_rate"
+   ],
+   "rates.bbsw_minus_target_bps": [
+    "rates.bbsw_3m",
+    "rates.policy_rate"
+   ],
+   "rates.cash_market_dispersion_bps": [
+    "rates.overnight_high",
+    "rates.overnight_low"
+   ],
+   "rates.curve_10y_2y_bps": [
+    "rates.bond_10y",
+    "rates.bond_2y"
+   ],
+   "rates.target_minus_2y_bps": [
+    "rates.policy_rate",
+    "rates.bond_2y"
+   ]
+  },
+  "aofm_daily_note": "las series AOFM por fecha de liquidación (diarias) y los eventos usan aofm_event: el último evento vale con su fecha real",
+  "holidays_note": "festivos de Sídney 2026 en calendar.au_holidays_2026; 2027 sin verificar, no incluidos",
+  "derived_direct": {
+   "fiscal.tn_matured": "aofm_event",
+   "fiscal.tib_matured": "aofm_event",
+   "fiscal.buybacks_settled": "aofm_event",
+   "central_bank.rba_outright_purchase": "rba_step"
+  },
+  "derived_direct_note": "derivadas que son eventos de su fuente (vencimientos/recompras AOFM; compras en firme del RBA): calendario de evento, el último vale con su fecha real"
+ }
 }

@@ -113,17 +113,41 @@ REAL_CALENDARS = {
     "boc_weekly_posted_rates": {"kind": "weekly_lag", "lag": 1,
                                 "url": "https://www.bankofcanada.ca/?p=205791",
                                 "label": "BoC tipos publicados por la banca (miércoles W) · publicado el jueves W+1 hacia las 14:30 ET"},
+    # t526u (AUD, orden de Sander 6-dic-2026): calendarios reales del RBA / Finance. Verificados el 2026-12-06 con la fila «Publication date»
+    # de cada CSV del RBA y con el historial de commits del repo (fecha en que cada observación apareció por primera vez). Festivos: config
+    # calendar.au_holidays_<año> (Sídney: RITS).
+    "rba_daily_t1": {"kind": "bd_after", "n": 1, "holidays": "au_holidays",
+                     "url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+                     "label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)"},
+    "rba_weekly_wed_bd2": {"kind": "weekly_bd", "n": 2, "holidays": "au_holidays",
+                           "url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+                           "label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney"},
+    "rba_omo_weekly_t0": {"kind": "weekly_bd", "n": 0, "holidays": "au_holidays",
+                          "url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+                          "label": "RBA OMO semanal · operación del miércoles W publicada el mismo día"},
+    "rba_monthly_m1": {"kind": "monthly_next",
+                       "url": "https://www.rba.gov.au/statistics/tables/",
+                       "label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)"},
+    "finance_mfs_monthly": {"kind": "monthly_next",
+                            "url": "https://www.finance.gov.au/publications/commonwealth-monthly-financial-statements",
+                            "label": "Department of Finance, Monthly Financial Statements · el mes M se publica dentro del mes M+1"},
+    "rba_step": {"kind": "step",
+                 "url": "https://www.rba.gov.au/statistics/tables/csv/a2-data.csv",
+                 "label": "RBA A2 · tipos administrados: cambian solo en fechas de decisión; vigentes hasta el próximo cambio"},
+    "aofm_event": {"kind": "step",
+                   "url": "https://www.aofm.gov.au/data-hub",
+                   "label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad"},
     "boc_step_band": {"kind": "step",
                       "url": "https://www.bankofcanada.ca/valet/series/OPERATING.BAND.LO/json",
                       "label": "BoC banda operativa · cambia solo en fechas de decisión; vigente hasta el próximo cambio"},
 }
 
 
-def _holidays(cfg: dict) -> List[str]:
+def _holidays(cfg: dict, prefix: str = "ca_market_holidays") -> List[str]:
     cal = (cfg or {}).get("calendar") or {}
     out: List[str] = []
     for k, v in cal.items():
-        if k.startswith("ca_market_holidays") and isinstance(v, list):
+        if k.startswith(prefix) and isinstance(v, list):
             out += v
     return out
 
@@ -143,8 +167,16 @@ def _add_bd(d: date, n: int, hol: List[str]) -> date:
 
 def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optional[dict] = None) -> dict:
     spec = REAL_CALENDARS[calendar]
-    hol = _holidays(cfg or {})
-    if spec["kind"] == "bd_after":
+    hol = _holidays(cfg or {}, spec.get("holidays", "ca_market_holidays"))
+    if spec["kind"] == "weekly_bd":
+        # t526u: observation W (Wednesday) published n business days after W; the next one (W + 7) n business days after W + 7
+        published = _add_bd(last, int(spec["n"]), hol)
+        nxt = _add_bd(last + timedelta(days=7), int(spec["n"]), hol)
+    elif spec["kind"] == "monthly_next":
+        # t526u: month M is published within month M+1 → the next observation (M+1) is due by the end of month M+2
+        published = _month_end(_shift_month(date(last.year, last.month, 1), 1))
+        nxt = _month_end(_shift_month(date(last.year, last.month, 1), 2))
+    elif spec["kind"] == "bd_after":
         published = _add_bd(last, int(spec["n"]), hol)
         nxt = _add_bd(_next_bd(last, hol), int(spec["n"]), hol)
     elif spec["kind"] == "weekly_lag":

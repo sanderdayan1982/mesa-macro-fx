@@ -3,17 +3,17 @@
  "block": "central_bank",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-04T16:29:59+00:00",
+ "generated_at": "2026-12-06T09:59:30+00:00",
  "as_of": "2026-12-03",
  "equivalence_quality": "high",
  "equivalence_note": "Weekly A1 balance sheet + DAILY ES balances (A3): the AUD has a daily reserves series, closer to the Fed's H.4.1/daily data than CAD or GBP.",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 17,
-  "series_expected": 16,
+  "series_loaded": 24,
+  "series_expected": 23,
   "last_fetch_ok": true,
   "errors": [],
-  "series_pending": 3
+  "series_pending": 1
  },
  "series": {
   "es_balances_daily": {
@@ -93,7 +93,7 @@
     "low": 153452.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -102,13 +102,25 @@
     "method": "absolute",
     "levels": {
      "range_low": 70000,
-     "range_high": 100000,
+     "range_high": 105000,
      "STRESS": 60000,
      "CRISIS": 50000
+    },
+    "levels_es": {
+     "STRESS": "ESTRÉS",
+     "CRISIS": "CRISIS"
     }
    },
    "in_range": false,
-   "above_range": true
+   "above_range": true,
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "es_surplus_daily": {
    "source_id": "AESALRRCRT",
@@ -187,10 +199,18 @@
     "low": 123071.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "sf_repos_surplus_rate": {
    "source_id": "AORRLFCRT",
@@ -272,8 +292,16 @@
    "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "stale",
-   "equivalence_note": "operational; usage < $5bn (Aug 2026); facility ceases early 2027 → parser must tolerate the column disappearing"
+   "calendar_status": "fresh",
+   "equivalence_note": "operational; usage < $5bn (Aug 2026); facility ceases early 2027 → parser must tolerate the column disappearing",
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "sf_repos_margin": {
    "source_id": "AORRLFPR",
@@ -325,16 +353,29 @@
    "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "stale",
+   "calendar_status": "fresh",
    "thresholds": {
     "method": "absolute",
     "levels": {
      "WATCH": 0,
      "STRESS": 500,
      "CRISIS": 2000
+    },
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS",
+     "CRISIS": "CRISIS"
     }
    },
-   "equivalence_note": "emergency gauge (Primary credit analogue): > 0 = flag, sustained = panic"
+   "equivalence_note": "emergency gauge (Primary credit analogue): > 0 = flag, sustained = panic",
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_reverse_repos": {
    "source_id": "AORROMO",
@@ -413,11 +454,19 @@
     "low": 25247.0,
     "low_date": "2026-11-04"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "equivalence_note": "demand-driven full-allotment repos — quantity is not a policy signal"
+   "equivalence_note": "demand-driven full-allotment repos — quantity is not a policy signal",
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_triparty": {
    "source_id": "AORROMOTRI",
@@ -496,10 +545,18 @@
     "low": 14573.0,
     "low_date": "2026-11-04"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_repos_absorb": {
    "source_id": "AOROMO",
@@ -528,8 +585,16 @@
    "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "unavailable",
-   "equivalence_note": "column empty in A3 = no usage (0)"
+   "calendar_status": "fresh",
+   "equivalence_note": "column empty in A3 = no usage (0)",
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "reserves": {
    "source_id": "ARBALESBW",
@@ -608,7 +673,7 @@
     "low": 157367.0,
     "low_date": "2026-12-02"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -616,13 +681,25 @@
     "method": "absolute",
     "levels": {
      "range_low": 70000,
-     "range_high": 100000,
+     "range_high": 105000,
      "STRESS": 60000,
      "CRISIS": 50000
+    },
+    "levels_es": {
+     "STRESS": "ESTRÉS",
+     "CRISIS": "CRISIS"
     }
    },
    "in_range": false,
-   "above_range": true
+   "above_range": true,
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "government_account": {
    "source_id": "ARBALDOGIAGW",
@@ -701,10 +778,18 @@
     "low": 38966.0,
     "low_date": "2026-01-14"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "state_deposits": {
    "source_id": "ARBALDOGISW",
@@ -783,11 +868,19 @@
     "low": 1.0,
     "low_date": "2026-06-24"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "display_only": true
+   "display_only": true,
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "notes_in_circulation": {
    "source_id": "ARBALNOIW",
@@ -866,10 +959,18 @@
     "low": 106897.0,
     "low_date": "2026-03-25"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "overseas_deposits": {
    "source_id": "ARBALDOOIW",
@@ -948,11 +1049,19 @@
     "low": 962.0,
     "low_date": "2026-03-11"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "display_only": true
+   "display_only": true,
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "total_assets": {
    "source_id": "ARBAATAW",
@@ -1031,10 +1140,18 @@
     "low": 343212.0,
     "low_date": "2026-10-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aud_investments": {
    "source_id": "ARBAAASTW",
@@ -1113,10 +1230,19 @@
     "low": 226680.0,
     "low_date": "2026-11-18"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "equivalence_note": "incluye repos OMO y valoración: no es el QT exacto",
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "gold_fx": {
    "source_id": "ARBAAGFXW",
@@ -1195,11 +1321,20 @@
     "low": 106165.0,
     "low_date": "2026-03-11"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "display_only": true
+   "display_only": true,
+   "equivalence_note": "mezcla transacciones y valoración: no es intervención",
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_takeup_weekly": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -1278,11 +1413,19 @@
     "low": 2630.0,
     "low_date": "2026-01-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "v0.4: per-operation file replaces the pending v0.3 parser; surge vs its own history = demand-driven friction (RBA indicator #2)",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "apf_holdings_a31": {
    "source_id": "RBA:a3.1-ags---bonds.csv",
@@ -1290,7 +1433,7 @@
    "usd_analog": null,
    "unit": "AUD millions",
    "frequency": "monthly",
-   "status": "fresh",
+   "status": "reference",
    "value": 164683.0,
    "date": "2026-11-30",
    "prev_value": null,
@@ -1310,70 +1453,291 @@
     "low": 164683.0,
     "low_date": "2026-11-30"
    },
-   "age_days": 4,
+   "age_days": 6,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "reference",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
   },
-  "securities_lending": {
-   "source_id": null,
-   "label": "RBA securities lending (own + on behalf of AOFM)",
-   "usd_analog": null,
-   "unit": "AUD millions",
-   "frequency": "weekly",
-   "status": "unavailable",
-   "value": null,
-   "date": null,
-   "prev_value": null,
-   "prev_date": null,
-   "change_abs": null,
-   "change_pct": null,
-   "zscore": null,
-   "percentile": null,
-   "window": null,
-   "level": "NO DATA",
-   "sparkline": [],
-   "high_low": {
-    "high": null,
-    "high_date": null,
-    "low": null,
-    "low_date": null
-   },
-   "age_days": null,
-   "confidence": 0,
-   "latest_outlier": false,
-   "calendar_status": "unavailable",
-   "equivalence_note": "collateral squeeze flag"
-  },
-  "fx_transactions": {
-   "source_id": null,
-   "label": "RBA net FX transactions / official reserve assets (A4 monthly; A5 daily intervention, rare)",
+  "a31_total": {
+   "source_id": "AGSSHTOT",
+   "label": "Tenencias del RBA de valores del Gobierno y semigobierno, total (A3.1)",
    "usd_analog": null,
    "unit": "AUD millions",
    "frequency": "monthly",
-   "status": "unavailable",
-   "value": null,
-   "date": null,
-   "prev_value": null,
-   "prev_date": null,
-   "change_abs": null,
-   "change_pct": null,
-   "zscore": null,
+   "status": "reference",
+   "value": 210702.0,
+   "date": "2026-11-30",
+   "prev_value": 213626.0,
+   "prev_date": "2026-10-30",
+   "change_abs": -2924.0,
+   "change_pct": -1.3687,
+   "zscore": -1.8178,
    "percentile": null,
    "window": null,
-   "level": "NO DATA",
-   "sparkline": [],
+   "level": "SAFE",
+   "sparkline": [
+    250253.0,
+    250242.0,
+    250242.0,
+    249997.0,
+    249920.0,
+    230318.0,
+    229813.0,
+    229902.0,
+    227447.0,
+    227447.0,
+    214690.0,
+    213626.0,
+    210702.0
+   ],
    "high_low": {
-    "high": null,
-    "high_date": null,
-    "low": null,
-    "low_date": null
+    "high": 250253.0,
+    "high_date": "2025-11-28",
+    "low": 210702.0,
+    "low_date": "2026-11-30"
    },
-   "age_days": null,
-   "confidence": 0,
+   "age_days": 6,
+   "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "unavailable",
-   "equivalence_note": "binary flag FX_OPERATION; not a regular liquidity tool today"
+   "calendar_status": "reference",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
+  },
+  "a31_ags": {
+   "source_id": "AGBTNHTOT",
+   "label": "Tenencias del RBA de bonos y notas del Gobierno australiano (A3.1)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "monthly",
+   "status": "reference",
+   "value": 164683.0,
+   "date": "2026-11-30",
+   "prev_value": 164683.0,
+   "prev_date": "2026-10-30",
+   "change_abs": 0.0,
+   "change_pct": 0.0,
+   "zscore": -1.5311,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    197041.0,
+    197041.0,
+    197041.0,
+    197041.0,
+    197041.0,
+    177439.0,
+    177439.0,
+    177439.0,
+    177439.0,
+    177439.0,
+    164683.0,
+    164683.0,
+    164683.0
+   ],
+   "high_low": {
+    "high": 197041.0,
+    "high_date": "2025-11-28",
+    "low": 164683.0,
+    "low_date": "2026-09-30"
+   },
+   "age_days": 6,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "reference",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
+  },
+  "a31_semis": {
+   "source_id": "SEMISHTOT",
+   "label": "Tenencias del RBA de bonos de estados y territorios (A3.1)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "monthly",
+   "status": "reference",
+   "value": 46019.0,
+   "date": "2026-11-30",
+   "prev_value": 48943.0,
+   "prev_date": "2026-10-30",
+   "change_abs": -2924.0,
+   "change_pct": -5.9743,
+   "zscore": -3.8047,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    53212.0,
+    53201.0,
+    53201.0,
+    52956.0,
+    52879.0,
+    52879.0,
+    52374.0,
+    52463.0,
+    50008.0,
+    50008.0,
+    50007.0,
+    48943.0,
+    46019.0
+   ],
+   "high_low": {
+    "high": 53212.0,
+    "high_date": "2025-11-28",
+    "low": 46019.0,
+    "low_date": "2026-11-30"
+   },
+   "age_days": 6,
+   "confidence": 85,
+   "latest_outlier": true,
+   "calendar_status": "reference",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
+  },
+  "fx_market": {
+   "source_id": "ARFXORFXM",
+   "label": "Transacciones de divisas del RBA con el mercado (A4)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "monthly",
+   "status": "reference",
+   "value": 1271.0,
+   "date": "2026-10-30",
+   "prev_value": 742.0,
+   "prev_date": "2026-09-30",
+   "change_abs": 529.0,
+   "change_pct": 71.2938,
+   "zscore": -0.0785,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    798.0,
+    3287.0,
+    470.0,
+    672.0,
+    587.0,
+    1056.0,
+    1171.0,
+    2928.0,
+    2270.0,
+    822.0,
+    742.0,
+    1271.0
+   ],
+   "high_low": {
+    "high": 3287.0,
+    "high_date": "2025-12-31",
+    "low": 470.0,
+    "low_date": "2026-01-30"
+   },
+   "age_days": 37,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "reference",
+   "equivalence_note": "mensual · referencia; la intervención cambiaria no tiene observación diaria/semanal (A5 no se usa)",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2026-12-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-11-30",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
+  },
+  "fx_total": {
+   "source_id": "ARFXORFXT",
+   "label": "Transacciones de divisas, total (A4)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "monthly",
+   "status": "reference",
+   "value": -414.0,
+   "date": "2026-10-30",
+   "prev_value": 2803.0,
+   "prev_date": "2026-09-30",
+   "change_abs": -3217.0,
+   "change_pct": -114.7699,
+   "zscore": -0.3614,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    2698.0,
+    3103.0,
+    -6366.0,
+    2237.0,
+    636.0,
+    -992.0,
+    -1590.0,
+    688.0,
+    5665.0,
+    -1266.0,
+    2803.0,
+    -414.0
+   ],
+   "high_low": {
+    "high": 5665.0,
+    "high_date": "2026-07-31",
+    "low": -6366.0,
+    "low_date": "2026-01-30"
+   },
+   "age_days": 37,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "reference",
+   "display_only": true,
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2026-12-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-11-30",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
   }
  },
  "derived": {
@@ -1454,11 +1818,23 @@
     "low": 272085.0,
     "low_date": "2026-06-03"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "kept as the cross-currency balance-sheet analogue; NOT the primary AUD reserves gauge (that is ES total vs the RBA demand estimate + price). State-government deposits exist in A1 but are immaterial (< $50m).",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.total_assets",
+    "central_bank.government_account"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "net_liquidity_wow_pct": {
    "source_id": null,
@@ -1537,7 +1913,7 @@
     "low": -10.289,
     "low_date": "2026-08-26"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1550,7 +1926,20 @@
      "risk_on": 3.1034,
      "risk_off": -3.2148
     }
-   }
+   },
+   "calendar_inherited_from": [
+    "central_bank.total_assets",
+    "central_bank.government_account"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "signal_es": "BANDA BAJA"
   },
   "reserves_wow_pct": {
    "source_id": null,
@@ -1629,7 +2018,7 @@
     "low": -15.5911,
     "low_date": "2026-08-26"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1643,8 +2032,24 @@
     "window": "156w",
     "n": 86,
     "era_anchor": "2025-04-09",
-    "era_thin": false
-   }
+    "era_thin": false,
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS",
+     "CRISIS": "CRISIS"
+    }
+   },
+   "calendar_inherited_from": [
+    "central_bank.reserves"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "es_balances_dod": {
    "source_id": null,
@@ -1723,7 +2128,7 @@
     "low": -7915.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1734,7 +2139,18 @@
     "n": 420,
     "era_anchor": "2025-04-09",
     "era_thin": false
-   }
+   },
+   "calendar_inherited_from": [
+    "central_bank.es_balances_daily"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "es_surplus_share": {
    "source_id": null,
@@ -1813,10 +2229,22 @@
     "low": 0.7933,
     "low_date": "2026-12-03"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.es_surplus_daily",
+    "central_bank.es_balances_daily"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_outstanding": {
    "source_id": null,
@@ -1895,11 +2323,23 @@
     "low": 39820.0,
     "low_date": "2026-11-04"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "RBA Aug-2026: $20–30bn; quantity is demand, not a policy signal",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_reverse_repos",
+    "central_bank.omo_triparty"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_share_of_es": {
    "source_id": null,
@@ -1978,7 +2418,7 @@
     "low": 0.2113,
     "low_date": "2026-11-13"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "repo-supplied share of ES; RBA Aug-2026: OMO $20–30bn outstanding vs ES ~$200bn. Escalates only with price confirmation",
@@ -1992,8 +2432,25 @@
     "window": "156w",
     "n": 420,
     "era_anchor": "2025-04-09",
-    "era_thin": false
-   }
+    "era_thin": false,
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS"
+    }
+   },
+   "calendar_inherited_from": [
+    "central_bank.omo_reverse_repos",
+    "central_bank.omo_triparty",
+    "central_bank.es_balances_daily"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "ESTRÉS",
+   "estado": "FRESCA",
+   "level_es": "ESTRÉS"
   },
   "omo_takeup_weekly": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2072,11 +2529,22 @@
     "low": 2630.0,
     "low_date": "2026-01-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "v0.4: per-operation file replaces the pending v0.3 parser; surge vs its own history = demand-driven friction (RBA indicator #2)",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "currency_drain": {
    "source_id": null,
@@ -2155,94 +2623,116 @@
     "low": -881.0,
     "low_date": "2025-12-17"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 92,
    "latest_outlier": true,
    "equivalence_note": "Outside money: not subtracted from balance-sheet liquidity (cross-currency rule)",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.notes_in_circulation"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "es_vs_demand_ceiling": {
    "source_id": null,
-   "label": "ES total − RBA demand estimate ceiling (100 bn)",
+   "label": "ES total − RBA demand estimate ceiling (105 bn)",
    "usd_analog": null,
    "unit": "AUD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 57454.0,
+   "value": 52454.0,
    "date": "2026-12-03",
-   "prev_value": 57367.0,
+   "prev_value": 52367.0,
    "prev_date": "2026-12-02",
    "change_abs": 87.0,
-   "change_pct": 0.1517,
+   "change_pct": 0.1661,
    "zscore": -2.0762,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    86719.0,
-    88324.0,
-    88180.0,
-    87540.0,
-    88271.0,
-    90150.0,
-    88640.0,
-    88114.0,
-    88426.0,
-    88968.0,
-    96456.0,
-    97460.0,
-    96056.0,
-    95335.0,
-    97930.0,
-    95671.0,
-    96797.0,
-    94933.0,
-    93070.0,
-    89838.0,
-    85332.0,
-    84259.0,
-    86721.0,
-    85156.0,
-    86635.0,
-    83590.0,
-    81803.0,
-    80369.0,
-    79452.0,
-    82072.0,
-    81737.0,
-    81612.0,
-    80376.0,
-    81740.0,
-    85873.0,
-    85950.0,
-    87015.0,
-    92210.0,
-    91807.0,
-    87960.0,
-    88015.0,
-    84853.0,
-    78170.0,
-    75358.0,
-    67948.0,
-    63941.0,
-    61278.0,
-    67346.0,
-    61367.0,
-    53452.0,
-    57367.0,
-    57454.0
+    81719.0,
+    83324.0,
+    83180.0,
+    82540.0,
+    83271.0,
+    85150.0,
+    83640.0,
+    83114.0,
+    83426.0,
+    83968.0,
+    91456.0,
+    92460.0,
+    91056.0,
+    90335.0,
+    92930.0,
+    90671.0,
+    91797.0,
+    89933.0,
+    88070.0,
+    84838.0,
+    80332.0,
+    79259.0,
+    81721.0,
+    80156.0,
+    81635.0,
+    78590.0,
+    76803.0,
+    75369.0,
+    74452.0,
+    77072.0,
+    76737.0,
+    76612.0,
+    75376.0,
+    76740.0,
+    80873.0,
+    80950.0,
+    82015.0,
+    87210.0,
+    86807.0,
+    82960.0,
+    83015.0,
+    79853.0,
+    73170.0,
+    70358.0,
+    62948.0,
+    58941.0,
+    56278.0,
+    62346.0,
+    56367.0,
+    48452.0,
+    52367.0,
+    52454.0
    ],
    "high_low": {
-    "high": 97930.0,
+    "high": 92930.0,
     "high_date": "2026-10-13",
-    "low": 53452.0,
+    "low": 48452.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "equivalence_note": "distance to the top of the RBA's $70–100bn demand estimate (Jacobs 2026-08-25)",
-   "calendar_status": "fresh"
+   "equivalence_note": "distance to the top of the RBA's $70–105bn demand estimate (RBA Annual Report 2025/26, p.88)",
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.es_balances_daily"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "rba_daily_t1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aud_investments_13w_change": {
    "source_id": null,
@@ -2321,18 +2811,45 @@
     "low": -29934.0,
     "low_date": "2026-01-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.aud_investments"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "balance_sheet_phase": {
-   "label": "Balance-sheet phase",
+   "label": "Fase del balance del RBA (por el activo que crece)",
    "value": null,
-   "phase": "RUN_OFF",
+   "phase": "REPOSICION",
    "status": "fresh",
-   "date": "2026-12-02",
-   "note": "passive run-off of the bond portfolio; reserves replaced on demand via weekly full-allotment OMO (target + 10 bp)"
+   "date": "2026-12-03",
+   "omo_change_7d": 2958.0,
+   "rba_bond_holdings_change_month": null,
+   "origin": "Kent, 2-abr-2025 (https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html): OMO a objetivo + 10 pb con adjudicación plena y nuevo plazo de 7 días: las OMO son la fuente marginal de reservas; se marca REPOSICIÓN cuando el saldo OMO crece en la semana",
+   "rule": "fase por el activo que crece: REPOSICIÓN si el saldo OMO (AORROMO + AORROMOTRI) sube en la semana dentro de la era; si no, QT si la cartera de bonos del RBA (A3.1) baja sin compras; QE dentro de la ventana del programa; si no, ESTABLE",
+   "calendar_inherited_from": [
+    "central_bank.omo_reverse_repos",
+    "central_bank.omo_triparty",
+    "central_bank.apf_holdings_a31"
+   ],
+   "calendar_status": "fresh",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "estado": "FRESCA",
+   "phase_es": "REPOSICIÓN"
   },
   "omo_dealt_daily": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2411,10 +2928,21 @@
     "low": 2630.0,
     "low_date": "2026-01-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_matured_daily": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2493,10 +3021,21 @@
     "low": -10615.0,
     "low_date": "2026-08-19"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_net_daily": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2575,10 +3114,21 @@
     "low": -1908.0,
     "low_date": "2026-10-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_stock_daily": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2657,10 +3207,21 @@
     "low": 25211.0,
     "low_date": "2026-11-04"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_takeup_7d": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2739,10 +3300,21 @@
     "low": 154.0,
     "low_date": "2026-01-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_takeup_28d": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2821,10 +3393,21 @@
     "low": 2476.0,
     "low_date": "2026-01-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_net_5d": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2903,10 +3486,21 @@
     "low": -1908.0,
     "low_date": "2026-10-28"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 92,
    "latest_outlier": true,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_wa_spread_bp": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -2985,18 +3579,29 @@
     "low": 10.0,
     "low_date": "2025-12-10"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "A3: a spread above the fixed +10 bp would mean the fixed-price full-allotment framework changed",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_unwinds_next_4w": {
    "label": "OMO unwinds next 4 weeks (RBA published schedule; principal + interest)",
    "value": 28352.0,
    "unit": "AUD millions",
    "status": "fresh",
-   "date": "2026-12-04",
+   "date": "2026-12-06",
    "calendar": [
     [
      "2026-12-09",
@@ -3015,7 +3620,8 @@
      6173.0
     ]
    ],
-   "note": "A4: scheduled drain; rolled weekly on Wednesdays"
+   "note": "A4: scheduled drain; rolled weekly on Wednesdays",
+   "estado": "FRESCA"
   },
   "unwinds_vs_implied_pct": {
    "source_id": "derived",
@@ -3046,11 +3652,14 @@
     "low": 0.298,
     "low_date": "2026-12-09"
    },
-   "age_days": -26,
+   "age_days": -24,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "quality control: same-day settlement convention verified when this stays ≈ 0.3 %",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_stock_vs_a3_error": {
    "source_id": "derived",
@@ -3129,23 +3738,361 @@
     "low": -69.0,
     "low_date": "2026-10-13"
    },
-   "age_days": 1,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.omo_takeup_weekly",
+    "central_bank.omo_reverse_repos"
+   ],
+   "next_publication": "2026-12-09",
+   "calendar": "rba_omo_weekly_t0",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a3-omo-repo-transaction-details.csv",
+   "calendar_label": "RBA OMO semanal · operación del miércoles W publicada el mismo día",
+   "published": "2026-12-02",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "omo_data_cut": {
    "label": "Last OMO operation in the file",
-   "value": 2.0,
+   "value": 4.0,
    "unit": "days behind today",
    "cut_date": "2026-12-02",
    "status": "fresh",
-   "date": "2026-12-04"
+   "date": "2026-12-06",
+   "estado": "FRESCA"
+  },
+  "money_base_approx": {
+   "source_id": "ARBALNOIW + ARBALESBW",
+   "label": "Base monetaria aproximada (billetes ARBALNOIW + saldos ES ARBALESBW, semanal)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": 269538.0,
+   "date": "2026-12-02",
+   "prev_value": 275521.0,
+   "prev_date": "2026-11-25",
+   "change_abs": -5983.0,
+   "change_pct": -2.1715,
+   "zscore": -1.7266,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    308653.0,
+    313583.0,
+    313369.0,
+    311793.0,
+    322620.0,
+    328686.0,
+    311599.0,
+    307930.0,
+    299561.0,
+    301129.0,
+    306580.0,
+    290372.0,
+    279688.0,
+    281655.0,
+    288703.0,
+    278694.0,
+    281969.0,
+    283459.0,
+    290811.0,
+    295070.0,
+    291375.0,
+    288812.0,
+    299045.0,
+    288447.0,
+    275600.0,
+    267606.0,
+    273756.0,
+    280101.0,
+    272446.0,
+    291924.0,
+    306736.0,
+    312394.0,
+    298218.0,
+    306715.0,
+    309229.0,
+    318169.0,
+    313825.0,
+    281980.0,
+    278461.0,
+    280978.0,
+    282605.0,
+    295390.0,
+    299018.0,
+    305558.0,
+    304900.0,
+    294721.0,
+    293309.0,
+    291499.0,
+    296054.0,
+    298877.0,
+    275521.0,
+    269538.0
+   ],
+   "high_low": {
+    "high": 328686.0,
+    "high_date": "2026-01-14",
+    "low": 267606.0,
+    "low_date": "2026-06-03"
+   },
+   "age_days": 4,
+   "confidence": 100,
+   "latest_outlier": false,
+   "equivalence_note": "aproximada: sustituye a la serie mensual de base monetaria retirada (CSV en history/aud/_retiradas/). Componentes: billetes 112171.0 · saldos ES 157367.0",
+   "calendar_status": "fresh",
+   "components": {
+    "ARBALNOIW": 112171.0,
+    "ARBALESBW": 157367.0
+   },
+   "aproximada": true,
+   "calendar_inherited_from": [
+    "central_bank.notes_in_circulation",
+    "central_bank.reserves"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "money_base_approx_wow": {
+   "source_id": null,
+   "label": "Base monetaria aproximada Δ% semanal",
+   "usd_analog": null,
+   "unit": "%",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": -2.1715,
+   "date": "2026-12-02",
+   "prev_value": -7.8146,
+   "prev_date": "2026-11-25",
+   "change_abs": 5.6431,
+   "change_pct": 72.2123,
+   "zscore": -0.6063,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    2.1313,
+    1.5973,
+    -0.0682,
+    -0.5029,
+    3.4725,
+    1.8802,
+    -5.1986,
+    -1.1775,
+    -2.7178,
+    0.5234,
+    1.8102,
+    -5.2867,
+    -3.6794,
+    0.7033,
+    2.5024,
+    -3.4669,
+    1.1751,
+    0.5284,
+    2.5937,
+    1.4645,
+    -1.2522,
+    -0.8796,
+    3.5431,
+    -3.5439,
+    -4.4539,
+    -2.9006,
+    2.2982,
+    2.3178,
+    -2.7329,
+    7.1493,
+    5.0739,
+    1.8446,
+    -4.5379,
+    2.8493,
+    0.8197,
+    2.8911,
+    -1.3653,
+    -10.1474,
+    -1.248,
+    0.9039,
+    0.579,
+    4.524,
+    1.2282,
+    2.1872,
+    -0.2153,
+    -3.3385,
+    -0.4791,
+    -0.6171,
+    1.5626,
+    0.9535,
+    -7.8146,
+    -2.1715
+   ],
+   "high_low": {
+    "high": 7.1493,
+    "high_date": "2026-07-01",
+    "low": -10.1474,
+    "low_date": "2026-08-26"
+   },
+   "age_days": 4,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.notes_in_circulation",
+    "central_bank.reserves"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "rba_maturity_calendar": {
+   "label": "Calendario de vencimientos de la cartera del RBA (A3.1 por bono)",
+   "value": 63668.0,
+   "unit": "AUD millions",
+   "status": "reference",
+   "date": "2026-11-30",
+   "frequency": "monthly",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "events": [
+    {
+     "fecha": "2027-04-21",
+     "bono": "Treasury Bond 136 4.75%  21-Apr-2027",
+     "tenencia_rba": 14628.0
+    },
+    {
+     "fecha": "2027-11-21",
+     "bono": "Treasury Bond 148 2.75%  21-Nov-2027",
+     "tenencia_rba": 13507.0
+    },
+    {
+     "fecha": "2028-05-21",
+     "bono": "Treasury Bond 149 2.25%  21-May-2028",
+     "tenencia_rba": 15377.0
+    },
+    {
+     "fecha": "2028-11-21",
+     "bono": "Treasury Bond 152 2.75%  21-Nov-2028",
+     "tenencia_rba": 20156.0
+    },
+    {
+     "fecha": "2029-04-21",
+     "bono": "Treasury Bond 138 3.25%  21-Apr-2029",
+     "tenencia_rba": 15663.0
+    },
+    {
+     "fecha": "2029-11-21",
+     "bono": "Treasury Bond 154 2.75%  21-Nov-2029",
+     "tenencia_rba": 16454.0
+    },
+    {
+     "fecha": "2030-05-21",
+     "bono": "Treasury Bond 155 2.50%  21-May-2030",
+     "tenencia_rba": 13621.0
+    },
+    {
+     "fecha": "2030-12-21",
+     "bono": "Treasury Bond 160 1.00%  21-Dec-2030",
+     "tenencia_rba": 18180.0
+    }
+   ],
+   "note": "Un vencimiento de un bono en manos del RBA no drena reservas en ese momento: baja el activo del RBA y la caja del Gobierno. −ΔARBAAASTW no es «drenaje»: incluye repos OMO y valoración (no es el QT exacto).",
+   "calendar_inherited_from": [
+    "central_bank.apf_holdings_a31"
+   ],
+   "calendar_status": "reference",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "estado": "REFERENCIA"
+  },
+  "rba_outright_purchase": {
+   "label": "Compras en firme del RBA después del fin del programa (alarma)",
+   "value": false,
+   "status": "fresh",
+   "date": "2020-09-02",
+   "last_purchase": {
+    "fecha": "2020-09-02",
+    "importe": 50.0
+   },
+   "flag": null,
+   "origin": "Fin del programa de compra de bonos: compras finales el 10-feb-2022 (RBA mr-22-02, https://www.rba.gov.au/media-releases/2022/mr-22-02.html). Cualquier compra en firme posterior (AROMOBFVD/AROMODFVD > 0) levanta la alarma. Tabla oficial del RBA listada en https://www.rba.gov.au/statistics/tables/",
+   "source_id": "AROMOBFVD / AROMODFVD",
+   "calendar_status": "fresh",
+   "calendar": "rba_step",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a2-data.csv",
+   "calendar_label": "RBA A2 · tipos administrados: cambian solo en fechas de decisión; vigentes hasta el próximo cambio",
+   "published": "2020-09-02",
+   "estado": "FRESCA"
+  },
+  "a31_context": {
+   "label": "Contexto estructural: vencimientos del QE sin reinversión",
+   "value": 210702.0,
+   "unit": "AUD millions",
+   "date": "2026-11-30",
+   "change_abs": -2924.0,
+   "change_pct": -1.3687,
+   "status": "fresh",
+   "frequency": "monthly",
+   "role": "context",
+   "badge": "contexto",
+   "etiqueta": "CONTEXTO",
+   "vota": false,
+   "weight": 0.0,
+   "origin": "t529u (decisión de Sander, 6-dic-2026): A3.1 no vota; se muestra como contexto estructural. Motivo contable: cuando vence un bono que tiene el RBA, el Gobierno lo paga desde su cuenta en el RBA y eso no toca las reservas de los bancos; el drenaje llega cuando el Tesoro emite deuda al sector privado para rehacer esa cuenta, y eso ya lo mide la capa fiscal. Contarlo también aquí sería contarlo dos veces. El Informe Anual 2025/26 (p. 87) describe la caída de la liquidez como «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf",
+   "source_id": "A3.1 (ARBAAASTW total)",
+   "calendar_inherited_from": [
+    "central_bank.a31_total"
+   ],
+   "calendar_status": "fresh",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "estado": "FRESCA",
+   "etiqueta_es": "CONTEXTO"
+  },
+  "b_confirmation": {
+   "label": "Confirmación B (mensual · referencia)",
+   "value": null,
+   "state": "SIN CONTRADICCIÓN",
+   "a_direction": "ESTABLE",
+   "b_direction": "INYECTA",
+   "text": "transacciones de divisas del RBA (A4, octubre de 2026): SIN CONTRADICCIÓN con la lectura A (no es confirmación)",
+   "flag": null,
+   "status": "fresh",
+   "date": "2026-10-30",
+   "regime_vote": true,
+   "weight": 0.15,
+   "a31": {
+    "direction": "CONTEXTO",
+    "etiqueta": "CONTEXTO",
+    "vota": false,
+    "nota": "t529u (decisión de Sander, 6-dic-2026): A3.1 no vota; se muestra como contexto estructural. Motivo contable: cuando vence un bono que tiene el RBA, el Gobierno lo paga desde su cuenta en el RBA y eso no toca las reservas de los bancos; el drenaje llega cuando el Tesoro emite deuda al sector privado para rehacer esa cuenta, y eso ya lo mide la capa fiscal. Contarlo también aquí sería contarlo dos veces. El Informe Anual 2025/26 (p. 87) describe la caída de la liquidez como «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf",
+    "etiqueta_es": "CONTEXTO"
+   },
+   "estado": "FRESCA"
   }
  },
  "signals": {
   "traffic_light": "YELLOW",
-  "score": 0.0,
+  "score": 0.15,
   "label": "NEUTRAL",
   "flags": [
    "REPO_DEPENDENCE_ELEVATED"
@@ -3168,7 +4115,7 @@
    "score_v02": 0.0,
    "score_flows_only": -0.5
   },
-  "detail": "ES SAFE (above demand range) · ΔES d/d 87.0 · BS liq BAND_LOW · OMO/ES 0.2825 · SF+25 0.0",
+  "detail": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 87.0 · liquidez del balance banda baja · OMO/ES 0.2825 · SF+25 0.0",
   "alerts": [
    {
     "metric": "es_balances_daily",
@@ -3176,12 +4123,20 @@
     "value": 157454.0,
     "threshold": {
      "range_low": 70000,
-     "range_high": 100000,
+     "range_high": 105000,
      "STRESS": 60000,
      "CRISIS": 50000
     },
     "status": "fresh",
-    "action_hint": "below the RBA demand range 70–100bn = scarcity zone (price must confirm)"
+    "action_hint": "below the RBA demand range 70–105bn = scarcity zone (price must confirm)",
+    "nivel": "NORMAL",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "range_low": 70000,
+     "range_high": 105000,
+     "ESTRÉS": 60000,
+     "CRISIS": 50000
+    }
    },
    {
     "metric": "sf_repos_margin",
@@ -3193,7 +4148,14 @@
      "CRISIS": 2000
     },
     "status": "fresh",
-    "action_hint": "standing facility at +25 bp > 0 = a bank paid the ceiling"
+    "action_hint": "standing facility at +25 bp > 0 = a bank paid the ceiling",
+    "nivel": "NORMAL",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": 0,
+     "ESTRÉS": 500,
+     "CRISIS": 2000
+    }
    },
    {
     "metric": "es_balances_dod",
@@ -3201,7 +4163,10 @@
     "value": 87.0,
     "threshold": {},
     "status": "fresh",
-    "action_hint": "daily ES drop below p10 = drain day (tax/issuance/AOFM)"
+    "action_hint": "daily ES drop below p10 = drain day (tax/issuance/AOFM)",
+    "nivel": "NORMAL",
+    "level_es": "NORMAL",
+    "threshold_es": {}
    },
    {
     "metric": "omo_share_of_es",
@@ -3212,28 +4177,27 @@
      "STRESS": 0.23697
     },
     "status": "fresh",
-    "action_hint": "informational unless AONIA > target"
+    "action_hint": "informational unless AONIA > target",
+    "nivel": "ESTRÉS",
+    "level_es": "ESTRÉS",
+    "threshold_es": {
+     "VIGILANCIA": 0.22512,
+     "ESTRÉS": 0.23697
+    }
    }
   ],
-  "components_v04": {
-   "mode": "sum",
-   "level_weight": 1.0,
-   "flow": {
-    "omo_net_5d_pct": 1.1064,
-    "omo_takeup_week_pct": 5.8982
-   },
-   "level": {
-    "omo_stock_share": 17.9424
-   },
-   "weights": {},
-   "range": [
-    -2.0,
-    2.0
-   ],
-   "score_v02": 2.0,
-   "score_flows_only": 2.0,
-   "note": "shadow: not in the live score until the v0.4 replay sets the cuts"
-  }
+  "confidence": "alta",
+  "mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "score_a": 0.0,
+   "score_b": 1.0,
+   "b_current": true
+  },
+  "b_confirmation": "SIN CONTRADICCIÓN",
+  "etiqueta": "NEUTRAL",
+  "etiqueta_es": "NEUTRAL",
+  "label_es": "NEUTRAL"
  },
  "history": {
   "dates": [
@@ -4177,374 +5141,441 @@
     "date": "2026-09-07",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1938.0 · BS liq NEUTRAL · OMO/ES 0.2571 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1938.0 · liquidez del balance neutral · OMO/ES 0.2571 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1938.0 · liquidez del balance neutral · OMO/ES 0.2571 · SF+25 0.0"
    },
    {
     "date": "2026-09-08",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 3494.0 · BS liq NEUTRAL · OMO/ES 0.2519 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 3494.0 · liquidez del balance neutral · OMO/ES 0.2519 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 3494.0 · liquidez del balance neutral · OMO/ES 0.2519 · SF+25 0.0"
    },
    {
     "date": "2026-09-09",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 775.0 · BS liq NEUTRAL · OMO/ES 0.2455 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 775.0 · liquidez del balance neutral · OMO/ES 0.2455 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 775.0 · liquidez del balance neutral · OMO/ES 0.2455 · SF+25 0.0"
    },
    {
     "date": "2026-09-10",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 595.0 · BS liq NEUTRAL · OMO/ES 0.2447 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 595.0 · liquidez del balance neutral · OMO/ES 0.2447 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 595.0 · liquidez del balance neutral · OMO/ES 0.2447 · SF+25 0.0"
    },
    {
     "date": "2026-09-11",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1571.0 · BS liq NEUTRAL · OMO/ES 0.2425 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1571.0 · liquidez del balance neutral · OMO/ES 0.2425 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1571.0 · liquidez del balance neutral · OMO/ES 0.2425 · SF+25 0.0"
    },
    {
     "date": "2026-09-14",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -834.0 · BS liq NEUTRAL · OMO/ES 0.2438 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -834.0 · liquidez del balance neutral · OMO/ES 0.2438 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -834.0 · liquidez del balance neutral · OMO/ES 0.2438 · SF+25 0.0"
    },
    {
     "date": "2026-09-15",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 243.0 · BS liq NEUTRAL · OMO/ES 0.2434 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 243.0 · liquidez del balance neutral · OMO/ES 0.2434 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 243.0 · liquidez del balance neutral · OMO/ES 0.2434 · SF+25 0.0"
    },
    {
     "date": "2026-09-16",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -28.0 · BS liq NEUTRAL · OMO/ES 0.248 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -28.0 · liquidez del balance neutral · OMO/ES 0.248 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -28.0 · liquidez del balance neutral · OMO/ES 0.248 · SF+25 0.0"
    },
    {
     "date": "2026-09-17",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -419.0 · BS liq NEUTRAL · OMO/ES 0.2486 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -419.0 · liquidez del balance neutral · OMO/ES 0.2486 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -419.0 · liquidez del balance neutral · OMO/ES 0.2486 · SF+25 0.0"
    },
    {
     "date": "2026-09-18",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -7384.0 · BS liq NEUTRAL · OMO/ES 0.2597 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7384.0 · liquidez del balance neutral · OMO/ES 0.2597 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7384.0 · liquidez del balance neutral · OMO/ES 0.2597 · SF+25 0.0"
    },
    {
     "date": "2026-09-21",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 18833.0 · BS liq NEUTRAL · OMO/ES 0.2333 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 18833.0 · liquidez del balance neutral · OMO/ES 0.2333 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 18833.0 · liquidez del balance neutral · OMO/ES 0.2333 · SF+25 0.0"
    },
    {
     "date": "2026-09-22",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1146.0 · BS liq NEUTRAL · OMO/ES 0.2348 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1146.0 · liquidez del balance neutral · OMO/ES 0.2348 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1146.0 · liquidez del balance neutral · OMO/ES 0.2348 · SF+25 0.0"
    },
    {
     "date": "2026-09-23",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 2870.0 · BS liq NEUTRAL · OMO/ES 0.2342 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2870.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2870.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
    },
    {
     "date": "2026-09-24",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1605.0 · BS liq BAND_HIGH · OMO/ES 0.2323 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1605.0 · liquidez del balance banda alta · OMO/ES 0.2323 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1605.0 · liquidez del balance banda alta · OMO/ES 0.2323 · SF+25 0.0"
    },
    {
     "date": "2026-09-25",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d -144.0 · BS liq BAND_HIGH · OMO/ES 0.2325 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -144.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -144.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0"
    },
    {
     "date": "2026-09-28",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d -640.0 · BS liq BAND_HIGH · OMO/ES 0.2333 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -640.0 · liquidez del balance banda alta · OMO/ES 0.2333 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -640.0 · liquidez del balance banda alta · OMO/ES 0.2333 · SF+25 0.0"
    },
    {
     "date": "2026-09-29",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d 731.0 · BS liq BAND_HIGH · OMO/ES 0.2325 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 731.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 731.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1879.0 · BS liq BAND_HIGH · OMO/ES 0.2513 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1879.0 · liquidez del balance banda alta · OMO/ES 0.2513 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1879.0 · liquidez del balance banda alta · OMO/ES 0.2513 · SF+25 0.0"
    },
    {
     "date": "2026-10-01",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1510.0 · BS liq NEUTRAL · OMO/ES 0.2534 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1510.0 · liquidez del balance neutral · OMO/ES 0.2534 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1510.0 · liquidez del balance neutral · OMO/ES 0.2534 · SF+25 0.0"
    },
    {
     "date": "2026-10-05",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 312.0 · BS liq NEUTRAL · OMO/ES 0.2538 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 312.0 · liquidez del balance neutral · OMO/ES 0.2538 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 312.0 · liquidez del balance neutral · OMO/ES 0.2538 · SF+25 0.0"
    },
    {
     "date": "2026-10-06",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 542.0 · BS liq NEUTRAL · OMO/ES 0.2531 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 542.0 · liquidez del balance neutral · OMO/ES 0.2531 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 542.0 · liquidez del balance neutral · OMO/ES 0.2531 · SF+25 0.0"
    },
    {
     "date": "2026-10-07",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 7488.0 · BS liq NEUTRAL · OMO/ES 0.2353 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 7488.0 · liquidez del balance neutral · OMO/ES 0.2353 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 7488.0 · liquidez del balance neutral · OMO/ES 0.2353 · SF+25 0.0"
    },
    {
     "date": "2026-10-08",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1004.0 · BS liq NEUTRAL · OMO/ES 0.2342 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1004.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1004.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
    },
    {
     "date": "2026-10-09",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1404.0 · BS liq NEUTRAL · OMO/ES 0.2359 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1404.0 · liquidez del balance neutral · OMO/ES 0.2359 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1404.0 · liquidez del balance neutral · OMO/ES 0.2359 · SF+25 0.0"
    },
    {
     "date": "2026-10-12",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -721.0 · BS liq NEUTRAL · OMO/ES 0.2368 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -721.0 · liquidez del balance neutral · OMO/ES 0.2368 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -721.0 · liquidez del balance neutral · OMO/ES 0.2368 · SF+25 0.0"
    },
    {
     "date": "2026-10-13",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 2595.0 · BS liq NEUTRAL · OMO/ES 0.2338 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2595.0 · liquidez del balance neutral · OMO/ES 0.2338 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2595.0 · liquidez del balance neutral · OMO/ES 0.2338 · SF+25 0.0"
    },
    {
     "date": "2026-10-14",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -2259.0 · BS liq NEUTRAL · OMO/ES 0.227 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2259.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2259.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0"
    },
    {
     "date": "2026-10-15",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1126.0 · BS liq NEUTRAL · OMO/ES 0.2257 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1126.0 · liquidez del balance neutral · OMO/ES 0.2257 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1126.0 · liquidez del balance neutral · OMO/ES 0.2257 · SF+25 0.0"
    },
    {
     "date": "2026-10-16",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1864.0 · BS liq NEUTRAL · OMO/ES 0.2279 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1864.0 · liquidez del balance neutral · OMO/ES 0.2279 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1864.0 · liquidez del balance neutral · OMO/ES 0.2279 · SF+25 0.0"
    },
    {
     "date": "2026-10-19",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1863.0 · BS liq NEUTRAL · OMO/ES 0.2302 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1863.0 · liquidez del balance neutral · OMO/ES 0.2302 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1863.0 · liquidez del balance neutral · OMO/ES 0.2302 · SF+25 0.0"
    },
    {
     "date": "2026-10-20",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -3232.0 · BS liq NEUTRAL · OMO/ES 0.2342 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3232.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3232.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
    },
    {
     "date": "2026-10-21",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -4506.0 · BS liq NEUTRAL · OMO/ES 0.2306 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4506.0 · liquidez del balance neutral · OMO/ES 0.2306 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4506.0 · liquidez del balance neutral · OMO/ES 0.2306 · SF+25 0.0"
    },
    {
     "date": "2026-10-22",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1073.0 · BS liq NEUTRAL · OMO/ES 0.232 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1073.0 · liquidez del balance neutral · OMO/ES 0.232 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1073.0 · liquidez del balance neutral · OMO/ES 0.232 · SF+25 0.0"
    },
    {
     "date": "2026-10-23",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 2462.0 · BS liq NEUTRAL · OMO/ES 0.2289 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2462.0 · liquidez del balance neutral · OMO/ES 0.2289 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2462.0 · liquidez del balance neutral · OMO/ES 0.2289 · SF+25 0.0"
    },
    {
     "date": "2026-10-26",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1565.0 · BS liq NEUTRAL · OMO/ES 0.231 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1565.0 · liquidez del balance neutral · OMO/ES 0.231 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1565.0 · liquidez del balance neutral · OMO/ES 0.231 · SF+25 0.0"
    },
    {
     "date": "2026-10-27",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1479.0 · BS liq NEUTRAL · OMO/ES 0.2292 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1479.0 · liquidez del balance neutral · OMO/ES 0.2292 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1479.0 · liquidez del balance neutral · OMO/ES 0.2292 · SF+25 0.0"
    },
    {
     "date": "2026-10-28",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -3045.0 · BS liq NEUTRAL · OMO/ES 0.2229 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3045.0 · liquidez del balance neutral · OMO/ES 0.2229 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3045.0 · liquidez del balance neutral · OMO/ES 0.2229 · SF+25 0.0"
    },
    {
     "date": "2026-10-29",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1787.0 · BS liq NEUTRAL · OMO/ES 0.2252 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1787.0 · liquidez del balance neutral · OMO/ES 0.2252 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1787.0 · liquidez del balance neutral · OMO/ES 0.2252 · SF+25 0.0"
    },
    {
     "date": "2026-10-30",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1434.0 · BS liq NEUTRAL · OMO/ES 0.227 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1434.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1434.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0"
    },
    {
     "date": "2026-11-02",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -917.0 · BS liq NEUTRAL · OMO/ES 0.2282 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -917.0 · liquidez del balance neutral · OMO/ES 0.2282 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -917.0 · liquidez del balance neutral · OMO/ES 0.2282 · SF+25 0.0"
    },
    {
     "date": "2026-11-03",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 2620.0 · BS liq NEUTRAL · OMO/ES 0.225 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2620.0 · liquidez del balance neutral · OMO/ES 0.225 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2620.0 · liquidez del balance neutral · OMO/ES 0.225 · SF+25 0.0"
    },
    {
     "date": "2026-11-04",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -335.0 · BS liq NEUTRAL · OMO/ES 0.2191 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -335.0 · liquidez del balance neutral · OMO/ES 0.2191 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -335.0 · liquidez del balance neutral · OMO/ES 0.2191 · SF+25 0.0"
    },
    {
     "date": "2026-11-05",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -125.0 · BS liq NEUTRAL · OMO/ES 0.2193 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -125.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -125.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0"
    },
    {
     "date": "2026-11-06",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -1236.0 · BS liq NEUTRAL · OMO/ES 0.2208 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1236.0 · liquidez del balance neutral · OMO/ES 0.2208 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1236.0 · liquidez del balance neutral · OMO/ES 0.2208 · SF+25 0.0"
    },
    {
     "date": "2026-11-09",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1364.0 · BS liq NEUTRAL · OMO/ES 0.2193 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1364.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1364.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0"
    },
    {
     "date": "2026-11-10",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 4133.0 · BS liq NEUTRAL · OMO/ES 0.2144 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 4133.0 · liquidez del balance neutral · OMO/ES 0.2144 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 4133.0 · liquidez del balance neutral · OMO/ES 0.2144 · SF+25 0.0"
    },
    {
     "date": "2026-11-11",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d 77.0 · BS liq NEUTRAL · OMO/ES 0.2184 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 77.0 · liquidez del balance neutral · OMO/ES 0.2184 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 77.0 · liquidez del balance neutral · OMO/ES 0.2184 · SF+25 0.0"
    },
    {
     "date": "2026-11-12",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d 1065.0 · BS liq BAND_HIGH · OMO/ES 0.2172 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1065.0 · liquidez del balance banda alta · OMO/ES 0.2172 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1065.0 · liquidez del balance banda alta · OMO/ES 0.2172 · SF+25 0.0"
    },
    {
     "date": "2026-11-13",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d 5195.0 · BS liq BAND_HIGH · OMO/ES 0.2113 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 5195.0 · liquidez del balance banda alta · OMO/ES 0.2113 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 5195.0 · liquidez del balance banda alta · OMO/ES 0.2113 · SF+25 0.0"
    },
    {
     "date": "2026-11-16",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d -403.0 · BS liq BAND_HIGH · OMO/ES 0.2118 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -403.0 · liquidez del balance banda alta · OMO/ES 0.2118 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -403.0 · liquidez del balance banda alta · OMO/ES 0.2118 · SF+25 0.0"
    },
    {
     "date": "2026-11-17",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d -3847.0 · BS liq BAND_HIGH · OMO/ES 0.2162 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3847.0 · liquidez del balance banda alta · OMO/ES 0.2162 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3847.0 · liquidez del balance banda alta · OMO/ES 0.2162 · SF+25 0.0"
    },
    {
     "date": "2026-11-18",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "ES SAFE (above demand range) · ΔES d/d 55.0 · BS liq BAND_HIGH · OMO/ES 0.2223 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 55.0 · liquidez del balance banda alta · OMO/ES 0.2223 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 55.0 · liquidez del balance banda alta · OMO/ES 0.2223 · SF+25 0.0"
    },
    {
     "date": "2026-11-19",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -3162.0 · BS liq NEUTRAL · OMO/ES 0.2261 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3162.0 · liquidez del balance neutral · OMO/ES 0.2261 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3162.0 · liquidez del balance neutral · OMO/ES 0.2261 · SF+25 0.0"
    },
    {
     "date": "2026-11-20",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -6683.0 · BS liq NEUTRAL · OMO/ES 0.2346 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -6683.0 · liquidez del balance neutral · OMO/ES 0.2346 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -6683.0 · liquidez del balance neutral · OMO/ES 0.2346 · SF+25 0.0"
    },
    {
     "date": "2026-11-23",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -2812.0 · BS liq NEUTRAL · OMO/ES 0.2385 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2812.0 · liquidez del balance neutral · OMO/ES 0.2385 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2812.0 · liquidez del balance neutral · OMO/ES 0.2385 · SF+25 0.0"
    },
    {
     "date": "2026-11-24",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -7410.0 · BS liq NEUTRAL · OMO/ES 0.2491 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7410.0 · liquidez del balance neutral · OMO/ES 0.2491 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7410.0 · liquidez del balance neutral · OMO/ES 0.2491 · SF+25 0.0"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "ES SAFE (above demand range) · ΔES d/d -4007.0 · BS liq NEUTRAL · OMO/ES 0.2532 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4007.0 · liquidez del balance neutral · OMO/ES 0.2532 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4007.0 · liquidez del balance neutral · OMO/ES 0.2532 · SF+25 0.0"
    },
    {
     "date": "2026-11-26",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "ES SAFE (above demand range) · ΔES d/d -2663.0 · BS liq BAND_LOW · OMO/ES 0.2574 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2663.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2663.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0"
    },
    {
     "date": "2026-11-27",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "ES SAFE (above demand range) · ΔES d/d 6068.0 · BS liq BAND_LOW · OMO/ES 0.2481 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 6068.0 · liquidez del balance banda baja · OMO/ES 0.2481 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 6068.0 · liquidez del balance banda baja · OMO/ES 0.2481 · SF+25 0.0"
    },
    {
     "date": "2026-11-30",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "ES SAFE (above demand range) · ΔES d/d -5979.0 · BS liq BAND_LOW · OMO/ES 0.2574 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -5979.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -5979.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0"
    },
    {
     "date": "2026-12-01",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "ES SAFE (above demand range) · ΔES d/d -7915.0 · BS liq BAND_LOW · OMO/ES 0.2708 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7915.0 · liquidez del balance banda baja · OMO/ES 0.2708 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7915.0 · liquidez del balance banda baja · OMO/ES 0.2708 · SF+25 0.0"
    },
    {
     "date": "2026-12-03",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "ES SAFE (above demand range) · ΔES d/d 87.0 · BS liq BAND_LOW · OMO/ES 0.2825 · SF+25 0.0"
+    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 87.0 · liquidez del balance banda baja · OMO/ES 0.2825 · SF+25 0.0",
+    "detail_es": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 87.0 · liquidez del balance banda baja · OMO/ES 0.2825 · SF+25 0.0"
    }
   ]
- }
+ },
+ "layer": {
+  "order": 1,
+  "name": "Banco central (Reserve Bank of Australia)"
+ },
+ "sin_dato_nuevo": []
 }

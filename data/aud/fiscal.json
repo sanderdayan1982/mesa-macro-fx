@@ -3,22 +3,22 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-04T16:29:59+00:00",
+ "generated_at": "2026-12-06T09:59:30+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium-high",
  "equivalence_note": "Government deposits at the RBA are WEEKLY (A1) — a true TGA analogue at weekly resolution (better than GBP, worse than CAD's daily Receiver General). Issuance/tenders from AOFM (event). Monthly financial statements from Finance for the NFA flow.",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 5,
-  "series_expected": 1,
+  "series_loaded": 8,
+  "series_expected": 4,
   "last_fetch_ok": true,
   "errors": [],
-  "series_pending": 6
+  "series_pending": 4
  },
  "series": {
   "government_account": {
    "source_id": "ARBALDOGIAGW",
-   "label": "Australian Government deposits at the RBA (weekly)",
+   "label": "Caja del Commonwealth en el RBA (depósitos del Gobierno australiano)",
    "usd_analog": "WTREGEN",
    "unit": "AUD millions",
    "frequency": "weekly",
@@ -93,10 +93,18 @@
     "low": 38966.0,
     "low_date": "2026-01-14"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aofm_bond_tenders": {
    "source_id": "AOFM:treasury bonds - issuance.xlsx",
@@ -175,10 +183,17 @@
     "low": -12975.82,
     "low_date": "2026-08-25"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aofm_note_tenders": {
    "source_id": "AOFM:Treasury Notes - Issuance.xlsx",
@@ -257,70 +272,17 @@
     "low": -5893.842,
     "low_date": "2026-08-28"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
-  },
-  "headline_cash_balance": {
-   "source_id": null,
-   "label": "Australian Government headline cash balance (monthly)",
-   "usd_analog": null,
-   "unit": "AUD millions",
-   "frequency": "monthly",
-   "status": "unavailable",
-   "value": null,
-   "date": null,
-   "prev_value": null,
-   "prev_date": null,
-   "change_abs": null,
-   "change_pct": null,
-   "zscore": null,
-   "percentile": null,
-   "window": null,
-   "level": "NO DATA",
-   "sparkline": [],
-   "high_low": {
-    "high": null,
-    "high_date": null,
-    "low": null,
-    "low_date": null
-   },
-   "age_days": null,
-   "confidence": 0,
-   "latest_outlier": false,
-   "calendar_status": "unavailable",
-   "equivalence_note": "aofm headline_cash_balance.csv / Finance monthly statements"
-  },
-  "receipts_payments_monthly": {
-   "source_id": null,
-   "label": "Receipts and payments (Finance monthly statements)",
-   "usd_analog": null,
-   "unit": "AUD millions",
-   "frequency": "monthly",
-   "status": "unavailable",
-   "value": null,
-   "date": null,
-   "prev_value": null,
-   "prev_date": null,
-   "change_abs": null,
-   "change_pct": null,
-   "zscore": null,
-   "percentile": null,
-   "window": null,
-   "level": "NO DATA",
-   "sparkline": [],
-   "high_low": {
-    "high": null,
-    "high_date": null,
-    "low": null,
-    "low_date": null
-   },
-   "age_days": null,
-   "confidence": 0,
-   "latest_outlier": false,
-   "calendar_status": "unavailable",
-   "equivalence_note": "Receipts and payments (Finance monthly statements)"
+   "calendar_status": "fresh",
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tnotes_on_issue": {
    "source_id": "AOFM:Treasury Notes - Issuance.xlsx",
@@ -399,10 +361,17 @@
     "low": 36696.024,
     "low_date": "2026-09-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "ags_redemptions": {
    "source_id": "RBA:a3.1-ags---bonds.csv + AOFM face value by line",
@@ -481,16 +450,179 @@
     "low": 0.0,
     "low_date": "2026-09-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "mfs_headline_cash_balance": {
+   "source_id": "MFS_HCB",
+   "label": "Saldo de caja headline del Commonwealth (Finance MFS)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "monthly",
+   "status": "reference",
+   "value": -13600.0,
+   "date": "2026-10-31",
+   "prev_value": -8400.0,
+   "prev_date": "2026-09-30",
+   "change_abs": -5200.0,
+   "change_pct": -61.9048,
+   "zscore": -1.1066,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    -10300.0,
+    -12500.0,
+    7100.0,
+    -10900.0,
+    -16600.0,
+    900.0,
+    15000.0,
+    5800.0,
+    10600.0,
+    -8400.0,
+    -13600.0
+   ],
+   "high_low": {
+    "high": 15000.0,
+    "high_date": "2026-03-31",
+    "low": -16600.0,
+    "low_date": "2026-01-31"
+   },
+   "age_days": 36,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "reference",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2026-12-31",
+   "calendar": "finance_mfs_monthly",
+   "calendar_url": "https://www.finance.gov.au/publications/commonwealth-monthly-financial-statements",
+   "calendar_label": "Department of Finance, Monthly Financial Statements · el mes M se publica dentro del mes M+1",
+   "published": "2026-11-30",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
+  },
+  "mfs_receipts": {
+   "source_id": "MFS_RECEIPTS",
+   "label": "Ingresos de caja del Commonwealth (Finance MFS)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "monthly",
+   "status": "reference",
+   "value": 59800.0,
+   "date": "2026-10-31",
+   "prev_value": 55100.0,
+   "prev_date": "2026-09-30",
+   "change_abs": 4700.0,
+   "change_pct": 8.5299,
+   "zscore": -0.3146,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    50100.0,
+    57900.0,
+    69400.0,
+    66200.0,
+    47600.0,
+    58700.0,
+    75600.0,
+    70800.0,
+    78300.0,
+    55100.0,
+    59800.0
+   ],
+   "high_low": {
+    "high": 78300.0,
+    "high_date": "2026-05-31",
+    "low": 47600.0,
+    "low_date": "2026-01-31"
+   },
+   "age_days": 36,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "reference",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2026-12-31",
+   "calendar": "finance_mfs_monthly",
+   "calendar_url": "https://www.finance.gov.au/publications/commonwealth-monthly-financial-statements",
+   "calendar_label": "Department of Finance, Monthly Financial Statements · el mes M se publica dentro del mes M+1",
+   "published": "2026-11-30",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
+  },
+  "mfs_payments": {
+   "source_id": "MFS_PAYMENTS",
+   "label": "Pagos de caja del Commonwealth (Finance MFS)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "monthly",
+   "status": "reference",
+   "value": 71700.0,
+   "date": "2026-10-31",
+   "prev_value": 61600.0,
+   "prev_date": "2026-09-30",
+   "change_abs": 10100.0,
+   "change_pct": 16.3961,
+   "zscore": 1.5808,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    60000.0,
+    69300.0,
+    61300.0,
+    75300.0,
+    62400.0,
+    56800.0,
+    59300.0,
+    63300.0,
+    66300.0,
+    61600.0,
+    71700.0
+   ],
+   "high_low": {
+    "high": 75300.0,
+    "high_date": "2025-12-31",
+    "low": 56800.0,
+    "low_date": "2026-02-28"
+   },
+   "age_days": 36,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "reference",
+   "role": "reference_monthly",
+   "badge": "mensual · referencia",
+   "layer_block": "B",
+   "next_publication": "2026-12-31",
+   "calendar": "finance_mfs_monthly",
+   "calendar_url": "https://www.finance.gov.au/publications/commonwealth-monthly-financial-statements",
+   "calendar_label": "Department of Finance, Monthly Financial Statements · el mes M se publica dentro del mes M+1",
+   "published": "2026-11-30",
+   "nivel": "NORMAL",
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
   }
  },
  "derived": {
   "fiscal_flow_weekly": {
    "source_id": null,
-   "label": "Fiscal flow = −Δ Government deposits at the RBA (weekly)",
+   "label": "Caja del Commonwealth en el RBA: −Δ semanal (flujo fiscal)",
    "usd_analog": "−ΔTGA",
    "unit": "AUD millions",
    "frequency": "weekly",
@@ -565,11 +697,22 @@
     "low": -30111.0,
     "low_date": "2026-08-26"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "positive = government deposits fell = net injection into ES balances (spending/redemptions > receipts/issuance)",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "fiscal.government_account"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "fiscal_flow_zscore": {
    "source_id": null,
@@ -648,10 +791,21 @@
     "low": -3.3422,
     "low_date": "2026-08-26"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "fiscal.government_account"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "fiscal_flow_4w_cum": {
    "source_id": null,
@@ -730,11 +884,23 @@
     "low": -35425.0,
     "low_date": "2026-09-09"
    },
-   "age_days": 2,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "signal": "BAND_LOW"
+   "signal": "BAND_LOW",
+   "calendar_inherited_from": [
+    "fiscal.government_account"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "signal_es": "BANDA BAJA"
   },
   "fiscal_big_week": {
    "label": "FISCAL_BIG_WEEK (|flow| ≥ 15bn or |Z| ≥ 2)",
@@ -742,14 +908,17 @@
    "direction": null,
    "status": "fresh",
    "date": "2026-12-02",
-   "note": "seasonally annotated: 21st monthly PAYG/GST, 28th after quarter-end BAS, company tax instalments, super guarantee 28 Jul/Oct/Jan/Apr, EOFY 30-Jun (cash rebuild Jul–Oct), AOFM cash-buffer management — none of these is scarcity"
+   "note": "seasonally annotated: 21st monthly PAYG/GST, 28th after quarter-end BAS, company tax instalments, super guarantee 28 Jul/Oct/Jan/Apr, EOFY 30-Jun (cash rebuild Jul–Oct), AOFM cash-buffer management — none of these is scarcity",
+   "estado": "FRESCA"
   },
   "fiscal_regime": {
    "label": "Fiscal regime",
    "value": null,
    "regime": "DRAIN",
    "status": "fresh",
-   "date": "2026-12-02"
+   "date": "2026-12-02",
+   "estado": "FRESCA",
+   "regime_es": "DRENAJE"
   },
   "fiscal_regime_score": {
    "label": "Fiscal regime score",
@@ -759,21 +928,16 @@
     2
    ],
    "status": "fresh",
-   "date": "2026-12-02"
-  },
-  "net_issuance_event": {
-   "label": "AOFM tenders net of maturities",
-   "value": null,
-   "status": "unavailable",
-   "date": null,
-   "note": "Phase 3: AOFM XLSX link discovery"
+   "date": "2026-12-02",
+   "estado": "FRESCA"
   },
   "mmt_note": {
    "label": "MMT note",
    "value": null,
    "status": "fresh",
    "date": null,
-   "text": "Spending creates NFA; taxes destroy NFA; AGS issuance drains ES balances without changing NFA. Government deposits at the RBA are the only weekly window on the fiscal flow; tax dates (monthly BAS, quarterly company tax) and bond settlements drive large swings — annotate seasonality. Early-September jumps are NOT BAS (Kimi): read them as AOFM cash/term-deposit management or issuance settlement."
+   "text": "Spending creates NFA; taxes destroy NFA; AGS issuance drains ES balances without changing NFA. Government deposits at the RBA are the only weekly window on the fiscal flow; tax dates (monthly BAS, quarterly company tax) and bond settlements drive large swings — annotate seasonality. Early-September jumps are NOT BAS (Kimi): read them as AOFM cash/term-deposit management or issuance settlement.",
+   "estado": "FRESCA"
   },
   "aofm_settled": {
    "source_id": "AOFM Data Hub issuance XLSX",
@@ -852,10 +1016,13 @@
     "low": -12975.82,
     "low_date": "2026-08-25"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tb_settled": {
    "source_id": "AOFM:treasury bonds - issuance.xlsx",
@@ -934,10 +1101,13 @@
     "low": -12975.82,
     "low_date": "2026-08-25"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tn_settled": {
    "source_id": "AOFM:Treasury Notes - Issuance.xlsx",
@@ -1016,10 +1186,13 @@
     "low": -5893.842,
     "low_date": "2026-08-28"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tib_settled": {
    "source_id": "AOFM:Treasury Indexed Bonds - Issuance.xlsx",
@@ -1098,10 +1271,13 @@
     "low": -910.368,
     "low_date": "2024-12-03"
    },
-   "age_days": 4,
+   "age_days": 6,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tn_matured": {
    "source_id": "AOFM:Treasury Notes - Issuance.xlsx",
@@ -1109,7 +1285,7 @@
    "usd_analog": null,
    "unit": "AUD millions",
    "frequency": "daily",
-   "status": "stale",
+   "status": "fresh",
    "value": 9500.0,
    "date": "2026-11-27",
    "prev_value": 7000.0,
@@ -1180,10 +1356,17 @@
     "low": 3000.0,
     "low_date": "2025-02-28"
    },
-   "age_days": 7,
+   "age_days": 9,
    "confidence": 85,
    "latest_outlier": false,
-   "calendar_status": "stale"
+   "calendar_status": "fresh",
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2026-11-27",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tib_matured": {
    "source_id": "AOFM:Treasury Indexed Bonds - Issuance.xlsx",
@@ -1191,7 +1374,7 @@
    "usd_analog": null,
    "unit": "AUD millions",
    "frequency": "daily",
-   "status": "stale",
+   "status": "fresh",
    "value": 8040.0,
    "date": "2025-09-20",
    "prev_value": 6850.0,
@@ -1219,10 +1402,17 @@
     "low": 129.8,
     "low_date": "1998-08-20"
    },
-   "age_days": 440,
+   "age_days": 442,
    "confidence": 70,
    "latest_outlier": false,
-   "calendar_status": "stale"
+   "calendar_status": "fresh",
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2025-09-20",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "buybacks_settled": {
    "source_id": "AOFM:treasury bonds / indexed bonds - buybacks.xlsx",
@@ -1230,7 +1420,7 @@
    "usd_analog": null,
    "unit": "AUD millions",
    "frequency": "daily",
-   "status": "stale",
+   "status": "fresh",
    "value": 3026.46,
    "date": "2024-12-03",
    "prev_value": 3002.8,
@@ -1301,10 +1491,17 @@
     "low": 303.023,
     "low_date": "2019-12-04"
    },
-   "age_days": 731,
+   "age_days": 733,
    "confidence": 55,
    "latest_outlier": true,
-   "calendar_status": "stale"
+   "calendar_status": "fresh",
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2024-12-03",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tn_stock_daily": {
    "source_id": "AOFM:Treasury Notes - Issuance.xlsx",
@@ -1383,10 +1580,13 @@
     "low": 36696.024,
     "low_date": "2026-09-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tender_coverage": {
    "source_id": "AOFM issuance XLSX",
@@ -1465,10 +1665,13 @@
     "low": 2.5625,
     "low_date": "2026-11-06"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tb_tail_bp": {
    "source_id": "AOFM:treasury bonds - issuance.xlsx",
@@ -1547,10 +1750,13 @@
     "low": 0.0333,
     "low_date": "2026-07-31"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tb_wa_yield": {
    "source_id": "AOFM:treasury bonds - issuance.xlsx",
@@ -1629,10 +1835,13 @@
     "low": 1.9157,
     "low_date": "2026-07-23"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aofm_issued_gross": {
    "source_id": "derived",
@@ -1711,10 +1920,13 @@
     "low": 0.0,
     "low_date": "2026-09-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 85,
    "latest_outlier": true,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aofm_redeemed_gross": {
    "source_id": "derived",
@@ -1793,10 +2005,13 @@
     "low": 0.0,
     "low_date": "2026-09-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "net_issuance_private_daily": {
    "source_id": "derived",
@@ -1875,10 +2090,13 @@
     "low": -6035.76,
     "low_date": "2026-11-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 85,
    "latest_outlier": true,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "net_issuance_private_5d": {
    "source_id": "derived",
@@ -1957,44 +2175,49 @@
     "low": -8915.615,
     "low_date": "2026-11-26"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "v0.4 (A1): − tenders settled (proceeds) + note / indexed maturities + buybacks; Treasury Bond redemptions and coupons in the gross calendar (RBA share not by line)",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aofm_settlements_ahead": {
    "label": "Tender settlements ahead (scheduled drain)",
    "value": 1006.058,
    "unit": "AUD millions",
    "status": "fresh",
-   "date": "2026-12-04",
+   "date": "2026-12-06",
    "calendar": [
     [
      "2026-12-08",
      1006.058
     ]
-   ]
+   ],
+   "estado": "FRESCA"
   },
   "tn_maturities_next_4w": {
    "label": "Treasury Note maturities next 4 weeks (scheduled injection)",
    "value": 9000.0,
    "unit": "AUD millions",
    "status": "fresh",
-   "date": "2026-12-04",
+   "date": "2026-12-06",
    "calendar": [
     [
      "2026-12-18",
      9000.0
     ]
-   ]
+   ],
+   "estado": "FRESCA"
   },
   "tb_redemptions_gross_next_12m": {
    "label": "Treasury Bond redemptions next 12 months — GROSS (RBA holdings included)",
    "value": 75399.488,
    "unit": "AUD millions",
    "status": "fresh",
-   "date": "2026-12-04",
+   "date": "2026-12-06",
    "calendar": [
     [
      "2027-04-21",
@@ -2005,20 +2228,22 @@
      36000.0
     ]
    ],
-   "note": "A5: the RBA-held part is an OPA→RBA transfer; market-held share not published by line"
+   "note": "A5: the RBA-held part is an OPA→RBA transfer; market-held share not published by line",
+   "estado": "FRESCA"
   },
   "tb_coupons_gross_next_4w": {
    "label": "Treasury Bond coupons next 4 weeks — GROSS (RBA holdings included)",
    "value": 3347.312,
    "unit": "AUD millions",
    "status": "fresh",
-   "date": "2026-12-04",
+   "date": "2026-12-06",
    "calendar": [
     [
      "2026-12-21",
      3347.312
     ]
-   ]
+   ],
+   "estado": "FRESCA"
   },
   "tb_face_total": {
    "source_id": "AOFM:portfolio_aggregate_-_treasury_bonds_-_settlement.xlsx",
@@ -2046,17 +2271,28 @@
     "low": 911349.274,
     "low_date": "2026-11-30"
    },
-   "age_days": 4,
+   "age_days": 6,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "fiscal.aofm_bond_tenders"
+   ],
+   "calendar": "aofm_event",
+   "calendar_url": "https://www.aofm.gov.au/data-hub",
+   "calendar_label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "aofm_links": {
    "label": "AOFM Data Hub link discovery",
    "value": null,
    "status": "fresh",
-   "date": "2026-12-04",
-   "note": "resolved on the Data Hub: tb_issuance=2025-06-20, tn_issuance=2025-06-05, tib_issuance=2025-07-10, tb_buybacks=2025-06-06, tib_buybacks=2025-06-06, tb_portfolio=2025-05-02"
+   "date": "2026-12-06",
+   "note": "resolved on the Data Hub: tb_issuance=2025-06-20, tn_issuance=2025-06-05, tib_issuance=2025-07-10, tb_buybacks=2025-06-06, tib_buybacks=2025-06-06, tb_portfolio=2025-05-02",
+   "estado": "FRESCA"
   },
   "tb_redemptions_net_daily": {
    "source_id": "RBA:a3.1-ags---bonds.csv + AOFM face value by line",
@@ -2135,10 +2371,13 @@
     "low": 0.0,
     "low_date": "2026-09-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tb_coupons_net_daily": {
    "source_id": "RBA:a3.1-ags---bonds.csv + AOFM face value by line",
@@ -2217,10 +2456,13 @@
     "low": 0.0,
     "low_date": "2026-09-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tb_rba_share": {
    "source_id": "RBA:a3.1-ags---bonds.csv + AOFM face value by line",
@@ -2248,10 +2490,22 @@
     "low": 0.1807,
     "low_date": "2026-11-30"
    },
-   "age_days": 4,
+   "age_days": 6,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.apf_holdings_a31",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tb_rba_total": {
    "source_id": "RBA:a3.1-ags---bonds.csv",
@@ -2279,17 +2533,28 @@
     "low": 164683.0,
     "low_date": "2026-11-30"
    },
-   "age_days": 4,
+   "age_days": 6,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "central_bank.apf_holdings_a31"
+   ],
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tb_redemptions_net_next_12m": {
    "label": "Treasury Bond redemptions next 12 months — NET of RBA holdings",
    "value": 47264.488,
    "unit": "AUD millions",
    "status": "fresh",
-   "date": "2026-12-04",
+   "date": "2026-12-06",
    "calendar": [
     [
      "2027-04-21",
@@ -2300,28 +2565,31 @@
      22493.0
     ]
    ],
-   "note": "gross 75399.5 · RBA 28135.0 (A3.1 lags one month)"
+   "note": "gross 75399.5 · RBA 28135.0 (A3.1 lags one month)",
+   "estado": "FRESCA"
   },
   "tb_coupons_net_next_4w": {
    "label": "Treasury Bond coupons next 4 weeks — NET of RBA holdings",
    "value": 3153.94,
    "unit": "AUD millions",
    "status": "fresh",
-   "date": "2026-12-04",
+   "date": "2026-12-06",
    "calendar": [
     [
      "2026-12-21",
      3153.94
     ]
-   ]
+   ],
+   "estado": "FRESCA"
   },
   "rba_holdings_asof": {
    "label": "RBA A3.1 snapshot used for netting",
    "value": null,
    "cut_date": "2026-11-30",
    "status": "fresh",
-   "date": "2026-12-04",
-   "unmatched": []
+   "date": "2026-12-06",
+   "unmatched": [],
+   "estado": "FRESCA"
   },
   "net_issuance_private_v2_daily": {
    "source_id": "derived",
@@ -2400,11 +2668,14 @@
     "low": -6035.76,
     "low_date": "2026-11-24"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 92,
    "latest_outlier": true,
    "equivalence_note": "round 2: RBA A3.1 by line (monthly since 2017-01) netted with the previous month-end; v0.4 series unchanged",
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "net_issuance_v2_5d": {
    "source_id": "derived",
@@ -2483,17 +2754,413 @@
     "low": -5563.945,
     "low_date": "2026-10-02"
    },
-   "age_days": 0,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
-   "calendar_status": "fresh"
+   "calendar_status": "fresh",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "fiscal_flow_13w_cum": {
+   "source_id": null,
+   "label": "Caja del Commonwealth en el RBA: −Δ acumulado 13 semanas",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": 6540.0,
+   "date": "2026-12-02",
+   "prev_value": 11097.0,
+   "prev_date": "2026-11-25",
+   "change_abs": -4557.0,
+   "change_pct": -41.0652,
+   "zscore": -0.1692,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    26234.0,
+    21736.0,
+    22931.0,
+    22462.0,
+    26739.0,
+    25571.0,
+    19231.0,
+    15109.0,
+    3614.0,
+    1575.0,
+    11571.0,
+    -21803.0,
+    -18922.0,
+    -22327.0,
+    -20793.0,
+    -30166.0,
+    -30204.0,
+    -43347.0,
+    -40582.0,
+    1276.0,
+    -3929.0,
+    4010.0,
+    8981.0,
+    -5103.0,
+    -452.0,
+    190.0,
+    3666.0,
+    2888.0,
+    4400.0,
+    21448.0,
+    33330.0,
+    32238.0,
+    -6873.0,
+    5548.0,
+    9606.0,
+    10314.0,
+    16460.0,
+    -2113.0,
+    3280.0,
+    800.0,
+    -2786.0,
+    33969.0,
+    15494.0,
+    10045.0,
+    3125.0,
+    8261.0,
+    3170.0,
+    912.0,
+    -4527.0,
+    4398.0,
+    11097.0,
+    6540.0
+   ],
+   "high_low": {
+    "high": 33969.0,
+    "high_date": "2026-09-23",
+    "low": -43347.0,
+    "low_date": "2026-04-08"
+   },
+   "age_days": 4,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "fiscal.government_account"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "fiscal_flow_net_approx": {
+   "source_id": "−ΔARBALDOGIAGW + AOFM neta",
+   "label": "Flujo fiscal neto aproximado (semanal)",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": -4626.0,
+   "date": "2026-12-02",
+   "prev_value": -27520.1,
+   "prev_date": "2026-11-25",
+   "change_abs": 22894.1,
+   "change_pct": 83.1905,
+   "zscore": -0.2269,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    -1679.9,
+    3885.3,
+    -4707.5,
+    598.0,
+    16355.0,
+    3898.0,
+    -21970.8,
+    -5793.1,
+    -25030.6,
+    -715.1,
+    7201.1,
+    -21095.0,
+    -6818.3,
+    -2684.9,
+    8819.3,
+    -13874.4,
+    2130.7,
+    241.9,
+    10965.3,
+    46279.9,
+    -12051.5,
+    -6194.5,
+    11631.6,
+    -13031.1,
+    -9950.0,
+    -11946.0,
+    1609.1,
+    7678.1,
+    -10399.8,
+    20670.2,
+    11745.9,
+    6809.7,
+    -16075.6,
+    8324.5,
+    -1822.9,
+    9874.5,
+    -8536.9,
+    -41130.7,
+    -11288.9,
+    -3749.4,
+    -727.9,
+    48287.3,
+    -5407.2,
+    4528.0,
+    -5242.0,
+    -7851.1,
+    378.4,
+    -4348.5,
+    1273.7,
+    8221.7,
+    -27520.1,
+    -4626.0
+   ],
+   "high_low": {
+    "high": 48287.3,
+    "high_date": "2026-09-23",
+    "low": -41130.7,
+    "low_date": "2026-08-26"
+   },
+   "age_days": 4,
+   "confidence": 100,
+   "latest_outlier": false,
+   "equivalence_note": "−ΔARBALDOGIAGW + emisión neta AOFM por fecha de liquidación de la semana (TB, TN, indexados; cupones y amortizaciones netos de tb_coupons_net_daily / tb_redemptions_net_daily) · contexto, no vota: la caja del Commonwealth ya incluye el efectivo de la emisión; en el régimen cada movimiento de caja cuenta una sola vez (vía −ΔARBALDOGIAGW)",
+   "calendar_status": "fresh",
+   "role": "contexto (no vota: anti doble conteo)",
+   "calendar_inherited_from": [
+    "fiscal.government_account",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "fiscal_flow_net_approx_4w": {
+   "source_id": null,
+   "label": "Flujo fiscal neto aproximado, suma 4 semanas",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": -22650.7,
+   "date": "2026-12-02",
+   "prev_value": -22373.2,
+   "prev_date": "2026-11-25",
+   "change_abs": -277.5,
+   "change_pct": -1.2403,
+   "zscore": -0.6371,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    1844.7,
+    17627.0,
+    -21030.0,
+    -1904.1,
+    16130.8,
+    16143.5,
+    -1119.8,
+    -7510.9,
+    -48896.5,
+    -53509.6,
+    -24337.7,
+    -39639.6,
+    -21427.3,
+    -23397.1,
+    -21778.9,
+    -14558.3,
+    -5609.3,
+    -2682.5,
+    -536.5,
+    59617.8,
+    45435.6,
+    38999.2,
+    39665.5,
+    -19645.5,
+    -17544.0,
+    -23295.5,
+    -33318.0,
+    -12608.8,
+    -13058.6,
+    19557.6,
+    29694.4,
+    28826.0,
+    23150.2,
+    10804.5,
+    -2764.3,
+    300.5,
+    7839.2,
+    -41616.0,
+    -51082.0,
+    -64705.9,
+    -56896.9,
+    32521.1,
+    38402.8,
+    46680.2,
+    42166.1,
+    -13972.3,
+    -8186.7,
+    -17063.2,
+    -10547.5,
+    5525.3,
+    -22373.2,
+    -22650.7
+   ],
+   "high_low": {
+    "high": 59617.8,
+    "high_date": "2026-04-22",
+    "low": -64705.9,
+    "low_date": "2026-09-09"
+   },
+   "age_days": 4,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "fiscal.government_account",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "fiscal_flow_net_approx_13w": {
+   "source_id": null,
+   "label": "Flujo fiscal neto aproximado, suma 13 semanas",
+   "usd_analog": null,
+   "unit": "AUD millions",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": 3216.9,
+   "date": "2026-12-02",
+   "prev_value": -3446.0,
+   "prev_date": "2026-11-25",
+   "change_abs": 6662.9,
+   "change_pct": 193.3517,
+   "zscore": 0.2475,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    18868.5,
+    9314.2,
+    11565.9,
+    11388.0,
+    19635.0,
+    16833.7,
+    4770.3,
+    -4306.7,
+    -25707.8,
+    -31636.1,
+    -12538.0,
+    -67582.5,
+    -55872.9,
+    -56877.9,
+    -51943.9,
+    -61110.8,
+    -59578.1,
+    -75691.2,
+    -68623.9,
+    -373.2,
+    -6631.6,
+    12204.5,
+    24551.2,
+    4319.0,
+    15464.0,
+    10336.3,
+    14630.3,
+    13489.1,
+    16963.7,
+    35503.2,
+    47007.2,
+    42851.6,
+    -19503.9,
+    872.1,
+    5243.7,
+    3486.6,
+    7980.8,
+    -23199.9,
+    -22542.8,
+    -27901.3,
+    -36307.3,
+    22379.8,
+    -3697.6,
+    -10915.5,
+    -22967.2,
+    -14742.7,
+    -22688.8,
+    -25214.4,
+    -33815.2,
+    -17056.6,
+    -3446.0,
+    3216.9
+   ],
+   "high_low": {
+    "high": 47007.2,
+    "high_date": "2026-07-08",
+    "low": -75691.2,
+    "low_date": "2026-04-08"
+   },
+   "age_days": 4,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "fiscal.government_account",
+    "fiscal.aofm_bond_tenders"
+   ],
+   "next_publication": "2026-12-11",
+   "calendar": "rba_weekly_wed_bd2",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/a1-data.csv",
+   "calendar_label": "RBA semanal (A1 balance; fichero F2) · miércoles W publicado dos días hábiles después (viernes) a las 16:30 de Sídney",
+   "published": "2026-12-04",
+   "nivel": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
+  },
+  "b_confirmation": {
+   "label": "Confirmación B (mensual · referencia)",
+   "value": null,
+   "state": "CONTRADICE",
+   "a_direction": "DRENA",
+   "b_direction": "INYECTA",
+   "text": "saldo de caja headline del Commonwealth (Finance MFS, octubre de 2026): CONTRADICE la lectura A",
+   "flag": "FISCAL_DIVERGENTE",
+   "status": "fresh",
+   "date": "2026-10-31",
+   "regime_vote": true,
+   "weight": 0.15,
+   "estado": "FRESCA"
   }
  },
  "signals": {
   "traffic_light": "RED",
-  "score": -0.74,
+  "score": -0.479,
   "label": "DRAIN",
-  "flags": [],
+  "flags": [
+   "FISCAL_DIVERGENTE"
+  ],
   "components": {
    "mode": "sum",
    "level_weight": 1.0,
@@ -2509,7 +3176,7 @@
    "score_v02": -0.74,
    "score_flows_only": -0.74
   },
-  "detail": "flow -8190.0 (Z -0.742) · 4w cum -22149.0 (BAND_LOW) · gov deposits 73754.0",
+  "detail": "flow -8190.0 (Z -0.742) · 4w cum -22149.0 (banda baja) · gov deposits 73754.0",
   "alerts": [
    {
     "metric": "fiscal_flow_zscore",
@@ -2517,7 +3184,9 @@
     "value": -0.742,
     "threshold": null,
     "status": "fresh",
-    "action_hint": "|Z| ≥ 2 = extraordinary weekly flow (tax/issuance/AOFM cash)"
+    "action_hint": "|Z| ≥ 2 = extraordinary weekly flow (tax/issuance/AOFM cash)",
+    "nivel": "NORMAL",
+    "level_es": "NORMAL"
    },
    {
     "metric": "fiscal_flow_4w_cum",
@@ -2525,28 +3194,23 @@
     "value": -22149.0,
     "threshold": null,
     "status": "fresh",
-    "action_hint": "4-week cumulative below p20 = fiscal drain"
+    "action_hint": "4-week cumulative below p20 = fiscal drain",
+    "nivel": "VIGILANCIA",
+    "level_es": "VIGILANCIA"
    }
   ],
-  "components_v04": {
-   "mode": "sum",
-   "level_weight": 1.0,
-   "flow": {
-    "net_issuance_5d_pct": -3.1244,
-    "net_issuance_v2_5d_pct": -3.1244
-   },
-   "level": {
-    "tender_coverage_latest": 3.245
-   },
-   "weights": {},
-   "range": [
-    -2.0,
-    2.0
-   ],
-   "score_v02": 0.12,
-   "score_flows_only": -2.0,
-   "note": "shadow: weekly net issuance by settlement + tender health (A1/A2); the −Δ government deposits band stays live until the replay · net_issuance_v2 (RBA holdings netted) added as the candidate to replace −Δ deposits"
-  }
+  "confidence": "media",
+  "mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "score_a": -0.74,
+   "score_b": 1.0,
+   "b_current": true
+  },
+  "b_confirmation": "CONTRADICE",
+  "etiqueta": "DRENAJE",
+  "etiqueta_es": "DRENAJE",
+  "label_es": "DRENAJE"
  },
  "history": {
   "dates": [
@@ -3016,7 +3680,47 @@
     "date": "2026-12-02",
     "label": "DRAIN",
     "score": -0.74
+   },
+   {
+    "date": "2026-12-02",
+    "label": "DRAIN",
+    "score": -0.74
+   },
+   {
+    "date": "2026-12-02",
+    "label": "DRAIN",
+    "score": -0.74
+   },
+   {
+    "date": "2026-12-02",
+    "label": "DRAIN",
+    "score": -0.74
+   },
+   {
+    "date": "2026-12-02",
+    "label": "DRAIN",
+    "score": -0.74
+   },
+   {
+    "date": "2026-12-02",
+    "label": "DRAIN",
+    "score": -0.74
+   },
+   {
+    "date": "2026-12-02",
+    "label": "DRAIN",
+    "score": -0.74
+   },
+   {
+    "date": "2026-12-02",
+    "label": "DRAIN",
+    "score": -0.74
    }
   ]
- }
+ },
+ "layer": {
+  "order": 2,
+  "name": "Tesoro / fiscal (Commonwealth, AOFM, Finance)"
+ },
+ "sin_dato_nuevo": []
 }
