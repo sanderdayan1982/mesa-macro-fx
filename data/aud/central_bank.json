@@ -3,13 +3,13 @@
  "block": "central_bank",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-06T10:06:05+00:00",
+ "generated_at": "2026-12-06T11:43:35+00:00",
  "as_of": "2026-12-03",
  "equivalence_quality": "high",
  "equivalence_note": "Weekly A1 balance sheet + DAILY ES balances (A3): the AUD has a daily reserves series, closer to the Fed's H.4.1/daily data than CAD or GBP.",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 24,
+  "series_loaded": 23,
   "series_expected": 23,
   "last_fetch_ok": true,
   "errors": [],
@@ -203,97 +203,6 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "next_publication": "2026-12-07",
-   "calendar": "rba_daily_t1",
-   "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
-   "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
-   "published": "2026-12-04",
-   "nivel": "NORMAL",
-   "estado": "FRESCA",
-   "level_es": "NORMAL"
-  },
-  "sf_repos_surplus_rate": {
-   "source_id": "AORRLFCRT",
-   "label": "Open repo (standing facility at the ES rate) — operational, used for payments, NOT stress",
-   "usd_analog": null,
-   "unit": "AUD millions",
-   "frequency": "daily",
-   "status": "fresh",
-   "value": 0.0,
-   "date": "2026-12-03",
-   "prev_value": 3868.0,
-   "prev_date": "2026-08-31",
-   "change_abs": null,
-   "change_pct": null,
-   "zscore": -0.6575,
-   "percentile": null,
-   "window": null,
-   "level": "SAFE",
-   "sparkline": [
-    4160.0,
-    4161.0,
-    4162.0,
-    4162.0,
-    4162.0,
-    4163.0,
-    4164.0,
-    4165.0,
-    4154.0,
-    4154.0,
-    4154.0,
-    4156.0,
-    4156.0,
-    4157.0,
-    4157.0,
-    4158.0,
-    4159.0,
-    4160.0,
-    4160.0,
-    4161.0,
-    4161.0,
-    4163.0,
-    4163.0,
-    4164.0,
-    4164.0,
-    4163.0,
-    4165.0,
-    4165.0,
-    4166.0,
-    4166.0,
-    4160.0,
-    3849.0,
-    3856.0,
-    3857.0,
-    3857.0,
-    3857.0,
-    3859.0,
-    3859.0,
-    3860.0,
-    3860.0,
-    3861.0,
-    3862.0,
-    3862.0,
-    3863.0,
-    3863.0,
-    3864.0,
-    3865.0,
-    3866.0,
-    3866.0,
-    3866.0,
-    3867.0,
-    3868.0
-   ],
-   "high_low": {
-    "high": 4166.0,
-    "high_date": "2026-07-29",
-    "low": 3849.0,
-    "low_date": "2026-08-03"
-   },
-   "age_days": 0,
-   "confidence": 100,
-   "latest_outlier": false,
-   "calendar_status": "fresh",
-   "equivalence_note": "operational; usage < $5bn (Aug 2026); facility ceases early 2027 → parser must tolerate the column disappearing",
    "next_publication": "2026-12-07",
    "calendar": "rba_daily_t1",
    "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
@@ -2357,7 +2266,7 @@
    "zscore": 2.8912,
    "percentile": 99.76,
    "window": "156w",
-   "level": "STRESS",
+   "level": "WATCH",
    "sparkline": [
     0.2342,
     0.2323,
@@ -2448,9 +2357,18 @@
    "calendar_url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
    "calendar_label": "RBA diario (A3 saldos ES, F1) · dato T publicado el día hábil T+1 (visto en el repo cada día hábil hacia las 02:30 UTC)",
    "published": "2026-12-04",
-   "nivel": "ESTRÉS",
+   "price_confirmation": {
+    "metric": "rates.derived.funding_stress_5d",
+    "level": "SAFE",
+    "confirmed": false,
+    "date": "2026-12-03",
+    "level_es": "NORMAL"
+   },
+   "percentile_level": "STRESS",
+   "level_cap": "t541u: percentil STRESS sin tensión de precio (funding_stress_5d SAFE) → tope VIGILANCIA",
+   "nivel": "VIGILANCIA",
    "estado": "FRESCA",
-   "level_es": "ESTRÉS"
+   "level_es": "VIGILANCIA"
   },
   "omo_takeup_weekly": {
    "source_id": "RBA:a3-omo-repo-transaction-details.csv per operation",
@@ -4170,7 +4088,7 @@
    },
    {
     "metric": "omo_share_of_es",
-    "level": "STRESS",
+    "level": "WATCH",
     "value": 0.2825,
     "threshold": {
      "WATCH": 0.22512,
@@ -4178,8 +4096,8 @@
     },
     "status": "fresh",
     "action_hint": "informational unless AONIA > target",
-    "nivel": "ESTRÉS",
-    "level_es": "ESTRÉS",
+    "nivel": "VIGILANCIA",
+    "level_es": "VIGILANCIA",
     "threshold_es": {
      "VIGILANCIA": 0.22512,
      "ESTRÉS": 0.23697
@@ -4197,7 +4115,10 @@
   "b_confirmation": "SIN CONTRADICCIÓN",
   "etiqueta": "NEUTRAL",
   "etiqueta_es": "NEUTRAL",
-  "label_es": "NEUTRAL"
+  "label_es": "NEUTRAL",
+  "flags_es": [
+   "DEPENDENCIA DEL REPO ELEVADA (sana: sin tensión de precio)"
+  ]
  },
  "history": {
   "dates": [
@@ -5577,5 +5498,7 @@
   "order": 1,
   "name": "Banco central (Reserve Bank of Australia)"
  },
- "sin_dato_nuevo": []
+ "sin_dato_nuevo": [
+  "Open repo (standing facility at the ES rate) — operational, used for payments, NOT stress"
+ ]
 }
