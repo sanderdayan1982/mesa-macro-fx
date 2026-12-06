@@ -1211,6 +1211,46 @@
      "corra_total_volume"
     ],
     "note": "precio y volumen, no saldo (t510u punto 3)"
+   },
+   "funding_stress": {
+    "order": "t519u",
+    "label": "CORRA − objetivo, media de 5 días hábiles (pb)",
+    "metric": "(AVG.INTWO − V39079) × 100 en fechas comunes; 0 = CORRA en el objetivo",
+    "metric_origin": "orden t519u punto 2.1: se mide contra el objetivo (donde el Banco quiere CORRA), no contra el depósito; CORRA − depósito queda como contexto",
+    "era_start": "2025-01-30",
+    "era_origin": "BoC, comunicado del 29-ene-2025 (https://www.bankofcanada.ca/2025/01/fad-press-release-2025-01-29/): objetivo 3 %, Bank Rate 3,25 %, depósito 2,95 % → depósito = objetivo − 5 pb y Bank Rate = objetivo + 25 pb desde el 30-ene-2025; verificado en Valet (OPERATING.BAND.LO y V39078 frente a V39079 en todas las fechas de la era)",
+    "window_days": 5,
+    "window_origin": "orden t519u punto 2.2: media de 5 días hábiles (5 observaciones seguidas de CORRA, todas dentro de la era)",
+    "min_n": 120,
+    "min_n_origin": "el mismo mínimo de muestra diaria del motor de umbrales (thresholds.percentile_level, min_n daily = 120): con menos, no se escala por percentil",
+    "percentiles": {
+     "watch_exit": "p70",
+     "watch": "p80",
+     "stress_exit": "p90",
+     "stress": "p97"
+    },
+    "percentiles_origin": "entrada p80 (FRICCIÓN) y p97 (ESTRÉS): orden t519u punto 2.3; salida p70 / p90: la escalera de histéresis vigente del motor (exit_on p70/p80/p90, salida = percentil anterior de la escalera), orden t519u punto 2.4. Percentil con interpolación lineal (series.percentile_value) sobre la media de 5 días de la era hasta el día anterior",
+    "persistence": {
+     "rule": "(OR en la ventana de 5 días O ampliación de los repos a plazo en la ventana) Y CORRA − objetivo del día > 0; O reservas diarias < límite inferior del rango-guía",
+     "or_source": "Valet SPRA_OUT (grupo SETTLEMENT_BALANCES, «Overnight repos (OR)», valor que liquida ese día, millones): OR > 0 en alguno de los 5 días",
+     "term_repo_source": "history/cad/term_repo_outstanding.csv (saldo vivo de repos a plazo calculado de Valet TERM_REPO_RESULTS): saldo al final de la ventana > saldo del día anterior a la ventana",
+     "reserves_source": "Valet ACTUAL (Lynx) + REAL_TIME_RAIL_AMOUNT (RTR, desde 2026-11-04), grupo SETTLEMENT_BALANCES; rango-guía = central_bank.thresholds.reserves.primary_absolute.boc_target_range (50–70 mm, Gravelle 16-ene-2025)",
+     "origin": "orden t519u punto 2.3 (b)"
+    },
+    "crisis": {
+     "band_position_at_least": 0.5,
+     "consecutive_days": 3,
+     "origin": "orden t519u punto 2.3: CORRA a media banda o más (band_position ≥ 0,5 = objetivo + 10 pb con la banda [objetivo − 5, objetivo + 25]) tres días seguidos",
+     "slf": "PENDIENTE DE DECISIÓN DE SANDER: no hay dato diario verificable del uso de la SLF en Valet (solo V36634 «Advances», semanal de los miércoles; en la era: 1 mm el 2026-04-15 y el 2026-05-27, el resto 0). La rama «uso de la SLF fuera de lo rutinario» no está activa hasta que Sander decida la fuente y qué es «rutinario»"
+    },
+    "levels": {
+     "SAFE": "NORMAL",
+     "WATCH": "FRICCIÓN («FLOOR FRICTION», amarillo)",
+     "STRESS": "ESTRÉS («FUNDING STRESS», rojo)",
+     "CRISIS": "CRISIS"
+    },
+    "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS media5 > p97 y persistencia pese a la intervención del Banco · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70, ESTRÉS hasta media5 ≤ p90",
+    "validation_csv": "validation/cad_funding_t519u.csv (python -m ingest.replay_funding_cad_t519u)"
    }
   }
  },
