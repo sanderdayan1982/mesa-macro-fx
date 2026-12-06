@@ -38,7 +38,9 @@
    },
    "evidence": {
     "injection": "frecuencia_de_era",
-    "drain": "frecuencia_de_era"
+    "drain": "frecuencia_de_era",
+    "injection_en": "frecuencia_de_era",
+    "drain_en": "frecuencia_de_era"
    },
    "state": {
     "confirmed": "INJECTION",
@@ -59,7 +61,9 @@
     ],
     "pending_days": null,
     "raw_es": "INYECCIÓN",
-    "confirmed_es": "INYECCIÓN"
+    "confirmed_es": "INYECCIÓN",
+    "raw_en": "INJECTION",
+    "confirmed_en": "INJECTION"
    },
    "components": {
     "mode": "mean2",
@@ -77,12 +81,18 @@
      2.0
     ],
     "score_v02": 1.26,
-    "score_flows_only": 1.26
+    "score_flows_only": 1.26,
+    "mode_en": "mean2"
    },
    "regime_es": "INYECCIÓN",
    "confirmed_es": "INYECCIÓN",
    "raw_regime_es": "INYECCIÓN",
-   "label_es": "INYECCIÓN"
+   "label_es": "INYECCIÓN",
+   "regime_en": "INJECTION",
+   "confirmed_en": "INJECTION",
+   "raw_regime_en": "INJECTION",
+   "label_en": "INJECTION",
+   "detail_en": "NetLiq BAND_HIGH · reserves NORMAL (out of range) · phase REPOSICION"
   },
   "fiscal": {
    "regime": "INJECTION",
@@ -108,7 +118,10 @@
     "B12_p_bootstrap": 0.088,
     "coverage_era": 0.997,
     "sign_warning": false,
-    "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)"
+    "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)",
+    "injection_en": "frecuencia_de_era",
+    "drain_en": "frecuencia_de_era",
+    "reason_en": "no significant B evidence in any variant → the accounting truth rules: v0.4 settlement base (coverage 1.00, stable cut)"
    },
    "state": {
     "confirmed": "INJECTION",
@@ -130,7 +143,9 @@
     "pending_days": null,
     "engine": "0.4",
     "raw_es": "INYECCIÓN",
-    "confirmed_es": "INYECCIÓN"
+    "confirmed_es": "INYECCIÓN",
+    "raw_en": "INJECTION",
+    "confirmed_en": "INJECTION"
    },
    "components": {
     "mode": "sum",
@@ -145,7 +160,8 @@
      2.0
     ],
     "score_v02": 0.85,
-    "score_flows_only": 0.85
+    "score_flows_only": 0.85,
+    "mode_en": "sum"
    },
    "engine": "0.4",
    "component": {
@@ -155,7 +171,10 @@
     "lag": 0,
     "sign": 1,
     "denominator": "central_bank.reserves",
-    "reconciliation": "cuenta del gobierno (Valet) — identidad"
+    "reconciliation": "cuenta del gobierno (Valet) — identidad",
+    "name_en": "govt_delta",
+    "source_en": "central_bank.government_account",
+    "reconciliation_en": "government account (Valet) — identity"
    },
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
@@ -199,15 +218,24 @@
      ],
      "pending_days": null,
      "raw_es": "INYECCIÓN",
-     "confirmed_es": "INYECCIÓN"
+     "confirmed_es": "INYECCIÓN",
+     "raw_en": "INJECTION",
+     "confirmed_en": "INJECTION"
     },
     "regime_es": "INYECCIÓN",
-    "raw_regime_es": "INYECCIÓN"
+    "raw_regime_es": "INYECCIÓN",
+    "regime_en": "INJECTION",
+    "raw_regime_en": "INJECTION"
    },
    "regime_es": "INYECCIÓN",
    "confirmed_es": "INYECCIÓN",
    "raw_regime_es": "INYECCIÓN",
-   "label_es": "INYECCIÓN"
+   "label_es": "INYECCIÓN",
+   "regime_en": "INJECTION",
+   "confirmed_en": "INJECTION",
+   "raw_regime_en": "INJECTION",
+   "label_en": "INJECTION",
+   "detail_en": "V36628 weekly z 0.85 (INJECTS, datum 2026-11-25) · RG monthly INJECTS · CONFIRMS"
   },
   "general": {
    "regime": "FLOOR_FRICTION",
@@ -248,12 +276,17 @@
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
-    "mode": "mean"
+    "mode": "mean",
+    "mode_en": "mean"
    },
    "level_weight": 1.0,
    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
    "regime_es": "FRICCIÓN DE SUELO",
-   "confirmed_es": "FRICCIÓN DE SUELO"
+   "confirmed_es": "FRICCIÓN DE SUELO",
+   "regime_en": "FLOOR FRICTION",
+   "confirmed_en": "FLOOR FRICTION",
+   "rule_en": "agreement: both inject",
+   "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -269,7 +302,9 @@
   "spread_bps": 4.4,
   "friction_confirmed": true,
   "spread_level_es": "FRICCIÓN",
-  "reserves_level_es": "NORMAL"
+  "reserves_level_es": "NORMAL",
+  "spread_level_en": "FRICTION",
+  "reserves_level_en": "NORMAL"
  },
  "rules": {
   "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= STRESS (t520u)",
@@ -294,13 +329,17 @@
    "details": [
     {
      "condition": "rates.funding_stress_5d level >= WATCH",
-     "met": true
+     "met": true,
+     "condition_en": "rates.funding_stress_5d level >= WATCH"
     },
     {
      "condition": "central_bank.reserves_wow_pct <= p20",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.reserves_wow_pct <= p20"
     }
-   ]
+   ],
+   "name_en": "CAD Liquidity Tightening",
+   "bias_en": "LIQUIDITY TIGHTENING"
   },
   {
    "id": "L2",
@@ -317,17 +356,22 @@
    "details": [
     {
      "condition": "regime.fiscal == INJECTION",
-     "met": true
+     "met": true,
+     "condition_en": "regime.fiscal == INJECTION"
     },
     {
      "condition": "rates.overnight_minus_policy_bps <= 0",
-     "met": false
+     "met": false,
+     "condition_en": "rates.overnight_minus_policy_bps <= 0"
     },
     {
      "condition": "central_bank.reserves level == SAFE",
-     "met": true
+     "met": true,
+     "condition_en": "central_bank.reserves level == NORMAL"
     }
-   ]
+   ],
+   "name_en": "Silent Fiscal Easing",
+   "bias_en": "FISCAL INJECTION"
   },
   {
    "id": "L3",
@@ -342,17 +386,22 @@
    "details": [
     {
      "condition": "central_bank.net_liquidity_wow_pct <= band_low",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.net_liquidity_wow_pct <= band_low"
     },
     {
      "condition": "central_bank.sovereign_bonds_wow_pct <= p20",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.sovereign_bonds_wow_pct <= p20"
     },
     {
      "condition": "central_bank.notes_in_circulation_wow_pct >= p80",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.notes_in_circulation_wow_pct >= p80"
     }
-   ]
+   ],
+   "name_en": "QT Drag Intensifying",
+   "bias_en": "QT DRAIN"
   },
   {
    "id": "L4",
@@ -369,17 +418,22 @@
    "details": [
     {
      "condition": "rates.funding_stress_5d level >= STRESS",
-     "met": false
+     "met": false,
+     "condition_en": "rates.funding_stress_5d level >= STRESS"
     },
     {
      "condition": "central_bank.reserves level >= STRESS",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.reserves level >= STRESS"
     },
     {
      "condition": "central_bank.emergency_lending > 0",
-     "met": false
+     "met": false,
+     "condition_en": "central_bank.emergency_lending > 0"
     }
-   ]
+   ],
+   "name_en": "Funding Stress",
+   "bias_en": "FUNDING STRESS"
   },
   {
    "id": "L5",
@@ -394,17 +448,22 @@
    "details": [
     {
      "condition": "rates.curve_10y_2y_bps > 0",
-     "met": true
+     "met": true,
+     "condition_en": "rates.curve_10y_2y_bps > 0"
     },
     {
      "condition": "rates.policy_minus_3m_bps > 0",
-     "met": false
+     "met": false,
+     "condition_en": "rates.policy_minus_3m_bps > 0"
     },
     {
      "condition": "rates.overnight_minus_policy_bps <= 0",
-     "met": false
+     "met": false,
+     "condition_en": "rates.overnight_minus_policy_bps <= 0"
     }
-   ]
+   ],
+   "name_en": "Curve Normalization",
+   "bias_en": "CURVE NORMALIZATION"
   },
   {
    "id": "L6",
@@ -419,17 +478,22 @@
    "details": [
     {
      "condition": "banking.transmission_signal == RED",
-     "met": false
+     "met": false,
+     "condition_en": "banking.transmission_signal == RED"
     },
     {
      "condition": "rates.corra_dispersion_bps level >= WATCH",
-     "met": true
+     "met": true,
+     "condition_en": "rates.corra_dispersion_bps level >= WATCH"
     },
     {
      "condition": "banking.volume_confirmation == CONTRADICE",
-     "met": false
+     "met": false,
+     "condition_en": "banking.volume_confirmation == CONTRADICE"
     }
-   ]
+   ],
+   "name_en": "Transmission Break",
+   "bias_en": "TRANSMISSION BREAK"
   }
  ],
  "heartbeat": {
@@ -447,5 +511,16 @@
  },
  "flags_es": [
   "fase REPOSICIÓN"
+ ],
+ "regime_en": "FLOOR FRICTION",
+ "rules_en": {
+  "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= STRESS (t520u)",
+  "FLOOR_FRICTION": "reserves within/above boc_target_range AND rates.funding_stress_5d >= FRICTION (FRICTION: CORRA − target 5-d mean > era p80; t520u)",
+  "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+  "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+  "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+ },
+ "flags_en": [
+  "phase REPLENISHMENT"
  ]
 }

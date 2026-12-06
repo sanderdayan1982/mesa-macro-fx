@@ -104,7 +104,14 @@
    "badge": "mensual · referencia",
    "frequency_real": "monthly batch (PSPC)",
    "estado": "REFERENCIA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Receiver General closing cash balance at BoC",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE"
   },
   "rg_term_deposits": {
    "source_id": "RG:Term-Deposit-Outstanding",
@@ -196,7 +203,15 @@
    "badge": "mensual · referencia",
    "frequency_real": "monthly batch (PSPC)",
    "estado": "REFERENCIA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "RG term deposits at financial institutions",
+   "unit_en": "CAD millions",
+   "equivalence_note_en": "cash moved BoC→banks: adds reserves, not fiscal flow",
+   "calendar_label_en": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE"
   },
   "rg_prudential_fund": {
    "source_id": "RG:Prudential-Liquidity-Fund",
@@ -287,7 +302,14 @@
    "badge": "mensual · referencia",
    "frequency_real": "monthly batch (PSPC)",
    "estado": "REFERENCIA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Prudential Liquidity Fund",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "PSPC Receiver General Daily Cash Balance (sqt-dcb), monthly ~day 4",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE"
   },
   "government_account_cb": {
    "source_id": "V36628",
@@ -379,7 +401,12 @@
     "GOCCADDEPBOC"
    ],
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "GoC deposits at BoC (weekly, Valet)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "estado_en": "FRESH"
   },
   "treasury_cash_outside_boc": {
    "source_id": "GOCCADDEPAP",
@@ -469,7 +496,12 @@
    "published": "2026-12-04",
    "regime_vote": false,
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Treasury cash outside the BoC",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC GOCCADDEPAP (Wednesday W) · published Friday W+2",
+   "estado_en": "FRESH"
   },
   "debt_held_boc": {
    "source_id": "DTBOCTOTUAW",
@@ -559,7 +591,12 @@
    "published": "2026-12-04",
    "regime_vote": false,
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Government debt held by the BoC (total, par)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "estado_en": "FRESH"
   },
   "debt_held_goc": {
    "source_id": "DTGOCTOTUAW",
@@ -649,7 +686,12 @@
    "published": "2026-12-04",
    "regime_vote": false,
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Government debt in Government accounts (total, par)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "estado_en": "FRESH"
   },
   "debt_held_public": {
    "source_id": "DTGPTOTUAW",
@@ -739,7 +781,12 @@
    "published": "2026-12-04",
    "regime_vote": false,
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Government debt held by the public (total, par)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "estado_en": "FRESH"
   },
   "treasury_cash_total": {
    "source_id": "calculada: GOCCADDEPAP + V36628",
@@ -830,7 +877,13 @@
    "regime_vote": false,
    "formula": "GOCCADDEPAP + V36628 (≡ GOCCADDEPBOC) hasta la última fecha común",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Total Treasury cash (computed: AP + BoC)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "formula_en": "GOCCADDEPAP + V36628 (≡ GOCCADDEPBOC) up to the last common date",
+   "estado_en": "FRESH"
   }
  },
  "derived": {
@@ -925,28 +978,38 @@
     {
      "date": "2026-11-04",
      "z": -0.3,
-     "direction": "ESTABLE"
+     "direction": "ESTABLE",
+     "direction_en": "STEADY"
     },
     {
      "date": "2026-11-11",
      "z": -2.0,
-     "direction": "DRENA"
+     "direction": "DRENA",
+     "direction_en": "DRAINS"
     },
     {
      "date": "2026-11-18",
      "z": 2.0,
-     "direction": "INYECTA"
+     "direction": "INYECTA",
+     "direction_en": "INJECTS"
     },
     {
      "date": "2026-11-25",
      "z": 0.85,
-     "direction": "INYECTA"
+     "direction": "INYECTA",
+     "direction_en": "INJECTS"
     }
    ],
    "drena_streak": 0,
    "zscore_abs": 0.8471,
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Weekly fiscal reading (−Δ Government cash at the BoC)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "direction_en": "INJECTS",
+   "estado_en": "FRESH"
   },
   "net_issuance": {
    "source_id": "derived",
@@ -1031,7 +1094,12 @@
    "equivalence_note": "v0.4 first pass: bills + bonds − BoC purchase − private maturities + repurchases; coupons pending",
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net issuance to the private sector (5 sessions; − = drain)",
+   "unit_en": "CAD millions",
+   "equivalence_note_en": "v0.4 first pass: bills + bonds − BoC purchase − private maturities + repurchases; coupons pending",
+   "estado_en": "FRESH"
   },
   "mmt_note": {
    "label": "MMT note",
@@ -1039,7 +1107,10 @@
    "status": "fresh",
    "date": null,
    "text": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus).",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "MMT note",
+   "text_en": "Spending creates NFA; taxes destroy NFA; bond issuance drains reserves but does NOT change NFA (composition swap). Reserve impact and NFA creation are tracked as two separate lines (triangulation consensus).",
+   "estado_en": "FRESH"
   },
   "fiscal_flow_weekly_4w": {
    "source_id": "derived:Σ4 −Δ V36628",
@@ -1129,7 +1200,12 @@
    "published": "2026-12-04",
    "regime_vote": false,
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Monthly fiscal reading (4 weeks): sum of −Δ Government cash at the BoC (V36628)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "estado_en": "FRESH"
   },
   "fiscal_flow_weekly_13w": {
    "source_id": "derived:Σ13 −Δ V36628",
@@ -1219,7 +1295,12 @@
    "published": "2026-12-04",
    "regime_vote": false,
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Quarterly fiscal reading (13 weeks): sum of −Δ Government cash at the BoC (V36628)",
+   "unit_en": "CAD millions",
+   "calendar_label_en": "BoC weekly (Wednesday W) · published Friday W+9 around 14:30 ET",
+   "estado_en": "FRESH"
   },
   "rg_monthly_confirmation": {
    "label": "Saldos RG (mensual · referencia) frente a V36628 semanal",
@@ -1234,7 +1315,13 @@
    "weight": 0.15,
    "text": "saldos del Receiver General (referencia mensual de diciembre de 2026): CONFIRMAN la lectura semanal de V36628",
    "flag": null,
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "label_en": "RG balances (monthly · reference) versus weekly V36628",
+   "state_en": "CONFIRMS",
+   "weekly_direction_en": "INJECTS",
+   "monthly_direction_en": "INJECTS",
+   "text_en": "Receiver General balances (monthly reference for December 2026): CONFIRM the weekly V36628 reading",
+   "estado_en": "REFERENCE"
   },
   "issued_private": {
    "source_id": "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS",
@@ -1318,7 +1405,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Bills + bonds issued to the private sector (amount − BoC purchase), by issue date",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "matured_private": {
    "source_id": "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS",
@@ -1402,7 +1493,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Private-held bills + bonds matured, by maturity date",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "boc_primary_purchase": {
    "source_id": "Valet:group:AUC_*_RESULTS",
@@ -1486,7 +1581,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "BoC primary-market purchase at auction",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "net_issuance_private_daily": {
    "source_id": "derived",
@@ -1570,7 +1669,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net issuance to the private sector (daily; − = drain, + = maturities/repurchases)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "rg_am_placed": {
    "source_id": "Valet:group:AUC_RGAM_RESULTS",
@@ -1654,7 +1757,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Receiver General AM auction placed (BoC → banks)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "rg_am_matured": {
    "source_id": "Valet:group:AUC_RGAM_RESULTS",
@@ -1738,7 +1845,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Receiver General AM deposits matured (banks → BoC)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "rg_am_net_daily": {
    "source_id": "derived",
@@ -1822,7 +1933,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Daily net change = placed − matured (RG auctions, daily)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "rg_am_outstanding": {
    "source_id": "derived",
@@ -1906,7 +2021,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Outstanding RG repos (stock rebuilt from the RG auctions)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "rg_am_coverage": {
    "source_id": "Valet:group:AUC_RGAM_RESULTS",
@@ -1990,7 +2109,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Receiver General AM auction coverage",
+   "unit_en": "ratio",
+   "estado_en": "FRESH"
   },
   "maturities_next_4w": {
    "label": "Private-held maturities in the next 4 weeks",
@@ -2008,7 +2131,10 @@
      21598.0
     ]
    ],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "Private-held maturities in the next 4 weeks",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "bond_redemptions_net_daily": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2088,7 +2214,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "GoC bond redemptions to the private sector (outstanding − BoC par; daily)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "bond_coupons_net_daily": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2168,7 +2298,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "GoC bond coupons to the private sector (daily)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "tbill_maturities_net_daily": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2248,7 +2382,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill maturities to the private sector (outstanding − BoC par; daily)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "boc_share_bonds": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2281,7 +2419,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "BoC share of GoC bonds outstanding (par / nominal)",
+   "unit_en": "ratio",
+   "estado_en": "FRESH"
   },
   "boc_share_tbills": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2314,7 +2456,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "BoC share of T-bills outstanding",
+   "unit_en": "ratio",
+   "estado_en": "FRESH"
   },
   "boc_holdings_bonds_total": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2347,7 +2493,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "BoC holdings of GoC bonds (par)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "bond_redemptions_net_next_12m": {
    "label": "GoC bond redemptions next 12 months — NET of BoC holdings",
@@ -2382,7 +2532,11 @@
     ]
    ],
    "note": "gross 141129.1 · BoC 13182.8",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "GoC bond redemptions next 12 months — NET of BoC holdings",
+   "unit_en": "CAD millions",
+   "note_en": "gross 141129.1 · BoC 13182.8",
+   "estado_en": "FRESH"
   },
   "bond_coupons_net_next_4w": {
    "label": "GoC bond coupons next 4 weeks — NET of BoC holdings",
@@ -2391,7 +2545,10 @@
    "status": "fresh",
    "date": "2026-12-06",
    "calendar": [],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "GoC bond coupons next 4 weeks — NET of BoC holdings",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "tbill_maturities_net_next_4w": {
    "label": "T-bill maturities next 4 weeks — NET of BoC holdings",
@@ -2409,7 +2566,10 @@
      21598.0
     ]
    ],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "T-bill maturities next 4 weeks — NET of BoC holdings",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   },
   "boc_holdings_asof": {
    "label": "BoC holdings snapshot used for netting",
@@ -2418,7 +2578,9 @@
    "status": "fresh",
    "date": "2026-12-06",
    "unmatched": [],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "BoC holdings snapshot used for netting",
+   "estado_en": "FRESH"
   },
   "net_issuance_private_v2_daily": {
    "source_id": "derived",
@@ -2499,7 +2661,12 @@
    "equivalence_note": "round 2: BoC holdings by ISIN since 2018-12; before that the v0.4 first pass applies",
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net issuance to the private sector v2 — coupons and redemptions NET of BoC holdings (daily; − = drain)",
+   "unit_en": "CAD millions",
+   "equivalence_note_en": "round 2: BoC holdings by ISIN since 2018-12; before that the v0.4 first pass applies",
+   "estado_en": "FRESH"
   },
   "net_issuance_v2_5d": {
    "source_id": "derived",
@@ -2575,7 +2742,11 @@
    "latest_outlier": false,
    "calendar_status": "fresh",
    "estado": "FRESCA",
-   "level_es": "NORMAL"
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net issuance v2, 5 sessions (− = drain)",
+   "unit_en": "CAD millions",
+   "estado_en": "FRESH"
   }
  },
  "signals": {
@@ -2595,7 +2766,8 @@
     2.0
    ],
    "score_v02": 0.85,
-   "score_flows_only": 0.85
+   "score_flows_only": 0.85,
+   "mode_en": "sum"
   },
   "confidence": "alta",
   "confidence_base": "alta",
@@ -2606,7 +2778,9 @@
    "direction": "INYECTA",
    "z": 0.85,
    "value": 1735.0,
-   "date": "2026-11-25"
+   "date": "2026-11-25",
+   "label_en": "Weekly fiscal reading (−Δ Government cash at the BoC)",
+   "direction_en": "INJECTS"
   },
   "mix": {
    "A": 0.85,
@@ -2624,10 +2798,15 @@
     "threshold": null,
     "status": "fresh",
     "action_hint": "−Δ semanal de la caja del Gobierno en el BoC: z ≥ 0,5 inyecta, ≤ −0,5 drena",
-    "level_es": "NORMAL"
+    "level_es": "NORMAL",
+    "level_en": "NORMAL",
+    "action_hint_en": "weekly −Δ of the Government cash at the BoC: z ≥ 0.5 injects, ≤ −0.5 drains"
    }
   ],
-  "label_es": "INYECCIÓN"
+  "label_es": "INYECCIÓN",
+  "label_en": "INJECTION",
+  "confidence_en": "alta",
+  "detail_en": "V36628 weekly z 0.85 (INJECTS, datum 2026-11-25) · RG monthly INJECTS · CONFIRMS"
  },
  "history": {
   "dates": [
@@ -2822,308 +3001,371 @@
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-11-02",
     "label": "NEUTRAL",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 2.0
+    "score": 2.0,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-01",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
-    "score": 0.8725
+    "score": 0.8725,
+    "label_en": "INJECTION"
    }
   ]
  },
  "layer": {
   "order": 2,
-  "name": "Tesoro / fiscal (Gobierno de Canadá, Receiver General)"
+  "name": "Tesoro / fiscal (Gobierno de Canadá, Receiver General)",
+  "name_en": "Treasury / fiscal (Government of Canada, Receiver General)"
  },
- "sin_dato_nuevo": []
+ "sin_dato_nuevo": [],
+ "equivalence_quality_en": "medium-high",
+ "equivalence_note_en": "Canada has no DTS with receipts/withdrawals, but the Receiver General publishes a DAILY closing cash balance at the BoC plus term deposits placed with banks (found in triangulation, verified 2026-09-08). Daily -dBalance is the analog of -dTGA; term deposits capture cash moved from the BoC to banks (reserve-adding without fiscal meaning). Issuance/redemption from auctions; net spending from monthly Fiscal Monitor (deferred)."
 }
