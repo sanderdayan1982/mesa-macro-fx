@@ -166,7 +166,7 @@ def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
             "value": L["mean5_bps"], "date": L["date"], "prev_value": P["mean5_bps"] if P else None, "prev_date": P["date"] if P else None,
             "change_abs": round(L["mean5_bps"] - P["mean5_bps"], 4) if P else None, "daily_bps": L["corra_minus_target_bps"],
             "level": L["level"], "nivel": ES[L["level"]], "etiqueta": LABEL[L["level"]],
-            "thresholds": {"method": "percentiles de la era sobre la media de 5 días (t519u)", "levels": lv, "era_start": spec["era_start"], "n": L.get("n"),
+            "thresholds": {"method": "percentile", "description": "percentiles de la era sobre la media de 5 días, sin mirar adelante (t519u/t520u)", "levels": lv, "era_start": spec["era_start"], "n": L.get("n"),
                            "p70": cuts.get("watch_exit"), "p80": cuts.get("watch"), "p90": cuts.get("stress_exit"), "p97": cuts.get("stress")},
             "era_thin": L.get("era_thin", False), "friction_confirmed": _RANK[L["level"]] >= _RANK["WATCH"],
             "persistence": {"or_in_window": L["or_in_window"], "term_repo_upsized_in_window": L["term_repo_up"], "market_notice": "inactivo (sin dato diario verificable)", "corra_above_target": L["corra_minus_target_bps"] > 0,
