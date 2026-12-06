@@ -1696,11 +1696,12 @@
     "category": "rates"
    },
    {
-    "id": "cfr_thin",
-    "metric": "banking.cfr_headroom_pp",
-    "when": "level >= WATCH",
+    "id": "transmission_tightening",
+    "metric": "banking.transmission_signal",
+    "when": "== RED",
     "severity": "WARNING",
-    "category": "banking"
+    "category": "banking",
+    "t557u": "rehecha sobre la lectura que vota (bloque A por precio): cfr_headroom_pp era un derivado mensual retirado"
    },
    {
     "id": "data_degraded",
@@ -1736,6 +1737,30 @@
     "when": "level >= WATCH",
     "severity": "INFO",
     "category": "fiscal"
+   },
+   {
+    "id": "funding_friction",
+    "metric": "rates.funding_stress_5d",
+    "when": "level >= WATCH",
+    "severity": "WARNING",
+    "category": "funding",
+    "t557u": "tensión de financiación (overnight − OCR, t559u)"
+   },
+   {
+    "id": "funding_stress",
+    "metric": "rates.funding_stress_5d",
+    "when": "level >= STRESS",
+    "severity": "CRITICAL",
+    "category": "funding",
+    "t557u": "tensión de financiación (overnight − OCR, t559u)"
+   },
+   {
+    "id": "fiscal_big_week",
+    "metric": "fiscal.govt_cash_influence_residual",
+    "when": "abs >= 3000",
+    "severity": "INFO",
+    "category": "fiscal",
+    "t557u": "flujo fiscal implícito semanal (aproximación) que vota en la capa fiscal"
    }
   ]
  },
@@ -1781,7 +1806,8 @@
     "conditions": [
      "rates.bank_bill_30d_minus_ocr_bps level >= STRESS",
      "central_bank.orrf_usage_daily > 0",
-     "rates.friction_confirmed == true"
+     "rates.friction_confirmed == true",
+     "rates.funding_stress_5d level >= STRESS"
     ]
    },
    {
@@ -1794,7 +1820,7 @@
     ],
     "conditions": [
      "regime.fiscal == DRAIN",
-     "fiscal.fiscal_regime == DRAIN",
+     "fiscal.b_confirmation == CONFIRMA",
      "fiscal.bond_bid_to_cover level >= WATCH",
      "rates.bond_swap_spread_10y_bps level >= WATCH"
     ]
@@ -1809,7 +1835,7 @@
     ],
     "conditions": [
      "regime.fiscal == INJECTION",
-     "fiscal.fiscal_regime == INJECTION",
+     "fiscal.b_confirmation == CONFIRMA",
      "central_bank.settlement_cash_wow level >= WATCH",
      "central_bank.residual_flow_5d_cum >= p80"
     ]
@@ -1825,7 +1851,25 @@
      "rates.curve_10y_2y_bps level >= WATCH"
     ]
    }
-  ]
+  ],
+  "t557u_changes": [
+   {
+    "id": "L4",
+    "from": "fiscal.fiscal_regime == DRAIN (derivado mensual de D10)",
+    "to": "fiscal.b_confirmation == CONFIRMA (estado de la capa: la referencia B confirma el DRENAJE de la lectura A semanal; regime.fiscal ya sale de A)"
+   },
+   {
+    "id": "L5",
+    "from": "fiscal.fiscal_regime == INJECTION (derivado mensual de D10)",
+    "to": "fiscal.b_confirmation == CONFIRMA"
+   },
+   {
+    "id": "L3",
+    "from": "—",
+    "to": "+ rates.funding_stress_5d level >= STRESS (tensión de financiación t559u)"
+   }
+  ],
+  "t557u_rule": "orden t557u regla 4: ninguna condición usa una serie mensual o trimestral directamente; L1, L2 y L6 ya eran diarias/semanales"
  },
  "calendar": {
   "rbnz_mpc_2026": [

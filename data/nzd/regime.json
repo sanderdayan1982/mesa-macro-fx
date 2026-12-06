@@ -1,6 +1,6 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-06T15:44:27+00:00",
+ "generated_at": "2026-12-06T15:46:17+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
@@ -287,7 +287,7 @@
    "bias": "FUNDING STRESS",
    "active": false,
    "conditions_met": 0,
-   "total": 3,
+   "total": 4,
    "unknown": 1,
    "required": [
     "rates.bank_bill_30d_minus_ocr_bps level >= STRESS"
@@ -305,6 +305,10 @@
     {
      "condition": "rates.friction_confirmed == true",
      "met": null
+    },
+    {
+     "condition": "rates.funding_stress_5d level >= STRESS",
+     "met": false
     }
    ]
   },
@@ -313,9 +317,9 @@
    "name": "Crown drain / supply indigestion",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 4,
-   "unknown": 1,
+   "unknown": 0,
    "required": [
     "regime.fiscal == DRAIN"
    ],
@@ -326,8 +330,8 @@
      "met": false
     },
     {
-     "condition": "fiscal.fiscal_regime == DRAIN",
-     "met": null
+     "condition": "fiscal.b_confirmation == CONFIRMA",
+     "met": true
     },
     {
      "condition": "fiscal.bond_bid_to_cover level >= WATCH",
@@ -344,9 +348,9 @@
    "name": "Fiscal injection",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 4,
-   "unknown": 1,
+   "unknown": 0,
    "required": [
     "regime.fiscal == INJECTION"
    ],
@@ -357,8 +361,8 @@
      "met": false
     },
     {
-     "condition": "fiscal.fiscal_regime == INJECTION",
-     "met": null
+     "condition": "fiscal.b_confirmation == CONFIRMA",
+     "met": true
     },
     {
      "condition": "central_bank.settlement_cash_wow level >= WATCH",

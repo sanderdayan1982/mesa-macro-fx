@@ -348,7 +348,7 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
     _mix(cfg, fi, a_dir, a_score, b_dir, bool(dirs), 0.5 * DIR_SCORE[b_dir] if b_dir else None, "FISCAL_DIVERGENTE",
          "referencias fiscales mensuales (D10, R3, D30, Treasury, %s)" % month_es(b_date), b_date, extra={"per_series": per})
     sg["alerts"] = [a for a in sg.get("alerts", []) if a.get("metric") not in ("fiscal_regime", "net_issuance_month", "tender_load_ratio")]
-    sg["alerts"].insert(0, {"metric": "govt_cash_influence_residual_4w", "level": a_dir or "SIN DATO", "value": v4, "threshold": {"INYECTA": th, "DRENA": -th}, "status": s4.get("status"),
+    sg["alerts"].insert(0, {"metric": "govt_cash_influence_residual_4w", "level": "NO DATA" if a_dir is None else ("SAFE" if a_dir == "ESTABLE" else "WATCH"), "direction": a_dir, "value": v4, "threshold": {"INYECTA": th, "DRENA": -th}, "status": s4.get("status"),
                             "action_hint": "flujo fiscal implícito (aproximación), suma 4 semanas"})
 
 
@@ -440,8 +440,14 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], L: dict) 
     sg.update({"traffic_light": tl if tl != "NONE" else "NONE", "score": fs, "label": tl if tl != "NONE" else "NO DATA", "flags": flags, "confidence": conf,
                "b_confirmation": state, "mix": {"A": mix["A"], "B": mix["B"] if b_score is not None else 0.0, "score_a": sa, "score_b": b_score, "b_current": b_cur},
                "detail": "hipoteca 2A aprox %s %% · BKBM90 − OCR %s pb · %s · volumen %s" % (D["mortgage_2y_approx"].get("value"), (bb or {}).get("value"), pdir["direction"], state)})
-    sg["alerts"] = [{"metric": "transmission_signal", "level": pdir["direction"], "value": None, "status": "fresh", "action_hint": "transmisión por precio (hipoteca 2A aprox + BKBM90 − OCR)"},
-                    {"metric": "volume_confirmation", "level": state, "value": None, "status": "fresh", "action_hint": "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE"}]
+    sg["alerts"] = [{"metric": "transmission_signal", "level": {"ENDURECE": "WATCH", "RELAJA": "SAFE", "ESTABLE": "SAFE"}.get(pdir["direction"], "NO DATA"), "direction": pdir["direction"],
+                     "value": None, "threshold": {"rule": "cambio a 28 días, mayoría de 2", "ENDURECE": "WATCH"}, "status": "fresh",
+                     "action_hint": "transmisión por precio (hipoteca 2A aprox + BKBM90 − OCR)"},
+                    {"metric": "volume_confirmation", "level": "WATCH" if state == "CONTRADICE" else "SAFE" if state in ("CONFIRMA", "SIN CONTRADICCIÓN") else "NO DATA", "state": state,
+                     "value": None, "threshold": {"CONTRADICE": "WATCH (TRANSMISION_DIVERGENTE)"}, "status": "fresh", "action_hint": "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE"}]
+    a_date = D["transmission_signal"].get("date")
+    if a_date:
+        bk["as_of"] = a_date
 
 
 # ═══════════════ 4 · tipos ═══════════════

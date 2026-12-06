@@ -3,8 +3,8 @@
  "block": "banking",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-06T15:44:23+00:00",
- "as_of": "2026-10-31",
+ "generated_at": "2026-12-06T15:46:13+00:00",
+ "as_of": "2026-12-03",
  "equivalence_quality": "medium",
  "equivalence_note": "Monthly, released on the last day of the following month (C5/C50) and ~3rd (L2). Housing credit is the domestic money-creation engine (V3.1 idea kept); core funding ratio = structural funding health (minimum 75%) | v0.2: the slowest block of the desk (no weekly credit since 2021) — accepted, not disguised with proxies (N8)",
  "source_health": {
@@ -1800,15 +1800,24 @@
   "alerts": [
    {
     "metric": "transmission_signal",
-    "level": "ENDURECE",
+    "level": "WATCH",
+    "direction": "ENDURECE",
     "value": null,
+    "threshold": {
+     "rule": "cambio a 28 días, mayoría de 2",
+     "ENDURECE": "WATCH"
+    },
     "status": "fresh",
     "action_hint": "transmisión por precio (hipoteca 2A aprox + BKBM90 − OCR)"
    },
    {
     "metric": "volume_confirmation",
-    "level": "SIN CONTRADICCIÓN",
+    "level": "SAFE",
+    "state": "SIN CONTRADICCIÓN",
     "value": null,
+    "threshold": {
+     "CONTRADICE": "WATCH (TRANSMISION_DIVERGENTE)"
+    },
     "status": "fresh",
     "action_hint": "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE"
    }
@@ -2589,12 +2598,12 @@
     "score": 1.0
    },
    {
-    "date": "2026-09-30",
+    "date": "2026-10-31",
     "label": "GREEN",
     "score": 1.0
    },
    {
-    "date": "2026-09-30",
+    "date": "2026-10-31",
     "label": "GREEN",
     "score": 1.0
    },
