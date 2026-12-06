@@ -166,7 +166,11 @@ def china_context(cfg: dict, hist_dir: str) -> Optional[dict]:
     last = rows[-1]
     y, m = int(last["date"][:4]), int(last["date"][5:7])
     me = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)).isoformat()
-    r = Q.real_calendar_freshness(date.fromisoformat(me), _today(), "statsnz_omt_m1", cfg)
+    # t562u: fecha REAL de la próxima publicación = calendario oficial de Stats NZ (history/nzd/STATSNZ:omt_release_calendar.csv)
+    cal = {c["month"]: c for c in CT.read_calendar(hist_dir)}.get(last["date"]) or {}
+    nx = date.fromisoformat(cal["next_release"]) if cal.get("next_release") else None
+    pb = date.fromisoformat(cal["published"]) if cal.get("published") else None
+    r = Q.real_calendar_freshness(date.fromisoformat(me), _today(), "statsnz_omt_m1", cfg, next_publication=nx, published_real=pb)
     prev = rows[-2] if len(rows) > 1 else None
     dates = [(date(int(x["date"][:4]) + (int(x["date"][5:7]) == 12), int(x["date"][5:7]) % 12 + 1, 1) - timedelta(days=1)).isoformat() for x in rows]
     vals = [float(x["three_month_yoy_pct"]) for x in rows]
@@ -174,6 +178,7 @@ def china_context(cfg: dict, hist_dir: str) -> Optional[dict]:
             "month": last["date"][:7], "prev_value": float(prev["three_month_yoy_pct"]) if prev else None, "prev_date": dates[-2] if prev else None,
             "status": "reference" if r["status"] == "fresh" else "stale", "calendar_status": r["status"], "calendar": r["calendar"],
             "calendar_label": r["calendar_label"], "calendar_url": r["calendar_url"], "next_publication": r.get("next_publication"),
+            "next_publication_source": r.get("next_publication_source"), "published": r.get("published"),
             "three_month_sum_m": float(last["three_month_sum"]), "three_month_sum_prev_year_m": float(last["three_month_sum_prev_year"]),
             "month_value_m": float(last["month_value"]), "source_id": "Stats NZ OMT Table 3 · CN", "source_url": last["source_url"],
             "formula": spec["formula"], "marca": "monthly · context", "provisional": True, "regime_vote": False, "vote": spec["vote"],

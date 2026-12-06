@@ -323,8 +323,8 @@ TEXT_EN.update({
         "Goods exports to China, 3-month sum: year-on-year change (Stats NZ, provisional) · monthly · context",
     "Stats NZ «Overseas merchandise trade», Table 3 (Exports by destination), fila CN; suma de los 3 meses terminados en el mes frente a los mismos 3 meses del año anterior":
         "Stats NZ «Overseas merchandise trade», Table 3 (Exports by destination), row CN; sum of the 3 months ended in the month versus the same 3 months a year earlier",
-    "Stats NZ mensual «Overseas merchandise trade» · el mes M se publica hacia el día 18–20 del mes M+1 a las 10:45 de NZ":
-        "Stats NZ monthly «Overseas merchandise trade» · month M is published around day 18–20 of month M+1 at 10:45 NZ",
+    "Stats NZ mensual «Overseas merchandise trade» · el mes M se publica en el mes M+1 a las 10:45 de NZ; la fecha de la PRÓXIMA publicación es la del calendario oficial de Stats NZ (bloque «Next release» de la publicación, https://www.stats.govt.nz/release-calendar/), no una regla de fin de mes (t562u)":
+        "Stats NZ monthly «Overseas merchandise trade» · month M is published in month M+1 at 10:45 NZ; the date of the NEXT release is the one in the official Stats NZ release calendar (the «Next release» block of the publication, https://www.stats.govt.nz/release-calendar/), not an end-of-month rule (t562u)",
     "contexto: no vota (hueco 2, demanda china; t561u)": "context: does not vote (gap 2, China demand; t561u)",
 })
 PATTERNS_EN += [

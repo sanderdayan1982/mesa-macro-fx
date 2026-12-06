@@ -34,18 +34,7 @@ s = s[:i] + '<span class="hdr-sub">RBNZ floor system (daily ESAS · weekly full-
 i = s.index("+textCard('Methodology',"); j = s.index("\n", i)
 meth = r"""+textCard('Methodology',`<div class="note"><b>Order t557u (NZD proxies)</b> · each layer = 0.85 × A (daily/weekly, votes) + 0.15 × B (monthly reference, votes only when current: CONFIRMS / NO CONTRADICTION / CONTRADICTS / NO NEW DATA; a contradiction flags &lt;LAYER&gt;_DIVERGENT and lowers confidence one level). Only FRESH or REFERENCE series reach the panel; anything withheld is listed in quality.json.<br><b>Central bank</b> = D12 ESAS settlement cash (daily) and the D3 OMO book (by operation). Daily monetary base = settlement cash + the latest published R3 currency (approximation). LSAP sales to NZDM do not drain ESAS (QT to NZDM); RBNZ LGFA bond sales do drain ESAS (separate series). Phase by the growing asset: QE 23-Mar-2020..23-Jul-2021, QT from Jul-2022, REPLENISHMENT from 2-Apr-2026 (weekly full-allotment OMO).<br><b>Fiscal</b> = implied weekly flow (approximation): ΔESAS − ΔOMO − net NZDM issuance (market only, settlement dates; RBNZ LSAP holdings subtracted from maturities) − RBNZ LGFA sales. Not seasonally adjusted.<br><b>Banking</b> A = approximate daily 2-year special mortgage (2Y swap + 12-month B21 margin) and BKBM 90d − OCR; B = monthly credit, money and deposits.<br><b>Rates</b> funding m5 = mean of the last 5 overnight observations within ≤ 10 business days; fewer than 3 → no datum (gap). Era from 2-Apr-2026: while n &lt; 120 (era_thin) STRESS is blocked and FRICTION (&gt; p80 and &gt; 0) is allowed; STRESS needs &gt; p97 + persistence + m5 ≥ +10 bp + day &gt; p80. OCR coherence: ODR = OCR, ORRF = OCR + 50 bp.<br>Sources: RBNZ and NZDM statistics (free, official), The Treasury monthly Crown financial statements.</div>`,'g12');"""
 s = s[:i] + meth + s[j:]
-# t559u: en la gráfica, un día sin dato (m5 con < 3 observaciones) es un hueco, no un cero
-P = [("const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(Number); const n=vals.length;",
-      "const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(v=>v==null?null:Number(v)); const n=vals.length; const fin=vals.filter(v=>v!=null);"),
-     ("const all=vals.concat(tr,bands.map(b=>b.v));", "const all=fin.concat(tr,bands.map(b=>b.v));"),
-     ("""s+=`<polyline points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;""",
-      """{const segs=[[]]; vals.forEach((v,i)=>{ if(v==null){ if(segs[segs.length-1].length) segs.push([]); } else segs[segs.length-1].push(x(i)+','+y(v)); }); segs.filter(g=>g.length).forEach(g=>{ s+=`<polyline class="seg" points="${g.join(' ')}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; }); if(vals.some(v=>v==null)) s+=`<desc data-gaps="${vals.filter(v=>v==null).length}">gaps</desc>`;}"""),
-     ("""s+=`<polyline class="last5" points="${vals.slice(k0).map((v,i)=>x(k0+i)+','+y(v)).join(' ')}\"""",
-      """s+=`<polyline class="last5" points="${vals.slice(k0).map((v,i)=>v==null?'':x(k0+i)+','+y(v)).filter(Boolean).join(' ')}\""""),
-     ("""for(let i=k0;i<n;i++) s+=`<line class="last5pt\"""", """for(let i=k0;i<n;i++) if(vals[i]!=null) s+=`<line class="last5pt\""""),
-     ("""● ${fN(vals[n-1])}""", """● ${fN(vals[n-1])}${vals.some(v=>v==null)?' · gaps = no datum':''}""")]
-for a, b in P:
-    assert a in s, a[:80]
-    s = s.replace(a, b)
+# t562u: la regla «un hueco en history corta la línea» ya es general (tools/panel_src/t562u_gap_rule.py la aplica a aud/cad; nzd la hereda de aud)
+assert 'const brk=' in s and "drw(SG(0),'seg'" in s, 'aud/index.html sin la regla general de huecos (t562u): ejecuta tools/panel_src/t562u_gap_rule.py'
 open(os.path.join(ROOT, 'nzd/index.html'), 'w', encoding='utf-8').write(s)
 print("nzd/index.html", len(s))

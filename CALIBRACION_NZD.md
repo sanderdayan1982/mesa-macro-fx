@@ -89,3 +89,8 @@ Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `val
 - **Banca A: N = 2**, así que min_valid = floor(N/2) + 1 = 2 (regla del AUD).
 - **3.6 activo:** peor que la referencia solo por restar la LSAP (t559u). Dirección 69/69 · MAE 0,28 %.
 - **Capa externa (contexto, sin voto):** exportaciones de bienes a China, variación interanual de la suma de 3 meses (Stats NZ OMT, mensual, CC BY 4.0). Octubre de 2026: +8,44 %.
+
+## t562u · China: meses recuperados, calendario real y regla de huecos
+- Historia de China sin huecos (28 meses, 2024-07 a 2026-10): los 4 meses que faltaban existen en Stats NZ (el enlace del XLSX cambia de mayúsculas); sin interpolación.
+- Próxima publicación = fecha del calendario oficial de Stats NZ (noviembre 2026: 18-dic-2026), no fin de mes; la retención (STALE) usa esa fecha.
+- Gráficas CAD/AUD/NZD: un hueco en history (null o salto de fechas en series regulares) corta la línea; las series irregulares (eventos, escalones) solo se cortan por null.

@@ -247,8 +247,27 @@ def t_banking_min_valid():
 def t_china_context():
     spec = CFG["t557u"]["external_context"]["china_exports"]
     check("creativecommons" in spec["origin"].lower() or "Creative Commons" in spec["origin"], "China: licencia en el origin")
+    # t562u: la próxima publicación es la del calendario oficial de Stats NZ (no «fin de mes»)
+    from ingest import china_trade_nzd as CT
+    cal = {c["month"]: c for c in CT.read_calendar(os.path.join(ROOT, "history", "nzd"))}
+    c10 = cal.get("2026-10-01") or {}
+    check(c10.get("published") == "2026-11-19" and c10.get("next_release") == "2026-12-18", "China: calendario Stats NZ (oct publicado 19-nov-2026, nov el 18-dic-2026): %s" % c10)
+    nx, pb = date.fromisoformat(c10["next_release"]), date.fromisoformat(c10["published"])
+    r = Q.real_calendar_freshness(date(2026, 10, 31), date(2026, 12, 18), "statsnz_omt_m1", CFG, next_publication=nx, published_real=pb)
+    check(r["status"] == "fresh" and r["next_publication"] == "2026-12-18" and r["next_publication_source"] == "release_calendar" and r["published"] == "2026-11-19",
+          "China: vigente hasta el día del calendario real (18-dic-2026) y fecha real de publicación %s" % r)
+    r = Q.real_calendar_freshness(date(2026, 10, 31), date(2026, 12, 19), "statsnz_omt_m1", CFG, next_publication=nx, published_real=pb)
+    check(r["status"] == "stale", "China: pasada la fecha real del calendario (19-dic sin dato) → STALE y se retiene (antes aguantaba hasta el 31-dic)")
     r = Q.real_calendar_freshness(date(2026, 10, 31), date(2026, 12, 11), "statsnz_omt_m1", CFG)
-    check(r["status"] == "fresh" and r["next_publication"] == "2026-12-31", "China: calendario mensual M+1")
+    check(r["next_publication_source"] == "rule", "China: sin fecha de calendario se anota que es la regla")
+    html = ('"DateString":"19 November 2026" ... <p>Overseas merchandise trade: November 2026 <em></em>will be released on 18 December 2026.</p> '
+            '/assets/Uploads/Overseas-merchandise-trade/Overseas-merchandise-trade-October-2026/Download-data/overseas-merchandise-trade-october-2026.xlsx '
+            '/assets/Uploads/Overseas-merchandise-trade/Overseas-merchandise-trade-October-2026/Download-data/overseas-merchandise-trade-october-2026-revisions-to-previously-published-statistics.xlsx')
+    pr = CT.parse_release_page(html.encode())
+    check(str(pr["published"]) == "2026-11-19" and str(pr["next_release"]) == "2026-12-18" and pr["xlsx"].endswith("october-2026.xlsx"), "China: parse de la página de la publicación %s" % pr)
+    check(CT.missing_months({"2024-10-01": 1, "2025-01-01": 1}) == ["2024-11-01", "2024-12-01"], "China: detecta meses que faltan, sin interpolar")
+    h = [x["date"] for x in CT.read_hist(os.path.join(ROOT, "history", "nzd"))]
+    check(not CT.missing_months({d: 1 for d in h}) and all(m in h for m in ("2024-11-01", "2024-12-01", "2025-11-01", "2026-01-01")), "China: los 4 meses que faltaban están en la historia (t562u)")
     cx = data("rates")["derived"].get("china_exports_3m_yoy")
     if cx:
         check(cx["regime_vote"] is False and cx["marca"] == "monthly · context" and cx["status"] == "reference", "China: contexto sin voto, «monthly · context», REFERENCIA")

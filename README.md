@@ -119,6 +119,7 @@ and change `CCY`. The engine, thresholds, quality, alerts and schema are shared.
   - Tests: `ingest/tests_nzd_t557u.py` (includes a synthetic STRESS) and `ingest/tests_nzd_t557u_panel.py` (browser required in `tools/smoke.sh`).
   - Record and calibration: `actas/ACTA_NZD_PROXIES_20261205.md`, `CALIBRACION_NZD.md`. t561u decisions (`t557u.decisiones_t561u`): fiscal A threshold = ±0.5 σ of the 4-week sum, expanding window with no look-ahead (`tools/t561u_umbral_fiscal_nzd.py`); banking A min_valid = floor(N/2)+1 with N = 2; 3.6 stays active.
   - GDT dropped (terms of use). Gap 2 (China demand): the weekly Stats NZ provisional release ceased on 22-Dec-2021, so a monthly no-vote CONTEXT card in the external layer uses Stats NZ «Overseas merchandise trade» Table 3 (exports to China, year-on-year change of the 3-month sum, CC BY 4.0; `ingest/china_trade_nzd.py`, monthly lane).
+  - t562u: China history without gaps (28 months; the XLSX link is read from each Stats NZ release page), next release date taken from the Stats NZ release calendar (18-Dec-2026, not an end-of-month rule), and a general chart rule for CAD, AUD and NZD: a gap in history cuts the line (`tools/panel_src/t562u_gap_rule.py`, `ingest/tests_t562u_gap_rule.py`).
 
 ## CHF Command Center (config/chf.json v0.2)
 

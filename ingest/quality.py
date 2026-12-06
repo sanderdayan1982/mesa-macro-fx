@@ -156,7 +156,7 @@ REAL_CALENDARS = {
                         "label": "The Treasury · estados financieros mensuales de la Corona (interim) · el mes M se publica unas 5–6 semanas después (dentro de M+2)"},
     "statsnz_omt_m1": {"kind": "monthly_next",
                        "url": "https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/",
-                       "label": "Stats NZ mensual «Overseas merchandise trade» · el mes M se publica hacia el día 18–20 del mes M+1 a las 10:45 de NZ"},
+                       "label": "Stats NZ mensual «Overseas merchandise trade» · el mes M se publica en el mes M+1 a las 10:45 de NZ; la fecha de la PRÓXIMA publicación es la del calendario oficial de Stats NZ (bloque «Next release» de la publicación, https://www.stats.govt.nz/release-calendar/), no una regla de fin de mes (t562u)"},
     "nzdm_event": {"kind": "step",
                    "url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
                    "label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad"},
@@ -191,7 +191,10 @@ def _add_bd(d: date, n: int, hol: List[str]) -> date:
     return d
 
 
-def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optional[dict] = None) -> dict:
+def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optional[dict] = None,
+                            next_publication: Optional[date] = None, published_real: Optional[date] = None) -> dict:
+    """t562u: `next_publication` / `published` (opcionales) son las fechas REALES del calendario oficial de la fuente (p. ej. Stats NZ);
+    si se pasan, sustituyen a la regla de fin de mes del tipo monthly_next. Sin ellas se mantiene la regla (y se anota)."""
     spec = REAL_CALENDARS[calendar]
     hol = _holidays(cfg or {}, spec.get("holidays", "ca_market_holidays"))
     if spec["kind"] == "weekly_bd":
@@ -216,11 +219,17 @@ def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optiona
         published, nxt = last, None
     else:
         raise ValueError("unknown real calendar kind: %s" % spec.get("kind"))
+    src = "rule"
+    if spec["kind"] == "monthly_next" and next_publication is not None:
+        nxt, src = next_publication, "release_calendar"
+        if published_real is not None:
+            published = published_real
     st = "fresh" if (nxt is None or today <= nxt) else "stale"
     out = {"status": st, "published": published.isoformat(), "calendar": calendar,
            "calendar_url": spec["url"], "calendar_label": spec["label"]}
     if nxt is not None:
         out["next_publication"] = nxt.isoformat()
+        out["next_publication_source"] = src
     return out
 
 

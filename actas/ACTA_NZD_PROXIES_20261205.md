@@ -296,3 +296,21 @@ Tarjeta:
 | E Externa (contexto) | china_exports_3m_yoy | REFERENCIA | 2026-10-31 | statsnz_omt_m1 |
 
 Resumen: {"1 BC": {"FRESCA": 35, "REFERENCIA": 11}, "2 Fiscal": {"REFERENCIA": 7, "FRESCA": 37}, "3 Banca": {"REFERENCIA": 9, "FRESCA": 3}, "4 Tipos": {"FRESCA": 30}, "E Externa (contexto)": {"REFERENCIA": 1}} · retenidas (STALE): 0
+
+
+## t562u · dos arreglos en la tarjeta de China y regla general de huecos (6-dic-2026)
+
+- **Meses que faltaban (2024-11, 2024-12, 2025-11, 2026-01): recuperados, sin interpolar.** El fallo no era de Stats NZ: el nombre del XLSX
+  cambia de mayúsculas entre publicaciones (p. ej. `overseas-merchandise-trade-November-2024.xlsx`) y el patrón fijo daba 404. Ahora
+  `ingest/china_trade_nzd.py` toma el enlace del XLSX de la propia página de cada publicación, lee su Tabla 3 (fila CN) y rellena los meses con
+  hueco dentro de la historia (hasta 4 por ejecución, con el Crawl-delay de 10 s). La historia tiene 28 meses seguidos (2024-07 a 2026-10), sin huecos.
+- **Regla general de las gráficas (CAD, AUD y NZD): un hueco en history corta la línea, nunca la une.** Dos tipos de hueco: un valor sin dato (null) y
+  un salto de fechas mayor que el paso normal de la serie (diaria > 7 días, semanal > 11, mensual > 42, trimestral > 110). Una serie con más de
+  max(2, 5 %) de saltos es irregular (eventos, escalones: subastas, repos, bandas) y solo la corta un null. `tools/panel_src/t562u_gap_rule.py` la
+  aplica a `hchart` de `cad/index.html` y `aud/index.html`; `nzd/index.html` la hereda de aud (se elimina la excepción solo-NZD). Ningún JSON de datos
+  de CAD ni de AUD cambia. Lista de series cuya línea ahora se corta: `validation/t562u_huecos_graficas.txt` (CAD 6, AUD 9, NZD 13 series con hueco real).
+  Test: `ingest/tests_t562u_gap_rule.py` (navegador obligatorio).
+- **Próxima publicación de China: 18-dic-2026** (antes 31-dic por la regla de fin de mes). Sale del bloque «Next release» de la publicación de octubre de Stats NZ
+  («Overseas merchandise trade: November 2026 will be released on 18 December 2026»), guardado con la fecha real de publicación en
+  `history/nzd/STATSNZ:omt_release_calendar.csv` (octubre 2026 publicado el 19-nov-2026; noviembre 2025 el 19-dic-2025). La regla de retención usa esa
+  fecha: el 19-dic sin dato nuevo la serie queda STALE y se retiene. La nota «Next release» de la tarjeta «Gap 2 · source note» la muestra.
