@@ -49,6 +49,8 @@ def _cause(e: dict) -> str:
         return "sin dato de la fuente en esta ejecución"
     if st == "degraded":
         return "fallo en la fuente (serie degradada)"
+    if st == "incoherent":
+        return (e.get("coherence") or {}).get("cause") or "la fuente publica un valor incoherente con el objetivo"
     if st == "proxy":
         return "aproximación no aprobada / no vota: no se publica"
     return "estado %s" % st

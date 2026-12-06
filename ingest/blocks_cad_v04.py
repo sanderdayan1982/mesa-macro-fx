@@ -232,4 +232,6 @@ def enrich_rates(block: dict, cfg: dict, valet: Dict[str, Series]) -> dict:
     p25, p75 = S.clean(valet.get("CORRA_RATE_AT_PERCENTILE_25", [])), S.clean(valet.get("CORRA_RATE_AT_PERCENTILE_75", []))
     iqr = S.merge_series(p75, p25, lambda a, b: (a - b) * 100)
     D["corra_iqr_bps"] = entry("corra_iqr_bps", iqr, "CORRA interquartile range p75 − p25 (bps)", "daily", "bps", cfg, status="fresh" if iqr else "unavailable", z_window=30)
+    from .blocks import inherit_calendar  # t521u: real calendar of CORRA p75 / p25 (boc_daily_t1)
+    inherit_calendar(D["corra_iqr_bps"], [E.get("corra_p75"), E.get("corra_p25")], ["corra_p75", "corra_p25"])
     return block

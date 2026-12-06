@@ -133,6 +133,7 @@ def fetch_cad(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                     got[i] = clean(old + got[i])
         return got
 
+    rates_raw: Dict[str, Series] = {}
     # ── 1 · central bank + 4 · rates (weekly lane also refreshes rates so spreads are current) ──
     if "weekly" in lanes or "daily" in lanes:
         ids = series_ids(cfg, "rates")
@@ -200,7 +201,12 @@ def fetch_cad(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                     sc_rel.setdefault(i, {}).update(m)
             except ProviderError as e:
                 errors.append("statcan_release_times: %s" % e)
+        # t519u/t520u: target series for the prime coherence check (from the rates fetch, else the history archive)
+        _tid = ((cfg["blocks"]["banking"].get("coherence_with_target") or {}).get("series", {}).get("prime", {}) or {}).get("target_id")
+        if _tid and not bk_raw.get(_tid):
+            bk_raw[_tid] = (rates_raw.get(_tid) if rates_raw else None) or _merge_hist(hist_dir, {}, [_tid]).get(_tid, [])
         blocks["banking"] = B.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"), release_times=sc_rel)
+        bk_raw.pop(_tid, None) if _tid and _tid not in ids else None
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, bk_raw.get(i, []))
 
@@ -276,6 +282,22 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "boc_holdings", "error": str(e)})
     if blocks.get("rates"):
         V4.enrich_rates(blocks["rates"], cfg, rates_raw)
+        # t519u/t520u: funding level = CORRA − objetivo, media 5 d, era 30-ene-2025, with the Bank's daily interventions
+        try:
+            from . import funding_cad as FC
+            fin: Dict[str, Series] = {}
+            for sid, ik in (("SPRA_OUT", "ind_or"), ("ACTUAL", "settlement_actual"), ("REAL_TIME_RAIL_AMOUNT", "settlement_rtr")):
+                got = (_merge_hist(hist_dir, {}, [sid]).get(sid, []) if not a.fixtures else []) + list(ind.get(ik, []))
+                fin[sid] = clean(got)
+                if not a.fixtures:
+                    append_history_csv(os.path.join(hist_dir, "%s.csv" % sid), sid, ind.get(ik, []))
+            rt_ = dict(fin["REAL_TIME_RAIL_AMOUNT"])
+            res_d = [(d, v + rt_.get(d, 0.0)) for d, v in fin["ACTUAL"]]
+            rr = {k: S_rates for k, S_rates in ((k2, clean(rates_raw.get(sc2["id"], []))) for k2, sc2 in cfg["blocks"]["rates"]["series"].items() if sc2.get("id"))}
+            FC.apply_rates(cfg, blocks["rates"], rr, fin["SPRA_OUT"], rows.get("term_repo", []), res_d)
+        except Exception as e:  # noqa
+            errors.append("funding_cad: %s" % e)
+            E.log_event(oplog, "FUNDING_CAD_ERROR", "system", {"error": str(e)})
     for k in ("term_repo_net_daily", "term_repo_outstanding", "overnight_ops_net_daily"):
         append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ops.get(k, []))
     for k in ("rg_am_net_daily", "rg_am_outstanding"):
