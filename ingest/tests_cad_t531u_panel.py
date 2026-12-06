@@ -10,7 +10,9 @@ El panel lee los JSON de main en GitHub; aquí esas peticiones se sirven desde l
 probar el panel generado con los datos de la rama. Sin playwright o sin chromium el test lo dice y sale 0 (no se puede abrir el
 panel); con T531U_REQUIRE_BROWSER=1 falla en ese caso.
 t546u · Las tarjetas visibles fuera de SYSTEM se comprueban por pastillas unavailable, stale o degraded.
-t547u/t548u · el panel en inglés: fallan SAFE, el español visible, undefined y [x_en missing]; WATCH/STRESS son válidos."""
+t547u/t548u · el panel en inglés: fallan SAFE, el español visible, undefined y [x_en missing]; WATCH/STRESS son válidos.
+t564u · Un NaN visible en cualquiera de las 7 pestañas falla igual que undefined.
+"""
 from __future__ import annotations
 
 import functools
@@ -29,7 +31,7 @@ TABS = ["command", "regime", "alerts", "agent", "calendar", "history", "system"]
 # t547u/t548u · orden expresa de Sander 6-dic-2026: el panel se ve entero en inglés. WATCH y STRESS ya son niveles válidos (ingleses);
 # fallan SAFE, cualquier palabra de nivel o de régimen en español, un «undefined» visible, un «[x_en missing]» (código sin inglés) y,
 # además, cualquier línea que delate texto español (ingest/texts_en.looks_spanish). Los titulares de noticias (fuente externa) no cuentan.
-BARE = re.compile(r"\b(SAFE|undefined)\b|_en missing|\b(FRICCI[ÓO]N|VIGILANCIA|ESTR[ÉE]S|REPOSICI[ÓO]N|NORMALIZACI[ÓO]N|ESTABLE|INYECCI[ÓO]N|DRENAJE|ESCASEZ|CONTRACCI[ÓO]N|EXPANSI[ÓO]N|NEUTRO)\b")
+BARE = re.compile(r"\b(SAFE|undefined|NaN)\b|_en missing|\b(FRICCI[ÓO]N|VIGILANCIA|ESTR[ÉE]S|REPOSICI[ÓO]N|NORMALIZACI[ÓO]N|ESTABLE|INYECCI[ÓO]N|DRENAJE|ESCASEZ|CONTRACCI[ÓO]N|EXPANSI[ÓO]N|NEUTRO)\b")
 # t532u · orden expresa de Sander 6-dic-2026: REPOSICION sin tilde no puede pintarse (REPOSICIÓN sí).
 # t547u/t548u: ya no se pinta ni REPOSICIÓN ni REPOSICION (lo caza BARE); la fase se ve en inglés: REPLENISHMENT.
 # t549u · orden expresa de Sander 6-dic-2026: media, alta, baja, semanas, semana, aproximado, aproximada, DIVERGENTE, «Banco central», capa, dato, saldo, caja, objetivo, vencimientos, liquidez
@@ -80,7 +82,7 @@ def scan_pills(cards: dict) -> list:
 def main() -> int:
     # sonda: el escáner debe detectar la palabra suelta y no confundirse con el código entre paréntesis
     # t547u/t548u · sondas: SAFE, español, undefined y código sin inglés fallan; WATCH/STRESS y los códigos entre paréntesis no
-    for bad in ("nivel SAFE 12", "FRICCIÓN DE SUELO (FLOOR_FRICTION)", "VIGILANCIA", "fase REPOSICIÓN", "ESTABLE", "valor undefined", "[label_en missing]", "saldos ES del día"):
+    for bad in ("nivel SAFE 12", "FRICCIÓN DE SUELO (FLOOR_FRICTION)", "VIGILANCIA", "fase REPOSICIÓN", "ESTABLE", "valor undefined", "WATCH NaN", "[label_en missing]", "saldos ES del día"):
         if not scan({"x": bad}):
             print("FAIL el escáner no detecta «%s»" % bad)
             return 1
