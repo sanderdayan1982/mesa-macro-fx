@@ -22,8 +22,8 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 
 from .series import Series, clean, percentile_value
+from .narrative import LEVEL_ES_FUNDING as ES
 
-ES = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO"}
 LABEL = {"SAFE": "NORMAL", "WATCH": "FLOOR FRICTION", "STRESS": "FUNDING STRESS", "CRISIS": "FUNDING CRISIS", "NO DATA": "NO SIGNAL"}
 _RANK = {"NO DATA": -1, "SAFE": 0, "WATCH": 1, "STRESS": 2, "CRISIS": 3}
 
