@@ -41,6 +41,7 @@ def classify(e: dict) -> Optional[str]:
 
 
 def _cause(e: dict) -> str:
+    if e.get("withheld_cause"): return e["withheld_cause"]
     st, cs = e.get("status"), e.get("calendar_status")
     if st == "stale" or cs == "stale":
         nx = e.get("next_publication")

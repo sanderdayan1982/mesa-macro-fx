@@ -296,7 +296,7 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], funding_r
     raw: Dict[str, Series] = {}
     for k, s in b["series"].items():
         raw[k] = _ser(data, s["id"])
-        E[k] = entry(k, raw[k], s["label"], "monthly", "%" if k != "m3_level" else cfg["units"]["balance_sheet"], cfg, s["id"], status=None, z_window=24,
+        E[k] = entry(k, raw[k], s["label"], "monthly", "%" if k != "m3_level" else (s.get("unit") or cfg["units"]["balance_sheet"]), cfg, s["id"], status=None, z_window=24,
                      freshness_calendar="rba_monthly_m1")
         E[k].update({"role": "reference_monthly", "badge": "mensual · referencia", "layer_block": "B"})
     # bloque A: precio (AONIA − objetivo media 5 d, AGS 2/3/5/10)
@@ -406,6 +406,40 @@ def spanish(blocks: Dict[str, dict]) -> None:
                     e["nivel"] = NIVEL_ES[e["level"]]
 
 
+def omo_share_gate(cfg: dict, blocks: Dict[str, dict]) -> None:
+    """t541u: omo_share_of_es tops out at WATCH on its percentile; STRESS/CRISIS only with funding_stress_5d >= WATCH (FRICCIÓN) at the same time."""
+    spec = cfg["blocks"]["central_bank"]["thresholds"]["omo_share_of_es"]
+    pc = spec.get("price_confirmation")
+    if not pc:
+        return
+    cb = blocks.get("central_bank") or {}
+    e = (cb.get("derived") or {}).get("omo_share_of_es")
+    if not isinstance(e, dict):
+        return
+    f = ((blocks.get("rates") or {}).get("derived") or {}).get("funding_stress_5d") or {}
+    rank = {"NO DATA": -1, "SAFE": 0, "WATCH": 1, "STRESS": 2, "CRISIS": 3}
+    flv = f.get("level", "NO DATA")
+    confirmed = rank.get(flv, -1) >= rank[pc["min_level"]]
+    e["price_confirmation"] = {"metric": pc["metric"], "level": flv, "confirmed": confirmed, "date": f.get("date")}
+    sg = cb.setdefault("signals", {})
+    cap = spec.get("max_level_without_price", "WATCH")
+    if not confirmed and rank.get(e.get("level"), -1) > rank[cap]:
+        e["percentile_level"] = e["level"]
+        e["level"] = cap
+        e["level_cap"] = "t541u: percentil %s sin tensión de precio (funding_stress_5d %s) → tope VIGILANCIA" % (e["percentile_level"], flv)
+        for alert in sg.get("alerts") or []:
+            if alert.get("metric") == "omo_share_of_es":
+                alert["level"] = e["level"]
+                alert.pop("nivel", None)
+    flag = "REPO_DEPENDENCE_ELEVATED"
+    flags = sg.setdefault("flags", [])
+    if e.get("level") in ("WATCH", "STRESS", "CRISIS"):
+        if flag not in flags:
+            flags.append(flag)
+    elif flag in flags:
+        sg["flags"] = [x for x in flags if x != flag]
+
+
 def finalize(cfg: dict, blocks: Dict[str, dict], data: Dict[str, Series], hist_dir: str, funding_rows: List[dict]) -> None:
     if blocks.get("rates"):
         rates(cfg, blocks["rates"], data)
@@ -416,6 +450,8 @@ def finalize(cfg: dict, blocks: Dict[str, dict], data: Dict[str, Series], hist_d
         fiscal(cfg, blocks["fiscal"], data, hist_dir)
     drop_pending(blocks)
     apply_calendars(cfg, blocks)
+    if "central_bank" in blocks and "rates" in blocks:
+        omo_share_gate(cfg, blocks)
     if blocks.get("rates"):
         blocks["banking"] = banking(cfg, blocks.get("banking"), blocks["rates"], data, funding_rows)
     spanish(blocks)

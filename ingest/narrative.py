@@ -38,6 +38,9 @@ PHASE_ES = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "EST
 TRANSMISSION_ES = {"GREEN": "RELAJA", "RED": "ENDURECE", "YELLOW": "ESTABLE", "NO SIGNAL": "SIN SEÑAL"}
 ROLE_ES = {"context": "CONTEXTO", "vote": "VOTA"}
 SIGNAL_ES = {"BAND_LOW": "BANDA BAJA", "BAND_HIGH": "BANDA ALTA", "BAND_MID": "BANDA MEDIA", **TRANSMISSION_ES}
+# t541u: dependencia del repo (AUD) — mismo texto en central_bank.json (REPO_DEPENDENCE_ELEVATED + price_confirmation) y en regime.json (HEALTHY/STRESS)
+REPO_DEPENDENCE_ES = {"REPO_DEPENDENCE_HEALTHY": "DEPENDENCIA DEL REPO ELEVADA (sana: sin tensión de precio)",
+                      "REPO_DEPENDENCE_STRESS": "DEPENDENCIA DEL REPO ELEVADA (con tensión de precio)"}
 NOTE_ES_WORDS = [(r"\bSAFE\b", "NORMAL"), (r"\bWATCH\b", "VIGILANCIA"), (r"\bSTRESS\b", "ESTRÉS"), (r"\bBAND_HIGH\b", "banda alta"), (r"\bBAND_LOW\b", "banda baja"),
                  (r"\bNEUTRAL\b", "neutral"), (r"\babove demand range\b", "por encima del rango de demanda"), (r"\binside demand range\b", "dentro del rango de demanda"),
                  (r"\bbelow demand range\b", "por debajo del rango de demanda"), (r"\bBS liq\b", "liquidez del balance"), (r"(?<!saldos )\bES\b(?= NORMAL| VIGILANCIA| ESTRÉS)", "saldos ES")]
@@ -366,6 +369,33 @@ def annotate_data_dir(data_dir):
                         walk(v, "%s.%s" % (where, k))
 
         walk(obj, fn)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(obj, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+    for fn in ("regime.json", "central_bank.json"):
+        path = os.path.join(data_dir, fn)
+        try:
+            obj = json.load(open(path, encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if fn == "regime.json":
+            flags, labels = obj.get("flags"), obj.get("flags_es")
+            if not isinstance(flags, list) or not isinstance(labels, list) or len(flags) != len(labels):
+                continue
+            obj["flags_es"] = [REPO_DEPENDENCE_ES.get(flag, label) for flag, label in zip(flags, labels)]
+        else:
+            signals = obj.get("signals") or {}
+            flags = signals.get("flags")
+            if not isinstance(flags, list):
+                continue
+            label = flag = "REPO_DEPENDENCE_ELEVATED"
+            if flag in flags:
+                pc = ((obj.get("derived") or {}).get("omo_share_of_es") or {}).get("price_confirmation")
+                if pc is None:
+                    missing.append("central_bank.signals.flags.REPO_DEPENDENCE_ELEVATED")
+                else:
+                    label = REPO_DEPENDENCE_ES["REPO_DEPENDENCE_STRESS" if pc.get("confirmed") else "REPO_DEPENDENCE_HEALTHY"]
+            signals["flags_es"] = [label if x == flag else x for x in flags]
         with open(path, "w", encoding="utf-8") as f:
             json.dump(obj, f, indent=1, ensure_ascii=False)
             f.write("\n")
