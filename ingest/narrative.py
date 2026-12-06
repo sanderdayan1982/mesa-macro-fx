@@ -115,11 +115,13 @@ SPEC: Dict[str, dict] = {
         "reserves": ("central_bank", "series", "es_balances_daily", "los saldos ES en el RBA", True),
         "portfolio": [("central_bank", "series", "aud_investments", "inversiones en AUD en cartera")],
         "ops": [("central_bank", "derived", "omo_outstanding", "OMO vivas", "stock")],
-        "govt": ("central_bank", "series", "government_account", "la cuenta del gobierno en el RBA"),
-        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly", "semana"), "month": ("fiscal", "derived", "fiscal_flow_4w_cum", "4 semanas"), "q13": None, "label": "flujo fiscal (−Δ cuenta del gobierno)"},
+        "govt": ("central_bank", "series", "government_account", "la caja del Commonwealth en el RBA"),
+        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly", "semana"), "month": ("fiscal", "derived", "fiscal_flow_4w_cum", "4 semanas"),
+                   "q13": ("fiscal", "derived", "fiscal_flow_13w_cum", "13 semanas"), "q13_name": "trimestre", "label": "lectura fiscal semanal (−Δ caja del Commonwealth en el RBA)"},
         "issuance": {"gross": ("fiscal", "derived", "aofm_issued_gross"), "redemptions": ("fiscal", "derived", "aofm_redeemed_gross"), "freq": "daily"},
         "auctions": [("fiscal", "derived", "tender_coverage", "tenders de la AOFM: cobertura"), ("fiscal", "derived", "tb_tail_bp", "tail del bono")],
-        "spread": ("rates", "derived", "overnight_minus_target_bps", "cash rate − objetivo"), "friction": ("rates", "derived", "overnight_minus_target_bps", "friction_confirmed"),
+        # t526u: funding level = AONIA − objetivo, media 5 d (método del CAD); F6 uses its Spanish «nivel»
+        "spread": ("rates", "derived", "funding_stress_5d", "AONIA − tipo objetivo (media de 5 días)"), "friction": ("rates", "derived", "funding_stress_5d", "friction_confirmed"),
     },
     "nzd": {
         "cb": "RBNZ (Reserve Bank of New Zealand)", "tsy": "Tesoro neozelandés / NZDM (New Zealand Debt Management)",
