@@ -505,7 +505,7 @@ def f6_price(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
         return "F6. Precio del dinero: el spread %s no está publicado en el JSON de hoy." % spec["spread"][3]
     fld = ".".join(spec["spread"][:3])
     tok = L.num(e["value"], fld + ".value", "bps", "bps")
-    lvl = e.get("level") or "—"
+    lvl = e.get("nivel") or e.get("level") or "—"  # t521u: la medida CAD funding_stress_5d publica su nivel en español
     fr = None
     if spec.get("friction"):
         p = spec["friction"]

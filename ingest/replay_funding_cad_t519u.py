@@ -91,7 +91,7 @@ def main(argv=None) -> int:
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     cols = ["fecha", "corra_menos_objetivo_pb", "media5_pb", "corra_menos_deposito_pb", "nivel_antiguo", "nivel_nuevo", "nivel_nuevo_cortes_era_completa",
             "or_ese_dia", "or_en_5_dias", "repo_plazo_ampliado_en_5_dias", "intervencion_en_5_dias", "era_thin", "fin_de_mes_o_trimestre", "reservas_diarias_mm", "reservas_vs_rango_50_70",
-            "band_position", "p80_dia", "p97_dia"]
+            "band_position", "p80_dia", "p97_dia", "suelo_abs_ok", "dia_sobre_p80"]
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(cols)
@@ -105,7 +105,9 @@ def main(argv=None) -> int:
                         "sí" if (ordaily.get(d) or 0) > 0 else "no", "sí" if r.get("or_in_window") else "no", "sí" if r.get("term_repo_up") else "no", "sí" if r.get("intervention") else "no", "sí" if r.get("era_thin") else "no",
                         me.get(d, ""), "" if rv is None else round(rv / 1000, 1),
                         "" if rv is None else ("por debajo" if rv < lo else "dentro" if rv <= 70000 else "por encima"),
-                        "" if r.get("band_position") is None else r["band_position"], c.get("watch", ""), c.get("stress", "")])
+                        "" if r.get("band_position") is None else r["band_position"], c.get("watch", ""), c.get("stress", ""),
+                        "" if r.get("mean5_bps") is None else ("sí" if r.get("floor_ok") else "no"),
+                        "" if r.get("day_above_p80") is None else ("sí" if r["day_above_p80"] else "no")])
     print(json.dumps({"rows": len(eng), "full_era_cuts": cuts, "out": os.path.relpath(a.out, ROOT)}, ensure_ascii=False))
     return 0
 

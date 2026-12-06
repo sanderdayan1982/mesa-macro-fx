@@ -1,0 +1,141 @@
+"""t521u (orden de Sander 6-dic-2026) · CAD · revisión del PR #21.
+
+1 · Ninguna narrativa del CAD usa la etiqueta antigua en inglés (WATCH / STRESS / CRISIS) para la medida de funding.
+2 · ESTRÉS exige además media5 ≥ +5 pb (geometría de la banda) y dato del día > p80 de la era; histéresis de salida sin cambios.
+3 · Las derivadas heredan el calendario real de sus orígenes: 06-dic con último dato 25-nov → FRESCAS; 12-dic sin dato nuevo →
+    retenidas con debía publicarse 2026-12-11. Coherencia voto / panel: toda entrada de un componente del score está en vote_inputs
+    y ninguna entrada de voto está en retenidas."""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+from datetime import datetime, timezone
+
+from . import blocks as B
+from . import funding_cad as F
+from . import narrative as N
+from . import publish_clean as PC
+from . import quality as Q
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CFG = json.load(open(os.path.join(ROOT, "config", "cad.json"), encoding="utf-8"))
+H = os.path.join(ROOT, "history", "cad")
+OLD = re.compile(r"\b(WATCH|STRESS|CRISIS)\b")
+TEN = ["net_liquidity", "net_liquidity_wow_pct", "reserves_wow_pct", "active_drains", "currency_drain", "reserves_ex_currency_effect",
+       "sovereign_bonds_wow_pct", "liquidity_repos_wow_pct", "notes_in_circulation_wow_pct", "bills_wow_pct"]
+
+
+def hist(i, end=None):
+    p = os.path.join(H, i + ".csv")
+    if not os.path.exists(p):
+        return []
+    return [(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date" and r[1] not in ("", None) and (end is None or r[0] <= end)]
+
+
+class _FakeDT(datetime):
+    NOW = None
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls.NOW
+
+
+def _cb_at(run_day: str, last: str) -> dict:
+    data = {sc["id"]: hist(sc["id"], last) for sc in CFG["blocks"]["central_bank"]["series"].values()}
+    real = Q.datetime
+    _FakeDT.NOW = datetime.strptime(run_day + " 12:00", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    Q.datetime = _FakeDT
+    try:
+        return B.build_central_bank(CFG, data, None)
+    finally:
+        Q.datetime = real
+
+
+def main() -> int:
+    fails = []
+    # ── 1 · narrativas ──
+    ag = json.load(open(os.path.join(ROOT, "data", "cad", "agent.json"), encoding="utf-8"))
+    texts = list((ag.get("daily_log") or {}).values()) + (ag.get("narrative") or "").split("\n")
+    for t in texts:
+        if isinstance(t, str) and ("media de 5 días" in t or "F6." in t) and [x for x in OLD.findall(t) if x != "CRISIS" or "(CRISIS)" not in t]:
+            fails.append("narrativa CAD con etiqueta antigua: %s" % t[:140])
+    spec = N.SPEC["cad"]
+    for lvl in ("SAFE", "WATCH", "STRESS", "CRISIS"):
+        blk = {"rates": {"derived": {"funding_stress_5d": {"value": 6.0, "level": lvl, "nivel": F.ES[lvl], "friction_confirmed": lvl != "SAFE"}}}}
+        out = N.f6_price("cad", blk, N.Ledger(), spec)
+        bad = [x for x in OLD.findall(out) if x != F.ES[lvl]]  # «CRISIS» se escribe igual en español: solo vale como su nivel CRISIS
+        if bad or "(%s)" % F.ES[lvl] not in out:
+            fails.append("F6 con nivel %s no usa la etiqueta española: %s" % (lvl, out))
+    # ── 2 · suelo absoluto de ESTRÉS ──
+    fs = CFG["blocks"]["rates"]["funding_stress"]
+    fl = fs.get("stress_floor") or {}
+    if fl.get("mean5_at_least_bps") != 5 or "fad-press-release-2025-01-29" not in fl.get("origin", ""):
+        fails.append("config: stress_floor 5 pb con origin y enlace al anuncio del 29/30-ene-2025")
+    ops = list(csv.DictReader(open(os.path.join(H, "groups", "TERM_REPO_RESULTS.csv"), encoding="utf-8")))
+    res = dict(hist("REAL_TIME_RAIL_AMOUNT"))
+    resd = [(d, v + res.get(d, 0.0)) for d, v in hist("ACTUAL")]
+    lo = CFG["blocks"]["central_bank"]["thresholds"]["reserves"]["primary_absolute"]["boc_target_range"][0]
+    rows = F.path(fs, hist("AVG.INTWO"), hist("V39079"), hist("OPERATING.BAND.LO"), hist("V39078"), hist("SPRA_OUT"), ops, resd, lo, end="2026-12-03")
+    st = [r for r in rows if r["level"] == "STRESS"]
+    if len(st) != 34:
+        fails.append("días ESTRÉS en la era %d, se esperaban 34" % len(st))
+    prev = None
+    for r in rows:
+        if r["level"] == "STRESS" and prev != "STRESS":  # entrada: todas las condiciones
+            if not (r["mean5_bps"] >= 5 and r["corra_minus_target_bps"] > r["cuts"]["watch"] and r["mean5_bps"] > r["cuts"]["stress"] and r["intervention"]):
+                fails.append("entrada en ESTRÉS %s sin todas las condiciones t521u" % r["date"])
+        prev = r["level"]
+    lv = {r["date"]: r["level"] for r in rows}
+    for d in ("2025-09-03", "2025-09-04", "2025-09-05", "2025-09-08", "2025-09-09"):
+        if lv.get(d) == "STRESS":
+            fails.append("%s (media5 < 5 pb) no puede ser ESTRÉS" % d)
+    if lv.get("2026-12-03") != "WATCH" or lv.get("2026-07-31") != "STRESS":
+        fails.append("03-dic debe seguir FRICCIÓN y 31-jul ESTRÉS: %s / %s" % (lv.get("2026-12-03"), lv.get("2026-07-31")))
+    # ── 3 · calendario heredado ──
+    cb = _cb_at("2026-12-06", "2026-11-25")
+    for k in TEN:
+        e = cb["derived"].get(k) or {}
+        if e.get("status") != "fresh" or e.get("next_publication") != "2026-12-11" or e.get("calendar") != "boc_weekly_b2":
+            fails.append("06-dic: %s debería ser FRESCA con próxima 2026-12-11 (es %s, %s)" % (k, e.get("status"), e.get("next_publication")))
+    cb12 = _cb_at("2026-12-12", "2026-11-25")
+    w = {x["key"]: x for x in PC.clean_block("central_bank", cb12)}
+    for k in TEN:
+        if k not in w or w[k].get("next_publication") != "2026-12-11":
+            fails.append("12-dic: %s debería estar retenida con debía publicarse 2026-12-11 (%s)" % (k, (w.get(k) or {}).get("next_publication")))
+    # ── 3.3 · voto / panel ──
+    pr = CFG["publish_rule"]
+    vi, si = pr["vote_inputs"], pr["score_inputs"]
+    for b, comps in si.items():
+        if not isinstance(comps, dict):
+            continue
+        for comp, keys in comps.items():
+            if isinstance(keys, list):
+                miss = [k for k in keys if k not in vi.get(b, [])]
+                if miss:
+                    fails.append("score %s.%s usa %s fuera de vote_inputs" % (b, comp, miss))
+    q = json.load(open(os.path.join(ROOT, "data", "cad", "quality.json"), encoding="utf-8"))
+    ret = {(r.get("bloque"), r.get("clave")) for r in q.get("retenidas", [])}
+    for b, keys in vi.items():
+        if isinstance(keys, list):
+            for k in keys:
+                if (b, k) in ret:
+                    fails.append("entrada de voto %s.%s está en retenidas y vota" % (b, k))
+    for b in ("central_bank", "fiscal", "rates"):
+        j = json.load(open(os.path.join(ROOT, "data", "cad", b + ".json"), encoding="utf-8"))
+        comp = (j["signals"].get("components") or {})
+        names = list(comp.get("flow", {})) + list(comp.get("level", {})) + list(comp.get("event", {}) or {})
+        for n in names:
+            if n not in si.get(b, {}):
+                fails.append("componente del score %s.%s sin mapa en publish_rule.score_inputs" % (b, n))
+    if [r for r in q.get("retenidas", []) if r.get("bloque") == "central_bank"]:
+        fails.append("data/cad/quality.json: el banco central tiene retenidas con su calendario al día")
+    for x in fails:
+        print("FAIL", x)
+    print("tests_cad_t521u: %d fallos" % len(fails))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -96,6 +96,7 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
     win = int(spec.get("window_days", 5))
     min_n = int(spec.get("min_n", 120))
     pc = spec["percentiles"]
+    floor = (spec.get("stress_floor") or {}).get("mean5_at_least_bps")
     sp = [(d, v) for d, v in spread_bps(corra, target) if d >= era and (end is None or d <= end)]
     bp = band_position(corra, deposit_step, bank_rate)
     ord_ = dict(clean(or_daily))
@@ -130,7 +131,10 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
             if cuts:
                 if m5 > cuts["watch"]:
                     lvl = "WATCH"
-                if m5 > cuts["stress"] and persist and not thin:
+                # t521u: entering ESTRÉS also needs the absolute floor (m5 ≥ +5 pb, band geometry) and the day itself > p80 (no drag)
+                floor_ok = floor is None or m5 >= floor
+                day_ok = v > cuts["watch"]
+                if m5 > cuts["stress"] and persist and not thin and floor_ok and day_ok:
                     lvl = "STRESS"
             if crisis:
                 lvl = "CRISIS"
@@ -141,7 +145,8 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
                     lvl = prev
             r.update({"level": lvl, "cuts": cuts, "n": n, "or_in_window": or5, "term_repo_up": tr_up, "reserves_daily": res,
                       "reserves_below_range": res_below, "persistence": persist, "band_position": round(bp[d], 4) if d in bp else None,
-                      "crisis_3d": crisis, "window": wdates, "era_thin": thin, "intervention": interv})
+                      "crisis_3d": crisis, "window": wdates, "era_thin": thin, "intervention": interv,
+                      "floor_ok": (floor is None or m5 >= floor), "day_above_p80": (v > cuts["watch"]) if cuts else None})
             m5_hist.append(m5)
             prev = lvl
         rows.append(r)
@@ -172,6 +177,7 @@ def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
             "persistence": {"or_in_window": L["or_in_window"], "term_repo_upsized_in_window": L["term_repo_up"], "market_notice": "inactivo (sin dato diario verificable)", "corra_above_target": L["corra_minus_target_bps"] > 0,
                             "reserves_daily": L["reserves_daily"], "reserves_below_range": L["reserves_below_range"], "met": L["persistence"]},
             "band_position": L["band_position"], "crisis_3d": L["crisis_3d"],
+            "stress_entry_gates": {"mean5_floor_bps": (spec.get("stress_floor") or {}).get("mean5_at_least_bps"), "floor_ok": L.get("floor_ok"), "day_above_p80": L.get("day_above_p80")},
             "sparkline": [r["mean5_bps"] for r in ok[-hist:]], "rule": spec.get("rule"), "order": "t519u"}
 
 
@@ -186,6 +192,8 @@ def apply_rates(cfg: dict, rates: dict, raw: Dict[str, Series], or_daily: Series
                 or_daily, term_repo_ops, reserves_daily, lo)
     ent = entry_from_path(spec, rows)
     D = rates["derived"]
+    from .blocks import inherit_calendar  # t521u: real calendar of CORRA and the target (boc_daily_t1)
+    inherit_calendar(ent, [(rates.get("series") or {}).get(x) for x in ("overnight_rate", "policy_rate")], ["overnight_rate", "policy_rate"])
     D["funding_stress_5d"] = ent
     for k in ("overnight_minus_deposit_bps", "overnight_minus_policy_bps"):
         e = D.get(k)

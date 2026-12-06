@@ -1292,13 +1292,21 @@
      "stress": "p97"
     },
     "percentiles_origin": "entrada p80 (FRICCIÓN) y p97 (ESTRÉS): orden t519u punto 2.3; salida p70 / p90: la escalera de histéresis vigente del motor (exit_on p70/p80/p90, salida = percentil anterior de la escalera), orden t519u punto 2.4. Percentil con interpolación lineal (series.percentile_value) sobre la media de 5 días de la era hasta el día anterior · t520u: interpolación lineal como el motor, validada por Sander/Claude (media 5 d p80 4,4 · p97 5,88; diario p80 4,4 · p97 6,26)",
+    "stress_floor": {
+     "order": "t521u (2)",
+     "mean5_at_least_bps": 5,
+     "rule": "para ENTRAR en ESTRÉS, además de media5 > p97 de la era (sin mirar adelante) e intervención en la ventana: media5 ≥ +5 pb sobre el objetivo Y dato del día > p80 de la era (cortes de la víspera; evita el arrastre de la media). La histéresis de salida no cambia",
+     "origin": "geometría de la banda publicada por el Banco: depósito = objetivo − 5 pb desde el 30-ene-2025 (comunicado 29-ene-2025, https://www.bankofcanada.ca/2025/01/fad-press-release-2025-01-29/ ; detalles operativos https://www.bankofcanada.ca/2025/01/bank-canada-operational-details-restarting-asset-purchases-end-quantitative-tightening/). ESTRÉS exige que CORRA se aleje del objetivo por arriba al menos lo que el suelo está por debajo (5 pb); verificado en Valet OPERATING.BAND.LO − V39079 = −5 pb en toda la era",
+     "day_above_p80_origin": "orden t521u (2.3): el dato diario CORRA − objetivo debe superar el p80 de la era (el mismo corte p80 de FRICCIÓN, sobre media5, calculado con datos hasta la víspera)"
+    },
     "crisis": {
      "band_position_at_least": 0.5,
      "consecutive_days": 3,
      "origin": "orden t519u punto 2.3: CORRA a media banda o más (band_position ≥ 0,5 = objetivo + 10 pb con la banda [objetivo − 5, objetivo + 25]) tres días seguidos",
      "slf": {
       "active": false,
-      "origin": "sin serie diaria en Valet; V36634 solo semanal (Advances, miércoles). No se usa la semanal para votar (t520u (a)). CRISIS = solo band_position ≥ 0,5 durante 3 días seguidos"
+      "origin": "sin serie diaria en Valet; V36634 solo semanal (Advances, miércoles). No se usa la semanal para votar (t520u (a)). CRISIS = solo band_position ≥ 0,5 durante 3 días seguidos",
+      "decision_t521u": "Sander t521u: sigue inactiva; si aparece una serie diaria, se reactiva solo por orden nueva"
      }
     },
     "levels": {
@@ -1307,7 +1315,7 @@
      "STRESS": "ESTRÉS («FUNDING STRESS», rojo)",
      "CRISIS": "CRISIS"
     },
-    "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS media5 > p97 y persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) con era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70, ESTRÉS hasta media5 ≤ p90 · cortes sin mirar adelante",
+    "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS (entrada, todas): media5 > p97, media5 ≥ +5 pb, dato del día > p80, persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) y era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70, ESTRÉS hasta media5 ≤ p90 · cortes sin mirar adelante",
     "validation_csv": "validation/cad_funding_t519u.csv (python -m ingest.replay_funding_cad_t519u)",
     "intervention": {
      "order": "t520u (b)",
@@ -1335,12 +1343,14 @@
        ]
       },
       "term_buckets_origin": "plazos anunciados por el Banco: 1 y 3 meses (aviso 29-ene-2025, https://www.bankofcanada.ca/2025/01/bank-canada-operational-details-restarting-asset-purchases-end-quantitative-tightening/) y 2 semanas desde el 15-oct-2025 (aviso 19-sep-2025 y acta CAG 16-oct-2025); en los datos los plazos son 14, 26–28 y 82–84 días",
-      "origin": "Valet grupo TERM_REPO_RESULTS (TR_OPERATION_DATE, TR_TERM_DAYS, TR_ALLOCATED_AMOUNT, TR_TYPE) · https://www.bankofcanada.ca/valet/groups/TERM_REPO_RESULTS"
+      "origin": "Valet grupo TERM_REPO_RESULTS (TR_OPERATION_DATE, TR_TERM_DAYS, TR_ALLOCATED_AMOUNT, TR_TYPE) · https://www.bankofcanada.ca/valet/groups/TERM_REPO_RESULTS",
+      "decision_t521u": "Sander t521u: se queda; con los suelos t521u (media5 ≥ +5 pb y dato del día > p80) no puede producir ESTRÉS por sí solo"
      },
      "market_notice": {
       "active": false,
       "rule": "aviso de mercado del Banco que anuncia operaciones adicionales o ampliadas",
-      "origin": "INACTIVO: la página de avisos de mercado (https://www.bankofcanada.ca/markets/market-notices/) es texto libre sin serie diaria ni campo estructurado de «operación adicional/ampliada»; no hay dato diario verificable, no se supone (t520u)"
+      "origin": "INACTIVO: la página de avisos de mercado (https://www.bankofcanada.ca/markets/market-notices/) es texto libre sin serie diaria ni campo estructurado de «operación adicional/ampliada»; no hay dato diario verificable, no se supone (t520u)",
+      "decision_t521u": "Sander t521u: NO se carga a mano (no es reproducible); queda inactivo y documentado"
      },
      "corra_above_target": "CORRA − objetivo del día > 0",
      "reserves_below_range": {
@@ -2025,18 +2035,63 @@
     "government_account",
     "reverse_repo",
     "reserves",
-    "emergency_lending"
+    "emergency_lending",
+    "net_liquidity",
+    "net_liquidity_wow_pct",
+    "reserves_wow_pct"
    ],
    "fiscal": [
-    "government_account_cb"
+    "government_account_cb",
+    "fiscal_flow_weekly_valet"
    ],
    "rates": [
     "overnight_rate",
     "policy_rate",
     "bill_3m",
     "bond_2y",
-    "bond_10y"
+    "bond_10y",
+    "funding_stress_5d",
+    "curve_10y_2y_bps",
+    "policy_minus_3m_bps"
    ],
+   "banking": "interno: bloque A vota con los tipos válidos (mínimo 4 de 8); bloque B solo si está al día"
+  },
+  "score_inputs": {
+   "order": "t521u (3.3)",
+   "rule": "componente del score de cada capa → entradas que lo calculan; todas están en vote_inputs (una retenida no vota)",
+   "central_bank": {
+    "net_liquidity_band": [
+     "net_liquidity_wow_pct",
+     "net_liquidity"
+    ],
+    "reserves_vs_range": [
+     "reserves"
+    ],
+    "emergency_lending": [
+     "emergency_lending"
+    ],
+    "reserves_wow": [
+     "reserves_wow_pct"
+    ]
+   },
+   "fiscal": {
+    "v36628_weekly_z": [
+     "fiscal_flow_weekly_valet",
+     "government_account_cb"
+    ],
+    "rg_monthly_b": "B mensual (rg_monthly_confirmation, REFERENCIA): vota 0,15 solo si está al día con su calendario (regla A+B); no es entrada de voto A"
+   },
+   "rates": {
+    "funding_stress_5d": [
+     "funding_stress_5d"
+    ],
+    "curve_10y_2y": [
+     "curve_10y_2y_bps"
+    ],
+    "policy_minus_3m": [
+     "policy_minus_3m_bps"
+    ]
+   },
    "banking": "interno: bloque A vota con los tipos válidos (mínimo 4 de 8); bloque B solo si está al día"
   },
   "vote_gate": "si una entrada de voto de una capa no está al día, la capa sale del voto (SIN DATO NUEVO, sin valor viejo); el motor reparte su peso entre las demás y conserva la histéresis",

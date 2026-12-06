@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-06T01:15:09+00:00",
+ "generated_at": "2026-12-06T01:24:21+00:00",
  "as_of": "2026-12-04",
  "equivalence_quality": "high",
  "equivalence_note": "",
@@ -1905,6 +1905,15 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "overnight_rate",
+    "deposit_rate"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "role": "contexto (t520u: el nivel de funding es rates.funding_stress_5d)",
    "estado": "FRESCA"
   },
@@ -1986,6 +1995,15 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "overnight_rate",
+    "policy_rate"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "role": "contexto (t520u: el nivel de funding es rates.funding_stress_5d)",
    "estado": "FRESCA"
   },
@@ -2076,6 +2094,16 @@
      "STRESS": 0.5
     }
    },
+   "calendar_inherited_from": [
+    "overnight_rate",
+    "deposit_rate",
+    "bank_rate"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "estado": "FRESCA"
   },
   "policy_minus_3m_bps": {
@@ -2163,6 +2191,15 @@
     "method": "absolute",
     "levels": {}
    },
+   "calendar_inherited_from": [
+    "policy_rate",
+    "bill_3m"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "estado": "FRESCA"
   },
   "curve_10y_2y_bps": {
@@ -2250,6 +2287,15 @@
     "method": "absolute",
     "levels": {}
    },
+   "calendar_inherited_from": [
+    "bond_10y",
+    "bond_2y"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "curve_state": "STEEPENING",
    "estado": "FRESCA"
   },
@@ -2346,6 +2392,15 @@
     "era_anchor": "2020-03-23",
     "era_thin": false
    },
+   "calendar_inherited_from": [
+    "corra_p95",
+    "corra_p5"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "estado": "FRESCA"
   },
   "band_check": {
@@ -2462,6 +2517,15 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
+   "calendar_inherited_from": [
+    "corra_p75",
+    "corra_p25"
+   ],
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "estado": "FRESCA"
   },
   "funding_stress_5d": {
@@ -2506,6 +2570,11 @@
    },
    "band_position": 0.3,
    "crisis_3d": false,
+   "stress_entry_gates": {
+    "mean5_floor_bps": 5,
+    "floor_ok": false,
+    "day_above_p80": false
+   },
    "sparkline": [
     3.8,
     4.0,
@@ -2560,8 +2629,18 @@
     4.4,
     4.4
    ],
-   "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS media5 > p97 y persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) con era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70, ESTRÉS hasta media5 ≤ p90 · cortes sin mirar adelante",
+   "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS (entrada, todas): media5 > p97, media5 ≥ +5 pb, dato del día > p80, persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) y era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70, ESTRÉS hasta media5 ≤ p90 · cortes sin mirar adelante",
    "order": "t519u",
+   "calendar_inherited_from": [
+    "overnight_rate",
+    "policy_rate"
+   ],
+   "calendar_status": "fresh",
+   "next_publication": "2026-12-07",
+   "calendar": "boc_daily_t1",
+   "calendar_url": "https://www.bankofcanada.ca/rates/interest-rates/money-market-yields/",
+   "calendar_label": "BoC Valet diario · dato T publicado el día hábil T+1 (CORRA 09:00 ET; letras y bonos al cierre)",
+   "published": "2026-12-04",
    "estado": "FRESCA"
   }
  },
@@ -3974,11 +4053,6 @@
     "score": 0.25
    },
    {
-    "date": "2026-10-08",
-    "label": "FRICTION",
-    "score": 0.25
-   },
-   {
     "date": "2026-10-09",
     "label": "FRICTION",
     "score": 0.25
@@ -4552,6 +4626,11 @@
     "date": "2026-12-03",
     "label": "FUNDING STRESS",
     "score": -0.75
+   },
+   {
+    "date": "2026-12-03",
+    "label": "FLOOR FRICTION",
+    "score": 0.25
    },
    {
     "date": "2026-12-03",
