@@ -728,6 +728,13 @@ def annotate_en_data_dir(data_dir, ccy, cfg=None, root=ROOT, jefe=None):
             cfg = json.load(open(os.path.join(root, "config", "%s.json" % ccy), encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             cfg = {}
+    raw = {}
+    for fn in sorted(os.listdir(data_dir)) if os.path.isdir(data_dir) else []:
+        if fn.endswith(".json"):
+            try:
+                raw[fn] = open(os.path.join(data_dir, fn), encoding="utf-8").read()
+            except OSError:
+                pass
     missing = annotate_cad_data_dir(data_dir, components=True, lang="en") if ccy == "cad" else annotate_data_dir(data_dir, lang="en")
     texts = config_texts_en(cfg)
     for fn in sorted(os.listdir(data_dir)) if os.path.isdir(data_dir) else []:
@@ -753,6 +760,15 @@ def annotate_en_data_dir(data_dir, ccy, cfg=None, root=ROOT, jefe=None):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(obj, f, indent=1, ensure_ascii=False)
             f.write("\n")
+    # un fichero sin ningún *_en nuevo queda byte a byte como estaba (no se reescribe solo por el formato)
+    for fn, txt in raw.items():
+        path = os.path.join(data_dir, fn)
+        try:
+            if json.loads(open(path, encoding="utf-8").read()) == json.loads(txt):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(txt)
+        except (OSError, json.JSONDecodeError):
+            pass
     return missing
 
 
