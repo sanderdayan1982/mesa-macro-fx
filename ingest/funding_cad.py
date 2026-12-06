@@ -97,6 +97,9 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
     min_n = int(spec.get("min_n", 120))
     pc = spec["percentiles"]
     floor = (spec.get("stress_floor") or {}).get("mean5_at_least_bps")
+    # t529u (regla común a todas las monedas): FRICCIÓN exige además media5 > fric_above (pb sobre el objetivo). Opcional: sin la clave
+    # en la config de la moneda no cambia nada (el CAD no la lleva hasta su próxima revisión).
+    fric_above = (spec.get("friction_floor") or {}).get("mean5_above_bps")
     sp = [(d, v) for d, v in spread_bps(corra, target) if d >= era and (end is None or d <= end)]
     bp = band_position(corra, deposit_step, bank_rate)
     ord_ = dict(clean(or_daily))
@@ -129,7 +132,7 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
             thin = fixed_cuts is None and n < min_n
             lvl = "SAFE"
             if cuts:
-                if m5 > cuts["watch"]:
+                if m5 > cuts["watch"] and (fric_above is None or m5 > fric_above):
                     lvl = "WATCH"
                 # t521u: entering ESTRÉS also needs the absolute floor (m5 ≥ +5 pb, band geometry) and the day itself > p80 (no drag)
                 floor_ok = floor is None or m5 >= floor
@@ -144,7 +147,7 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
                 if prev == "STRESS":
                     if m5 > cuts["stress_exit"] and v > cuts["watch"]:
                         lvl = prev
-                elif m5 > cuts["watch_exit"]:
+                elif m5 > cuts["watch_exit"] and (fric_above is None or m5 > fric_above):
                     lvl = prev
             r.update({"level": lvl, "cuts": cuts, "n": n, "or_in_window": or5, "term_repo_up": tr_up, "reserves_daily": res,
                       "reserves_below_range": res_below, "persistence": persist, "band_position": round(bp[d], 4) if d in bp else None,
@@ -170,7 +173,7 @@ def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
     P = ok[-2] if len(ok) > 1 else None
     cuts = L.get("cuts") or {}
     lv = {"FRICCIÓN (> p80)": cuts.get("watch"), "ESTRÉS (> p97 + persistencia)": cuts.get("stress")} if cuts else {}
-    return {"label": spec["label"], "source_id": "AVG.INTWO − V39079", "unit": "bps", "frequency": "daily", "status": "fresh",
+    out = {"label": spec["label"], "source_id": "AVG.INTWO − V39079", "unit": "bps", "frequency": "daily", "status": "fresh",
             "value": L["mean5_bps"], "date": L["date"], "prev_value": P["mean5_bps"] if P else None, "prev_date": P["date"] if P else None,
             "change_abs": round(L["mean5_bps"] - P["mean5_bps"], 4) if P else None, "daily_bps": L["corra_minus_target_bps"],
             "level": L["level"], "nivel": ES[L["level"]], "etiqueta": LABEL[L["level"]],
@@ -182,6 +185,9 @@ def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
             "band_position": L["band_position"], "crisis_3d": L["crisis_3d"],
             "stress_entry_gates": {"mean5_floor_bps": (spec.get("stress_floor") or {}).get("mean5_at_least_bps"), "floor_ok": L.get("floor_ok"), "day_above_p80": L.get("day_above_p80")},
             "sparkline": [r["mean5_bps"] for r in ok[-hist:]], "rule": spec.get("rule"), "order": "t519u"}
+    if (spec.get("friction_floor") or {}).get("mean5_above_bps") is not None:  # t529u: solo si la moneda lo configura (el CAD no cambia)
+        out["friction_gate"] = {"mean5_above_bps": spec["friction_floor"]["mean5_above_bps"]}
+    return out
 
 
 def apply_rates(cfg: dict, rates: dict, raw: Dict[str, Series], or_daily: Series, term_repo_ops: List[dict], reserves_daily: Series) -> dict:

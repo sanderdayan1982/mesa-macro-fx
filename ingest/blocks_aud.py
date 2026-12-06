@@ -1,6 +1,6 @@
 """AUD block builders (RBA ample-reserves, demand-driven framework). Four layers, same schema as CAD/GBP:
   1 central bank  — A3 ES balances DAILY (total, surplus, standing facility at +25, OMO repos) + A1 weekly balance sheet;
-                    reserves vs the RBA demand estimate ($70–100bn, Jacobs 2026-08-25); Net Liquidity = assets − government deposits
+                    reserves vs the RBA demand estimate ($70–105bn, RBA Annual Report 2025/26 p.88); Net Liquidity = assets − government deposits
   2 fiscal        — Australian Government deposits at the RBA (weekly, TGA analogue): flow = −Δ, 4-week cumulative, Z; AOFM events pending
   3 banking       — D1 growth rates (credit ex-financial, housing, business, personal, M3, broad money) + D3 levels; confirmation layer
   4 rates         — AONIA − target (anchored at target since OMO at +10), band position in the −10/+25 corridor, BBSW 3M − target,
@@ -98,7 +98,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     rng = th["reserves"]["primary_absolute"]["boc_target_range"]
     dist = [(d, v - rng[1]) for d, v in es]
     D["es_vs_demand_ceiling"] = entry("es_vs_demand_ceiling", dist, "ES total − RBA demand estimate ceiling (%d bn)" % (rng[1] // 1000), "daily", unit, cfg, status="fresh" if dist else "unavailable",
-                                      equivalence_note="distance to the top of the RBA's $70–100bn demand estimate (Jacobs 2026-08-25)")
+                                      equivalence_note="distance to the top of the RBA's $70–105bn demand estimate (RBA Annual Report 2025/26, p.88)")
     inv = raw["aud_investments"]
     inv13 = [(inv[i][0], round(inv[i][1] - inv[i - 13][1], 1)) for i in range(13, len(inv))]
     D["aud_investments_13w_change"] = entry("aud_investments_13w_change", inv13, "AUD investments Δ 13 weeks (bond-portfolio run-off)", "weekly", unit, cfg, status="fresh" if inv13 else "unavailable")
@@ -122,7 +122,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     if sfm > 0:
         C.event("standing_facility", -2.0)
     score = C.score()
-    alerts = [_alert("es_balances_daily", E["es_balances_daily"], "below the RBA demand range 70–100bn = scarcity zone (price must confirm)"),
+    alerts = [_alert("es_balances_daily", E["es_balances_daily"], "below the RBA demand range 70–105bn = scarcity zone (price must confirm)"),
               _alert("sf_repos_margin", E["sf_repos_margin"], "standing facility at +25 bp > 0 = a bank paid the ceiling"),
               _alert("es_balances_dod", D["es_balances_dod"], "daily ES drop below p10 = drain day (tax/issuance/AOFM)"),
               _alert("omo_share_of_es", D["omo_share_of_es"], "informational unless AONIA > target")]

@@ -431,17 +431,21 @@
      "primary_absolute": {
       "boc_target_range": [
        70000,
-       100000
+       105000
       ],
       "range_name": "RBA estimate of banks' demand for reserves in an ample regime",
-      "source": "Jacobs, 'The Road to Ample', 2026-08-25: demand estimated $70–100bn (was $100–200bn in 2024); ES ~$200bn Aug 2026",
+      "source": "RBA Annual Report 2025/26 (aprobado el 9-sep-2026), p. 88: survey of banks, $70–105bn (supersedes Jacobs 2026-08-25 $70–100bn)",
       "below_range_watch": 70000,
       "stress_below": 60000,
       "crisis_below": 50000,
-      "above_range_note": "> 100bn = ample; the RBA explicitly does not target a level — scarcity is read in PRICE (AONIA vs target, OMO take-up)",
-      "in_range_note": "inside 70–100bn = approaching ample; informational WATCH, escalate only with price/OMO confirmation",
+      "above_range_note": "> 105bn = ample; the RBA explicitly does not target a level — scarcity is read in PRICE (AONIA vs target, OMO take-up)",
+      "in_range_note": "inside 70–105bn = approaching ample; informational WATCH, escalate only with price/OMO confirmation",
       "review_rule": "re-check at every RBA speech/SMP that updates the demand estimate",
-      "origin": "Jacobs, «The Road to Ample», 25-ago-2026: demanda estimada 70–100 mm. Nota: el Informe Anual RBA 2025/26 da 70–105 mm (encuesta a bancos, https://www.transparency.gov.au/publications/treasury/reserve_bank_of_australia/reserve-bank-of-australia-annual-report-2025-26/part-2%3A-performance/2.2-operations-in-financial-markets); el rango no se cambia sin decisión de Sander",
+      "origin": "Informe Anual del RBA 2025/26, cuyos estados financieros aprobó el Governance Board el 9-sep-2026 (p. 31), p. 88 (sección 2.2 Operations in Financial Markets): «Estimates for this ample level remain imprecise, with a recent survey of banks pointing to a range of between $70 billion and $105 billion.» https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf . Es posterior al discurso de Jacobs del 25-ago-2026 («The Road to Ample», https://www.rba.gov.au/speeches/2026/sp-so-2026-08-25.html: «But that has since declined to around $70–100 billion – well below the current level of reserves.»), así que gana el Informe (decisión de Sander, t529u). NOTA: según el RBA, el régimen amplio se define por la demanda y no por un nivel concreto de reservas; el rango es una estimación orientativa, no un objetivo.",
+      "citas_literales": {
+        "informe_anual_2025_26": {"frase": "Estimates for this ample level remain imprecise, with a recent survey of banks pointing to a range of between $70 billion and $105 billion.", "pagina": 88, "url": "https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf", "aprobado": "2026-09-09 (Governance Board, p. 31)"},
+        "discurso_jacobs_2026_08_25": {"frase": "But that has since declined to around $70–100 billion – well below the current level of reserves.", "url": "https://www.rba.gov.au/speeches/2026/sp-so-2026-08-25.html"}
+      },
       "stress_below_estado": "PENDIENTE DE DECISIÓN DE SANDER (60000/50000 sin origen oficial)"
      },
      "percentile_note": "no percentile on the LEVEL (structural decline under run-off); percentiles on es_balances_dod, reserves_wow_pct, and on es_surplus_daily wow since 2025-02 (ample-reserves regime window), not 3y"
@@ -518,13 +522,12 @@
      "origin": "RBA A4, hoja Notes de a04hist.xlsx: «‘RBA FX transactions’… sales (-) and purchases (+)». Comprar divisa contra AUD paga AUD a la banca (sube reservas). ESTABLE solo con 0 (definicional); banda ESTABLE más ancha: PENDIENTE DE DECISIÓN DE SANDER"
     },
     "a31_holdings": {
-     "direction": "PENDIENTE",
-     "active": false,
-     "origin": "t526u (6): la dirección de A3.1 queda PENDIENTE DE DECISIÓN DE SANDER: no vota y se muestra como contexto. Propuesta para decidir: caída = DRENA estructural (Informe Anual RBA 2025/26: la liquidez bajó «largely reflected the ongoing maturity of bonds we purchased»), sin contradecir la regla de interpretación de vencimientos",
-     "allowed": [
-      "PENDIENTE",
-      "caida_drena"
-     ]
+      "direction": "CONTEXTO",
+      "active": false,
+      "label": "contexto estructural: vencimientos del QE sin reinversión",
+      "etiqueta": "CONTEXTO",
+      "origin": "t529u (decisión de Sander, 6-dic-2026): A3.1 no vota; se muestra como contexto estructural. Motivo contable: cuando vence un bono que tiene el RBA, el Gobierno lo paga desde su cuenta en el RBA y eso no toca las reservas de los bancos; el drenaje llega cuando el Tesoro emite deuda al sector privado para rehacer esa cuenta, y eso ya lo mide la capa fiscal. Contarlo también aquí sería contarlo dos veces. El Informe Anual 2025/26 (p. 87) describe la caída de la liquidez como «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf",
+      "allowed": ["CONTEXTO"]
     }
    },
    "interpretation_rule": "Un vencimiento de un bono en manos del RBA no drena reservas en ese momento: baja el activo del RBA y la caja del Gobierno. −ΔARBAAASTW no es «drenaje»: incluye repos OMO y valoración (no es el QT exacto).",
@@ -1076,7 +1079,11 @@
     "percentiles_origin": "orden t526u punto 2 (método del CAD t519u–t522u): entrada p80/p97, salida p70/p90; interpolación lineal sobre la era hasta la víspera",
     "stress_floor": {
      "mean5_at_least_bps": 10,
-     "origin": "geometría de la banda del RBA: tipo ES = objetivo − 10 pb en toda la era (A2; Informe Anual 2025/26 https://www.transparency.gov.au/publications/treasury/reserve_bank_of_australia/reserve-bank-of-australia-annual-report-2025-26/part-2%3A-performance/2.2-operations-in-financial-markets). ESTRÉS exige que AONIA se aleje del objetivo por arriba al menos lo que el suelo está por debajo (10 pb)"
+     "origin": "geometría de la banda del RBA (t529u, aprobado por Sander): suelo = tipo ES = objetivo − 10 pb; precio de la OMO = objetivo + 10 pb (A2; Informe Anual 2025/26, p. 88: «These OMO repos are priced at a floating rate equal to 10 basis points over the average cash rate target»; https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html). El overnight tiene que estar al menos tan por encima del objetivo como el suelo está por debajo: +10 pb, el nivel del precio de la OMO o por encima"
+    },
+    "friction_floor": {
+      "mean5_above_bps": 0,
+      "origin": "t529u (orden de Sander 6-dic-2026, regla común a todas las monedas): el objetivo de la política es que el overnight esté en el objetivo, así que estar en él o por debajo no es fricción. FRICCIÓN exige media5 > p80 de la era Y media5 > 0 pb. Corrige el artefacto de la era corta (57 días de FRICCIÓN, 8-sep a 25-nov-2025, con p80 = −1 pb)"
     },
     "stress_exit": "salida de ESTRÉS si media5 ≤ p90 o dato del día ≤ p80 (t522u)",
     "crisis": {
@@ -1088,11 +1095,14 @@
      "rule": "actuación del RBA del día en la ventana de 5 días",
      "additional_omo_round": {
       "active": true,
-      "origin": "rondas OMO adicionales (A3 a3-omo-repo-transaction-details, códigos AAROMO*): la única actuación discrecional diaria verificable; 0 en la era"
+      "origin": "t529u: cuenta como intervención solo una ronda OMO adicional, fuera del calendario semanal (A3 a3-omo-repo-transaction-details, ronda «additional»): actuación discrecional del RBA ese día, no la fija la demanda; 0 en la era. La ampliación de la OMO principal queda inactiva (main_omo_upsized)"
      },
      "main_omo_upsized": {
       "active": false,
-      "origin": "inactiva: con adjudicación plena la cantidad de la OMO principal la fija la demanda de los bancos, no el RBA (Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html); sube frente a la anterior del mismo plazo en el 52 % de las operaciones de la era (45 de 86). Parámetro cambiable: PENDIENTE DE DECISIÓN DE SANDER"
+      "origin": "full allotment desde 9-abr-2025: el tamaño lo fija la demanda (discurso de Kent, 2-abr-2025)",
+      "source_url": "https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html",
+      "dato_de_la_era": "sube frente a la anterior del mismo plazo en el 52 % de las operaciones de la era (45 de 86); no se cuenta como intervención. Es un parámetro de config: active=true la reactivaría",
+      "decision": "t529u: inactiva (orden de Sander 6-dic-2026)"
      },
      "term_repo_upsized": {
       "term_buckets_days": {
@@ -1112,9 +1122,9 @@
      }
     },
     "reserves_branch": {
-     "origin": "rama de persistencia por reservas bajo el rango: límite inferior 70000 (Jacobs 25-ago-2026), igual que el CAD"
+     "origin": "rama de persistencia por reservas bajo el rango: límite inferior 70000 (Informe Anual RBA 2025/26, p. 88: 70–105 mm), igual que el CAD"
     },
-    "rule": "NORMAL: media5 ≤ p80 · FRICCIÓN: media5 > p80 · ESTRÉS: media5 > p97 Y media5 ≥ +10 pb Y dato del día > p80 Y intervención del RBA en 5 días (y ≥ 120 días de era) · salida si media5 ≤ p90 o día ≤ p80 · CRISIS: posición en banda ≥ 0,5714 3 días"
+    "rule": "NORMAL: media5 ≤ p80 o ≤ 0 pb · FRICCIÓN: media5 > p80 Y > 0 pb · ESTRÉS: media5 > p97 Y media5 ≥ +10 pb Y dato del día > p80 Y intervención del RBA en 5 días (y ≥ 120 días de era) · salida si media5 ≤ p90 o día ≤ p80 · CRISIS: posición en banda ≥ 0,5714 3 días"
    }
   }
  },
@@ -1888,6 +1898,9 @@
    "central_bank.omo_outstanding": [
     "central_bank.omo_reverse_repos",
     "central_bank.omo_triparty"
+   ],
+   "central_bank.a31_context": [
+    "central_bank.a31_total"
    ],
    "central_bank.omo_share_of_es": [
     "central_bank.omo_reverse_repos",

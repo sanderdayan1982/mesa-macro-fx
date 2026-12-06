@@ -160,7 +160,7 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], hist_dir: str) ->
     ph = _phase(cfg, asof, omo_w, hm)
     D["balance_sheet_phase"] = {"label": "Fase del balance del RBA (por el activo que crece)", "value": None, "phase": ph["phase"], "status": "fresh", "date": asof,
                                 "omo_change_7d": omo_w, "rba_bond_holdings_change_month": hm, "origin": ph["origin"], "rule": b["phases"]["rule"]}
-    # lectura B: A4 (mercado) vota si está activa y al día; A3.1 PENDIENTE (contexto)
+    # lectura B: A4 (mercado) vota si está activa y al día; A3.1 = CONTEXTO (t529u: no vota, para no contar dos veces con la capa fiscal)
     br = b["b_reading"]
     fxm = E.get("fx_market")
     b_dir = None
@@ -170,11 +170,20 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], hist_dir: str) ->
         b_dir = "INYECTA" if v > 0 else "DRENA" if v < 0 else "ESTABLE"
         b_cur = _cur(fxm)
     a31_dir = br["a31_holdings"]["direction"]
+    a31c = br["a31_holdings"]
+    tot = E.get("a31_total") or {}
+    D["a31_context"] = {"label": a31c["label"][0].upper() + a31c["label"][1:], "value": tot.get("value"), "unit": tot.get("unit"), "date": tot.get("date"),
+                        "change_abs": tot.get("change_abs"), "change_pct": tot.get("change_pct"), "status": "fresh" if tot.get("value") is not None else "unavailable",
+                        "frequency": "monthly", "role": "context", "badge": "contexto", "etiqueta": a31c["etiqueta"], "vota": False, "weight": 0.0,
+                        "origin": a31c["origin"], "source_id": "A3.1 (ARBAAASTW total)"}
+    for k in ("calendar", "next_publication", "publication_date"):
+        if k in tot:
+            D["a31_context"][k] = tot[k]
     sg = cb["signals"]
     sa = sg.get("score")
     a_dir = None if sa is None else ("INYECTA" if sa >= b["score_label_cut"]["injection_at_least"] else "DRENA" if sa <= b["score_label_cut"]["drain_at_most"] else "ESTABLE")
     _mix_layer(cfg, b, cb, a_dir, b_dir, b_cur, fxm, "BANCO_CENTRAL_DIVERGENTE", "transacciones de divisas del RBA (A4, %s)" % month_es((fxm or {}).get("date")),
-               extra={"a31": {"direction": a31_dir, "vota": False, "nota": br["a31_holdings"]["origin"]}})
+               extra={"a31": {"direction": a31_dir, "etiqueta": a31c["etiqueta"], "vota": False, "nota": a31c["origin"]}})
     if alarm:
         sg.setdefault("flags", []).append(oa["flag"])
 

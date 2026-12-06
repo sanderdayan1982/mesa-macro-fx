@@ -63,6 +63,9 @@ def apply_rates(cfg: dict, rates: dict, raw: Dict[str, Series], ops: List[dict],
     ent = F.entry_from_path(spec, rw)
     ent["source_id"] = "FIRMMCRID − FIRMMCRTD"
     ent["etiqueta"] = LABEL_ES.get(ent.get("level"), ent.get("etiqueta"))
+    lv = (ent.get("thresholds") or {}).get("levels") or {}
+    if "FRICCIÓN (> p80)" in lv and ent.get("friction_gate"):  # t529u: FRICCIÓN = media5 > p80 Y > 0 pb
+        lv["FRICCIÓN (> p80 y > %s pb)" % ent["friction_gate"]["mean5_above_bps"]] = lv.pop("FRICCIÓN (> p80)")
     if isinstance(ent.get("persistence"), dict):
         ent["persistence"].pop("or_in_window", None)
         ent["persistence"]["additional_omo_round_in_window"] = (rw[-1] if rw else {}).get("or_in_window")

@@ -5,7 +5,7 @@
 Mismas columnas que validation/cad_funding_t519u.csv (nombres heredados del CAD): «corra» = AONIA (F1 FIRMMCRID), «deposito» = tipo
 ES (A2 ARBAMPNRPESB), «or» = ronda OMO adicional del RBA (actuación discrecional del día), «repo_plazo_ampliado» = OMO principal mayor
 que la anterior del mismo plazo (INACTIVA como intervención: con adjudicación plena la fija la demanda; solo informativa),
-«reservas_vs_rango_50_70» = saldos ES (A3 AESAT) frente al rango de demanda del RBA 70–100 mm (el nombre de la columna es el del CAD).
+«reservas_vs_rango_50_70» = saldos ES (A3 AESAT) frente al rango de demanda del RBA 70–105 mm (el nombre de la columna es el del CAD).
 nivel_antiguo = regla AUD vigente hasta t526u (absoluto secundario sobre AONIA − objetivo diario: ≥ 3 VIGILANCIA, ≥ 5 tres sesiones
 TENSIÓN, ≥ 15 CRISIS; el percentil 750 d no cambiaba nada en la era, todos los días 0 o −1 pb).
 Lee history/aud/*.csv y la última copia de la tabla de operaciones OMO (logs/aud/raw, o fixtures/aud)."""
@@ -96,7 +96,7 @@ def build(end=None):
                     "repo_plazo_ampliado_en_5_dias": yn(any(x in ups for x in win)) + " (inactiva)",
                     "intervencion_en_5_dias": yn(r.get("intervention")), "era_thin": yn(r.get("era_thin")), "fin_de_mes_o_trimestre": eom,
                     "reservas_diarias_mm": round(res / 1000.0, 1) if res is not None else "",
-                    "reservas_vs_rango_50_70": "" if res is None else ("debajo de 70–100" if res < lo else "dentro de 70–100" if res <= hi else "encima de 70–100"),
+                    "reservas_vs_rango_50_70": "" if res is None else ("debajo de 70–105" if res < lo else "dentro de 70–105" if res <= hi else "encima de 70–105"),
                     "band_position": r.get("band_position") if r.get("band_position") is not None else "",
                     "p80_dia": cuts.get("watch", ""), "p97_dia": cuts.get("stress", ""),
                     "suelo_abs_ok": yn(r.get("floor_ok")) if r.get("mean5_bps") is not None else "",
