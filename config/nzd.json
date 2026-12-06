@@ -2287,6 +2287,100 @@
   }
  },
  "charts": {
+    "event_series_origin": "t563u (orden de Sander, 6-dic-2026, decisión t509u): lista EXPLÍCITA de series de eventos o escalones; solo estas cortan la línea únicamente con un null. Toda serie que no está en la lista corta la línea en cada salto de fecha (diaria > 7 días, semanal > 11, mensual > 42, trimestral > 110). Sustituye al umbral automático de t562u (más de max(2, 5 %) de saltos), que podía colar una serie normal con huecos reales.",
+  "event_series_origin_en": "t563u (Sander's order, 6-Dec-2026, t509u decision): EXPLICIT list of event or step series; only these break the line on a null only. Every series not on the list breaks the line at every date jump (daily > 7 days, weekly > 11, monthly > 42, quarterly > 110). Replaces the t562u automatic threshold (more than max(2, 5 %) jumps), which could let a normal series with real gaps pass as an event.",
+  "event_series": {
+   "central_bank.series.bond_repurchases": {
+    "kind": "event",
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+   },
+   "central_bank.series.lsap_nominal_reconstructed": {
+    "kind": "step",
+    "reason": "stock reconstruido: solo cambia en las fechas de liquidación de ventas o vencimientos LSAP",
+    "reason_en": "reconstructed stock: changes only on LSAP sale / maturity settlement dates"
+   },
+   "central_bank.derived.lsap_sales_nzdm": {
+    "kind": "event",
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+   },
+   "central_bank.derived.lsap_sales_lgfa": {
+    "kind": "event",
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+   },
+   "fiscal.series.bond_tender_coverage": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.series.bond_tender_tail_bp": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.series.bond_tender_volume": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.derived.tbill_yield_minus_ocr_bps": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.derived.tbill_bid_to_cover": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.derived.tbill_allocation": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.derived.bond_bid_to_cover": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.derived.bond_tail_bp": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.derived.tender_coverage": {
+    "kind": "event",
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "reason_en": "auction results: a point only on tender days; no tender = no point, not a missing datum"
+   },
+   "fiscal.derived.tbills_maturing": {
+    "kind": "event",
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+   },
+   "fiscal.derived.tbill_net_contribution_daily": {
+    "kind": "event",
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "reason_en": "settlement / maturity events: a point only on days with a settlement or maturity"
+   },
+   "fiscal.derived.tbill_net_contribution_weekly": {
+    "kind": "event",
+    "reason": "suma semanal de liquidaciones de subasta: las semanas sin subasta (p. ej. la pausa de diciembre–enero) no tienen punto",
+    "reason_en": "weekly sum of tender settlements: weeks without tenders (e.g. the December–January pause) have no point"
+   },
+   "fiscal.derived.bonds_issued_weekly": {
+    "kind": "event",
+    "reason": "suma semanal de liquidaciones de subasta: las semanas sin subasta (p. ej. la pausa de diciembre–enero) no tienen punto",
+    "reason_en": "weekly sum of tender settlements: weeks without tenders (e.g. the December–January pause) have no point"
+   },
+   "fiscal.derived.tbills_issued_weekly": {
+    "kind": "event",
+    "reason": "suma semanal de liquidaciones de subasta: las semanas sin subasta (p. ej. la pausa de diciembre–enero) no tienen punto",
+    "reason_en": "weekly sum of tender settlements: weeks without tenders (e.g. the December–January pause) have no point"
+   }
+  },
   "order": "t550u",
   "history_len": {
    "daily": 120,

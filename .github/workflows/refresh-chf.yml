@@ -64,6 +64,19 @@ jobs:
         run: python -m ingest.tests_v04 --ccy chf || echo "::warning::v0.4 self-checks failed (see step log)"
       - name: Anti-invention gate (daily_log)
         run: python -m ingest.gate --ccy chf || echo "::warning::daily_log withheld by the anti-invention gate (see data/chf/agent.json)"
+      - name: Publish gate (t563u · 0 label_en missing, 0 undefined, 0 Spanish in _en)
+        id: pubgate
+        run: |
+          # t563u (orden de Sander): un refresco que no pasa la barrera NO se publica; se queda el último data/chf bueno y la incidencia
+          # queda en logs/chf/refresh_gate.json (el run termina en rojo en el paso siguiente)
+          if python tools/t563u_refresh_gate.py --ccy chf; then
+            echo "ok=true" >> $GITHUB_OUTPUT
+          else
+            echo "ok=false" >> $GITHUB_OUTPUT
+            echo "::error::t563u publish gate failed for chf: refresh NOT published, last good data/chf kept (incident in logs/chf/refresh_gate.json)"
+            git checkout -- data/chf data/mesa history/mesa
+            git clean -fdq data/chf
+          fi
       - name: Commit data
         run: |
           git config user.name "mesa-macro-bot"
@@ -88,3 +101,7 @@ jobs:
             sleep $((10 * i))
           done
           echo "::error::push failed after 4 attempts"; exit 1
+      - name: Fail the run when the publish gate blocked the refresh (t563u)
+        if: steps.pubgate.outputs.ok == 'false'
+        run: |
+          echo "::error::refresh of chf withheld by the t563u publish gate (see logs/chf/refresh_gate.json)"; exit 1

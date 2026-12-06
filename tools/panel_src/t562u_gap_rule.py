@@ -1,6 +1,6 @@
 """t562u (orden de Sander, 6-dic-2026) · regla GENERAL de las gráficas: un hueco en history CORTA la línea, nunca la une.
 Dos tipos de hueco: (1) un valor sin dato (null) y (2) fechas que faltan (salto de fechas mayor que el paso normal de la serie:
-diaria > 7 días, semanal > 11, mensual > 42, trimestral > 110, o > 1,6 × la mediana); una serie con más de max(2, 5 %) de saltos es irregular (eventos, escalones: subastas, repos, bandas) y no tiene paso regular que romper, así que solo la corta un null. Se aplica a hchart de cad/aud (y nzd, que se
+diaria > 7 días, semanal > 11, mensual > 42, trimestral > 110, o > 1,6 × la mediana); t563u: solo las series de la lista EXPLÍCITA config charts.event_series (eventos, escalones: subastas, repos, bandas; la ingesta marca chart.event_series) se cortan únicamente con un null; el umbral automático de t562u se retira. Se aplica a hchart de cad/aud (y nzd, que se
 genera desde aud con tools/panel_src/build_nzd_panel.py). Sin tocar ningún JSON de datos. Idempotente.
 Uso: python tools/panel_src/t562u_gap_rule.py"""
 import os
@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BRK = ("const brk=(()=>{const t=dates.map(d=>Date.parse(String(d).slice(0,10))),d=[],b=new Set();"
        "for(let i=1;i<t.length;i++) if(isFinite(t[i])&&isFinite(t[i-1])) d.push((t[i]-t[i-1])/864e5);"
        "if(d.length<2) return b; const s=d.slice().sort((a,c)=>a-c),m=s[Math.floor(s.length/2)],lim=m<=1.5?7:m<=8?11:m<=35?42:m<=100?110:m*1.6;"
-       "for(let i=1;i<t.length;i++) if(isFinite(t[i])&&isFinite(t[i-1])&&(t[i]-t[i-1])/864e5>lim) b.add(i); return b.size>Math.max(2,.05*d.length)?new Set():b;})();")
+       "for(let i=1;i<t.length;i++) if(isFinite(t[i])&&isFinite(t[i-1])&&(t[i]-t[i-1])/864e5>lim) b.add(i); return (ent.chart&&ent.chart.event_series)?new Set():b;})();")
 SEG = ("const SG=k=>{const g=[[]]; for(let i=k;i<n;i++){ if(vals[i]==null){ if(g[g.length-1].length) g.push([]); continue; } "
        "if(i>k&&brk.has(i)&&g[g.length-1].length) g.push([]); g[g.length-1].push(x(i)+','+y(vals[i])); } return g.filter(a=>a.length); };"
        "const drw=(g,cls,w,c,o)=>g.map(a=>a.length>1?`<polyline class=\"${cls}\" points=\"${a.join(' ')}\" fill=\"none\" stroke=\"${c}\"${o} stroke-width=\"${w}\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/>`"

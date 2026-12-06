@@ -112,8 +112,10 @@ def annotate_data_dir(data_dir: str, cfg: dict) -> Dict[str, int]:
         if not isinstance(d, dict):
             continue
         n = 0
+        ev = (cfg.get("charts") or {}).get("event_series") or {}
+        blk = d.get("block") or fn[:-5]
         for sec in SECTIONS:
-            for e in (d.get(sec) or {}).values():
+            for key, e in (d.get(sec) or {}).items():
                 if isinstance(e, dict) and e.get("history"):
                     h = e["history"]
                     if not h.get("dates") or h["dates"][-1] != e.get("date") or h["values"][-1] != e.get("value"):
@@ -124,6 +126,12 @@ def annotate_data_dir(data_dir: str, cfg: dict) -> Dict[str, int]:
                         continue
                     c = chart_for(e, cfg)
                     if c is not None:
+                        # t563u: lista explícita config charts.event_series → la gráfica solo corta la línea con un null
+                        es = ev.get("%s.%s.%s" % (blk, sec, key))
+                        if isinstance(es, dict):
+                            c["event_series"] = True
+                            c["event_kind"] = es.get("kind")
+                            c["event_reason_en"] = es.get("reason_en")
                         e["chart"] = c
                         n += 1
         if n:
