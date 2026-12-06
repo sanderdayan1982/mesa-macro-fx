@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-06T02:35:26+00:00",
+ "generated_at": "2026-12-06T02:42:50+00:00",
  "as_of": "2026-12-03",
  "equivalence_quality": "high",
  "equivalence_note": "F1 daily: target, actual interbank overnight cash rate (with high/low and volume), BBSW 1/3/6M, OIS 1/3/6M, T-notes; F2 daily AGS 2/3/5/10Y. Corridor known from A2.",
@@ -2046,8 +2046,8 @@
     "method": "percentile",
     "description": "percentiles de la era sobre la media de 5 días, sin mirar adelante (t519u/t520u)",
     "levels": {
-     "FRICCIÓN (> p80)": 0.0,
-     "ESTRÉS (> p97 + persistencia)": 0.0
+     "ESTRÉS (> p97 + persistencia)": 0.0,
+     "FRICCIÓN (> p80 y > 0 pb)": 0.0
     },
     "era_start": "2025-04-09",
     "n": 416,
@@ -2128,8 +2128,11 @@
     0.0,
     0.0
    ],
-   "rule": "NORMAL: media5 ≤ p80 · FRICCIÓN: media5 > p80 · ESTRÉS: media5 > p97 Y media5 ≥ +10 pb Y dato del día > p80 Y intervención del RBA en 5 días (y ≥ 120 días de era) · salida si media5 ≤ p90 o día ≤ p80 · CRISIS: posición en banda ≥ 0,5714 3 días",
+   "rule": "NORMAL: media5 ≤ p80 o ≤ 0 pb · FRICCIÓN: media5 > p80 Y > 0 pb · ESTRÉS: media5 > p97 Y media5 ≥ +10 pb Y dato del día > p80 Y intervención del RBA en 5 días (y ≥ 120 días de era) · salida si media5 ≤ p90 o día ≤ p80 · CRISIS: posición en banda ≥ 0,5714 3 días",
    "order": "t519u",
+   "friction_gate": {
+    "mean5_above_bps": 0
+   },
    "calendar_inherited_from": [
     "rates.overnight_rate",
     "rates.policy_rate"
@@ -2156,8 +2159,8 @@
     "nivel": "NORMAL",
     "value": 0.0,
     "threshold": {
-     "FRICCIÓN (> p80)": 0.0,
-     "ESTRÉS (> p97 + persistencia)": 0.0
+     "ESTRÉS (> p97 + persistencia)": 0.0,
+     "FRICCIÓN (> p80 y > 0 pb)": 0.0
     },
     "status": "fresh",
     "action_hint": "AONIA − objetivo, media 5 d: > p80 fricción · > p97 + suelo + dato del día + intervención = estrés"
@@ -3677,11 +3680,6 @@
   },
   "signal_log": [
    {
-    "date": "2026-09-23",
-    "label": "CORRIDOR CALM",
-    "score": 0.25
-   },
-   {
     "date": "2026-09-24",
     "label": "CORRIDOR CALM",
     "score": 0.25
@@ -4259,6 +4257,11 @@
    {
     "date": "2026-12-03",
     "label": "CORRIDOR CALM",
+    "score": 0.5
+   },
+   {
+    "date": "2026-12-03",
+    "label": "NORMAL",
     "score": 0.5
    },
    {

@@ -3,7 +3,7 @@
  "block": "central_bank",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-06T02:35:26+00:00",
+ "generated_at": "2026-12-06T02:42:50+00:00",
  "as_of": "2026-12-03",
  "equivalence_quality": "high",
  "equivalence_note": "Weekly A1 balance sheet + DAILY ES balances (A3): the AUD has a daily reserves series, closer to the Fed's H.4.1/daily data than CAD or GBP.",
@@ -102,7 +102,7 @@
     "method": "absolute",
     "levels": {
      "range_low": 70000,
-     "range_high": 100000,
+     "range_high": 105000,
      "STRESS": 60000,
      "CRISIS": 50000
     }
@@ -665,7 +665,7 @@
     "method": "absolute",
     "levels": {
      "range_low": 70000,
-     "range_high": 100000,
+     "range_high": 105000,
      "STRESS": 60000,
      "CRISIS": 50000
     }
@@ -2588,85 +2588,85 @@
   },
   "es_vs_demand_ceiling": {
    "source_id": null,
-   "label": "ES total − RBA demand estimate ceiling (100 bn)",
+   "label": "ES total − RBA demand estimate ceiling (105 bn)",
    "usd_analog": null,
    "unit": "AUD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 57454.0,
+   "value": 52454.0,
    "date": "2026-12-03",
-   "prev_value": 57367.0,
+   "prev_value": 52367.0,
    "prev_date": "2026-12-02",
    "change_abs": 87.0,
-   "change_pct": 0.1517,
+   "change_pct": 0.1661,
    "zscore": -2.0762,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    86719.0,
-    88324.0,
-    88180.0,
-    87540.0,
-    88271.0,
-    90150.0,
-    88640.0,
-    88114.0,
-    88426.0,
-    88968.0,
-    96456.0,
-    97460.0,
-    96056.0,
-    95335.0,
-    97930.0,
-    95671.0,
-    96797.0,
-    94933.0,
-    93070.0,
-    89838.0,
-    85332.0,
-    84259.0,
-    86721.0,
-    85156.0,
-    86635.0,
-    83590.0,
-    81803.0,
-    80369.0,
-    79452.0,
-    82072.0,
-    81737.0,
-    81612.0,
-    80376.0,
-    81740.0,
-    85873.0,
-    85950.0,
-    87015.0,
-    92210.0,
-    91807.0,
-    87960.0,
-    88015.0,
-    84853.0,
-    78170.0,
-    75358.0,
-    67948.0,
-    63941.0,
-    61278.0,
-    67346.0,
-    61367.0,
-    53452.0,
-    57367.0,
-    57454.0
+    81719.0,
+    83324.0,
+    83180.0,
+    82540.0,
+    83271.0,
+    85150.0,
+    83640.0,
+    83114.0,
+    83426.0,
+    83968.0,
+    91456.0,
+    92460.0,
+    91056.0,
+    90335.0,
+    92930.0,
+    90671.0,
+    91797.0,
+    89933.0,
+    88070.0,
+    84838.0,
+    80332.0,
+    79259.0,
+    81721.0,
+    80156.0,
+    81635.0,
+    78590.0,
+    76803.0,
+    75369.0,
+    74452.0,
+    77072.0,
+    76737.0,
+    76612.0,
+    75376.0,
+    76740.0,
+    80873.0,
+    80950.0,
+    82015.0,
+    87210.0,
+    86807.0,
+    82960.0,
+    83015.0,
+    79853.0,
+    73170.0,
+    70358.0,
+    62948.0,
+    58941.0,
+    56278.0,
+    62346.0,
+    56367.0,
+    48452.0,
+    52367.0,
+    52454.0
    ],
    "high_low": {
-    "high": 97930.0,
+    "high": 92930.0,
     "high_date": "2026-10-13",
-    "low": 53452.0,
+    "low": 48452.0,
     "low_date": "2026-12-01"
    },
    "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "equivalence_note": "distance to the top of the RBA's $70–100bn demand estimate (Jacobs 2026-08-25)",
+   "equivalence_note": "distance to the top of the RBA's $70–105bn demand estimate (RBA Annual Report 2025/26, p.88)",
    "calendar_status": "fresh",
    "calendar_inherited_from": [
     "central_bank.es_balances_daily"
@@ -3971,6 +3971,33 @@
    "published": "2020-09-02",
    "estado": "FRESCA"
   },
+  "a31_context": {
+   "label": "Contexto estructural: vencimientos del QE sin reinversión",
+   "value": 210702.0,
+   "unit": "AUD millions",
+   "date": "2026-11-30",
+   "change_abs": -2924.0,
+   "change_pct": -1.3687,
+   "status": "fresh",
+   "frequency": "monthly",
+   "role": "context",
+   "badge": "contexto",
+   "etiqueta": "CONTEXTO",
+   "vota": false,
+   "weight": 0.0,
+   "origin": "t529u (decisión de Sander, 6-dic-2026): A3.1 no vota; se muestra como contexto estructural. Motivo contable: cuando vence un bono que tiene el RBA, el Gobierno lo paga desde su cuenta en el RBA y eso no toca las reservas de los bancos; el drenaje llega cuando el Tesoro emite deuda al sector privado para rehacer esa cuenta, y eso ya lo mide la capa fiscal. Contarlo también aquí sería contarlo dos veces. El Informe Anual 2025/26 (p. 87) describe la caída de la liquidez como «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf",
+   "source_id": "A3.1 (ARBAAASTW total)",
+   "calendar_inherited_from": [
+    "central_bank.a31_total"
+   ],
+   "calendar_status": "fresh",
+   "next_publication": "2027-01-31",
+   "calendar": "rba_monthly_m1",
+   "calendar_url": "https://www.rba.gov.au/statistics/tables/",
+   "calendar_label": "RBA mensual (A3.1, A4, D1, D3) · el mes M se publica dentro del mes M+1 (A3.1 el 1.er día hábil, A4 hacia el 19, D1/D3 el último día hábil)",
+   "published": "2026-12-31",
+   "estado": "FRESCA"
+  },
   "b_confirmation": {
    "label": "Confirmación B (mensual · referencia)",
    "value": null,
@@ -3984,9 +4011,10 @@
    "regime_vote": true,
    "weight": 0.15,
    "a31": {
-    "direction": "PENDIENTE",
+    "direction": "CONTEXTO",
+    "etiqueta": "CONTEXTO",
     "vota": false,
-    "nota": "t526u (6): la dirección de A3.1 queda PENDIENTE DE DECISIÓN DE SANDER: no vota y se muestra como contexto. Propuesta para decidir: caída = DRENA estructural (Informe Anual RBA 2025/26: la liquidez bajó «largely reflected the ongoing maturity of bonds we purchased»), sin contradecir la regla de interpretación de vencimientos"
+    "nota": "t529u (decisión de Sander, 6-dic-2026): A3.1 no vota; se muestra como contexto estructural. Motivo contable: cuando vence un bono que tiene el RBA, el Gobierno lo paga desde su cuenta en el RBA y eso no toca las reservas de los bancos; el drenaje llega cuando el Tesoro emite deuda al sector privado para rehacer esa cuenta, y eso ya lo mide la capa fiscal. Contarlo también aquí sería contarlo dos veces. El Informe Anual 2025/26 (p. 87) describe la caída de la liquidez como «largely reflected the ongoing maturity of bonds we purchased during the pandemic»; https://www.rba.gov.au/publications/annual-reports/rba/2026/pdf/rba-annual-report-2026.pdf"
    },
    "estado": "FRESCA"
   }
@@ -4024,12 +4052,12 @@
     "value": 157454.0,
     "threshold": {
      "range_low": 70000,
-     "range_high": 100000,
+     "range_high": 105000,
      "STRESS": 60000,
      "CRISIS": 50000
     },
     "status": "fresh",
-    "action_hint": "below the RBA demand range 70–100bn = scarcity zone (price must confirm)",
+    "action_hint": "below the RBA demand range 70–105bn = scarcity zone (price must confirm)",
     "nivel": "NORMAL"
    },
    {
@@ -5020,367 +5048,367 @@
     "date": "2026-09-07",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1938.0 · liquidez del balance neutral · OMO/ES 0.2571 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1938.0 · liquidez del balance neutral · OMO/ES 0.2571 · SF+25 0.0"
    },
    {
     "date": "2026-09-08",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 3494.0 · liquidez del balance neutral · OMO/ES 0.2519 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 3494.0 · liquidez del balance neutral · OMO/ES 0.2519 · SF+25 0.0"
    },
    {
     "date": "2026-09-09",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 775.0 · liquidez del balance neutral · OMO/ES 0.2455 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 775.0 · liquidez del balance neutral · OMO/ES 0.2455 · SF+25 0.0"
    },
    {
     "date": "2026-09-10",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 595.0 · liquidez del balance neutral · OMO/ES 0.2447 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 595.0 · liquidez del balance neutral · OMO/ES 0.2447 · SF+25 0.0"
    },
    {
     "date": "2026-09-11",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1571.0 · liquidez del balance neutral · OMO/ES 0.2425 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1571.0 · liquidez del balance neutral · OMO/ES 0.2425 · SF+25 0.0"
    },
    {
     "date": "2026-09-14",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -834.0 · liquidez del balance neutral · OMO/ES 0.2438 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -834.0 · liquidez del balance neutral · OMO/ES 0.2438 · SF+25 0.0"
    },
    {
     "date": "2026-09-15",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 243.0 · liquidez del balance neutral · OMO/ES 0.2434 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 243.0 · liquidez del balance neutral · OMO/ES 0.2434 · SF+25 0.0"
    },
    {
     "date": "2026-09-16",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -28.0 · liquidez del balance neutral · OMO/ES 0.248 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -28.0 · liquidez del balance neutral · OMO/ES 0.248 · SF+25 0.0"
    },
    {
     "date": "2026-09-17",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -419.0 · liquidez del balance neutral · OMO/ES 0.2486 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -419.0 · liquidez del balance neutral · OMO/ES 0.2486 · SF+25 0.0"
    },
    {
     "date": "2026-09-18",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7384.0 · liquidez del balance neutral · OMO/ES 0.2597 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7384.0 · liquidez del balance neutral · OMO/ES 0.2597 · SF+25 0.0"
    },
    {
     "date": "2026-09-21",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 18833.0 · liquidez del balance neutral · OMO/ES 0.2333 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 18833.0 · liquidez del balance neutral · OMO/ES 0.2333 · SF+25 0.0"
    },
    {
     "date": "2026-09-22",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1146.0 · liquidez del balance neutral · OMO/ES 0.2348 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1146.0 · liquidez del balance neutral · OMO/ES 0.2348 · SF+25 0.0"
    },
    {
     "date": "2026-09-23",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2870.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2870.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
    },
    {
     "date": "2026-09-24",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1605.0 · liquidez del balance banda alta · OMO/ES 0.2323 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1605.0 · liquidez del balance banda alta · OMO/ES 0.2323 · SF+25 0.0"
    },
    {
     "date": "2026-09-25",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -144.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -144.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0"
    },
    {
     "date": "2026-09-28",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -640.0 · liquidez del balance banda alta · OMO/ES 0.2333 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -640.0 · liquidez del balance banda alta · OMO/ES 0.2333 · SF+25 0.0"
    },
    {
     "date": "2026-09-29",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 731.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 731.0 · liquidez del balance banda alta · OMO/ES 0.2325 · SF+25 0.0"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1879.0 · liquidez del balance banda alta · OMO/ES 0.2513 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1879.0 · liquidez del balance banda alta · OMO/ES 0.2513 · SF+25 0.0"
    },
    {
     "date": "2026-10-01",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1510.0 · liquidez del balance neutral · OMO/ES 0.2534 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1510.0 · liquidez del balance neutral · OMO/ES 0.2534 · SF+25 0.0"
    },
    {
     "date": "2026-10-05",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 312.0 · liquidez del balance neutral · OMO/ES 0.2538 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 312.0 · liquidez del balance neutral · OMO/ES 0.2538 · SF+25 0.0"
    },
    {
     "date": "2026-10-06",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 542.0 · liquidez del balance neutral · OMO/ES 0.2531 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 542.0 · liquidez del balance neutral · OMO/ES 0.2531 · SF+25 0.0"
    },
    {
     "date": "2026-10-07",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 7488.0 · liquidez del balance neutral · OMO/ES 0.2353 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 7488.0 · liquidez del balance neutral · OMO/ES 0.2353 · SF+25 0.0"
    },
    {
     "date": "2026-10-08",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1004.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1004.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
    },
    {
     "date": "2026-10-09",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1404.0 · liquidez del balance neutral · OMO/ES 0.2359 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1404.0 · liquidez del balance neutral · OMO/ES 0.2359 · SF+25 0.0"
    },
    {
     "date": "2026-10-12",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -721.0 · liquidez del balance neutral · OMO/ES 0.2368 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -721.0 · liquidez del balance neutral · OMO/ES 0.2368 · SF+25 0.0"
    },
    {
     "date": "2026-10-13",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2595.0 · liquidez del balance neutral · OMO/ES 0.2338 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2595.0 · liquidez del balance neutral · OMO/ES 0.2338 · SF+25 0.0"
    },
    {
     "date": "2026-10-14",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2259.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2259.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0"
    },
    {
     "date": "2026-10-15",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1126.0 · liquidez del balance neutral · OMO/ES 0.2257 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1126.0 · liquidez del balance neutral · OMO/ES 0.2257 · SF+25 0.0"
    },
    {
     "date": "2026-10-16",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1864.0 · liquidez del balance neutral · OMO/ES 0.2279 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1864.0 · liquidez del balance neutral · OMO/ES 0.2279 · SF+25 0.0"
    },
    {
     "date": "2026-10-19",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1863.0 · liquidez del balance neutral · OMO/ES 0.2302 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1863.0 · liquidez del balance neutral · OMO/ES 0.2302 · SF+25 0.0"
    },
    {
     "date": "2026-10-20",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3232.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3232.0 · liquidez del balance neutral · OMO/ES 0.2342 · SF+25 0.0"
    },
    {
     "date": "2026-10-21",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4506.0 · liquidez del balance neutral · OMO/ES 0.2306 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4506.0 · liquidez del balance neutral · OMO/ES 0.2306 · SF+25 0.0"
    },
    {
     "date": "2026-10-22",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1073.0 · liquidez del balance neutral · OMO/ES 0.232 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1073.0 · liquidez del balance neutral · OMO/ES 0.232 · SF+25 0.0"
    },
    {
     "date": "2026-10-23",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2462.0 · liquidez del balance neutral · OMO/ES 0.2289 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2462.0 · liquidez del balance neutral · OMO/ES 0.2289 · SF+25 0.0"
    },
    {
     "date": "2026-10-26",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1565.0 · liquidez del balance neutral · OMO/ES 0.231 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1565.0 · liquidez del balance neutral · OMO/ES 0.231 · SF+25 0.0"
    },
    {
     "date": "2026-10-27",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1479.0 · liquidez del balance neutral · OMO/ES 0.2292 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1479.0 · liquidez del balance neutral · OMO/ES 0.2292 · SF+25 0.0"
    },
    {
     "date": "2026-10-28",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3045.0 · liquidez del balance neutral · OMO/ES 0.2229 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3045.0 · liquidez del balance neutral · OMO/ES 0.2229 · SF+25 0.0"
    },
    {
     "date": "2026-10-29",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1787.0 · liquidez del balance neutral · OMO/ES 0.2252 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1787.0 · liquidez del balance neutral · OMO/ES 0.2252 · SF+25 0.0"
    },
    {
     "date": "2026-10-30",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1434.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1434.0 · liquidez del balance neutral · OMO/ES 0.227 · SF+25 0.0"
    },
    {
     "date": "2026-11-02",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -917.0 · liquidez del balance neutral · OMO/ES 0.2282 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -917.0 · liquidez del balance neutral · OMO/ES 0.2282 · SF+25 0.0"
    },
    {
     "date": "2026-11-03",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2620.0 · liquidez del balance neutral · OMO/ES 0.225 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2620.0 · liquidez del balance neutral · OMO/ES 0.225 · SF+25 0.0"
    },
    {
     "date": "2026-11-04",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -335.0 · liquidez del balance neutral · OMO/ES 0.2191 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -335.0 · liquidez del balance neutral · OMO/ES 0.2191 · SF+25 0.0"
    },
    {
     "date": "2026-11-05",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -125.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -125.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0"
    },
    {
     "date": "2026-11-06",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1236.0 · liquidez del balance neutral · OMO/ES 0.2208 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -1236.0 · liquidez del balance neutral · OMO/ES 0.2208 · SF+25 0.0"
    },
    {
     "date": "2026-11-09",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1364.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1364.0 · liquidez del balance neutral · OMO/ES 0.2193 · SF+25 0.0"
    },
    {
     "date": "2026-11-10",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 4133.0 · liquidez del balance neutral · OMO/ES 0.2144 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 4133.0 · liquidez del balance neutral · OMO/ES 0.2144 · SF+25 0.0"
    },
    {
     "date": "2026-11-11",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 77.0 · liquidez del balance neutral · OMO/ES 0.2184 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 77.0 · liquidez del balance neutral · OMO/ES 0.2184 · SF+25 0.0"
    },
    {
     "date": "2026-11-12",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1065.0 · liquidez del balance banda alta · OMO/ES 0.2172 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1065.0 · liquidez del balance banda alta · OMO/ES 0.2172 · SF+25 0.0"
    },
    {
     "date": "2026-11-13",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 5195.0 · liquidez del balance banda alta · OMO/ES 0.2113 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 5195.0 · liquidez del balance banda alta · OMO/ES 0.2113 · SF+25 0.0"
    },
    {
     "date": "2026-11-16",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -403.0 · liquidez del balance banda alta · OMO/ES 0.2118 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -403.0 · liquidez del balance banda alta · OMO/ES 0.2118 · SF+25 0.0"
    },
    {
     "date": "2026-11-17",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3847.0 · liquidez del balance banda alta · OMO/ES 0.2162 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3847.0 · liquidez del balance banda alta · OMO/ES 0.2162 · SF+25 0.0"
    },
    {
     "date": "2026-11-18",
     "label": "INJECTION",
     "score": 1.33,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 55.0 · liquidez del balance banda alta · OMO/ES 0.2223 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 55.0 · liquidez del balance banda alta · OMO/ES 0.2223 · SF+25 0.0"
    },
    {
     "date": "2026-11-19",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3162.0 · liquidez del balance neutral · OMO/ES 0.2261 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -3162.0 · liquidez del balance neutral · OMO/ES 0.2261 · SF+25 0.0"
    },
    {
     "date": "2026-11-20",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -6683.0 · liquidez del balance neutral · OMO/ES 0.2346 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -6683.0 · liquidez del balance neutral · OMO/ES 0.2346 · SF+25 0.0"
    },
    {
     "date": "2026-11-23",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2812.0 · liquidez del balance neutral · OMO/ES 0.2385 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2812.0 · liquidez del balance neutral · OMO/ES 0.2385 · SF+25 0.0"
    },
    {
     "date": "2026-11-24",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7410.0 · liquidez del balance neutral · OMO/ES 0.2491 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7410.0 · liquidez del balance neutral · OMO/ES 0.2491 · SF+25 0.0"
    },
    {
     "date": "2026-11-25",
     "label": "INJECTION",
     "score": 0.67,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4007.0 · liquidez del balance neutral · OMO/ES 0.2532 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -4007.0 · liquidez del balance neutral · OMO/ES 0.2532 · SF+25 0.0"
    },
    {
     "date": "2026-11-26",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2663.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2663.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0"
    },
    {
     "date": "2026-11-27",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 6068.0 · liquidez del balance banda baja · OMO/ES 0.2481 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 6068.0 · liquidez del balance banda baja · OMO/ES 0.2481 · SF+25 0.0"
    },
    {
     "date": "2026-11-30",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -5979.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -5979.0 · liquidez del balance banda baja · OMO/ES 0.2574 · SF+25 0.0"
    },
    {
     "date": "2026-12-01",
     "label": "NEUTRAL",
     "score": 0.0,
-    "note": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7915.0 · liquidez del balance banda baja · OMO/ES 0.2708 · SF+25 0.0"
+    "note": "saldos saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -7915.0 · liquidez del balance banda baja · OMO/ES 0.2708 · SF+25 0.0"
    },
    {
     "date": "2026-12-03",
