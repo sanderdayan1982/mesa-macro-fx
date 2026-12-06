@@ -1,0 +1,38 @@
+# t534u · orden expresa de Sander 6-dic-2026: comprueba el smoke (incluido el panel CAD con navegador) en el PR, sin escritura ni secretos.
+name: smoke-panel-check
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-test.txt pyyaml
+
+      - name: Cache playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-1.65.3
+
+      - name: Install chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Smoke (panel browser required)
+        env:
+          T531U_REQUIRE_BROWSER: "1"
+        run: bash tools/smoke.sh

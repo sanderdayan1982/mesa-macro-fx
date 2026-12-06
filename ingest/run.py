@@ -2596,6 +2596,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("notify error: %s" % e)
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
+    # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
+    if ccy == "cad":
+        from . import narrative as _Nlab
+        _miss = _Nlab.annotate_cad_data_dir(data_dir)
+        if _miss:
+            qpath = os.path.join(data_dir, "quality.json")
+            q = load_json(qpath) or quality
+            q["labels_es_missing"] = _miss
+            save_json(qpath, q)
+            print("labels_es missing: %s" % _miss)
+
     print("regime=%s score=%s flags=%s blocks=%s errors=%s" % (regime["regime"], regime["weighted_score"], regime["flags"], list(blocks), errors))
     return 0 if not errors else 2
 

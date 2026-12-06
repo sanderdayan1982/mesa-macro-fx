@@ -68,6 +68,45 @@ def main() -> int:
         bad = [x for x in OLD.findall(out) if x != F.ES[lvl]]  # «CRISIS» se escribe igual en español: solo vale como su nivel CRISIS
         if bad or "(%s)" % F.ES[lvl] not in out:
             fails.append("F6 con nivel %s no usa la etiqueta española: %s" % (lvl, out))
+    # t531u · orden expresa de Sander 6-dic-2026: se quitan de aquí los bloques de etiquetas que leían solo el HTML (t526u/t528u:
+    # «Puerta de precio», interpolaciones, Methodology y el texto reconstruido); los sustituye ingest/tests_cad_t531u_panel.py,
+    # que abre el panel generado en un navegador sin interfaz y recorre las 7 pestañas. Los 29 días de ESTRÉS no se tocan.
+    data_dir = os.path.join(ROOT, "data", "cad")
+    # cada código publicado (7 JSON + alertas) tiene su campo *_es
+    def _complete(o, path, acc):
+        if isinstance(o, dict):
+            siblings = {
+                "level": "level_es", "spread_level": "spread_level_es", "reserves_level": "reserves_level_es",
+                "regime": "regime_es", "etiqueta": "etiqueta_es", "raw_regime": "raw_regime_es",
+            }
+            if isinstance(o.get("confirmed"), str) and N._is_code(o["confirmed"]):
+                siblings["confirmed"] = "confirmed_es"
+            lab = o.get("label")
+            if isinstance(lab, str) and (lab in N.REGIME_ES or lab.replace(" ", "_") in N.REGIME_ES or lab.replace("_", " ") in N.REGIME_ES):
+                siblings["label"] = "label_es"
+            for src, dst in siblings.items():
+                if src in o and isinstance(o[src], str) and o[src] and dst not in o:
+                    acc.append("%s.%s sin %s (valor %s)" % (path, src, dst, o[src]))
+            for k, v in o.items():
+                if k in ("history", "history_daily", "sparkline", "signal_log", "weeks"):
+                    continue
+                if isinstance(v, (dict, list)):
+                    _complete(v, "%s.%s" % (path, k), acc)
+        elif isinstance(o, list):
+            for i, x in enumerate(o):
+                _complete(x, path + "[]", acc)
+    for fn in ("central_bank.json", "fiscal.json", "banking.json", "rates.json", "regime.json", "agent.json", "quality.json", "alerts.json"):
+        blob = json.load(open(os.path.join(data_dir, fn), encoding="utf-8"))
+        _complete(blob, fn, fails)
+    # si falta una traducción, el refresco deja el código y el anotador lo declara
+    miss = []
+    sample = {"level": "NO_SUCH_LEVEL"}
+    N.annotate_obj(sample, "probe", miss, False)
+    if sample.get("level_es") != "NO_SUCH_LEVEL" or not any("NO_SUCH_LEVEL" in m for m in miss):
+        fails.append("falta de traducción: debe escribir el código tal cual y declarar NO_SUCH_LEVEL (es=%s miss=%s)" % (sample.get("level_es"), miss))
+    # los textos en español que ya salían hoy no cambian
+    if N.GEN_ES.get("FLOOR_FRICTION") != "FRICCIÓN DE SUELO" or N.REG_ES.get("INJECTION") != "INYECCIÓN" or F.ES.get("WATCH") != "FRICCIÓN":
+        fails.append("ha cambiado un texto en español que ya salía hoy (GEN_ES/REG_ES/funding ES)")
     # ── 2 · suelo absoluto de ESTRÉS ──
     fs = CFG["blocks"]["rates"]["funding_stress"]
     fl = fs.get("stress_floor") or {}

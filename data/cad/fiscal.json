@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-06T01:38:30+00:00",
+ "generated_at": "2026-12-06T09:05:51+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium-high",
  "equivalence_note": "Canada has no DTS with receipts/withdrawals, but the Receiver General publishes a DAILY closing cash balance at the BoC plus term deposits placed with banks (found in triangulation, verified 2026-09-08). Daily -dBalance is the analog of -dTGA; term deposits capture cash moved from the BoC to banks (reserve-adding without fiscal meaning). Issuance/redemption from auctions; net spending from monthly Fiscal Monitor (deferred).",
@@ -103,7 +103,8 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "frequency_real": "monthly batch (PSPC)",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
   },
   "rg_term_deposits": {
    "source_id": "RG:Term-Deposit-Outstanding",
@@ -194,7 +195,8 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "frequency_real": "monthly batch (PSPC)",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
   },
   "rg_prudential_fund": {
    "source_id": "RG:Prudential-Liquidity-Fund",
@@ -284,7 +286,8 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "frequency_real": "monthly batch (PSPC)",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL"
   },
   "government_account_cb": {
    "source_id": "V36628",
@@ -375,7 +378,8 @@
    "equivalent_ids": [
     "GOCCADDEPBOC"
    ],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "treasury_cash_outside_boc": {
    "source_id": "GOCCADDEPAP",
@@ -464,7 +468,8 @@
    "calendar_label": "BoC GOCCADDEPAP (miércoles W) · publicado el viernes W+2",
    "published": "2026-12-04",
    "regime_vote": false,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "debt_held_boc": {
    "source_id": "DTBOCTOTUAW",
@@ -553,7 +558,8 @@
    "calendar_label": "BoC semanal (miércoles W) · publicado el viernes W+9 hacia las 14:30 ET",
    "published": "2026-12-04",
    "regime_vote": false,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "debt_held_goc": {
    "source_id": "DTGOCTOTUAW",
@@ -642,7 +648,8 @@
    "calendar_label": "BoC semanal (miércoles W) · publicado el viernes W+9 hacia las 14:30 ET",
    "published": "2026-12-04",
    "regime_vote": false,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "debt_held_public": {
    "source_id": "DTGPTOTUAW",
@@ -731,7 +738,8 @@
    "calendar_label": "BoC semanal (miércoles W) · publicado el viernes W+9 hacia las 14:30 ET",
    "published": "2026-12-04",
    "regime_vote": false,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "treasury_cash_total": {
    "source_id": "calculada: GOCCADDEPAP + V36628",
@@ -821,7 +829,8 @@
    "published": "2026-12-04",
    "regime_vote": false,
    "formula": "GOCCADDEPAP + V36628 (≡ GOCCADDEPBOC) hasta la última fecha común",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   }
  },
  "derived": {
@@ -936,7 +945,8 @@
    ],
    "drena_streak": 0,
    "zscore_abs": 0.8471,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "net_issuance": {
    "source_id": "derived",
@@ -1020,7 +1030,8 @@
    "latest_outlier": false,
    "equivalence_note": "v0.4 first pass: bills + bonds − BoC purchase − private maturities + repurchases; coupons pending",
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "mmt_note": {
    "label": "MMT note",
@@ -1117,7 +1128,8 @@
    "calendar_label": "BoC semanal (miércoles W) · publicado el viernes W+9 hacia las 14:30 ET",
    "published": "2026-12-04",
    "regime_vote": false,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "fiscal_flow_weekly_13w": {
    "source_id": "derived:Σ13 −Δ V36628",
@@ -1206,7 +1218,8 @@
    "calendar_label": "BoC semanal (miércoles W) · publicado el viernes W+9 hacia las 14:30 ET",
    "published": "2026-12-04",
    "regime_vote": false,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "rg_monthly_confirmation": {
    "label": "Saldos RG (mensual · referencia) frente a V36628 semanal",
@@ -1304,7 +1317,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "matured_private": {
    "source_id": "Valet:group:AUC_TBILL_RESULTS+AUC_BOND_RESULTS",
@@ -1387,7 +1401,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "boc_primary_purchase": {
    "source_id": "Valet:group:AUC_*_RESULTS",
@@ -1470,7 +1485,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "net_issuance_private_daily": {
    "source_id": "derived",
@@ -1553,7 +1569,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "rg_am_placed": {
    "source_id": "Valet:group:AUC_RGAM_RESULTS",
@@ -1636,7 +1653,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "rg_am_matured": {
    "source_id": "Valet:group:AUC_RGAM_RESULTS",
@@ -1719,7 +1737,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "rg_am_net_daily": {
    "source_id": "derived",
@@ -1802,7 +1821,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "rg_am_outstanding": {
    "source_id": "derived",
@@ -1885,7 +1905,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "rg_am_coverage": {
    "source_id": "Valet:group:AUC_RGAM_RESULTS",
@@ -1968,7 +1989,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "maturities_next_4w": {
    "label": "Private-held maturities in the next 4 weeks",
@@ -2065,7 +2087,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "bond_coupons_net_daily": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2144,7 +2167,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "tbill_maturities_net_daily": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2223,7 +2247,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "boc_share_bonds": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2255,7 +2280,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "boc_share_tbills": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2287,7 +2313,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "boc_holdings_bonds_total": {
    "source_id": "bankofcanada.ca:bank-of-canada-holdings + Valet:GOC_OUTSTANDING",
@@ -2319,7 +2346,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "bond_redemptions_net_next_12m": {
    "label": "GoC bond redemptions next 12 months — NET of BoC holdings",
@@ -2470,7 +2498,8 @@
    "latest_outlier": false,
    "equivalence_note": "round 2: BoC holdings by ISIN since 2018-12; before that the v0.4 first pass applies",
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   },
   "net_issuance_v2_5d": {
    "source_id": "derived",
@@ -2545,7 +2574,8 @@
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL"
   }
  },
  "signals": {
@@ -2593,9 +2623,11 @@
     "value": 1735.0,
     "threshold": null,
     "status": "fresh",
-    "action_hint": "−Δ semanal de la caja del Gobierno en el BoC: z ≥ 0,5 inyecta, ≤ −0,5 drena"
+    "action_hint": "−Δ semanal de la caja del Gobierno en el BoC: z ≥ 0,5 inyecta, ≤ −0,5 drena",
+    "level_es": "NORMAL"
    }
-  ]
+  ],
+  "label_es": "INYECCIÓN"
  },
  "history": {
   "dates": [
@@ -2938,21 +2970,6 @@
     "score": 2.0
    },
    {
-    "date": "2026-11-02",
-    "label": "NEUTRAL",
-    "score": 2.0
-   },
-   {
-    "date": "2026-11-02",
-    "label": "NEUTRAL",
-    "score": 2.0
-   },
-   {
-    "date": "2026-11-02",
-    "label": "NEUTRAL",
-    "score": 2.0
-   },
-   {
     "date": "2026-12-01",
     "label": "INJECTION",
     "score": 2.0
@@ -3014,6 +3031,21 @@
    },
    {
     "date": "2026-12-01",
+    "label": "INJECTION",
+    "score": 0.8725
+   },
+   {
+    "date": "2026-11-25",
+    "label": "INJECTION",
+    "score": 0.8725
+   },
+   {
+    "date": "2026-11-25",
+    "label": "INJECTION",
+    "score": 0.8725
+   },
+   {
+    "date": "2026-11-25",
     "label": "INJECTION",
     "score": 0.8725
    },

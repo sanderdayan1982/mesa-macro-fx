@@ -1,6 +1,6 @@
 {
  "currency": "CAD",
- "generated_at": "2026-12-06T01:38:36+00:00",
+ "generated_at": "2026-12-06T09:05:55+00:00",
  "as_of": "2026-11-25",
  "config_version": "0.4.1",
  "regime": "FLOOR_FRICTION",
@@ -57,7 +57,9 @@
       1.26
      ]
     ],
-    "pending_days": null
+    "pending_days": null,
+    "raw_es": "INYECCIÓN",
+    "confirmed_es": "INYECCIÓN"
    },
    "components": {
     "mode": "mean2",
@@ -76,7 +78,11 @@
     ],
     "score_v02": 1.26,
     "score_flows_only": 1.26
-   }
+   },
+   "regime_es": "INYECCIÓN",
+   "confirmed_es": "INYECCIÓN",
+   "raw_regime_es": "INYECCIÓN",
+   "label_es": "INYECCIÓN"
   },
   "fiscal": {
    "regime": "INJECTION",
@@ -122,7 +128,9 @@
      ]
     ],
     "pending_days": null,
-    "engine": "0.4"
+    "engine": "0.4",
+    "raw_es": "INYECCIÓN",
+    "confirmed_es": "INYECCIÓN"
    },
    "components": {
     "mode": "sum",
@@ -189,9 +197,17 @@
        0.8725
       ]
      ],
-     "pending_days": null
-    }
-   }
+     "pending_days": null,
+     "raw_es": "INYECCIÓN",
+     "confirmed_es": "INYECCIÓN"
+    },
+    "regime_es": "INYECCIÓN",
+    "raw_regime_es": "INYECCIÓN"
+   },
+   "regime_es": "INYECCIÓN",
+   "confirmed_es": "INYECCIÓN",
+   "raw_regime_es": "INYECCIÓN",
+   "label_es": "INYECCIÓN"
   },
   "general": {
    "regime": "FLOOR_FRICTION",
@@ -235,7 +251,9 @@
     "mode": "mean"
    },
    "level_weight": 1.0,
-   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
+   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+   "regime_es": "FRICCIÓN DE SUELO",
+   "confirmed_es": "FRICCIÓN DE SUELO"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -249,7 +267,9 @@
   "reserves_above_range": true,
   "spread_level": "WATCH",
   "spread_bps": 4.4,
-  "friction_confirmed": true
+  "friction_confirmed": true,
+  "spread_level_es": "FRICCIÓN",
+  "reserves_level_es": "NORMAL"
  },
  "rules": {
   "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= STRESS (t520u)",
@@ -416,5 +436,16 @@
   "lane": "all",
   "backfill": false,
   "errors": []
- }
+ },
+ "regime_es": "FRICCIÓN DE SUELO",
+ "rules_es": {
+  "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= ESTRÉS (t520u)",
+  "FLOOR_FRICTION": "reserves within/above boc_target_range AND rates.funding_stress_5d >= FRICCIÓN (FRICCIÓN: CORRA − objetivo media 5 d > p80 de la era; t520u)",
+  "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+  "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+  "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+ },
+ "flags_es": [
+  "fase REPOSICIÓN"
+ ]
 }
