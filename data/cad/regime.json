@@ -1,14 +1,14 @@
 {
  "currency": "CAD",
- "generated_at": "2026-12-05T23:25:14+00:00",
+ "generated_at": "2026-12-06T01:38:36+00:00",
  "as_of": "2026-11-25",
  "config_version": "0.4.1",
  "regime": "FLOOR_FRICTION",
  "traffic_light": "YELLOW",
- "weighted_score": 0.554,
+ "weighted_score": 0.804,
  "block_scores": {
   "central_bank": 1.26,
-  "rates": -0.75,
+  "rates": 0.25,
   "fiscal": 0.8725,
   "banking": 0.0
  },
@@ -28,7 +28,7 @@
    "label": "INJECTION",
    "traffic_light": "GREEN",
    "as_of": "2026-11-25",
-   "detail": "NetLiq BAND_HIGH · reserves SAFE (out of range) · phase QE",
+   "detail": "NetLiq BAND_HIGH · reserves SAFE (out of range) · phase REPOSICION",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.375,
@@ -154,7 +154,7 @@
     "raw": 1735.0,
     "denominator": 77254.0,
     "denominator_date": "2026-11-25",
-    "today": "2026-12-05",
+    "today": "2026-12-06",
     "note": null
    },
    "v03_shadow": {
@@ -240,20 +240,20 @@
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_QE"
+  "PHASE_REPOSICION"
  ],
  "overlays": {},
  "inputs": {
   "reserves_level": "SAFE",
   "reserves_in_range": false,
   "reserves_above_range": true,
-  "spread_level": "STRESS",
-  "spread_bps": 9.0,
+  "spread_level": "WATCH",
+  "spread_bps": 4.4,
   "friction_confirmed": true
  },
  "rules": {
-  "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND overnight_minus_deposit_bps >= STRESS",
-  "FLOOR_FRICTION": "reserves within boc_target_range AND overnight_minus_deposit_bps >= watch (CORRA above target while reserves are ample: distribution friction, not aggregate scarcity)",
+  "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= STRESS (t520u)",
+  "FLOOR_FRICTION": "reserves within/above boc_target_range AND rates.funding_stress_5d >= WATCH (FRICCIÓN: CORRA − objetivo media 5 d > p80 de la era; t520u)",
   "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
   "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
   "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
@@ -268,12 +268,12 @@
    "total": 2,
    "unknown": 0,
    "required": [
-    "rates.overnight_minus_policy_bps level >= WATCH"
+    "rates.funding_stress_5d level >= WATCH"
    ],
    "required_met": true,
    "details": [
     {
-     "condition": "rates.overnight_minus_policy_bps level >= WATCH",
+     "condition": "rates.funding_stress_5d level >= WATCH",
      "met": true
     },
     {
@@ -343,12 +343,12 @@
    "total": 3,
    "unknown": 0,
    "required": [
-    "rates.overnight_minus_policy_bps level >= STRESS"
+    "rates.funding_stress_5d level >= STRESS"
    ],
    "required_met": false,
    "details": [
     {
-     "condition": "rates.overnight_minus_policy_bps level >= STRESS",
+     "condition": "rates.funding_stress_5d level >= STRESS",
      "met": false
     },
     {

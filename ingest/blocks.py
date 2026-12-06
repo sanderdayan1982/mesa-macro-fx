@@ -74,6 +74,37 @@ def entry(name: str, ser: Series, label: str, freq: str, unit: str, cfg: dict, s
     return e
 
 
+def inherit_calendar(d: dict, sources: List[dict], names: List[str]) -> dict:
+    """t521u (orden de Sander 6-dic-2026): a derived series inherits the REAL calendar of its source series instead of the generic age
+    rule. next_publication = the latest of its sources; stale only if some source is stale (or missing). Mutates and returns d."""
+    if not isinstance(d, dict):
+        return d
+    d["calendar_inherited_from"] = list(names)
+    if d.get("status") == "unavailable" or d.get("value") is None and d.get("date") is None:
+        return d
+    srcs = [x for x in sources if isinstance(x, dict)]
+    bad = len(srcs) < len(names) or any(x.get("status") not in ("fresh", "source_current", "proxy") or x.get("calendar_status") == "stale" for x in srcs)
+    nxs = [x["next_publication"] for x in srcs if x.get("next_publication")]
+    st = "stale" if bad else ("source_current" if any(x.get("status") == "source_current" for x in srcs) else "fresh")
+    was_stale = d.get("status") == "stale" or d.get("calendar_status") == "stale"
+    d["status"] = st
+    d["calendar_status"] = st
+    for k in ("next_publication", "calendar", "calendar_url", "calendar_label", "published"):
+        d.pop(k, None)
+    if nxs:
+        top = max(nxs)
+        d["next_publication"] = top
+        ref = next(x for x in srcs if x.get("next_publication") == top)
+    else:
+        ref = srcs[0] if srcs else {}
+    for k in ("calendar", "calendar_url", "calendar_label", "published"):
+        if ref.get(k):
+            d[k] = ref[k]
+    if was_stale and st != "stale" and isinstance(d.get("confidence"), (int, float)):
+        d["confidence"] = min(100, d["confidence"] + 15)  # undo the generic-age stale penalty (quality.evaluate_series)
+    return d
+
+
 def _prev_levels(prev_block: Optional[dict]) -> Dict[str, str]:
     out = {}
     for sec in ("series", "derived"):
@@ -109,7 +140,74 @@ def _base(ccy: str, block: str, cfg: dict, bcfg: dict, entries: dict, derived: d
             "signals": signals, "history": history}
 
 
+def phase_cad(spec: dict, d: Optional[str], sbw: float, bw: float, rw: float):
+    """t519u/t520u (CAD): QE = announced QE window and bonds growing; QT = QT window and bonds falling; REPOSICION = after QT,
+    term repos, bills or bonds growing (ordinary balance-sheet management); ESTABLE otherwise. Growth = sign of the w/w change.
+    Returns (phase, announced phase in force on d). Without the config «phases» list the pre-t519u rule is kept."""
+    ph = spec.get("phases")
+    if not ph:
+        return ("QE" if sbw > 0.5 else "QT" if sbw < -0.5 and bw <= 0 and rw <= 0 else "NORMALIZATION" if (bw > 0 or rw > 0) else "STEADY"), None
+    ann = None
+    for x in ph:
+        if d and x["from"] <= d and (x.get("to") is None or d <= x["to"]):
+            ann = x["phase"]
+    if ann == "QE":
+        return ("QE" if sbw > 0 else "ESTABLE"), ann
+    if ann == "QT":
+        return ("QT" if sbw < 0 else "ESTABLE"), ann
+    if ann == "REPOSICION":
+        return ("REPOSICION" if (rw > 0 or bw > 0 or sbw > 0) else "ESTABLE"), ann
+    return "ESTABLE", ann
+
+
+def target_coherence(spec: dict, ser: Series, target: Series) -> Optional[dict]:
+    """t519u/t520u: coherence with the target for a posted rate with a fixed documented spread (only the prime, config).
+    Last print d: prime − target (target in force on d) ≠ spread and no target change in the 7 days before d → incoherent."""
+    from datetime import date as _d, timedelta as _td
+    if not ser or not target:
+        return None
+    d, v = ser[-1]
+    tg = sorted(target)
+    t = None
+    for dd, vv in tg:
+        if dd > d:
+            break
+        t = vv
+    if t is None or d < spec.get("era_start", ""):
+        return None
+    diff = round((v - t) * 100)
+    lo = (_d.fromisoformat(d) - _td(days=int(spec.get("target_change_grace_days", 7)))).isoformat()
+    win = [vv for dd, vv in tg if lo <= dd <= d]
+    prev = [vv for dd, vv in tg if dd < lo]
+    changed = len(set(win + prev[-1:])) > 1
+    ok = diff == spec["spread_bps"] or changed
+    fmt = lambda x: ("%.2f" % x).replace(".", ",")
+    return {"ok": ok, "date": d, "value": v, "target": t, "spread_bps": diff, "expected_bps": spec["spread_bps"], "target_changed_7d": changed,
+            "cause": None if ok else "la fuente publica un valor incoherente con el objetivo (%s con objetivo %s)" % (fmt(v), fmt(t))}
+
+
 # ═══════════════════════ 1 · CENTRAL BANK LIQUIDITY ═══════════════════════
+# t521u: derived entry → source series whose real calendar it inherits (blocks central_bank / rates; CAD only)
+CB_DERIVED_SOURCES = {
+    "net_liquidity": ["total_assets", "government_account", "reverse_repo"],
+    "net_liquidity_wow_pct": ["total_assets", "government_account", "reverse_repo"],
+    "reserves_wow_pct": ["reserves"],
+    "active_drains": ["government_account", "reverse_repo"],
+    "currency_drain": ["notes_in_circulation"],
+    "reserves_ex_currency_effect": ["reserves", "notes_in_circulation"],
+    "sovereign_bonds_wow_pct": ["sovereign_bonds"],
+    "liquidity_repos_wow_pct": ["liquidity_repos"],
+    "notes_in_circulation_wow_pct": ["notes_in_circulation"],
+    "bills_wow_pct": ["bills"],
+}
+RATES_DERIVED_SOURCES = {
+    "overnight_minus_deposit_bps": ["overnight_rate", "deposit_rate"],
+    "overnight_minus_policy_bps": ["overnight_rate", "policy_rate"],
+    "band_position": ["overnight_rate", "deposit_rate", "bank_rate"],
+    "policy_minus_3m_bps": ["policy_rate", "bill_3m"],
+    "curve_10y_2y_bps": ["bond_10y", "bond_2y"],
+    "corra_dispersion_bps": ["corra_p95", "corra_p5"],
+}
 def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
     b = cfg["blocks"]["central_bank"]
     unit, freq = cfg["units"]["balance_sheet"], "weekly"
@@ -146,13 +244,17 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
         w = S.pct_change_series(raw.get(k, []))
         D[k + "_wow_pct"] = entry(k + "_wow_pct", w, E[k]["label"] + " Δ% w/w", freq, "%", cfg, status="fresh" if w else "unavailable",
                                   spec=th.get(k + "_wow_pct"), prev_level=pl.get(k + "_wow_pct"))
+    # t521u: every derived entry inherits the real calendar of its sources (boc_weekly_b2), not the generic age rule
+    for k, srcs in CB_DERIVED_SOURCES.items():
+        if k in D:
+            inherit_calendar(D[k], [E.get(x) for x in srcs], srcs)
     # balance-sheet phase (informational label)
     sbw = D["sovereign_bonds_wow_pct"]["value"] or 0.0
     bw = D["bills_wow_pct"]["value"] or 0.0
     rw = D["liquidity_repos_wow_pct"]["value"] or 0.0
-    phase = "QE" if sbw > 0.5 else "QT" if sbw < -0.5 and bw <= 0 and rw <= 0 else "NORMALIZATION" if (bw > 0 or rw > 0) else "STEADY"
+    phase, ann = phase_cad(b.get("derived", {}).get("balance_sheet_phase", {}), E["total_assets"]["date"], sbw, bw, rw)
     D["balance_sheet_phase"] = {"label": "Balance-sheet phase", "value": None, "phase": phase, "status": "fresh", "date": E["total_assets"]["date"],
-                                "note": "informational; post-QT BoC offsets currency growth with term repo, bills (Q4 2025) and bonds (late 2026)"}
+                                "announced": ann, "note": "t519u/t520u: fase por el activo que crece y las fechas de los anuncios del Banco (config central_bank.derived.balance_sheet_phase)"}
     # score & signals
     C = Comps(cfg, "mean2")
     sig = D["net_liquidity_wow_pct"]["signal"]
@@ -443,6 +545,15 @@ def build_banking(cfg: dict, valet: Dict[str, Series], rates_block: Optional[dic
         if sc.get("block") == "B" and not sc.get("volume_calc", True):
             E[k]["volume_calc"] = False
             E[k]["equivalence_note"] = sc.get("volume_note", "anomalía en la fuente (StatCan/Valet), no entra en el cálculo")
+    # t519u/t520u: coherence with the target (only series with a fixed documented spread: the prime); incoherent → withheld, no imputation
+    tgt_ser = S.clean(valet.get((b.get("coherence_with_target") or {}).get("series", {}).get("prime", {}).get("target_id") or "V39079", []))
+    for k, csp in ((b.get("coherence_with_target") or {}).get("series") or {}).items():
+        if k in E and E[k].get("value") is not None:
+            ch = target_coherence(csp, raw.get(k, []), tgt_ser)
+            if ch:
+                E[k]["coherence"] = ch
+                if not ch["ok"]:
+                    E[k]["status"] = "incoherent"
     ok_a = [k for k in a_keys if E[k]["status"] in ("fresh", "source_current")]
     pdir = price_direction(raw, ok_a)
     tl, score = TRANSMISSION_PRICE_RULE["map"].get(pdir["direction"], ("NONE", 0.0))
@@ -560,6 +671,9 @@ def build_rates(cfg: dict, valet: Dict[str, Series], prev: Optional[dict] = None
         D["repo_pressure"] = {"label": rp["label"], "value": None, "status": "fresh" if all(v.get("value") is not None for v in mem.values()) else "unavailable",
                               "date": max([v.get("date") for v in mem.values() if v.get("date")] or [None]), "note": rp.get("note"),
                               "members": {m: {"value": v.get("value"), "date": v.get("date"), "status": v.get("status")} for m, v in mem.items()}}
+    for k, srcs in RATES_DERIVED_SOURCES.items():  # t521u: real calendar of the sources (boc_daily_t1 / boc_step_band)
+        if k in D:
+            inherit_calendar(D[k], [E.get(x) for x in srcs], srcs)
     # curve absolute rule (inversion below 0 etc.)
     cv = D["curve_10y_2y_bps"]["value"]
     if cv is not None:
