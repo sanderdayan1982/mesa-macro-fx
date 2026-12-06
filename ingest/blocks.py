@@ -621,7 +621,13 @@ def build_rates(cfg: dict, valet: Dict[str, Series], prev: Optional[dict] = None
         sid = sc.get("id")
         if sid:
             raw[key] = S.clean(valet.get(sid, []))
-            E[key] = entry(key, raw[key], sc["label"], freq, "%" if "volume" not in key else "CAD", cfg, sid, sc.get("usd_analog"), freshness_calendar=sc.get("calendar"))
+            # t556u: unit and divisor come from the series config when present (Valet CORRA volumes are in Canadian
+            # dollars; the desk unit is CAD millions). raw[key] stays in the source unit so later formulas are unchanged.
+            ser = raw[key]
+            unit = sc.get("unit") or ("%" if "volume" not in key else "CAD")
+            if sc.get("divisor"):
+                ser = [(d, v / float(sc["divisor"])) for d, v in ser]
+            E[key] = entry(key, ser, sc["label"], freq, unit, cfg, sid, sc.get("usd_analog"), freshness_calendar=sc.get("calendar"))
             if sc.get("step") and E[key].get("date"):
                 E[key]["in_force_since"] = E[key]["date"]
     pol = raw["policy_rate"]
