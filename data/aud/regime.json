@@ -1,6 +1,6 @@
 {
  "currency": "AUD",
- "generated_at": "2026-12-06T02:43:11+00:00",
+ "generated_at": "2026-12-06T09:24:03+00:00",
  "as_of": "2026-12-03",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
@@ -68,7 +68,9 @@
      ]
     ],
     "pending_days": null,
-    "engine": "0.4"
+    "engine": "0.4",
+    "raw_es": "INYECCIÓN",
+    "confirmed_es": "INYECCIÓN"
    },
    "components": {
     "mode": "mean2",
@@ -146,9 +148,17 @@
        0.15
       ]
      ],
-     "pending_days": null
-    }
-   }
+     "pending_days": null,
+     "raw_es": "DRENAJE",
+     "confirmed_es": "DRENAJE"
+    },
+    "regime_es": "DRENAJE",
+    "raw_regime_es": "DRENAJE"
+   },
+   "regime_es": "INYECCIÓN",
+   "confirmed_es": "INYECCIÓN",
+   "raw_regime_es": "INYECCIÓN",
+   "label_es": "NEUTRAL"
   },
   "fiscal": {
    "regime": "DRAIN",
@@ -194,7 +204,9 @@
      ]
     ],
     "pending_days": null,
-    "engine": "0.4"
+    "engine": "0.4",
+    "raw_es": "DRENAJE",
+    "confirmed_es": "DRENAJE"
    },
    "components": {
     "mode": "sum",
@@ -257,9 +269,17 @@
        -0.479
       ]
      ],
-     "pending_days": null
-    }
-   }
+     "pending_days": null,
+     "raw_es": "DRENAJE",
+     "confirmed_es": "DRENAJE"
+    },
+    "regime_es": "DRENAJE",
+    "raw_regime_es": "DRENAJE"
+   },
+   "regime_es": "DRENAJE",
+   "confirmed_es": "DRENAJE",
+   "raw_regime_es": "DRENAJE",
+   "label_es": "DRENAJE"
   },
   "general": {
    "regime": "NEUTRAL",
@@ -304,12 +324,14 @@
     "mode": "mean"
    },
    "level_weight": 1.0,
-   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2025-04-09, 74 weeks) · v0.4 active on central_bank, fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
+   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2025-04-09, 74 weeks) · v0.4 active on central_bank, fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+   "regime_es": "NEUTRAL",
+   "confirmed_es": "NEUTRAL"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_REPOSICIÓN",
+  "PHASE_REPOSICION",
   "REPO_DEPENDENCE_HEALTHY",
   "FISCAL_DIVERGENTE",
   "TRANSMISION_DIVERGENTE"
@@ -321,7 +343,9 @@
   "reserves_above_range": true,
   "spread_level": "SAFE",
   "spread_bps": 0.0,
-  "friction_confirmed": false
+  "friction_confirmed": false,
+  "spread_level_es": "NORMAL",
+  "reserves_level_es": "NORMAL"
  },
  "rules": {
   "LIQUIDITY_SCARCITY": "surplus ES balances at/below p10 AND rates.funding_stress_5d ≥ ESTRÉS (or sf_repos_margin > 0)",
@@ -502,5 +526,19 @@
   "lane": "all",
   "backfill": false,
   "errors": []
- }
+ },
+ "regime_es": "NEUTRAL",
+ "rules_es": {
+  "LIQUIDITY_SCARCITY": "surplus ES balances at/below p10 AND rates.funding_stress_5d ≥ ESTRÉS (or sf_repos_margin > 0)",
+  "FLOOR_FRICTION": "ES ample AND rates.funding_stress_5d ≥ FRICCIÓN",
+  "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+  "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+  "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+ },
+ "flags_es": [
+  "fase REPOSICIÓN",
+  "REPO_DEPENDENCE_HEALTHY",
+  "FISCAL_DIVERGENTE",
+  "TRANSMISION_DIVERGENTE"
+ ]
 }

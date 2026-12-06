@@ -17,9 +17,11 @@ from .blocks import (entry, inherit_calendar, confirm_state, confirm_text, layer
                      TRANSMISSION_PRICE_RULE, DIRECTION_SIGN)
 from .series import Series
 
-NIVEL_ES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO"}
-LABEL_ES = {"INJECTION": "INYECCIÓN", "DRAIN": "DRENAJE", "NEUTRAL": "NEUTRAL", "NO SIGNAL": "SIN SEÑAL", "NO DATA": "SIN DATO",
-            "GREEN": "VERDE", "RED": "ROJO", "YELLOW": "AMARILLO"}
+from . import narrative as _N
+
+# t536u: sin diccionarios propios; alias de las tablas de narrative.py (GEN_ES y hermanas).
+NIVEL_ES = _N.LEVEL_ES_SERIES
+LABEL_ES = {**_N.REG_ES, **_N.TRANSMISSION_ES}
 OK = ("fresh", "source_current")
 
 
@@ -92,12 +94,12 @@ def _phase(cfg: dict, d: str, omo_wow: Optional[float], hold_mom: Optional[float
     if win["QE"]["from"] <= d <= win["QE"]["to"]:
         p = "QE"
     elif d >= win["REPOSICIÓN"]["from"] and omo_wow is not None and omo_wow > 0:
-        p = "REPOSICIÓN"
+        p = "REPOSICION"  # t536u: código sin tilde, como el CAD; el español (REPOSICIÓN) lo escribe phase_es desde PHASE_ES
     elif d >= win["QT"]["from"] and hold_mom is not None and hold_mom < 0:
         p = "QT"
     else:
         p = "ESTABLE"
-    return {"phase": p, "origin": win.get(p, {}).get("origin") or win["ESTABLE"]["origin"]}
+    return {"phase": p, "origin": win.get(_N.PHASE_ES.get(p, p), {}).get("origin") or win["ESTABLE"]["origin"]}
 
 
 def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], hist_dir: str) -> None:
@@ -334,7 +336,7 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], funding_r
                                  "price_direction": pdir["direction"], "ref_month": ref_d[:7] if ref_d else None, "text": text, "flag": "TRANSMISION_DIVERGENTE" if flags else None,
                                  "status": "fresh" if vdir["valid"] else "unavailable", "date": ref_d, "per_series": vdir["per_series"], "counts": vdir["counts"],
                                  "regime_vote": b_score is not None, "weight": mix["B"] if b_score is not None else 0.0, "score_b": b_score, "volume_series": keys}}
-    sig_es = {"GREEN": "RELAJA", "RED": "ENDURECE", "YELLOW": "ESTABLE", "NO SIGNAL": "SIN SEÑAL"}[sig]
+    sig_es = _N.TRANSMISSION_ES[sig]
     signals = {"traffic_light": tl, "score": score, "label": sig, "etiqueta": sig_es, "price_direction": pdir["direction"], "confidence": cf, "confidence_base": conf,
                "volume_confirmation": state, "flags": flags, "mix": {"A": mix["A"], "B": mix["B"] if b_score is not None else 0.0, "score_a": sa, "score_b": b_score, "b_current": b_cur},
                "detail": "precio %s (%d/%d válidos) · %s · confianza %s" % (pdir["direction"], pdir["valid"], len(a_ent), text, cf), "alerts": []}
@@ -372,9 +374,7 @@ def rates(cfg: dict, rt: dict, data: Dict[str, Series]) -> None:
 
 
 # ═══════════════ labels ═══════════════
-_ES_WORDS = [(r"\bSAFE\b", "NORMAL"), (r"\bWATCH\b", "VIGILANCIA"), (r"\bSTRESS\b", "ESTRÉS"), (r"\bBAND_HIGH\b", "banda alta"), (r"\bBAND_LOW\b", "banda baja"),
-             (r"\bNEUTRAL\b", "neutral"), (r"\babove demand range\b", "por encima del rango de demanda"), (r"\binside demand range\b", "dentro del rango de demanda"),
-             (r"\bbelow demand range\b", "por debajo del rango de demanda"), (r"\bBS liq\b", "liquidez del balance"), (r"\bES\b(?= NORMAL| VIGILANCIA| ESTRÉS)", "saldos ES")]
+_ES_WORDS = _N.NOTE_ES_WORDS  # t536u: alias de narrative.py
 
 
 def es_text(t: str) -> str:
@@ -399,7 +399,7 @@ def spanish(blocks: Dict[str, dict]) -> None:
             if "level" in a:
                 a["nivel"] = a.get("nivel") or (NIVEL_ES.get(a["level"]) if a.get("metric") != "funding_stress_5d" else a.get("nivel"))
             if a.get("action_hint"):
-                a["action_hint"] = a["action_hint"].replace("STRESS", "ESTRÉS").replace("WATCH", "VIGILANCIA").replace("CRISIS", "CRISIS")
+                a["action_hint"] = _N._message_es(a["action_hint"], False)
         for c in ("series", "derived"):
             for e in (blk.get(c) or {}).values():
                 if isinstance(e, dict) and e.get("level") in NIVEL_ES and "nivel" not in e:

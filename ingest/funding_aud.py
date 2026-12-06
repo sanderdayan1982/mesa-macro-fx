@@ -13,7 +13,7 @@ from typing import Dict, List
 from . import funding_cad as F
 from .series import Series, clean
 
-LABEL_ES = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO"}
+from .narrative import LEVEL_ES_FUNDING as LABEL_ES  # t536u: alias de narrative.py, sin diccionario propio
 
 
 def _ffill(ev: Series, grid: Series) -> Series:
