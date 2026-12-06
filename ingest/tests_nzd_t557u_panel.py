@@ -184,7 +184,7 @@ def main() -> int:
         fails.append("pestaña COMMAND: falta la tarjeta de coherencia OCR (ODR = OCR, ORRF = OCR + 50)")
     if "does not drain ESAS" not in cmd or "LGFA" not in cmd:
         fails.append("pestaña COMMAND: faltan las ventas LSAP a la NZDM (no drenan ESAS) y las ventas LGFA (drenan) por separado")
-    if "External layer" not in cmd or ("MONTHLY · CONTEXT" not in cmd and "No current monthly datum" not in cmd):
+    if "external layer" not in cmd.lower() or ("monthly · context" not in cmd.lower() and "no current monthly datum" not in cmd.lower()):
         fails.append("pestaña COMMAND: falta la capa externa con la tarjeta de China «monthly · context» (t561u)")
     if extra_info.get("gaps_expected") and not extra_info.get("gaps_drawn"):
         fails.append("gráfica del funding: el histórico tiene días sin dato y no se pintan como hueco")

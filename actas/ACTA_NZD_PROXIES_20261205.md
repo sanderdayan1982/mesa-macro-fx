@@ -94,14 +94,31 @@ En 3.6 la serie semanal en vivo queda por debajo de la referencia de 0,988 por e
 - ESTRÉS es imposible en la era: era_thin (62 de 120 observaciones); además nunca se cumplió el suelo de m5 ≥ +10 pb.
 - Hoy (3-dic): m5 7,0 pb NORMAL · p80 7,67 · p97 8,8.
 
-## Constantes PENDIENTE DE DECISIÓN DE SANDER (aisladas en `t557u.pendiente_decision_sander`, con su evidencia)
-- **Umbral A fiscal: ±1.000 m sobre la suma de 4 semanas.**
-  - Evidencia 2021–2026 (307 sumas): |suma 4 s| p25 1.852 · p40 3.007 · p50 3.643. El 85,7 % de las sumas supera los 1.000 m.
-  - Reparto resultante: INYECTA 196 · DRENA 67 · ESTABLE 44.
-  - El umbral actual queda hacia el p14. La primera nota decía p40; está corregida. Un umbral en p40 serían ±3.000 m.
-- **Banca A, min_valid 2.**
-  - El bloque A solo tiene 2 series, así que la mayoría de 2 exige acuerdo.
-  - Con 1, una sola serie decidiría la dirección.
+## Decisiones t561u (Sander, 6-dic-2026), en `config/nzd.json` → `t557u.decisiones_t561u` con su origin
+- **Umbral A fiscal.** Ya no es el fijo de ±1.000 m. Ahora es **±0,5 σ de la suma de 4 semanas** del flujo fiscal implícito (3.1).
+  - La σ se calcula en ventana expansiva sobre la era disponible (desde 2020-10), sin mirar adelante en el histórico, con un mínimo de 26 sumas. Es el método del CAD.
+  - Valor hoy: **±2.117 m** (n = 295 sumas; ha ido entre 1.519 y 2.131 m), frente a los 1.000 m fijos.
+  - Semanas con umbral, 2021-04-16 → 2026-12-03:
+
+    | Umbral | INJECTION | DRAIN | NEUTRAL |
+    |---|---|---|---|
+    | σ | 160 | 55 | 80 |
+    | 1.000 m | 187 | 64 | 44 |
+
+  - Cambian 36 semanas, todas de INJECTION/DRAIN a NEUTRAL.
+  - Episodios conocidos (35 semanas, `validation/nzd_fiscal_threshold_episodios.csv`):
+    - Cierre del año fiscal de la Corona el 30-jun. Fuente: The Treasury, «Year Ended 30 June», https://www.treasury.govt.nz/publications/financial-statements-government.
+    - Días de impuesto provisional 28-ago, 15-ene y 7-may, y la opción ratio 28-jun/28-oct/28-feb. Fuente: config `calendar.tax_dates`, de ird.govt.nz.
+    - **Solo cambia 1:** la semana del 10-may-2024 (impuesto del 7-may), con suma −1.775 m, pasa de DRAIN a NEUTRAL (umbral 1.987).
+  - Lectura actual: suma de 4 semanas +1.115 m, que con el umbral σ es NEUTRAL; con 1.000 sería INJECTION. El régimen general sigue NEUTRAL (score −0,08).
+  - CSV: `validation/nzd_fiscal_threshold.csv`. Resumen: `validation/nzd_fiscal_threshold_resumen.json`.
+- **Banca A, min_valid.**
+  - El bloque A de banca tiene **N = 2 entradas**: hipoteca especial 2 años aproximada y BKBM 90 d − OCR.
+  - Con la regla del AUD (mayoría de las válidas, mínimo floor(N/2) + 1), queda floor(2/2) + 1 = **2**. Es correcto: las dos tienen que estar válidas y de acuerdo.
+  - El código lo comprueba con `blocks_nzd_t557u.banking_min_valid`.
+- **3.6 NZGB en circulación (semanal): ACTIVO.**
+  - Su origin dice que va peor que la referencia (corr de cambios 0,9533 frente a 0,988) solo porque ahora se resta la LSAP. Es la corrección conceptual de t559u punto 1.
+  - Dirección 69/69 · MAE 0,28 %.
 
 ## Excepciones de gráfica (t550u)
 - Funding m5: los días sin dato se pintan como hueco y no como cero. Los aplica `hchart` solo en el panel NZD; el test del panel lo comprueba.
@@ -110,7 +127,7 @@ En 3.6 la serie semanal en vivo queda por debajo de la referencia de 0,988 por e
 ## GDT
 - Descartado por sus términos de uso. No se ha construido nada.
 
-## Hueco 2 (demanda china, t560u): SIGUE ABIERTO para el NZD
+## Hueco 2 (demanda china): serie semanal sin construir (t560u); tarjeta mensual de CONTEXTO (t561u)
 - Candidata: Stats NZ, «Effects of COVID-19 on trade» (comercio provisional diario/semanal).
 - **Falla el control 1 (serie viva en 2026), así que no se construye nada.**
 - Stats NZ: «After consultation with subscribers we have decided to cease publishing this release. Therefore this week's release will be the final Effects of COVID-19 on trade release.»
@@ -124,7 +141,24 @@ En 3.6 la serie semanal en vivo queda por debajo de la referencia de 0,988 por e
 - Licencia de la página: Creative Commons 4.0 International (CC BY 4.0).
 - AUD: nada por ahora.
 
-## Tabla por capa (ejecución real, datos a 3-dic-2026; FRESCA = dentro de su calendario real, REFERENCIA = B mensual vigente, STALE = retenida)
+### t561u: tarjeta mensual de CONTEXTO (sin voto) en la capa externa
+Comprobaciones hechas el 6-dic-2026, ~17:20 WAT. **Las cuatro se cumplen.**
+1. **Gratuita y con licencia.** Licencia Creative Commons Attribution 4.0 International: pie de cada página de Stats NZ, enlace https://creativecommons.org/licenses/by/4.0/.
+2. **Descarga automática permitida.** https://www.stats.govt.nz/robots.txt solo prohíbe /admin y /Security, y pide «Crawl-delay: 10»; el descargador espera 10 s entre peticiones.
+3. **Fechas reales.** Octubre de 2026 se publicó el 19-nov-2026 a las 10:45 NZ. La página anuncia «Overseas merchandise trade: November 2026 will be released on 18 December 2026». Calendario real `statsnz_omt_m1` (el mes M sale dentro de M+1).
+4. **Series exactas.**
+   - XLSX de la publicación, por ejemplo https://www.stats.govt.nz/assets/Uploads/Overseas-merchandise-trade/Overseas-merchandise-trade-October-2026/Download-data/overseas-merchandise-trade-october-2026.xlsx.
+   - Hoja «Table 3, Exports by destination», fila «CN People's Republic of China»: exportaciones de bienes (fob, con reexportaciones), en millones de NZ$, provisional. Columnas: mes, «Three months ended» y «12 months ended», año actual frente al anterior.
+   - **Las exportaciones lácteas a China no se publican por país** en la publicación mensual: Table 5 da los lácteos en total. No se usan.
+
+Tarjeta:
+- Valor: variación interanual de la suma de 3 meses. **Octubre de 2026: +8,44 %** (4.495,2 m frente a 4.145,2 m), con la marca «monthly · context» y el mes real.
+- Historia: 24 meses descargados (2024-07 → 2026-10). Faltan 2024-11, 2024-12, 2025-11 y 2026-01, cuya ruta de fichero no sigue el patrón; quedan como huecos.
+- Retención: si pasa su calendario, la retiene publish_clean y va a quality.json.
+- Ficheros: `ingest/china_trade_nzd.py`, `history/nzd/STATSNZ:china_exports_3m.csv`, config `t557u.external_context.china_exports`.
+- No entra en ningún escenario ni voto. AUD: nada.
+
+## Tabla por capa (ejecución real, datos a 3-dic-2026; FRESCA = dentro de su calendario real, REFERENCIA = B mensual o contexto vigente, STALE = retenida)
 | Capa | Serie | Estado | Fecha | Calendario |
 |---|---|---|---|---|
 | 1 BC | settlement_cash_daily | FRESCA | 2026-12-03 | rbnz_daily_t1 |
@@ -259,5 +293,6 @@ En 3.6 la serie semanal en vivo queda por debajo de la referencia de 0,988 por e
 | 4 Tipos | nzgb_10y_5d_change_bps | FRESCA | 2026-12-03 | rbnz_daily_t1 |
 | 4 Tipos | turnover_wow_pct | FRESCA | 2026-11-27 | rbnz_daily_t1 |
 | 4 Tipos | funding_stress_5d | FRESCA | 2026-12-03 | rbnz_daily_t1 |
+| E Externa (contexto) | china_exports_3m_yoy | REFERENCIA | 2026-10-31 | statsnz_omt_m1 |
 
-Resumen: {"1 BC": {"FRESCA": 35, "REFERENCIA": 11}, "2 Fiscal": {"REFERENCIA": 7, "FRESCA": 37}, "3 Banca": {"REFERENCIA": 9, "FRESCA": 3}, "4 Tipos": {"FRESCA": 30}} · retenidas: 0
+Resumen: {"1 BC": {"FRESCA": 35, "REFERENCIA": 11}, "2 Fiscal": {"REFERENCIA": 7, "FRESCA": 37}, "3 Banca": {"REFERENCIA": 9, "FRESCA": 3}, "4 Tipos": {"FRESCA": 30}, "E Externa (contexto)": {"REFERENCIA": 1}} · retenidas (STALE): 0

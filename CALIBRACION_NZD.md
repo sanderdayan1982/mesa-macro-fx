@@ -56,8 +56,8 @@ Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `val
   - CONTRADICE cuando van en sentidos opuestos: bandera `<CAPA>_DIVERGENTE` y confianza un nivel menos.
   - SIN DATO NUEVO cuando B está vencida.
 - Banco central A: puntuación diaria del RBNZ (D12/D3), con corte ±0,25. B: R1/R3/D10.
-- Fiscal A: suma de 4 semanas del flujo implícito 3.1, con umbral ±1.000 m (**PENDIENTE DE DECISIÓN DE SANDER**). B: D10, R3, D30 y Treasury IFS.
-- Banca A: por precio, con la hipoteca especial 2 años aproximada y BKBM 90 d − OCR. Cambio a 28 días, mayoría, min_valid 2 (**PENDIENTE DE DECISIÓN DE SANDER**). B: crédito, dinero y depósitos mensuales.
+- Fiscal A: suma de 4 semanas del flujo implícito 3.1, con umbral ±0,5 σ expansiva (t561u; hoy ±2.117 m). B: D10, R3, D30 y Treasury IFS.
+- Banca A: por precio, con la hipoteca especial 2 años aproximada y BKBM 90 d − OCR. Cambio a 28 días, mayoría, min_valid 2 = floor(N/2)+1 con N = 2 (t561u). B: crédito, dinero y depósitos mensuales.
 - Tipos: funding m5 (t559u):
   - FRICCIÓN si m5 > p80 y > 0, con salida en ≤ p70.
   - ESTRÉS si m5 > p97, hay persistencia (intervención en la ventana y dato > 0), m5 ≥ +10 pb y dato > p80. Salida si m5 ≤ p90 o dato ≤ p80.
@@ -81,9 +81,11 @@ Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `val
 - 0 días de ESTRÉS (era_thin, 62 de 120) y 46 días sin dato.
 - Cortes actuales: p80 7,67 · p97 8,8 pb.
 
-## Constantes PENDIENTE DE DECISIÓN DE SANDER (`config/nzd.json` → `t557u.pendiente_decision_sander`)
-- Fiscal A ±1.000 m en 4 semanas:
-  - Queda hacia el p14 de |suma 4 s| (p40 = 3.007 m).
-  - El 85,7 % de las semanas vota.
-  - Reparto 2021–2026: 196 INYECTA / 67 DRENA / 44 ESTABLE.
-- Banca A min_valid 2: hay 2 series en el bloque A, así que exige acuerdo.
+## Decisiones t561u (sustituyen a las constantes PENDIENTE)
+- **Fiscal A: umbral ±0,5 σ expansiva** de la suma de 4 semanas (sin mirar adelante, mínimo 26 sumas).
+  - Hoy ±2.117 m, frente a los 1.000 m fijos; ha ido entre 1.519 y 2.131 m.
+  - Semanas 2021–2026: σ da 160 INJECTION / 55 DRAIN / 80 NEUTRAL; 1.000 m daba 187 / 64 / 44. Cambian 36.
+  - Episodios del 30-jun y días de impuesto: cambia 1 de 35 (10-may-2024, de DRAIN a NEUTRAL). Detalle en `validation/nzd_fiscal_threshold*.csv`.
+- **Banca A: N = 2**, así que min_valid = floor(N/2) + 1 = 2 (regla del AUD).
+- **3.6 activo:** peor que la referencia solo por restar la LSAP (t559u). Dirección 69/69 · MAE 0,28 %.
+- **Capa externa (contexto, sin voto):** exportaciones de bienes a China, variación interanual de la suma de 3 meses (Stats NZ OMT, mensual, CC BY 4.0). Octubre de 2026: +8,44 %.
