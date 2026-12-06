@@ -58,7 +58,10 @@ SIGNAL_EN = {"BAND_LOW": "LOW BAND", "BAND_HIGH": "HIGH BAND", "BAND_MID": "MID 
 REPO_DEPENDENCE_EN = {"REPO_DEPENDENCE_HEALTHY": "REPO DEPENDENCE ELEVATED (healthy: no price stress)",
                       "REPO_DEPENDENCE_STRESS": "REPO DEPENDENCE ELEVATED (with price stress)"}
 # pares *_ES ↔ *_EN (mismas claves): sirven para el test de paridad y para pasar al inglés una etiqueta que el motor ya escribió en español
-PAIRS_ES_EN = (("GEN", GEN_ES, GEN_EN), ("REG", REG_ES, REG_EN), ("FRESH", FRESH_ES, FRESH_EN), ("LEVEL_FUNDING", LEVEL_ES_FUNDING, LEVEL_EN_FUNDING),
+# t550u (orden de Sander): textos de la gráfica por tarjeta; tabla compañera de GEN_EN (no entra en GEN_ES/GEN_ENUM, que dan regime_enum)
+CHART_ES = {"CHART_GAINING": "GANANDO", "CHART_FADING": "PERDIENDO FUERZA", "CHART_TURNING": "GIRANDO", "CHART_FLAT": "PLANO", "CHART_TREND_LABEL": "tendencia si nada cambia — no es una previsión", "CHART_MOMENTUM_TITLE": "momentum de las 5 últimas lecturas (regla en config charts.momentum)", "CHART_NO_DATA": "sin datos suficientes", "CHART_NO_DATES": "sin fechas programadas en la ventana"}
+CHART_EN = {"CHART_GAINING": "GAINING", "CHART_FADING": "FADING", "CHART_TURNING": "TURNING", "CHART_FLAT": "FLAT", "CHART_TREND_LABEL": "trend if unchanged — not a forecast", "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)", "CHART_NO_DATA": "insufficient data", "CHART_NO_DATES": "no scheduled dates in the window"}
+PAIRS_ES_EN = (("GEN", GEN_ES, GEN_EN), ("CHART", CHART_ES, CHART_EN), ("REG", REG_ES, REG_EN), ("FRESH", FRESH_ES, FRESH_EN), ("LEVEL_FUNDING", LEVEL_ES_FUNDING, LEVEL_EN_FUNDING),
                ("LEVEL_SERIES", LEVEL_ES_SERIES, LEVEL_EN_SERIES), ("PHASE", PHASE_ES, PHASE_EN), ("TRANSMISSION", TRANSMISSION_ES, TRANSMISSION_EN),
                ("ROLE", ROLE_ES, ROLE_EN), ("SIGNAL", SIGNAL_ES, SIGNAL_EN), ("REPO_DEPENDENCE", REPO_DEPENDENCE_ES, REPO_DEPENDENCE_EN))
 NOTE_ES_WORDS = [(r"\bSAFE\b", "NORMAL"), (r"\bWATCH\b", "VIGILANCIA"), (r"\bSTRESS\b", "ESTRÉS"), (r"\bBAND_HIGH\b", "banda alta"), (r"\bBAND_LOW\b", "banda baja"),

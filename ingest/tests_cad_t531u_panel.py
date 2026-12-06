@@ -34,6 +34,8 @@ BARE = re.compile(r"\b(SAFE|undefined)\b|_en missing|\b(FRICCI[ÓO]N|VIGILANCIA|
 # t547u/t548u: ya no se pinta ni REPOSICIÓN ni REPOSICION (lo caza BARE); la fase se ve en inglés: REPLENISHMENT.
 # t549u · orden expresa de Sander 6-dic-2026: media, alta, baja, semanas, semana, aproximado, aproximada, DIVERGENTE, «Banco central», capa, dato, saldo, caja, objetivo, vencimientos, liquidez
 EXTRA_ES = re.compile(r"\b(media|alta|baja|semanas|semana|aproximado|aproximada|DIVERGENTE|Banco central|capa|dato|saldo|caja|objetivo|vencimientos|liquidez)\b", re.I)
+# t551u: códigos españoles entre paréntesis (los códigos ingleses como «(FLOOR_FRICTION)» no cuentan)
+CODE_ES = re.compile(r"\([A-Z0-9_]*(DIVERGENTE|TRANSMISION|INYECCION|DRENAJE|ESCASEZ|FRICCION|REPOSICION|NORMALIZACION|VIGILANCIA|ESTRES)[A-Z0-9_]*\)")
 REPO = re.compile(r"(?!x)x")
 RAW = "https://raw.githubusercontent.com/sanderdayan1982/mesa-macro-fx/main/"
 
@@ -48,6 +50,9 @@ def scan(texts: dict) -> list:
             out.append("pestaña %s: «REPOSICION» sin tilde en «…%s…»" % (tab.upper(), txt[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
         # t549u (orden de Sander): palabras españolas añadidas al escaneo, con límite de palabra; las citas literales («…») y las URL no cuentan
         clean = re.sub(r"«[^»]*»|https?://\S+", " ", txt)
+        # t551u (orden de Sander): un código español entre paréntesis, p. ej. «(TRANSMISION_DIVERGENTE)», también falla
+        for m in CODE_ES.finditer(clean):
+            out.append("pestaña %s: código español «%s» en «…%s…»" % (tab.upper(), m.group(0), clean[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
         for m in EXTRA_ES.finditer(clean):
             out.append("pestaña %s: palabra española «%s» en «…%s…»" % (tab.upper(), m.group(0), clean[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
         # t547u/t548u: nada en español en el panel (línea a línea)
@@ -79,7 +84,7 @@ def main() -> int:
         if not scan({"x": bad}):
             print("FAIL el escáner no detecta «%s»" % bad)
             return 1
-    for bad in ("FISCAL DIVERGENTE · confidence media", "1 · Banco central", "suma 4 semanas", "saldo aproximado", "Capa 1"):  # t549u
+    for bad in ("only confirms (TRANSMISION_DIVERGENTE)", "FISCAL DIVERGENTE · confidence media", "1 · Banco central", "suma 4 semanas", "saldo aproximado", "Capa 1"):  # t549u
         if not scan({"x": bad}):
             print("FAIL el escáner no detecta «%s»" % bad)
             return 1

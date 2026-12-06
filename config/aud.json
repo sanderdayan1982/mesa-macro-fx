@@ -792,7 +792,7 @@
    },
    "derived": {
     "transmission_signal": {
-     "rule": "bloque A (precio): AONIA − objetivo media 5 d y AGS 2/3/5/10 años frente a hace 28 días; mayoría de válidos (mínimo 4). B (D1/D3) solo confirma o contradice (TRANSMISION_DIVERGENTE)", "rule_en": "block A (price): AONIA − target 5-d mean and AGS 2/3/5/10-year versus 28 days ago; majority of valid inputs (minimum 4). B (D1/D3) only confirms or contradicts (TRANSMISION_DIVERGENTE)"
+     "rule": "bloque A (precio): AONIA − objetivo media 5 d y AGS 2/3/5/10 años frente a hace 28 días; mayoría de válidos (mínimo 4). B (D1/D3) solo confirma o contradice (TRANSMISION_DIVERGENTE)", "rule_en": "block A (price): AONIA − target 5-d mean and AGS 2/3/5/10-year versus 28 days ago; majority of valid inputs (minimum 4). B (D1/D3) only confirms or contradicts (TRANSMISSION_DIVERGENT)"
     },
     "heatmap_zscore": {
      "window": 24
@@ -2052,5 +2052,101 @@
    "central_bank.rba_outright_purchase": "rba_step"
   },
   "derived_direct_note": "derivadas que son eventos de su fuente (vencimientos/recompras AOFM; compras en firme del RBA): calendario de evento, el último vale con su fecha real"
- }
+ },
+  "charts": {
+    "order": "t550u",
+    "history_len": {
+      "daily": 120,
+      "weekly": 52,
+      "monthly": 24,
+      "default": 24,
+      "origin": "orden t550u de Sander: diario 120, semanal 52, mensual de referencia 24; el resto de frecuencias usa 24 (default)"
+    },
+    "momentum": {
+      "readings": 5,
+      "rule": "5 últimas lecturas = 4 cambios d1..d4. FLAT: todo |d| < noise_min, o los 4 cambios exactamente 0. TURNING: signo(d3) != signo(d4). GAINING: todos del mismo signo y |d1|<|d2|<|d3|<|d4|. FADING: todos del mismo signo y |d1|>|d2|>|d3|>|d4|. Si no aplica ninguno: sin pastilla (MIXED queda como propuesta, no aplicada).",
+      "origin": "orden t550u de Sander, punto 2.4 (regla fija); sin pastilla cuando no aplica ninguno de los 4 estados: decisión del 6-dic-2026 (t509u: MIXED no se aplica sin OK de Sander)",
+      "noise_min": {
+        "method": "p25_abs_change",
+        "percentile": 25,
+        "min_changes": 8,
+        "origin": "por métrica, de sus propios datos: percentil 25 de |Δ| entre lecturas consecutivas en la ventana history (la era actual publicada: 120 d / 52 sem / 24 meses), excluyendo Δ = 0. Un cambio menor que el que superan 3 de cada 4 movimientos propios se trata como ruido (cuartil inferior, bisagra de Tukey). Con menos de 8 cambios no se calcula y FLAT no se aplica. Hueco de la orden, pendiente de aprobación: con < 8 cambios no hay noise_min y FLAT solo aplica con los 4 cambios exactamente 0; si no, sin pastilla. Método pendiente de validar por Claude (t519u)."
+      }
+    },
+    "trend": {
+      "periods": 3,
+      "fit": "pendiente por mínimos cuadrados de las 5 últimas lecturas",
+      "origin": "orden t550u punto 2.5: no se dibuja con menos de 5 puntos ni con TURNING"
+    },
+    "exceptions": {
+      "central_bank.sf_repos_margin": {
+        "reason": "zero_if_empty: la tarjeta pinta 0 en el último día sin operaciones (dato del motor), pero el archivo AORRLFPR solo guarda los días con operaciones; una línea uniría la última operación con ese 0 y saltaría meses sin dato. Se queda con la sparkline hasta que el archivo guarde los ceros.",
+        "order": "t550u"
+      },
+      "central_bank.omo_repos_absorb": {
+        "reason": "zero_if_empty: la columna AOROMO de A3 está vacía (sin uso = 0); el archivo no tiene ningún punto, así que no hay historia que dibujar",
+        "order": "t554u"
+      },
+      "banking.transmission_signal": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "banking.volume_confirmation": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "central_bank.balance_sheet_phase": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "central_bank.b_confirmation": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "fiscal.b_confirmation": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "fiscal.fiscal_regime": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "fiscal.mmt_note": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "fiscal.aofm_links": {
+        "reason": "lista de enlaces a fuentes AOFM, no una métrica",
+        "order": "t554u"
+      },
+      "fiscal.fiscal_big_week": {
+        "reason": "booleano del día (sí/no): no hay serie numérica que dibujar; la tarjeta muestra el valor y su fecha",
+        "order": "t554u"
+      },
+      "central_bank.rba_outright_purchase": {
+        "reason": "booleano del día (sí/no): no hay serie numérica que dibujar; la tarjeta muestra el valor y su fecha",
+        "order": "t554u"
+      },
+      "central_bank.omo_data_cut": {
+        "reason": "fecha de corte de un archivo de tenencias, no una serie: la tarjeta muestra la fecha y los días de retraso",
+        "order": "t554u"
+      },
+      "fiscal.rba_holdings_asof": {
+        "reason": "fecha de corte de un archivo de tenencias, no una serie: la tarjeta muestra la fecha y los días de retraso",
+        "order": "t554u"
+      },
+      "central_bank.a31_context": {
+        "reason": "contexto estructural A3.1 (t529u, no vota): un único corte mensual con su origen; el motor no archiva su serie",
+        "order": "t554u"
+      },
+      "fiscal.fiscal_regime_score": {
+        "reason": "valor único recalculado en cada pasada a partir de las últimas publicaciones; el motor no archiva su serie (no se inventa una)",
+        "order": "t554u"
+      },
+      "rates.tn_yield_minus_target_bps": {
+        "reason": "valor único recalculado en cada pasada a partir de las últimas publicaciones; el motor no archiva su serie (no se inventa una)",
+        "order": "t554u"
+      }
+    }
+  }
 }

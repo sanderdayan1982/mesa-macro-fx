@@ -2101,5 +2101,65 @@
   },
   "vote_gate": "si una entrada de voto de una capa no está al día, la capa sale del voto (SIN DATO NUEVO, sin valor viejo); el motor reparte su peso entre las demás y conserva la histéresis",
   "shadow_file": "history/cad/_shadow_v04.json"
- }
+ },
+  "charts": {
+    "order": "t550u",
+    "history_len": {
+      "daily": 120,
+      "weekly": 52,
+      "monthly": 24,
+      "default": 24,
+      "origin": "orden t550u de Sander: diario 120, semanal 52, mensual de referencia 24; el resto de frecuencias usa 24 (default)"
+    },
+    "momentum": {
+      "readings": 5,
+      "rule": "5 últimas lecturas = 4 cambios d1..d4. FLAT: todo |d| < noise_min, o los 4 cambios exactamente 0. TURNING: signo(d3) != signo(d4). GAINING: todos del mismo signo y |d1|<|d2|<|d3|<|d4|. FADING: todos del mismo signo y |d1|>|d2|>|d3|>|d4|. Si no aplica ninguno: sin pastilla (MIXED queda como propuesta, no aplicada).",
+      "origin": "orden t550u de Sander, punto 2.4 (regla fija); sin pastilla cuando no aplica ninguno de los 4 estados: decisión del 6-dic-2026 (t509u: MIXED no se aplica sin OK de Sander)",
+      "noise_min": {
+        "method": "p25_abs_change",
+        "percentile": 25,
+        "min_changes": 8,
+        "origin": "por métrica, de sus propios datos: percentil 25 de |Δ| entre lecturas consecutivas en la ventana history (la era actual publicada: 120 d / 52 sem / 24 meses), excluyendo Δ = 0. Un cambio menor que el que superan 3 de cada 4 movimientos propios se trata como ruido (cuartil inferior, bisagra de Tukey). Con menos de 8 cambios no se calcula y FLAT no se aplica. Hueco de la orden, pendiente de aprobación: con < 8 cambios no hay noise_min y FLAT solo aplica con los 4 cambios exactamente 0; si no, sin pastilla. Método pendiente de validar por Claude (t519u)."
+      }
+    },
+    "trend": {
+      "periods": 3,
+      "fit": "pendiente por mínimos cuadrados de las 5 últimas lecturas",
+      "origin": "orden t550u punto 2.5: no se dibuja con menos de 5 puntos ni con TURNING"
+    },
+    "exceptions": {
+      "banking.transmission_signal": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "banking.volume_confirmation": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "central_bank.balance_sheet_phase": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "fiscal.mmt_note": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "fiscal.rg_monthly_confirmation": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "rates.repo_pressure": {
+        "reason": "estado o señal de texto (sin valor numérico): el motor no guarda una serie fechada; la tarjeta muestra el estado, su regla y su fecha",
+        "order": "t554u"
+      },
+      "rates.band_check": {
+        "reason": "booleano del día (sí/no): no hay serie numérica que dibujar; la tarjeta muestra el valor y su fecha",
+        "order": "t554u"
+      },
+      "fiscal.boc_holdings_asof": {
+        "reason": "fecha de corte de un archivo de tenencias, no una serie: la tarjeta muestra la fecha y los días de retraso",
+        "order": "t554u"
+      }
+    }
+  }
 }

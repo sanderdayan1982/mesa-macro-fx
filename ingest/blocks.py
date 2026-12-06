@@ -51,6 +51,11 @@ def entry(name: str, ser: Series, label: str, freq: str, unit: str, cfg: dict, s
          "zscore": None, "percentile": None, "window": (spec or {}).get("window"), "level": "NO DATA" if val is None else "SAFE",
          "sparkline": [v for _, v in S.tail(ser, hist)], "high_low": S.high_low(ser, hist), "age_days": q.get("age_days"),
          "confidence": q["confidence"]["score"], "latest_outlier": q.get("latest_outlier", False)}
+    # t550u: dated history for the per-card chart, only where the currency config opts in (CAD, AUD); same series as sparkline, nothing interpolated
+    hl = (cfg.get("charts") or {}).get("history_len") if isinstance(cfg, dict) else None
+    if hl and ser:
+        t = S.tail(ser, int(hl.get(freq) or hl.get("default") or hist))
+        e["history"] = {"dates": [d for d, _ in t], "values": [v for _, v in t]}
     if equivalence_note:
         e["equivalence_note"] = equivalence_note
     e["calendar_status"] = q.get("freshness")
@@ -539,6 +544,8 @@ def build_banking(cfg: dict, valet: Dict[str, Series], rates_block: Optional[dic
             base = ser[0][1]
             D[k + "_base100"] = {"label": E[k]["label"] + " (base 100)", "value": round(ser[-1][1] / base * 100, 2), "status": E[k]["status"], "date": ser[-1][0], "unit": "index",
                                  "sparkline": [round(v / base * 100, 2) for _, v in ser], "role": "reference_monthly"}
+            if (cfg.get("charts") or {}).get("history_len"):  # t550u: dated history (same 24 monthly points as sparkline)
+                D[k + "_base100"]["history"] = {"dates": [d for d, _ in ser], "values": [round(v / base * 100, 2) for _, v in ser]}
     a_keys = [k for k, sc in b["series"].items() if sc.get("block") == "A"]
     b_keys = [k for k, sc in b["series"].items() if sc.get("block") == "B" and sc.get("volume_calc", True)]
     for k, sc in b["series"].items():
