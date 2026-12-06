@@ -216,7 +216,9 @@
      "freq": "daily",
      "status": "verified",
      "role": "operational; usage < $5bn (Aug 2026); facility ceases early 2027 → parser must tolerate the column disappearing",
-     "sunset": "2027-Q1"
+     "sunset": "2027-Q1",
+     "blank_policy": "no_data",
+     "blank_policy_origin": "t541u (orden de Sander 6-dic-2026): RBA A3 a3-es-balances-and-repo-agreements.csv (publicación 04-Dec-2026) mantiene la columna AORRLFCRT («SF Repos at the Rate on Surplus ESA Balances», $m) con su nombre y posición, pero la deja vacía desde 01-Sep-2026 (último dato 31-Aug-2026 = 3868); el RBA no publica 0 y su página de standing facilities dice «Until then, existing open SF repo limits remain in place.» (https://www.rba.gov.au/mkt-operations/resources/tech-notes/standing-facilities.html; cierre anunciado por Jacobs 25-ago-2026, «open repo – is no longer needed», efectivo a comienzos de 2027) → celda vacía = sin dato, no 0"
     },
     "sf_repos_margin": {
      "id": "AORRLFPR",
@@ -495,7 +497,14 @@
      "watch_above": "p80",
      "stress_above": "p90",
      "escalation_requires": "rates.overnight_minus_target_bps >= 0 persistent",
-     "origin": "percentiles de la distribución de la era (regime.dual.era_start 2025-04-09, anchor_percentiles; Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html)"
+     "origin": "percentiles de la distribución de la era (regime.dual.era_start 2025-04-09, anchor_percentiles; Kent https://www.rba.gov.au/speeches/2025/sp-ag-2025-04-02.html)",
+     "max_level_without_price": "WATCH",
+     "price_confirmation": {
+      "metric": "rates.derived.funding_stress_5d",
+      "min_level": "WATCH",
+      "min_level_es": "FRICCIÓN",
+      "origin": "t541u (orden de Sander 6-dic-2026). Jacobs, «Road to Ample», 25-ago-2026 (https://www.rba.gov.au/speeches/2026/sp-so-2026-08-25.html): «As market rates rise, it will become more attractive to use OMOs, and they will become the key way in which the system overall gets the reserves it needs.» y «If system reserves dropped below the level of underlying demand, there would be upward pressure on money market rates, incentivising banks to come to OMOs for more liquidity.» → más OMO sin tensión de precio es la transición sana; el percentil de la era solo llega a VIGILANCIA («dependencia del repo elevada») y ESTRÉS exige a la vez funding_stress_5d en FRICCIÓN o más (FRICCIÓN = WATCH con la regla t529u m5 > p80 y > 0 pb)"
+     }
     },
     "omo_takeup_weekly": {
      "method": "percentile",
@@ -777,6 +786,7 @@
      "freq": "monthly",
      "status": "verified 2026-07 = 3497.2",
      "unit": "AUD billions",
+     "unit_origin": "t541u: RBA D3 d3-data.csv, fila Units de DMAM3S = «$ billion» (descargado 6-dic-2026); antes el JSON decía AUD millions por usar units.balance_sheet",
      "block": "B"
     }
    },
@@ -954,7 +964,9 @@
      "table": "f1",
      "freq": "daily",
      "status": "verified 2026-12-05",
-     "label": "Operaciones del mercado interbancario overnight (número, F1)"
+     "label": "Operaciones del mercado interbancario overnight (número, F1)",
+     "unit": "número de operaciones",
+     "unit_origin": "t545u (orden de Sander 6-dic-2026): RBA F1 f1-data.csv, fila Units de FIRMMCRIN = «Number» (descargado 6-dic-2026); antes el JSON decía «%» porque build_rates asignaba «%» a toda serie que no era volume"
     }
    },
    "derived": {

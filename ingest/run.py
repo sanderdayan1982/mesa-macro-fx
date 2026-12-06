@@ -616,11 +616,15 @@ def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             errors.append("rba[%s]: %s" % (table_key, e))
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "rba_tables", "table": table_key, "error": str(e)})
             got = {i: [] for i in ids}
+            rba_missing.update(ids)  # t541u: the table did not arrive in this run → its columns are missing, never 0
+        else:
+            rba_missing.update(i for i in ids if i not in got)
         if not a.fixtures:
             got = _merge_hist(hist_dir, got, ids)
         return got
 
     data: Dict[str, Series] = {}
+    rba_missing: set = set()
     # t526u: every lane fetches its own tables and completes the rest from history, then rebuilds the four layers (full refresh)
     if "daily" in lanes or "weekly" in lanes:
         data.update(_tab("a3_es", _ids("central_bank", "a3_es"), 3 * 365, 45))
@@ -652,7 +656,9 @@ def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         allids = [s["id"] for b in cfg["blocks"].values() for s in b["series"].values() if s.get("id")]
         data = _merge_hist(hist_dir, data, [i for i in dict.fromkeys(allids) if i not in data or not data[i]])
     blocks["rates"] = BA.build_rates(cfg, data, prev.get("rates"))
+    data["_rba_missing"] = rba_missing
     blocks["central_bank"] = BA.build_central_bank(cfg, data, prev.get("central_bank"))
+    data.pop("_rba_missing", None)
     blocks["fiscal"] = BA.build_fiscal(cfg, data, prev.get("fiscal"))
     if str(cfg.get("config_version", "")).startswith("0.4"):
         try:

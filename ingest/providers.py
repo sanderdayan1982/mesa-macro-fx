@@ -621,6 +621,10 @@ class RbaProvider:
                 missing = [i for i in ids if i not in header]
                 if missing and strict:
                     raise ProviderError("missing series ids in header: %s" % ",".join(missing))
+                # t541u: a column absent from the header is absent, never an empty (=0) column
+                if not strict:
+                    for i in missing:
+                        out.pop(i, None)
                 continue
             if not header:
                 continue
@@ -633,4 +637,4 @@ class RbaProvider:
                         out[c].append((d, float(v)))
                     except ValueError:
                         pass
-        return {k: clean(v) for k, v in out.items()}
+        return {k: clean(v) for k, v in out.items()} if header or strict else {}

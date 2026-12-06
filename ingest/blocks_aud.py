@@ -29,19 +29,32 @@ def _entries(cfg: dict, block: str, data: Dict[str, Series], unit: str, pl: Dict
     for key, sc in cfg["blocks"][block]["series"].items():
         ser = _ser(data, sc)
         freq = sc.get("freq", "weekly")
-        if key in zero_if_empty and sc.get("id") and not ser:
-            ser = []  # column present but empty = zero usage; handled below
         st = None if sc.get("id") else "unavailable"
         e = entry(key, ser, sc["label"], "daily" if freq.startswith("daily") else "weekly" if freq.startswith("weekly") else "monthly" if freq.startswith("monthly") else "weekly",
                   sc.get("unit", unit), cfg, sc.get("id"), sc.get("usd_analog"), status=st, spec=th.get(key), prev_level=pl.get(key),
                   z_window=30 if freq.startswith("daily") else 26 if freq.startswith("weekly") else 12)
         if key in zero_if_empty and sc.get("id"):
-            # A3 leaves the cell empty when a facility is unused: no row on the latest ES date means 0, not 'stale last use'
             latest = (data.get("AESAT") or [(None, None)])[-1][0]
             if latest and (not ser or ser[-1][0] < latest):
-                e.update({"status": "fresh", "value": 0.0, "prev_value": ser[-1][1] if ser else None, "prev_date": ser[-1][0] if ser else None, "change_abs": None, "change_pct": None,
-                          "level": "SAFE", "confidence": 100, "date": latest, "age_days": 0,
-                          "equivalence_note": ("no usage on %s (last use %s = %s)" % (latest, ser[-1][0], ser[-1][1])) if ser else "column empty in A3 = no usage (0)"})
+                miss = data.get("_rba_missing")  # t541u: ids requested from the RBA in this run that did not come back in the header
+                present = (sc["id"] not in miss and sc["id"] in data) if isinstance(miss, (set, frozenset, list, tuple)) else (sc["id"] in data)
+                tab = cfg["sources"]["rba_tables"]["tables"].get(sc.get("table") or "", {}).get("file") or sc.get("table")
+                if not present:
+                    cause = "t541u: la columna %s no llegó en %s en esta ejecución (columna renombrada, movida o eliminada, o la tabla falló) → sin dato, nunca 0" % (sc["id"], tab)
+                elif sc.get("blank_policy") == "no_data":
+                    if ser:
+                        last_date, last_value = ser[-1]
+                        last_value = int(last_value) if last_value == int(last_value) else last_value
+                        cause = "t541u: %s publica la columna %s con su nombre, pero la celda está vacía desde el día siguiente a %s (último dato %s = %s %s) y el RBA no publica 0 → sin dato, no 0 (fuera del voto)" % (tab, sc["id"], last_date, last_date, last_value, "$m")
+                    else:
+                        cause = "t541u: %s publica la columna %s vacía en toda la ventana y el RBA no publica 0 → sin dato, no 0" % (tab, sc["id"])
+                else:
+                    cause = None
+                    e.update({"status": "fresh", "value": 0.0, "prev_value": ser[-1][1] if ser else None, "prev_date": ser[-1][0] if ser else None, "change_abs": None, "change_pct": None,
+                              "level": "SAFE", "confidence": 100, "date": latest, "age_days": 0,
+                              "equivalence_note": ("no usage on %s (last use %s = %s)" % (latest, ser[-1][0], ser[-1][1])) if ser else "column empty in A3 = no usage (0)"})
+                if cause:
+                    e.update(status="unavailable", value=None, level="NO DATA", confidence=0, date=ser[-1][0] if ser else None, withheld_cause=cause)
         if sc.get("freq") == "event" and ser:
             e["status"] = clamp_status(e["status"], "fresh")
         if sc.get("display_only"):
@@ -240,7 +253,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         freq = "weekly" if sc.get("lane") == "weekly" else "daily"
         if sid:
             raw[key] = _ser(data, sc)
-            E[key] = entry(key, raw[key], sc["label"], "event" if sc.get("freq") == "event" else freq, "AUD_mn" if "volume" in key else "%", cfg, sid, sc.get("usd_analog"))
+            E[key] = entry(key, raw[key], sc["label"], "event" if sc.get("freq") == "event" else freq, "AUD_mn" if "volume" in key else (sc.get("unit") or "%"), cfg, sid, sc.get("usd_analog"))
             if sc.get("freq") == "event" and raw[key]:
                 E[key]["status"] = clamp_status(E[key]["status"], "fresh")
         else:

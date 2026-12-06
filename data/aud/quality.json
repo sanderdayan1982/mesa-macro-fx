@@ -1,6 +1,6 @@
 {
  "currency": "AUD",
- "generated_at": "2026-12-06T10:06:25+00:00",
+ "generated_at": "2026-12-06T12:06:04+00:00",
  "series": {
   "central_bank.es_balances_daily": {
    "freshness": "fresh",
@@ -20,16 +20,6 @@
    },
    "last_valid_date": "2026-12-03",
    "age_days": 3,
-   "latest_outlier": false
-  },
-  "central_bank.sf_repos_surplus_rate": {
-   "freshness": "fresh",
-   "confidence": {
-    "score": 100,
-    "tier": "HIGH"
-   },
-   "last_valid_date": "2026-12-03",
-   "age_days": 0,
    "latest_outlier": false
   },
   "central_bank.sf_repos_margin": {
@@ -514,17 +504,42 @@
   }
  },
  "system": {
-  "average": 100,
-  "abv90": 50,
-  "blw70": 0,
+  "average": 98,
+  "abv90": 49,
+  "blw70": 1,
   "lowest": {
-   "series": "central_bank.a31_semis",
-   "score": 85
+   "series": "central_bank.sf_repos_surplus_rate",
+   "score": 0
   }
  },
  "errors": [],
- "withheld": [],
- "retenidas": [],
+ "withheld": [
+  {
+   "block": "central_bank",
+   "key": "sf_repos_surplus_rate",
+   "label": "Open repo (standing facility at the ES rate) — operational, used for payments, NOT stress",
+   "source_id": "AORRLFCRT",
+   "status": "unavailable",
+   "calendar_status": "stale",
+   "date": "2026-08-31",
+   "next_publication": null,
+   "cause": "t541u: a3-es-balances-and-repo-agreements.csv publica la columna AORRLFCRT con su nombre, pero la celda está vacía desde el día siguiente a 2026-08-31 (último dato 2026-08-31 = 3868 $m) y el RBA no publica 0 → sin dato, no 0 (fuera del voto)"
+  }
+ ],
+ "retenidas": [
+  {
+   "serie": "Open repo (standing facility at the ES rate) — operational, used for payments, NOT stress",
+   "codigo": "AORRLFCRT",
+   "capa": "1 · Banco central",
+   "bloque": "central_bank",
+   "clave": "sf_repos_surplus_rate",
+   "ultimo_dato": "2026-08-31",
+   "debia_publicarse": null,
+   "causa": "t541u: a3-es-balances-and-repo-agreements.csv publica la columna AORRLFCRT con su nombre, pero la celda está vacía desde el día siguiente a 2026-08-31 (último dato 2026-08-31 = 3868 $m) y el RBA no publica 0 → sin dato, no 0 (fuera del voto)",
+   "fuera_del_voto_desde": "2026-12-06",
+   "entrada_de_voto": false
+  }
+ ],
  "vote_gate": [],
  "publish_rule": {
   "allowed": {
