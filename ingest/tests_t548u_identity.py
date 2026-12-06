@@ -19,7 +19,13 @@ FIX = os.path.join(ROOT, "ingest", "fixtures", "t548u_identity")
 
 def main() -> int:
     inputs = FX.read_gz(os.path.join(FIX, "inputs.json.gz"))
-    golden = FX.read_gz(os.path.join(FIX, "golden_main.json.gz"))
+    # golden de main 42251399 generado con el mismo Python menor: desde 3.12, sum() de floats compensa el redondeo y cambia el último
+    # dígito de algunas sumas (p. ej. 55.486927 vs 55.486926999999994) con el MISMO código; se compara código contra código, no versiones.
+    gp = os.path.join(FIX, "golden_main_py%d%d.json.gz" % sys.version_info[:2])
+    if not os.path.exists(gp):
+        print("FAIL no hay golden de main para Python %d.%d (generarlo con tools/t548u_identity_fixture.py --code-root <main>)" % sys.version_info[:2])
+        return 1
+    golden = FX.read_gz(gp)
     got = FX.compute(inputs)
     fails = []
     if set(got) != set(golden):
