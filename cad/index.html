@@ -242,7 +242,7 @@ function hchart(ent,opts={}){
   let s=''; const top=PT,bot=H-PB, labs=[];
   bands.forEach((b,i)=>{ const nx=bands[i+1]; const y1=y(b.v), y2=nx?y(nx.v):(dir>0?top:bot); const a=Math.min(y1,y2), z=Math.max(y1,y2);
     s+=`<rect class="band" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)')}" stroke-dasharray="4 4"/>`;
-    labs.push({y:y1,t:`${b.label} ${fN(b.v)}`,fill:'var(--text2)',w:400,cls:'bandlabel'}); });
+    labs.push({y:y1,t:(x=>x.length>26?x.slice(0,25)+'…':x)(`${fN(b.v)} ${b.label}`),fill:'var(--text2)',w:400,cls:'bandlabel'}); });
   const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(lv.range_low!=null&&lv.range_high!=null) s+=`<rect x="${PL}" y="${y(lv.range_high)}" width="${PW}" height="${Math.max(0,y(lv.range_low)-y(lv.range_high))}" fill="rgba(66,190,101,.08)"/>`;
   if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PL}" y1="${y(0)}" x2="${PL+PW}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/>`;
   if(WT) s+=`<rect x="${PL+WH}" y="${PT}" width="${WT}" height="${H-PT-PB}" fill="rgba(255,255,255,.03)"/>`;
