@@ -382,7 +382,7 @@ def es_text(t: str) -> str:
     t = t.replace("(above demand range)", "(por encima del rango de demanda)").replace("(inside demand range)", "(dentro del rango de demanda)").replace("(below demand range)", "(por debajo del rango de demanda)")
     for pat, rep in _ES_WORDS:
         t = re.sub(pat, rep, t)
-    return t
+    return _N.repair_repeats(t)  # t537u: el texto ya traducido no se traduce otra vez (idempotente)
 
 
 def spanish(blocks: Dict[str, dict]) -> None:

@@ -251,6 +251,17 @@ def detail_es_from_components(sig, lvl, in_range, phase, missing=None, where="si
     return "NetLiq %s · reserves %s (%s) · phase %s" % (sig, lv, "in range" if in_range else "out of range", ph)
 
 
+# t537u · orden expresa de Sander 6-dic-2026: palabras que el fallo de t526u (traducir otra vez un texto ya traducido) dejó repetidas
+# («saldos saldos saldos ES»). Única clase (a) encontrada en data/aud y data/cad; el resto de repeticiones, si las hubiera, no se tocan.
+REPAIR_REPEATS = ("saldos",)
+_REPAIR_RX = re.compile(r"\b(%s)(\s+\1\b)+" % "|".join(REPAIR_REPEATS))
+
+
+def repair_repeats(text):
+    """Junta en una sola las repeticiones seguidas de clase (a): «saldos saldos saldos ES» → «saldos ES». Determinista e idempotente."""
+    return _REPAIR_RX.sub(lambda m: m.group(1), text) if isinstance(text, str) else text
+
+
 def annotate_signal_log(blk, missing, stats=None, components=True):
     """t531u: detail_es para cada entrada del Signal log que tenga note; la note original no se toca."""
     log = ((blk.get("history") or {}).get("signal_log")) or []
