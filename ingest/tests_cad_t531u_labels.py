@@ -1,4 +1,4 @@
-"""t531u · orden expresa de Sander 6-dic-2026: cada código que el panel CAD muestra en los campos nuevos tiene su *_es.
+"""t531u / t532u · orden expresa de Sander 6-dic-2026: cada código que el panel CAD muestra en los campos nuevos tiene su *_es.
 
 · threshold_es (tablas «Layer alerts» de COMMAND): niveles de serie → VIGILANCIA/ESTRÉS/CRISIS/NORMAL; medida de funding → FRICCIÓN/ESTRÉS.
 · rules_es (REGIME): una regla_es por regla de regime.json; `rules` no cambia.
@@ -25,8 +25,13 @@ def J(fn):
 def main() -> int:
     fails = []
     # ── fases ──
-    if N.PHASE_ES != {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN"}:
-        fails.append("PHASE_ES no es la lista ordenada (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN): %s" % N.PHASE_ES)
+    # t532u · orden expresa de Sander 6-dic-2026: STEADY → ESTABLE; phase_es de COMMAND y flags_es.
+    want = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN", "STEADY": "ESTABLE"}
+    if N.PHASE_ES != want:
+        fails.append("PHASE_ES no es la lista ordenada (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN; STEADY → ESTABLE): %s" % N.PHASE_ES)
+    es, miss = N.translate_phase("STEADY")
+    if es != "ESTABLE" or miss:
+        fails.append("STEADY no traduce a ESTABLE: %s miss=%s" % (es, miss))
     # ── 1 · umbrales ──
     blocks = {fn: J(fn) for fn in ("central_bank.json", "fiscal.json", "banking.json", "rates.json")}
     n_thr = 0
@@ -84,6 +89,22 @@ def main() -> int:
                     fails.append("%s signal_log %s: detail_es no lleva la fase %s" % (fn, en.get("date"), es))
     if n_log < 10:
         fails.append("se esperaban entradas del Signal log, hay %d" % n_log)
+    # ── 3b · fase de COMMAND (t532u) ──
+    ph = ((blocks["central_bank.json"].get("derived") or {}).get("balance_sheet_phase")) or {}
+    if ph.get("phase") and ph.get("phase_es") != N.translate_phase(ph["phase"])[0]:
+        fails.append("central_bank.balance_sheet_phase: falta phase_es o no coincide: %s" % ph)
+    if ph.get("phase") == "REPOSICION" and ph.get("phase_es") != "REPOSICIÓN":
+        fails.append("tarjeta Balance-sheet phase: phase_es debe ser REPOSICIÓN: %s" % ph.get("phase_es"))
+    flags, flags_es = rg.get("flags") or [], rg.get("flags_es") or []
+    if len(flags) != len(flags_es):
+        fails.append("regime.json: flags_es no tiene una marca por flag (%s vs %s)" % (flags, flags_es))
+    for f, fe in zip(flags, flags_es):
+        if f.startswith("PHASE_"):
+            es, miss = N.translate_phase(f[6:])
+            if miss or fe != "fase " + es:
+                fails.append("regime.flags_es de %s: %s (esperado «fase %s»)" % (f, fe, es))
+            if f == "PHASE_REPOSICION" and "REPOSICIÓN" not in fe:
+                fails.append("marca de COMMAND: flags_es no lleva REPOSICIÓN con tilde: %s" % fe)
     # ── 4 · sondas: lo que falta se ve ──
     miss = []
     N.annotate_obj({"metric": "x", "level": "SAFE", "threshold": {"WATCH": 1, "NO_SUCH_LEVEL": 2}}, "probe", miss, False)
@@ -100,6 +121,15 @@ def main() -> int:
     es = N.detail_es_from_note("NetLiq NEUTRAL · reserves STRESS (out of range) · phase REPOSICION", [])
     if es != "NetLiq NEUTRAL · reserves ESTRÉS (out of range) · phase REPOSICIÓN":
         fails.append("sonda: detail_es desde una entrada antigua: %s" % es)
+    miss = []
+    es = N.detail_es_from_components("NEUTRAL", "SAFE", True, "STEADY", miss)
+    if es != "NetLiq NEUTRAL · reserves NORMAL (in range) · phase ESTABLE" or miss:
+        fails.append("sonda: STEADY → ESTABLE desde componentes: %s %s" % (es, miss))
+    sample = {"phase": "STEADY", "flags": ["PHASE_STEADY", "OTHER_FLAG"]}
+    N.annotate_obj(sample, "probe", [], False)
+    N.annotate_flags(sample, [])
+    if sample.get("phase_es") != "ESTABLE" or sample.get("flags_es") != ["fase ESTABLE", "OTHER_FLAG"]:
+        fails.append("sonda: phase_es/flags_es de STEADY: %s" % sample)
     # ── 5 · calidad: ningún código sin traducir en la publicación ──
     q = J("quality.json")
     if q.get("labels_es_missing"):

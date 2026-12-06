@@ -31,8 +31,8 @@ FRESH_ES = {"fresh": "fresco", "reference": "referencia", "source_current": "AL 
 # se amplían aquí los niveles de funding y del resto de series.
 LEVEL_ES_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
 LEVEL_ES_SERIES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
-# t531u · fases del balance en español (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN); un código que no esté aquí sale tal cual y un test falla.
-PHASE_ES = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN"}
+# t531u/t532u · fases del balance en español (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN; STEADY → ESTABLE); un código que no esté aquí sale tal cual y un test falla.
+PHASE_ES = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN", "STEADY": "ESTABLE"}
 # Unión para régimen / bloque (mismo texto que ya usaban narrative y notify).
 REGIME_ES = {**REG_ES, **GEN_ES}
 for _k, _v in list(REGIME_ES.items()):
@@ -178,6 +178,11 @@ def annotate_obj(obj, path="", missing=None, funding=False):
             obj["label_es"] = es
             if miss:
                 missing.append("%s.label=%s" % (path, lab))
+    if "phase" in obj and isinstance(obj.get("phase"), str) and obj["phase"]:
+        es, miss = translate_phase(obj["phase"])
+        obj["phase_es"] = es
+        if miss and obj["phase"] not in ("NO DATA", "NODATA"):
+            missing.append("%s.phase=%s" % (path or name, obj["phase"]))
     if isinstance(obj.get("message"), str) and ("level" in obj or re.search(r"\b(SAFE|WATCH|STRESS)\b", obj["message"])):
         met = str(obj.get("metric") or path)
         fund_msg = "funding_stress" in met
@@ -259,6 +264,23 @@ def annotate_rules(reg, missing):
         reg["rules_es"] = {k: _message_es(v, "funding_stress" in str(v)) for k, v in rules.items()}
 
 
+def annotate_flags(reg, missing):
+    """t532u: flags_es para las marcas PHASE_* (p. ej. «fase REPOSICIÓN»); flags no cambia."""
+    flags = reg.get("flags")
+    if not isinstance(flags, list):
+        return
+    out = []
+    for f in flags:
+        if isinstance(f, str) and f.startswith("PHASE_"):
+            es, miss = translate_phase(f[6:])
+            if miss:
+                missing.append("regime.flags.%s" % f)
+            out.append("fase " + es)
+        else:
+            out.append(f)
+    reg["flags_es"] = out
+
+
 def annotate_cad_data_dir(data_dir):
     """Recorre los JSON publicados del CAD y escribe los *_es. Devuelve la lista de códigos sin traducción."""
     missing = []
@@ -278,6 +300,7 @@ def annotate_cad_data_dir(data_dir):
         annotate_obj(obj, fn, local, False)
         if fn == "regime.json":
             annotate_rules(obj, local)
+            annotate_flags(obj, local)
         if fn in ("central_bank.json", "fiscal.json", "banking.json", "rates.json"):
             annotate_signal_log(obj, local)
         # NEUTRAL_PARTIAL / NEUTRAL_CONFLICT del replay v0.3 no tienen español en GEN_ES;

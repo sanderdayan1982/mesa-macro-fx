@@ -1,6 +1,7 @@
 """t531u · orden expresa de Sander 6-dic-2026: el panel CAD generado se abre en un navegador sin interfaz (playwright/chromium),
 se recorren las 7 pestañas pulsándolas (COMMAND, REGIME, ALERTS, AGENT, CALENDAR, HISTORY, SYSTEM) y se mira el texto ya pintado.
 Falla si aparece SAFE, WATCH o STRESS como palabra suelta (límite de palabra; «(FLOOR_FRICTION)» no cuenta) o si hay errores de JS.
+t532u · orden expresa de Sander 6-dic-2026: también falla si REPOSICION sale sin tilde (debe verse REPOSICIÓN).
 Este test SUSTITUYE al que leía solo el HTML (bloques t526u/t528u de tests_cad_t521u.py), por orden t531u de Sander.
 
 El panel lee los JSON de main en GitHub; aquí esas peticiones se sirven desde los JSON de esta copia (data/cad, data/mesa), para
@@ -17,6 +18,8 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABS = ["command", "regime", "alerts", "agent", "calendar", "history", "system"]
 BARE = re.compile(r"\b(SAFE|WATCH|STRESS)\b")
+# t532u · orden expresa de Sander 6-dic-2026: REPOSICION sin tilde no puede pintarse (REPOSICIÓN sí).
+REPO = re.compile(r"\bREPOSICION\b")
 RAW = "https://raw.githubusercontent.com/sanderdayan1982/mesa-macro-fx/main/"
 
 
@@ -26,6 +29,8 @@ def scan(texts: dict) -> list:
     for tab, txt in texts.items():
         for m in BARE.finditer(txt):
             out.append("pestaña %s: «%s» suelto en «…%s…»" % (tab.upper(), m.group(0), txt[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
+        for m in REPO.finditer(txt):
+            out.append("pestaña %s: «REPOSICION» sin tilde en «…%s…»" % (tab.upper(), txt[max(0, m.start() - 60):m.end() + 40].replace("\n", " ")))
     return out
 
 
@@ -33,6 +38,9 @@ def main() -> int:
     # sonda: el escáner debe detectar la palabra suelta y no confundirse con el código entre paréntesis
     if not scan({"x": "nivel WATCH 12 · STRESS 13"}) or scan({"x": "FRICCIÓN DE SUELO (FLOOR_FRICTION) · funding_stress_5d · NORMAL"}):
         print("FAIL el escáner de palabras sueltas no distingue SAFE/WATCH/STRESS de los códigos")
+        return 1
+    if not scan({"x": "fase REPOSICION"}) or scan({"x": "fase REPOSICIÓN · fase ESTABLE"}):
+        print("FAIL el escáner no distingue REPOSICION sin tilde de REPOSICIÓN")
         return 1
     try:
         from playwright.sync_api import sync_playwright
@@ -90,6 +98,9 @@ def main() -> int:
     fails += js_errors
     if any(len(texts.get(t, "")) < 200 for t in TABS):
         fails.append("alguna pestaña salió casi vacía: %s" % {t: len(texts.get(t, "")) for t in TABS})
+    cmd = texts.get("command") or ""
+    if "REPOSICIÓN" not in cmd:
+        fails.append("pestaña COMMAND: no aparece «REPOSICIÓN» con tilde (tarjeta de fase o marca del blotter)")
     for x in fails:
         print("FAIL", x)
     print("tests_cad_t531u_panel: %d fallos (pestañas %s, píldora «%s»)" % (len(fails), ", ".join(TABS), pill))

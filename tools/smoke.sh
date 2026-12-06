@@ -13,7 +13,12 @@ for c in usd eur jpy gbp cad aud nzd chf; do
 done
 for t in ingest/tests_*.py; do
   m=$(basename "$t" .py)
-  run "$m" "$PY" -m "ingest.$m"
+  # t532u · orden expresa de Sander 6-dic-2026: el test del panel CAD no puede pasar en SKIP; el navegador es obligatorio.
+  if [ "$m" = "tests_cad_t531u_panel" ]; then
+    run "$m" env T531U_REQUIRE_BROWSER=1 "$PY" -m "ingest.$m"
+  else
+    run "$m" "$PY" -m "ingest.$m"
+  fi
 done
 run "config_json" "$PY" -c 'import glob, json; [json.load(open(f)) for f in glob.glob("config/*.json")]'
 run "agent_gate_tests" "$PY" -m unittest -q tools.test_agent_gate
