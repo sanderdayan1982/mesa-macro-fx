@@ -11,7 +11,7 @@ import re
 from typing import Callable, List, Optional, Tuple
 
 # palabras que delatan un texto en español (minúsculas, palabra completa) y letras propias del español
-_ES_WORDS = r"de|del|la|las|los|el|en|sin|con|por|para|según|desde|hasta|una|y|que|se|al|semana|semanal|mensual|diario|diaria|saldo|saldos|caja|vota|fresca|referencia|dato|datos|contexto|banda|tipo|tipos|cartera|vencimientos|vencimiento|toma|objetivo|fuente|cuenta|también|más|menos|sobre|entre|cuando|sube|baja|bancos|banca|crédito|dinero|emisión|subasta|subastas|nivel|régimen|plazo|operaciones|activo|pasivo|ninguna|ninguno|solo|sólo|no vota|retenida|retenido|publicado|publica|próxima|lectura"
+_ES_WORDS = r"suma|flujo|neto|aproximado|aproximada|media|alta|baja|semanas|banco|tesoro|banca|divergente|capa|saldos?|caja|objetivo|vencimientos|liquidez|dato|datos|de|del|la|las|los|el|en|sin|con|por|para|según|desde|hasta|una|y|que|se|al|semana|semanal|mensual|diario|diaria|saldo|saldos|caja|vota|fresca|referencia|dato|datos|contexto|banda|tipo|tipos|cartera|vencimientos|vencimiento|toma|objetivo|fuente|cuenta|también|más|menos|sobre|entre|cuando|sube|baja|bancos|banca|crédito|dinero|emisión|subasta|subastas|nivel|régimen|plazo|operaciones|activo|pasivo|ninguna|ninguno|solo|sólo|no vota|retenida|retenido|publicado|publica|próxima|lectura"
 _ES_RX = re.compile(r"[áéíóúñÁÉÍÓÚÑ¿¡]|(?<![\w])(%s)(?![\w])" % _ES_WORDS)
 
 
@@ -67,6 +67,15 @@ def _price_detail(m) -> str:
 
 # ───────────── frases fijas de los generadores (español → inglés) ─────────────
 TEXT_EN = {
+    "Flujo fiscal neto aproximado, suma 4 semanas": "Approximate net fiscal flow, 4-week sum",
+    "Flujo fiscal neto aproximado, suma 13 semanas": "Approximate net fiscal flow, 13-week sum",
+    "FISCAL_DIVERGENTE": "FISCAL_DIVERGENT",
+    "TRANSMISION_DIVERGENTE": "TRANSMISSION_DIVERGENT",
+    "media": "medium", "alta": "high", "baja": "low",
+    "1 · Banco central": "1 · Central bank",
+    "2 · Tesoro / fiscal": "2 · Treasury / fiscal",
+    "3 · Banca": "3 · Banking",
+    "4 · Tipos": "4 · Rates",
     "ESTRÉS (> p97 + persistencia)": "STRESS (> p97 + persistence)",
     "FRICCIÓN (> p80 y > 0 pb)": "FRICTION (> p80 and > 0 bp)",
     "FRICCIÓN (> p80)": "FRICTION (> p80)",

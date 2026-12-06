@@ -524,6 +524,12 @@ def annotate_flags(reg, missing, lang="es"):
             if miss:
                 missing.append("regime.flags.%s" % f)
             out.append(("phase " if lang == "en" else "fase ") + tr)
+        elif lang == "en" and isinstance(f, str):
+            from . import texts_en as TE
+            en, ok = TE.to_en(f)
+            if not ok:
+                missing.append("regime.flags.%s" % f)
+            out.append(en)
         else:
             out.append(f)
     reg["flags_en" if lang == "en" else "flags_es"] = out
@@ -632,7 +638,7 @@ FREE_KEYS_EN = {
     "state", "direction", "etiqueta", "series", "reason", "deviation", "source", "reconciliation", "flag", "decision", "formula", "publish_rule",
     "a_direction", "b_direction", "price_direction", "volume_direction", "weekly_direction", "monthly_direction", "bias", "condition",
     "confidence", "calibration", "mode", "injection", "drain", "engine_today", "vintage", "wat_offset_note", "bono", "fresh", "reference",
-    "calendar_kind", "nivel", "b_confirmation", "sin_dato_nuevo", "states", "details", "errors",
+    "calendar_kind", "nivel", "flags", "b_confirmation", "sin_dato_nuevo", "states", "details", "errors",
 }
 # claves que no se recorren en el pase de textos (series largas, números, el propio texto de la narrativa)
 _SKIP_FREE = {"history_daily", "sparkline", "weeks", "numbers", "verbs", "ledger", "glossary", "glossary_used", "daily_log", "narrative",
