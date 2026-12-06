@@ -138,10 +138,13 @@ def path(spec: dict, corra: Series, target: Series, deposit_step: Series, bank_r
                     lvl = "STRESS"
             if crisis:
                 lvl = "CRISIS"
-            # hysteresis (thresholds.py semantics): stay in the previous level while still beyond its exit percentile
+            # hysteresis: FRICCIÓN holds while m5 > p70 (unchanged). ESTRÉS holds only while m5 > p90 AND the day itself > p80
+            # t522u: exit ESTRÉS if m5 ≤ p90 OR daily ≤ p80 (same gate as entry condition 3 — what holds the state must be what caused it)
             if cuts and prev in ("WATCH", "STRESS") and _RANK[prev] > _RANK[lvl] and not (thin and prev == "STRESS"):
-                ex = cuts["watch_exit"] if prev == "WATCH" else cuts["stress_exit"]
-                if m5 > ex:
+                if prev == "STRESS":
+                    if m5 > cuts["stress_exit"] and v > cuts["watch"]:
+                        lvl = prev
+                elif m5 > cuts["watch_exit"]:
                     lvl = prev
             r.update({"level": lvl, "cuts": cuts, "n": n, "or_in_window": or5, "term_repo_up": tr_up, "reserves_daily": res,
                       "reserves_below_range": res_below, "persistence": persist, "band_position": round(bp[d], 4) if d in bp else None,

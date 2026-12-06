@@ -151,3 +151,31 @@ Las tres decisiones están anotadas en `config/cad.json` (`decision_t521u`).
 - Regla t514u: 0 marcas.
 - validate de las 8 monedas y tests de las otras monedas: en verde.
 - Ningún test existente modificado.
+
+## t522u · salida de ESTRÉS (6-dic-2026)
+
+Se baja de ESTRÉS a FRICCIÓN cuando se cumple cualquiera:
+- la media de 5 días ≤ p90 de la era (sin mirar adelante), como hasta t521u; o
+- el dato del día ≤ p80 de la era (el mismo corte de la víspera que la condición 3 de entrada, t521u).
+
+Origen: lo que mantiene el estado debe ser lo mismo que lo provoca. El resto de la histéresis (FRICCIÓN hasta media5 ≤ p70) no cambia. En `config/cad.json` → `funding_stress.stress_exit`.
+
+Resultado: ESTRÉS 34 → **29** (NORMAL 272 · FRICCIÓN 154 · SIN DATO 4). Caen exactamente los 5 días de arrastre que pedía la orden:
+- 05-nov-2025 (diario +2, p80 2,56) y 06-nov-2025 (diario +2, p80 2,6);
+- 30-mar-2026 (diario +2, p80 3,04);
+- 20-abr-2026 (diario +3, p80 3,4);
+- 07-jul-2026 (diario +3, p80 3,8).
+
+El 04-nov-2025 sigue ESTRÉS (diario +4 > p80 2,4). El 03-dic-2026 sigue FRICCIÓN (m5 4,4). El episodio 31-jul→07-ago-2026 sigue ESTRÉS.
+
+Días ESTRÉS que quedan (29):
+- 17-sep→06-oct-2025 (13 días: 17–19, 22–26 y 29-sep, 01–03 y 06-oct);
+- 04-nov-2025;
+- 26–27-mar-2026;
+- 16–17-abr y 29–30-abr-2026;
+- 30-jun, 02–03 y 06-jul-2026;
+- 31-jul→07-ago-2026.
+
+Test nuevo: `ingest/tests_cad_t522u.py` (04-nov ESTRÉS, 05-nov FRICCIÓN).
+
+**Bloqueo, sin tocar el test:** `ingest/tests_cad_t521u.py` sigue exigiendo 34 días de ESTRÉS. Con la regla nueva son 29, así que ese test falla. La regla de la mesa prohíbe modificar un test existente sin orden expresa, así que no lo he cambiado. El smoke no puede quedar a 0 hasta que Sander autorice actualizar esa cifra a 29.

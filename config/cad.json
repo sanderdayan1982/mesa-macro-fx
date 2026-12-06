@@ -1295,9 +1295,14 @@
     "stress_floor": {
      "order": "t521u (2)",
      "mean5_at_least_bps": 5,
-     "rule": "para ENTRAR en ESTRÉS, además de media5 > p97 de la era (sin mirar adelante) e intervención en la ventana: media5 ≥ +5 pb sobre el objetivo Y dato del día > p80 de la era (cortes de la víspera; evita el arrastre de la media). La histéresis de salida no cambia",
+     "rule": "para ENTRAR en ESTRÉS, además de media5 > p97 de la era (sin mirar adelante) e intervención en la ventana: media5 ≥ +5 pb sobre el objetivo Y dato del día > p80 de la era (cortes de la víspera; evita el arrastre de la media). La histéresis de salida de ESTRÉS se actualiza en t522u (stress_exit)",
      "origin": "geometría de la banda publicada por el Banco: depósito = objetivo − 5 pb desde el 30-ene-2025 (comunicado 29-ene-2025, https://www.bankofcanada.ca/2025/01/fad-press-release-2025-01-29/ ; detalles operativos https://www.bankofcanada.ca/2025/01/bank-canada-operational-details-restarting-asset-purchases-end-quantitative-tightening/). ESTRÉS exige que CORRA se aleje del objetivo por arriba al menos lo que el suelo está por debajo (5 pb); verificado en Valet OPERATING.BAND.LO − V39079 = −5 pb en toda la era",
      "day_above_p80_origin": "orden t521u (2.3): el dato diario CORRA − objetivo debe superar el p80 de la era (el mismo corte p80 de FRICCIÓN, sobre media5, calculado con datos hasta la víspera)"
+    },
+    "stress_exit": {
+     "order": "t522u",
+     "rule": "se baja de ESTRÉS a FRICCIÓN cuando se cumple cualquiera: (a) media5 ≤ p90 de la era (sin mirar adelante), como hasta t521u; o (b) el dato del día CORRA − objetivo ≤ p80 de la era (el mismo corte de la víspera que la condición 3 de entrada). El resto de la histéresis (FRICCIÓN hasta media5 ≤ p70) no cambia",
+     "origin": "mismo origen que la condición 3 de entrada (t521u 2.3 / funding_stress.stress_floor.day_above_p80_origin): lo que mantiene el estado debe ser lo mismo que lo provoca. Un bot que lee «dónde estamos» no puede ver ESTRÉS cuando el dato del día ya no lo es (casos 05 y 06-nov-2025, 30-mar, 20-abr y 07-jul-2026, con CORRA ya en +2 o +3). El riesgo de entrar y salir cada día es bajo: para volver a entrar hacen falta las 4 condiciones de entrada"
     },
     "crisis": {
      "band_position_at_least": 0.5,
@@ -1315,7 +1320,7 @@
      "STRESS": "ESTRÉS («FUNDING STRESS», rojo)",
      "CRISIS": "CRISIS"
     },
-    "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS (entrada, todas): media5 > p97, media5 ≥ +5 pb, dato del día > p80, persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) y era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70, ESTRÉS hasta media5 ≤ p90 · cortes sin mirar adelante",
+    "rule": "NORMAL media5 ≤ p80 · FRICCIÓN media5 > p80 · ESTRÉS (entrada, todas): media5 > p97, media5 ≥ +5 pb, dato del día > p80, persistencia (intervención del día en la ventana y CORRA > objetivo, o reservas < rango) y era ≥ 120 días · CRISIS band_position ≥ 0,5 tres días seguidos · histéresis: FRICCIÓN hasta media5 ≤ p70; ESTRÉS baja a FRICCIÓN si media5 ≤ p90 o el dato del día ≤ p80 · cortes sin mirar adelante",
     "validation_csv": "validation/cad_funding_t519u.csv (python -m ingest.replay_funding_cad_t519u)",
     "intervention": {
      "order": "t520u (b)",
