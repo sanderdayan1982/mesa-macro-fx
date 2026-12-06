@@ -215,7 +215,7 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], L: dict, unit: st
     lsap4 = sum(f for d, s, b, f in sn if ref4 < s <= asof)
     if win["QE"]["from"] <= asof <= win["QE"]["to"]:
         p = "QE"
-    elif asof >= win["REPOSICIÓN"]["from"] and omo4 is not None and omo4 > 0:
+    elif asof >= win["REPOSICION"]["from"] and omo4 is not None and omo4 > 0:
         p = "REPOSICION"
     elif asof >= win["QT"]["from"] and lsap4 > 0:
         p = "QT"
@@ -224,7 +224,7 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], L: dict, unit: st
     from .narrative import PHASE_ES
     D["balance_sheet_phase"] = {"label": "Fase del balance del RBNZ (por el activo que crece)", "value": None, "phase": p, "phase_es": PHASE_ES.get(p, p), "status": "fresh",
                                 "date": asof, "omo_book_change_4w": omo4, "lsap_sales_nzdm_4w": lsap4,
-                                "origin": win.get(PHASE_ES.get(p, p), win["ESTABLE"])["origin"], "rule": ph["rule"], "windows": ph["windows"]}
+                                "origin": win.get(p, win["ESTABLE"])["origin"], "rule": ph["rule"]}
     # A + B
     br = cfg["t557u"]["b_reading"]["central_bank"]["series"]
     dirs, per, cur_all = [], {}, True
@@ -348,7 +348,7 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
     _mix(cfg, fi, a_dir, a_score, b_dir, bool(dirs), 0.5 * DIR_SCORE[b_dir] if b_dir else None, "FISCAL_DIVERGENTE",
          "referencias fiscales mensuales (D10, R3, D30, Treasury, %s)" % month_es(b_date), b_date, extra={"per_series": per})
     sg["alerts"] = [a for a in sg.get("alerts", []) if a.get("metric") not in ("fiscal_regime", "net_issuance_month", "tender_load_ratio")]
-    sg["alerts"].insert(0, {"metric": "govt_cash_influence_residual_4w", "level": "NO DATA" if a_dir is None else ("SAFE" if a_dir == "ESTABLE" else "WATCH"), "direction": a_dir, "value": v4, "threshold": {"INYECTA": th, "DRENA": -th}, "status": s4.get("status"),
+    sg["alerts"].insert(0, {"metric": "govt_cash_influence_residual_4w", "level": "NO DATA" if a_dir is None else ("SAFE" if a_dir == "ESTABLE" else "WATCH"), "direction": a_dir, "value": v4, "threshold": {"WATCH_high": th, "WATCH_low": -th}, "status": s4.get("status"),
                             "action_hint": "flujo fiscal implícito (aproximación), suma 4 semanas"})
 
 
@@ -374,14 +374,13 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], L: dict) 
     mg = L["mortgage_margin"]
     m_last = mg.get(mort[-1][0][:7]) if mort else None
     swap = (rates.get("series") or {}).get("swap_2y")
-    e = _mk("mortgage_2y_approx", mort, "Hipoteca especial 2 años diaria", "daily", "%", cfg, "B2 INM.DS02.NZZC + margen B21", "rbnz_daily_t1",
+    e = _mk("mortgage_2y_approx", mort, "Hipoteca especial 2 años diaria (swap 2A + margen B21)", "daily", "%", cfg, "B2 INM.DS02.NZZC + margen B21", "rbnz_daily_t1",
             margin_pp=m_last, margin_month=mort[-1][0][:7] if mort else None)
     # hereda el calendario del swap diario (el margen es una media de meses pasados de B21: no caduca con el swap del día)
     inherit_calendar(e, [swap], ["rates.swap_2y"])
     e["margin_source"] = {"b21_last": (E.get("mortgage_rate_2y_special") or {}).get("date"), "months": 12}
     D = {"mortgage_2y_approx": _approx(e, "swap 2A del día (B2 INM.DS02.NZZC) + media de (B21 2A − media mensual del swap 2A) de los 12 meses anteriores; margen recalculado con cada B21",
                                        val.get("5", ""))}
-    D["mortgage_2y_approx"]["label"] = "Hipoteca especial 2 años diaria (margen %s pp) · %s" % (("%.2f" % m_last).replace(".", ",") if m_last is not None else "—", APROX)
     bb = (rates.get("derived") or {}).get("bank_bill_90d_minus_ocr_bps")
     araw = {"mortgage_2y_approx": mort,
             "bkbm90_minus_ocr": [(d, v / 100.0) for d, v in S.clean(((rates.get("history_daily") or {}).get("rows") or {}).get("bank_bill_90d_minus_ocr_bps") or [])]}
@@ -441,10 +440,10 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], L: dict) 
                "b_confirmation": state, "mix": {"A": mix["A"], "B": mix["B"] if b_score is not None else 0.0, "score_a": sa, "score_b": b_score, "b_current": b_cur},
                "detail": "hipoteca 2A aprox %s %% · BKBM90 − OCR %s pb · %s · volumen %s" % (D["mortgage_2y_approx"].get("value"), (bb or {}).get("value"), pdir["direction"], state)})
     sg["alerts"] = [{"metric": "transmission_signal", "level": {"ENDURECE": "WATCH", "RELAJA": "SAFE", "ESTABLE": "SAFE"}.get(pdir["direction"], "NO DATA"), "direction": pdir["direction"],
-                     "value": None, "threshold": {"rule": "cambio a 28 días, mayoría de 2", "ENDURECE": "WATCH"}, "status": "fresh",
+                     "value": None, "threshold": {"WATCH": "price direction TIGHTENS (28-day change, majority of 2)"}, "status": "fresh",
                      "action_hint": "transmisión por precio (hipoteca 2A aprox + BKBM90 − OCR)"},
                     {"metric": "volume_confirmation", "level": "WATCH" if state == "CONTRADICE" else "SAFE" if state in ("CONFIRMA", "SIN CONTRADICCIÓN") else "NO DATA", "state": state,
-                     "value": None, "threshold": {"CONTRADICE": "WATCH (TRANSMISION_DIVERGENTE)"}, "status": "fresh", "action_hint": "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE"}]
+                     "value": None, "threshold": {"WATCH": "B CONTRADICTS (TRANSMISION_DIVERGENTE)"}, "status": "fresh", "action_hint": "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE"}]
     a_date = D["transmission_signal"].get("date")
     if a_date:
         bk["as_of"] = a_date

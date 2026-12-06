@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-06T15:46:13+00:00",
+ "generated_at": "2026-12-06T15:49:37+00:00",
  "as_of": "2026-12-03",
  "equivalence_quality": "high",
  "equivalence_note": "B2 daily close (T-1, 15:00 NZT). Floor system: the overnight interbank rate should sit at/just above the OCR; it is published only on days with trades (sparse) → the daily stress spread is the 30-day bank bill − OCR with a persistence rule, corrected for hike pricing by the 90-day bill and 1-year swap; the OMO price is fixed (OCR + 10) so price stress shows up in ORRF use and bills, not in the operation | v0.2: B2 bank bills are NZFMA/LSEG closing rates (the 10:20 NZT BKBM fixing itself is published by NZFBF; public delayed feed unverified — pending); NZ OIS has no public feed (not available, not proxied)",
@@ -351,7 +351,25 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Official Cash Rate",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "FLAT",
+    "noise_min": null,
+    "readings": 5,
+    "trend": [
+     2.75,
+     2.75,
+     2.75
+    ],
+    "momentum_en": "FLAT",
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "odr": {
    "source_id": "INM.DD1.N",
@@ -695,7 +713,25 @@
     "target_changed_7d": false,
     "cause": null
    },
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Overnight Deposit Rate (floor = OCR)",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "FLAT",
+    "noise_min": null,
+    "readings": 5,
+    "trend": [
+     2.75,
+     2.75,
+     2.75
+    ],
+    "momentum_en": "FLAT",
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "orrf_rate": {
    "source_id": "INM.DD2.N",
@@ -1039,7 +1075,25 @@
     "target_changed_7d": false,
     "cause": null
    },
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Overnight Reverse Repurchase Facility rate (ceiling = OCR + 0.50)",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "FLAT",
+    "noise_min": null,
+    "readings": 5,
+    "trend": [
+     3.25,
+     3.25,
+     3.25
+    ],
+    "momentum_en": "FLAT",
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "overnight_interbank": {
    "source_id": "INM.DN.NZK",
@@ -1374,7 +1428,21 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ B2 overnight interbancario · serie dispersa (no se publica todos los días): vale dentro de la ventana de 10 días hábiles (t559u)",
    "published": "2026-12-15",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Overnight interbank cash rate (sparse — days with trades only)",
+   "unit_en": "%",
+   "equivalence_note_en": "published only on days with trades (sparse) — last 2026-12-01",
+   "calendar_label_en": "RBNZ B2 overnight interbank · sparse series (not published every day): valid within the 10-business-day window (t559u)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.01,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bank_bill_30d": {
    "source_id": "INM.DB01.NZZV",
@@ -1708,7 +1776,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Bank bill yield 30 days",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.01,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bank_bill_60d": {
    "source_id": "INM.DB02.NZZV",
@@ -2042,7 +2123,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Bank bill yield 60 days",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.01,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bank_bill_90d": {
    "source_id": "INM.DB03.NZZV",
@@ -2376,7 +2470,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Bank bill yield 90 days (BKBM)",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.01,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzgb_1y": {
    "source_id": "INM.DG101.NZZCF",
@@ -2710,7 +2817,24 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZ government bond 1 year",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 0.01,
+    "readings": 5,
+    "trend": [
+     3.752,
+     3.774,
+     3.796
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "nzgb_2y": {
    "source_id": "INM.DG102.NZZCF",
@@ -3044,7 +3168,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZ government bond 2 year",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.02,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzgb_5y": {
    "source_id": "INM.DG105.NZZCF",
@@ -3378,7 +3515,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZ government bond 5 year",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.02,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzgb_10y": {
    "source_id": "INM.DG110.NZZCF",
@@ -3712,7 +3862,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZ government bond 10 year",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.02,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "swap_1y": {
    "source_id": "INM.DS01.NZZC",
@@ -4046,7 +4209,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Swap rate 1 year",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.01,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "swap_2y": {
    "source_id": "INM.DS02.NZZC",
@@ -4380,7 +4556,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Swap rate 2 year",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.02,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "swap_10y": {
    "source_id": "INM.DS10.NZZC",
@@ -4714,7 +4903,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Swap rate 10 year",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.02,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "swap_2_10_spread_bps": {
    "source_id": "INM.DS61.NZZC",
@@ -5048,7 +5250,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Swap 2-10 spread (bp)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzgb_turnover_weekly": {
    "source_id": "D9:total",
@@ -5246,7 +5461,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/registered-banks/government-bond-turnover",
    "calendar_label": "RBNZ D9 semanal (semana a viernes) · publicado el lunes",
    "published": "2026-11-30",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB secondary-market turnover — weekly total",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ D9 weekly (week to Friday) · published on Monday",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 2333.5,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   }
  },
  "derived": {
@@ -5589,7 +5817,18 @@
      "STRESS": 28.0
     },
     "window": "750d",
-    "note": "raw spread; hike pricing shown beside it, never subtracted (N3)"
+    "note": "raw spread; hike pricing shown beside it, never subtracted (N3)",
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS",
+     "CRISIS": "CRISIS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS",
+     "CRISIS": "CRISIS"
+    },
+    "note_en": "raw spread; hike pricing shown beside it, never subtracted (N3)"
    },
    "secondary_level": "WATCH",
    "percentile_level": "STRESS",
@@ -5603,7 +5842,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "VIGILANCIA",
+   "level_en": "WATCH",
+   "label_en": "Bank bill 30 d − OCR (bp) — STRESS SPREAD (raw, N3)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "overnight_interbank_minus_ocr_bps": {
    "source_id": null,
@@ -5938,6 +6190,16 @@
      "WATCH": -5,
      "STRESS": 25,
      "CRISIS": 45
+    },
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS",
+     "CRISIS": "CRISIS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS",
+     "CRISIS": "CRISIS"
     }
    },
    "calendar_inherited_from": [
@@ -5948,7 +6210,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ B2 overnight interbancario · serie dispersa (no se publica todos los días): vale dentro de la ventana de 10 días hábiles (t559u)",
    "published": "2026-12-15",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Overnight interbank − OCR (bp; sparse)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ B2 overnight interbank · sparse series (not published every day): valid within the 10-business-day window (t559u)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "friction_confirmed": {
    "label": "friction_confirmed (bills ≥ WATCH 3 sessions AND overnight ≥ OCR+10 or ORRF ≥ 100 m)",
@@ -5956,14 +6231,18 @@
    "status": "fresh",
    "date": "2026-12-03",
    "funding_stress_level": "SAFE",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "friction_confirmed (bills ≥ WATCH 3 sessions AND overnight ≥ OCR+10 or ORRF ≥ 100 m)",
+   "estado_en": "FRESH"
   },
   "floor_leak": {
    "label": "floor_leak (overnight ≤ OCR − 5 for 3 published sessions)",
    "value": false,
    "status": "fresh",
    "date": "2026-12-01",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "floor_leak (overnight ≤ OCR − 5 for 3 published sessions)",
+   "estado_en": "FRESH"
   },
   "band_position": {
    "source_id": null,
@@ -6300,7 +6579,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ B2 overnight interbancario · serie dispersa (no se publica todos los días): vale dentro de la ventana de 10 días hábiles (t559u)",
    "published": "2026-12-15",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Position in the corridor (0 = ODR floor · 1 = ORRF ceiling; sparse)",
+   "unit_en": "ratio",
+   "calendar_label_en": "RBNZ B2 overnight interbank · sparse series (not published every day): valid within the 10-business-day window (t559u)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.02,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bank_bill_90d_minus_ocr_bps": {
    "source_id": null,
@@ -6639,7 +6931,19 @@
      "STRESS_low": null
     },
     "window": "750d",
-    "n": 743
+    "n": 743,
+    "levels_es": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    },
+    "levels_en": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    }
    },
    "side": "high",
    "calendar_inherited_from": [
@@ -6650,7 +6954,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "VIGILANCIA",
+   "level_en": "WATCH",
+   "label_en": "Bank bill 90 d (BKBM) − OCR (bp)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "hike_pricing_bps": {
    "source_id": null,
@@ -6989,7 +7306,19 @@
      "STRESS_low": null
     },
     "window": "750d",
-    "n": 743
+    "n": 743,
+    "levels_es": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    },
+    "levels_en": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    }
    },
    "display_only": true,
    "explains_bill_spread": true,
@@ -7001,7 +7330,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Swap 1y − OCR (bp) — CONTEXT ONLY (N3)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bill_curve_slope_bps": {
    "source_id": null,
@@ -7338,7 +7680,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Bank bill 90 d − 30 d (bp): near-term hike pricing inside the bill curve",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzgb_2y_minus_ocr_bps": {
    "source_id": null,
@@ -7675,7 +8030,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB 2y − OCR (bp)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 2.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "curve_10y_2y_bps": {
    "source_id": null,
@@ -8014,7 +8382,19 @@
      "STRESS_low": null
     },
     "window": "750d",
-    "n": 743
+    "n": 743,
+    "levels_es": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    },
+    "levels_en": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    }
    },
    "calendar_inherited_from": [
     "B2"
@@ -8024,7 +8404,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB 10y − 2y (bp)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bond_swap_spread_10y_bps": {
    "source_id": null,
@@ -8362,7 +8755,15 @@
     "window": "750d",
     "n": 743,
     "era_anchor": "2022-07-01",
-    "era_thin": false
+    "era_thin": false,
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS"
+    }
    },
    "calendar_inherited_from": [
     "B2"
@@ -8372,7 +8773,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB 10y − swap 10y (bp): supply / offshore-demand gauge",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzgb_10y_5d_change_bps": {
    "source_id": null,
@@ -8706,6 +9120,14 @@
     "levels": {
      "WATCH": 15,
      "STRESS": 25
+    },
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS"
     }
    },
    "calendar_inherited_from": [
@@ -8716,7 +9138,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB 10y Δ 5 sessions (bp)",
+   "unit_en": "bps",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 3.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "turnover_wow_pct": {
    "source_id": null,
@@ -8918,7 +9353,20 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB turnover w/w % (display)",
+   "unit_en": "%",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 7.1613,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "funding_stress_5d": {
    "label": "Overnight interbancario − OCR, media de 5 observaciones (pb)",
@@ -8959,7 +9407,16 @@
     "p97": 8.8,
     "levels": {
      "FRICCIÓN (> p80 y > 0 pb)": 7.6667,
-     "ESTRÉS (> p97 + persistencia + ≥ 10 pb + día > p80; nunca con era_thin)": 8.8
+     "ESTRÉS (> p97 + persistencia)": 8.8
+    },
+    "stress_gates_es": "ESTRÉS además exige m5 ≥ +10 pb y dato del día > p80, y nunca con era_thin",
+    "levels_es": {
+     "FRICCIÓN (> p80 y > 0 pb)": "FRICCIÓN (> p80 y > 0 pb)",
+     "ESTRÉS (> p97 + persistencia)": "ESTRÉS (> p97 + persistencia)"
+    },
+    "levels_en": {
+     "FRICCIÓN (> p80 y > 0 pb)": "FRICTION (> p80 and > 0 bp)",
+     "ESTRÉS (> p97 + persistencia)": "STRESS (> p97 + persistence)"
     }
    },
    "friction_confirmed": false,
@@ -9285,7 +9742,27 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "etiqueta_es": "NORMAL",
+   "etiqueta_en": "NORMAL",
+   "unit_en": "bps",
+   "nivel_en": "NORMAL",
+   "rule_en": "FRICTION: m5 > p80 and > 0 (exit ≤ p70) · STRESS: m5 > p97 + persistence (intervention in the window and datum > 0) + m5 ≥ +10 bp + datum > p80, never with era_thin (exit if m5 ≤ p90 or datum ≤ p80)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "FLAT",
+    "noise_min": 0.35,
+    "readings": 5,
+    "trend": [
+     6.95,
+     6.9,
+     6.85
+    ],
+    "momentum_en": "FLAT",
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   }
  },
  "signals": {
@@ -9304,10 +9781,22 @@
     "value": 7.0,
     "threshold": {
      "FRICCIÓN (> p80 y > 0 pb)": 7.6667,
-     "ESTRÉS (> p97 + persistencia + ≥ 10 pb + día > p80; nunca con era_thin)": 8.8
+     "ESTRÉS (> p97 + persistencia)": 8.8
     },
     "status": "fresh",
-    "action_hint": "overnight − OCR, media de 5 observaciones en ≤ 10 días hábiles: > p80 y > 0 fricción · ESTRÉS con p97 + persistencia + ≥ +10 pb (nunca con era_thin)"
+    "action_hint": "overnight − OCR, media de 5 observaciones en ≤ 10 días hábiles: > p80 y > 0 fricción · ESTRÉS con p97 + persistencia + ≥ +10 pb (nunca con era_thin)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "FRICCIÓN (> p80 y > 0 pb)": 7.6667,
+     "ESTRÉS (> p97 + persistencia)": 8.8
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "FRICTION (> p80 and > 0 bp)": 7.6667,
+     "STRESS (> p97 + persistence)": 8.8
+    },
+    "nivel_en": "NORMAL",
+    "action_hint_en": "overnight − OCR, mean of 5 observations within ≤ 10 business days: > p80 and > 0 friction · STRESS with p97 + persistence + ≥ +10 bp (never with era_thin)"
    },
    {
     "metric": "bank_bill_30d_minus_ocr_bps",
@@ -9319,7 +9808,20 @@
      "CRISIS": 60
     },
     "status": "fresh",
-    "action_hint": "raw spread: +25 WATCH / +40 STRESS / +60 CRISIS (desk proposal); confirmation by overnight or ORRF"
+    "action_hint": "raw spread: +25 WATCH / +40 STRESS / +60 CRISIS (desk proposal); confirmation by overnight or ORRF",
+    "level_es": "VIGILANCIA",
+    "threshold_es": {
+     "VIGILANCIA": 25,
+     "ESTRÉS": 40,
+     "CRISIS": 60
+    },
+    "level_en": "WATCH",
+    "threshold_en": {
+     "WATCH": 25,
+     "STRESS": 40,
+     "CRISIS": 60
+    },
+    "action_hint_en": "raw spread: +25 WATCH / +40 STRESS / +60 CRISIS (desk proposal); confirmation by overnight or ORRF"
    },
    {
     "metric": "overnight_interbank_minus_ocr_bps",
@@ -9331,7 +9833,20 @@
      "CRISIS": 45
     },
     "status": "fresh",
-    "action_hint": "floor test on published days (+10 WATCH, +25 STRESS, ≤ −5 leak)"
+    "action_hint": "floor test on published days (+10 WATCH, +25 STRESS, ≤ −5 leak)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": -5,
+     "ESTRÉS": 25,
+     "CRISIS": 45
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH": -5,
+     "STRESS": 25,
+     "CRISIS": 45
+    },
+    "action_hint_en": "floor test on published days (+10 WATCH, +25 STRESS, ≤ −5 leak)"
    },
    {
     "metric": "bank_bill_90d_minus_ocr_bps",
@@ -9344,7 +9859,22 @@
      "STRESS_low": null
     },
     "status": "fresh",
-    "action_hint": "BKBM − OCR (V3.1): term premium + hike pricing"
+    "action_hint": "BKBM − OCR (V3.1): term premium + hike pricing",
+    "level_es": "VIGILANCIA",
+    "threshold_es": {
+     "WATCH_high": 44.0,
+     "WATCH_low": -20.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "level_en": "WATCH",
+    "threshold_en": {
+     "WATCH_high": 44.0,
+     "WATCH_low": -20.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "action_hint_en": "BKBM − OCR (V3.1): term premium + hike pricing"
    },
    {
     "metric": "hike_pricing_bps",
@@ -9357,7 +9887,22 @@
      "STRESS_low": null
     },
     "status": "fresh",
-    "action_hint": "swap 1y − OCR: context, never subtracted (N3)"
+    "action_hint": "swap 1y − OCR: context, never subtracted (N3)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "WATCH_high": 90.0,
+     "WATCH_low": -77.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH_high": 90.0,
+     "WATCH_low": -77.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "action_hint_en": "swap 1y − OCR: context, never subtracted (N3)"
    },
    {
     "metric": "curve_10y_2y_bps",
@@ -9370,7 +9915,22 @@
      "STRESS_low": null
     },
     "status": "fresh",
-    "action_hint": "NZGB curve slope"
+    "action_hint": "NZGB curve slope",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "WATCH_high": 133.0,
+     "WATCH_low": -3.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH_high": 133.0,
+     "WATCH_low": -3.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "action_hint_en": "NZGB curve slope"
    },
    {
     "metric": "bond_swap_spread_10y_bps",
@@ -9381,7 +9941,18 @@
      "STRESS": 54.0
     },
     "status": "fresh",
-    "action_hint": "supply indigestion / offshore demand (p90 WATCH, p97 STRESS)"
+    "action_hint": "supply indigestion / offshore demand (p90 WATCH, p97 STRESS)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": 50.0,
+     "ESTRÉS": 54.0
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH": 50.0,
+     "STRESS": 54.0
+    },
+    "action_hint_en": "supply indigestion / offshore demand (p90 WATCH, p97 STRESS)"
    },
    {
     "metric": "nzgb_10y_5d_change_bps",
@@ -9392,7 +9963,18 @@
      "STRESS": 25
     },
     "status": "fresh",
-    "action_hint": "±15 bp WATCH, ±25 bp STRESS in 5 sessions"
+    "action_hint": "±15 bp WATCH, ±25 bp STRESS in 5 sessions",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": 15,
+     "ESTRÉS": 25
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH": 15,
+     "STRESS": 25
+    },
+    "action_hint_en": "±15 bp WATCH, ±25 bp STRESS in 5 sessions"
    }
   ],
   "funding_stress": {
@@ -9400,8 +9982,16 @@
    "nivel": "NORMAL",
    "value": 7.0,
    "date": "2026-12-03",
-   "era_thin": true
-  }
+   "era_thin": true,
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "nivel_en": "NORMAL"
+  },
+  "label_en": "HIKE PRICING",
+  "flags_en": [
+   "ERA_THIN"
+  ],
+  "detail_en": "bill 30d − OCR 34.0 bp (WATCH) · overnight − OCR 9.0 (2026-12-01) · hike pricing 88.0 bp · 2y − OCR 115.0 · 10y − 2y 88.0 · bond-swap 10y 36.0 · turnover 79398.0"
  },
  "history": {
   "dates": [
@@ -10752,604 +11342,736 @@
    {
     "date": "2026-11-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-03",
     "label": "HIKE PRICING",
-    "score": 0.25
-   },
-   {
-    "date": "2026-11-03",
-    "label": "HIKE PRICING",
-    "score": 0.25
-   },
-   {
-    "date": "2026-11-03",
-    "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-04",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-04",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-04",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-04",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-04",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-04",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-05",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-11",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-11",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-11",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-16",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-16",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-16",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-17",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-18",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-19",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-19",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-19",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-19",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-19",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-19",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-20",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-20",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-20",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-20",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-20",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-20",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-20",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-23",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-23",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-24",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-24",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-24",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-24",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-25",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-25",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-25",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-25",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-25",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-25",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-26",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-26",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-26",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-26",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-26",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-27",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-27",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-27",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-27",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-27",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-27",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-30",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-30",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-30",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-30",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-30",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-11-30",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-01",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-01",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-02",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-02",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-02",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-02",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-02",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-02",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    },
    {
     "date": "2026-12-03",
     "label": "HIKE PRICING",
-    "score": 0.25
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
+   },
+   {
+    "date": "2026-12-03",
+    "label": "HIKE PRICING",
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
+   },
+   {
+    "date": "2026-12-03",
+    "label": "HIKE PRICING",
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
    }
   ]
  },
- "sin_dato_nuevo": []
+ "sin_dato_nuevo": [],
+ "equivalence_quality_en": "high",
+ "equivalence_note_en": "B2 daily close (T-1, 15:00 NZT). Floor system: the overnight interbank rate should sit at/just above the OCR; it is published only on days with trades (sparse) → the daily stress spread is the 30-day bank bill − OCR with a persistence rule, corrected for hike pricing by the 90-day bill and 1-year swap; the OMO price is fixed (OCR + 10) so price stress shows up in ORRF use and bills, not in the operation | v0.2: B2 bank bills are NZFMA/LSEG closing rates (the 10:20 NZT BKBM fixing itself is published by NZFBF; public delayed feed unverified — pending); NZ OIS has no public feed (not available, not proxied)",
+ "chart_text_en": {
+  "CHART_GAINING": "GAINING",
+  "CHART_FADING": "FADING",
+  "CHART_TURNING": "TURNING",
+  "CHART_FLAT": "FLAT",
+  "CHART_TREND_LABEL": "trend if unchanged — not a forecast",
+  "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
+  "CHART_NO_DATA": "insufficient data",
+  "CHART_NO_DATES": "no scheduled dates in the window"
+ }
 }

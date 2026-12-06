@@ -208,3 +208,107 @@ def to_en(s: str, extra: Optional[dict] = None) -> Tuple[str, bool]:
     if not looks_spanish(s):
         return s, True
     return s, False
+
+
+# ───────────── t557u (orden de Sander, 6-dic-2026): textos del NZD (proxies diarios/semanales y referencias B) ─────────────
+_SUBJ_EN["crédito, dinero y depósitos"] = "credit, money and deposits"
+_MONTH_REF_RX_NZD = r"(?P<subj>%s) \(referencia mensual de (?P<mo>[a-z]+) de (?P<y>\d{4})\): %s" % ("|".join(map(re.escape, _SUBJ_EN)), _STATE_RX)
+_VOL_EN = {"CONFIRMA": "CONFIRMS", "CONTRADICE": "CONTRADICTS", "SIN CONTRADICCIÓN": "NO CONTRADICTION", "SIN DATO NUEVO": "NO NEW DATA"}
+TEXT_EN.update({
+    "Actividad de swaps de divisas del RBNZ (bruto, D12 «Total FX Swaps»)": "RBNZ FX swap activity (gross, D12 «Total FX Swaps»)",
+    "Base monetaria diaria · aproximación": "Daily monetary base · approximation",
+    "Contribución neta de las letras a las reservas (vencimientos − emisión), diaria": "Net T-bill contribution to reserves (maturities − issuance), daily",
+    "Contribución neta de las letras a las reservas, semanal": "Net T-bill contribution to reserves, weekly",
+    "Crédito al sector privado (C50 «D. Private sector credit», MCA.MDC.PSC)": "Private sector credit (C50 «D. Private sector credit», MCA.MDC.PSC)",
+    "Efecto neto de los repos de OMO, suma 5 sesiones": "Net effect of OMO repos, 5-session sum",
+    "Efecto neto diario de los repos de OMO (Δ libro; + inyecta)": "Daily net effect of OMO repos (Δ book; + injects)",
+    "Emisión de bonos semanal (subastas + sindicaciones, por liquidación) · aproximación": "Weekly bond issuance (tenders + syndications, by settlement) · approximation",
+    "Emisión de letras semanal (efectivo de liquidación, T+1) · aproximación": "Weekly T-bill issuance (settlement cash, T+1) · approximation",
+    "FRICCIÓN: m5 > p80 y > 0 (salida ≤ p70) · ESTRÉS: m5 > p97 + persistencia (intervención en la ventana y dato > 0) + m5 ≥ +10 pb + dato > p80, nunca con era_thin (salida si m5 ≤ p90 o dato ≤ p80)":
+        "FRICTION: m5 > p80 and > 0 (exit ≤ p70) · STRESS: m5 > p97 + persistence (intervention in the window and datum > 0) + m5 ≥ +10 bp + datum > p80, never with era_thin (exit if m5 ≤ p90 or datum ≤ p80)",
+    "Fase del balance del RBNZ (por el activo que crece)": "RBNZ balance-sheet phase (by the growing asset)",
+    "Flujo fiscal implícito semanal (+ inyecta / − drena) · aproximación": "Implied weekly fiscal flow (+ injects / − drains) · approximation",
+    "Flujo fiscal implícito, suma 13 semanas · aproximación": "Implied fiscal flow, 13-week sum · approximation",
+    "Flujo fiscal implícito, suma 4 semanas · aproximación": "Implied fiscal flow, 4-week sum · approximation",
+    "Hipoteca especial 2 años diaria (swap 2A + margen B21) · aproximación": "Daily 2-year special mortgage rate (2Y swap + B21 margin) · approximation",
+    "LSAP: anuncio del MPC del 23-mar-2020; compras detenidas el 23-jul-2021 (https://www.rbnz.govt.nz/news-and-events/news/2021/07/monetary-stimulus-reduced)":
+        "LSAP: MPC announcement of 23-Mar-2020; purchases halted on 23-Jul-2021 (https://www.rbnz.govt.nz/news-and-events/news/2021/07/monetary-stimulus-reduced)",
+    "Libro de repos inversos de OMO (adjudicado vivo, D3 por operación)": "OMO reverse repo book (allotted and outstanding, D3 by operation)",
+    "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad":
+        "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+    "NZGB nominales en circulación, semanal · aproximación": "Nominal NZGBs outstanding, weekly · approximation",
+    "Nominal LSAP reconstruido (no valor razonable) · aproximación": "Reconstructed LSAP nominal (not fair value) · approximation",
+    "OMO semanal de adjudicación plena para inyectar liquidez desde el 2-abr-2026 (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today). Activa si el libro OMO crece en 4 semanas":
+        "Weekly full-allotment OMO to inject liquidity since 2-Apr-2026 (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today). Active if the OMO book grows over 4 weeks",
+    "RBNZ / NZDM mensual (R1 y R3 hacia el día 13–14; D10, C5, C50 el último día hábil; D30 hacia el 18; L1, L2, S40, B21, D35) · el mes M se publica dentro del mes M+1":
+        "RBNZ / NZDM monthly (R1 and R3 around day 13–14; D10, C5, C50 on the last business day; D30 around the 18th; L1, L2, S40, B21, D35) · month M is published within month M+1",
+    "RBNZ B2 overnight interbancario · serie dispersa (no se publica todos los días): vale dentro de la ventana de 10 días hábiles (t559u)":
+        "RBNZ B2 overnight interbank · sparse series (not published every day): valid within the 10-business-day window (t559u)",
+    "RBNZ D9 semanal (semana a viernes) · publicado el lunes": "RBNZ D9 weekly (week to Friday) · published on Monday",
+    "RBNZ OMO semanal (jueves 11:30–11:45 NZ) · resultado en D3 el mismo día": "RBNZ weekly OMO (Thursday 11:30–11:45 NZ) · result in D3 the same day",
+    "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)":
+        "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+    "REPOSICIÓN": "REPLENISHMENT",
+    "Residual cash del núcleo de la Corona (mes; Treasury, estados financieros mensuales)": "Core Crown residual cash (month; Treasury, monthly financial statements)",
+    "Settlement cash level (ESAS balances) — daily (pata diaria)": "Settlement cash level (ESAS balances) — daily (daily leg)",
+    "Subastas anunciadas (oferta prevista, no adjudicación)": "Announced tenders (planned offer, not allotment)",
+    "The Treasury · estados financieros mensuales de la Corona (interim) · el mes M se publica unas 5–6 semanas después (dentro de M+2)":
+        "The Treasury · monthly Crown financial statements (interim) · month M is published about 5–6 weeks later (within M+2)",
+    "Vencimientos de bonos de mercado (sin la parte del RBNZ)": "Market bond maturities (excluding the RBNZ share)",
+    "Vencimientos de letras (calendario exacto, todas las reaperturas)": "T-bill maturities (exact calendar, all reopenings)",
+    "Ventas LSAP del RBNZ a la NZDM (por liquidación) · QT a NZDM: no drena reservas ESAS": "RBNZ LSAP sales to NZDM (by settlement) · QT to NZDM: does not drain ESAS reserves",
+    "Ventas de bonos LGFA del RBNZ (por liquidación) · drenan ESAS": "RBNZ LGFA bond sales (by settlement) · drain ESAS",
+    "actividad bruta: no es el libro de swaps de D10 ni su efecto neto (orden t557u 2.7); no sustituye a d10_net_fx_swaps":
+        "gross activity: not the D10 swap book nor its net effect (order t557u 2.7); does not replace d10_net_fx_swaps",
+    "banda_por_diseño": "band by design",
+    "bloque A por precio: hipoteca especial 2 años aproximada y BKBM 90 d − OCR, cambio a 28 días, mayoría (blocks.price_direction, mínimo 2 válidas)":
+        "price-based A block: approximate 2-year special mortgage and BKBM 90d − OCR, 28-day change, majority (blocks.price_direction, minimum 2 valid)",
+    "bonos: 11:30 NZ del primer día hábil de la semana; letras: 11:30 NZ del día hábil anterior a la subasta": "bonds: 11:30 NZ on the first business day of the week; bills: 11:30 NZ on the business day before the tender",
+    "cambio a 28 días, mayoría de 2": "28-day change, majority of 2",
+    "flujo fiscal implícito (aproximación), suma 4 semanas": "implied fiscal flow (approximation), 4-week sum",
+    "flujo fiscal implícito · aproximación": "implied fiscal flow · approximation",
+    "la venta va del RBNZ a la oficina de deuda: no se suma como drenaje en ninguna capa (línea LSAP de D10 ≈ 0)": "the sale goes from the RBNZ to the debt office: it is not added as a drain in any layer (D10 LSAP line ≈ 0)",
+    "ninguna de las anteriores": "none of the above",
+    "no es el «reverse repo» de R1 (perímetro mayor: en oct-2026 15.409 frente a 11.134)": "not the R1 «reverse repo» (wider perimeter: in Oct-2026 15,409 versus 11,134)",
+    "overnight − OCR, media de 5 observaciones en ≤ 10 días hábiles: > p80 y > 0 fricción · ESTRÉS con p97 + persistencia + ≥ +10 pb (nunca con era_thin)":
+        "overnight − OCR, mean of 5 observations within ≤ 10 business days: > p80 and > 0 friction · STRESS with p97 + persistence + ≥ +10 bp (never with era_thin)",
+    "por el activo que crece, con fechas de anuncio del RBNZ: QE en su ventana; REPOSICIÓN si desde el 2-abr-2026 el libro OMO (2.2) sube en 4 semanas; si no, QT si desde jul-2022 la cartera LSAP baja (ventas a la NZDM o vencimientos en las 4 semanas); si no, ESTABLE. Los vencimientos pagados por el Gobierno al RBNZ no drenan ESAS":
+        "by the growing asset, with RBNZ announcement dates: QE in its window; REPLENISHMENT if since 2-Apr-2026 the OMO book (2.2) rises over 4 weeks; otherwise QT if since Jul-2022 the LSAP portfolio falls (sales to NZDM or maturities in the 4 weeks); otherwise STABLE. Maturities paid by the Government to the RBNZ do not drain ESAS",
+    "por línea no vencida: compras liquidadas − ventas liquidadas (nominal, no valor razonable)": "per unmatured line: settled purchases − settled sales (nominal, not fair value)",
+    "ESTRÉS (> p97 + persistencia)": "STRESS (> p97 + persistence)",
+    "ESTRÉS además exige m5 ≥ +10 pb y dato del día > p80, y nunca con era_thin": "STRESS also requires m5 ≥ +10 bp and the day's datum > p80, and never with era_thin",
+    "referencia B: TRANSMISION_DIVERGENTE si CONTRADICE": "B reference: TRANSMISION_DIVERGENTE if it CONTRADICTS",
+    "replay v0.3 (calibration/nzd_v03/v03_regimes.csv): rejilla semanal dentro de la era, cortes e histéresis vivos, regla de acuerdo para el general":
+        "v0.3 replay (calibration/nzd_v03/v03_regimes.csv): weekly grid within the era, live cuts and hysteresis, agreement rule for the general regime",
+    "se queda v0.3: ONE_SIDED por economía (sin pata del gasto; el Tesoro NZ no publica cuenta diaria/semanal)": "stays v0.3: ONE_SIDED by economics (no spending leg; the NZ Treasury publishes no daily/weekly account)",
+    "settlement cash de D12 del día + efectivo en circulación del último R3 publicado (2.3)": "D12 settlement cash of the day + currency in circulation from the latest published R3 (2.3)",
+    "subastas aceptadas (nominales + indexados, T+3) + sindicaciones, por fecha de liquidación; sin emisión fuera de mercado (t559u 5)":
+        "accepted tenders (nominal + inflation-indexed, T+3) + syndications, by settlement date; no non-market issuance (t559u 5)",
+    "suma de 13 semanas de la serie semanal 3.1": "13-week sum of the weekly 3.1 series",
+    "suma de 4 semanas de la serie semanal 3.1": "4-week sum of the weekly 3.1 series",
+    "swap 2A del día (B2 INM.DS02.NZZC) + media de (B21 2A − media mensual del swap 2A) de los 12 meses anteriores; margen recalculado con cada B21":
+        "the day's 2Y swap (B2 INM.DS02.NZZC) + mean of (B21 2Y − monthly mean of the 2Y swap) over the previous 12 months; margin recomputed with each B21",
+    "sólo una variante evaluable": "only one variant can be evaluated",
+    "t559u punto 1 (Sander, 6-dic-2026): se restan las tenencias LSAP del RBNZ; la parte del RBNZ no inyecta (el pago va de la cuenta del Gobierno al RBNZ, no toca las ESAS). Misma regla que el AUD (solo lo que está en manos privadas). Alimenta 3.1 y 3.6":
+        "t559u point 1 (Sander, 6-Dec-2026): RBNZ LSAP holdings are subtracted; the RBNZ share does not inject (the payment goes from the Government account to the RBNZ, it does not touch ESAS). Same rule as AUD (only privately held). Feeds 3.1 and 3.6",
+    "t559u punto 2: no se activa; sobre 70 meses es peor que la referencia porque R1 va a valor de mercado. Queda como referencia B (0,15), solo para confirmar o contradecir":
+        "t559u point 2: not activated; over 70 months it is worse than the reference because R1 is at market value. It stays as B reference (0.15), only to confirm or contradict",
+    "t559u punto 3: las ventas de bonos LGFA del RBNZ (D3 «LSAP bond sales - LGFAs») SÍ drenan ESAS: quien compra paga desde un banco comercial (mismo caso que los semis en Australia). Serie separada de las ventas a la NZDM; la etiqueta «QT a la NZDM: no drena reservas ESAS» solo vale para las ventas a la NZDM":
+        "t559u point 3: RBNZ LGFA bond sales (D3 «LSAP bond sales - LGFAs») DO drain ESAS: the buyer pays from a commercial bank (same case as semis in Australia). Separate series from the sales to NZDM; the label «QT to NZDM: does not drain ESAS reserves» applies only to the sales to NZDM",
+    "transmisión por precio (hipoteca 2A aprox + BKBM90 − OCR)": "price transmission (approx 2Y mortgage + BKBM90 − OCR)",
+    "último fin de mes del fichero on-issue (nominales) + emisión 3.2 − vencimientos − recompras": "latest month-end of the on-issue file (nominal) + 3.2 issuance − maturities − repurchases",
+    "ΔESAS − Δlibro OMO − (− emisión de bonos + vencimientos de bonos de mercado − emisión de letras + vencimientos de letras) − ventas LGFA del RBNZ, por fecha de liquidación; las ventas LSAP a la NZDM no entran":
+        "ΔESAS − ΔOMO book − (− bond issuance + market bond maturities − bill issuance + bill maturities) − RBNZ LGFA sales, by settlement date; LSAP sales to NZDM are excluded",
+    "Σ nominal adjudicado ÷ (1 + rendimiento medio/100 × días/365), días = vencimiento − liquidación": "Σ allotted nominal ÷ (1 + average yield/100 × days/365), days = maturity − settlement",
+})
+PATTERNS_EN.insert(0, (re.compile(_MONTH_REF_RX_NZD), _month_ref))
+PATTERNS_EN += [
+    (re.compile(r"balance y flujos mensuales del RBNZ \(R1/R3/D10, (?P<mo>[a-z]+) de (?P<y>\d{4})\): " + _STATE_RX),
+     lambda m: "RBNZ monthly balance sheet and flows (R1/R3/D10, %s): %s" % (_my(m), _state(m))),
+    (re.compile(r"referencias fiscales mensuales \(D10, R3, D30, Treasury, (?P<mo>[a-z]+) de (?P<y>\d{4})\): " + _STATE_RX),
+     lambda m: "monthly fiscal references (D10, R3, D30, Treasury, %s): %s" % (_my(m), _state(m))),
+    (re.compile(r"flujo fiscal implícito 4 semanas (?P<a>\S+) m \(umbral ±(?P<t>\S+)\) · semana (?P<w>\S+) m"),
+     lambda m: "implied fiscal flow 4 weeks %s m (threshold ±%s) · week %s m" % (m["a"], m["t"], m["w"])),
+    (re.compile(r"hipoteca 2A aprox (?P<h>\S+) % · BKBM90 − OCR (?P<b>\S+) pb · (?P<p>RELAJA|ENDURECE|ESTABLE|SIN DATO) · volumen (?P<v>CONFIRMA|CONTRADICE|SIN CONTRADICCIÓN|SIN DATO NUEVO)"),
+     lambda m: "approx 2Y mortgage %s %% · BKBM90 − OCR %s bp · %s · volume %s" % (m["h"], m["b"], _PRICE_EN.get(m["p"], "NO DATA"), _VOL_EN[m["v"]])),
+]

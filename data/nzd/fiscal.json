@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-06T15:46:13+00:00",
+ "generated_at": "2026-12-06T15:49:37+00:00",
  "as_of": "2026-12-04",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily cash statement (DTS analog) in New Zealand. Daily footprint = desk derivation autonomous_flow_daily (Layer 1); weekly = NZDM tender results (issuance drain on T+3 settlement) and the monthly tender schedule (known drain dates); monthly = R3 Crown settlement accounts (14th) and D10 government cash influence (end of following month); Treasury monthly financial statements ~6 weeks lag = confirmation. Weight 0.15 | v0.2: NZDM HTML result pages at 14:35 NZT (T-bills T+1, bonds T+3) are the primary weekly source; residual daily flow is coincident/noisy with a reconciliation band",
@@ -159,7 +159,26 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "layer_block": "B",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Crown settlement accounts at the RBNZ — month-end",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ / NZDM monthly (R1 and R3 around day 13–14; D10, C5, C50 on the last business day; D30 around the 18th; L1, L2, S40, B21, D35) · month M is published within month M+1",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE",
+   "chart": {
+    "momentum": null,
+    "noise_min": 1574.0,
+    "readings": 5,
+    "trend": [
+     23813.4,
+     22682.8,
+     21552.2
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "govt_cash_influence_month": {
    "source_id": "D10:government_cash_influence",
@@ -304,7 +323,22 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "layer_block": "B",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Government cash influence on settlement cash (monthly, + = injection)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ / NZDM monthly (R1 and R3 around day 13–14; D10, C5, C50 on the last business day; D30 around the 18th; L1, L2, S40, B21, D35) · month M is published within month M+1",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 3514.6,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bond_maturities_month": {
    "source_id": "D10:bond_maturities",
@@ -449,7 +483,27 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "layer_block": "B",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB maturities (+ = injection)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ / NZDM monthly (R1 and R3 around day 13–14; D10, C5, C50 on the last business day; D30 around the 18th; L1, L2, S40, B21, D35) · month M is published within month M+1",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE",
+   "chart": {
+    "momentum": "FLAT",
+    "noise_min": null,
+    "readings": 5,
+    "trend": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "momentum_en": "FLAT",
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "tbill_tender_btc": {
    "source_id": "NZDM:tbill_btc",
@@ -590,7 +644,20 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-01",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill tender coverage (volume-weighted across the 3 series, Tuesday)",
+   "unit_en": "x",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.15,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "tbill_tender_yield": {
    "source_id": "NZDM:tbill_wavg_yield",
@@ -731,7 +798,24 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-01",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill tender weighted-average successful yield",
+   "unit_en": "%",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 0.0131,
+    "readings": 5,
+    "trend": [
+     3.07796,
+     3.10292,
+     3.12788
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "tbill_tender_volume": {
    "source_id": "NZDM:tbill_accepted",
@@ -872,7 +956,20 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-01",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill volume accepted (weekly)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 35.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bond_tender_coverage": {
    "source_id": "NZDM:bond_coverage",
@@ -1013,7 +1110,24 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-03",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB tender coverage ratio (volume-weighted across lines, Thursday) — WATCH-only unless persistent",
+   "unit_en": "x",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 0.219,
+    "readings": 5,
+    "trend": [
+     4.3559,
+     4.1518,
+     3.9477
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "bond_tender_tail_bp": {
    "source_id": "NZDM:bond_tail",
@@ -1154,7 +1268,20 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-03",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB tender tail = highest accepted − weighted average successful yield (bp, worst line)",
+   "unit_en": "bps",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.1,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bond_tender_volume": {
    "source_id": "NZDM:bond_accepted",
@@ -1295,7 +1422,25 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-03",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB volume accepted per tender (all lines)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "FLAT",
+    "noise_min": null,
+    "readings": 5,
+    "trend": [
+     350.0,
+     350.0,
+     350.0
+    ],
+    "momentum_en": "FLAT",
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "nzgb_non_resident_holdings": {
    "source_id": "D30:non_residents_nominal",
@@ -1440,7 +1585,22 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "layer_block": "B",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Non-resident holdings of nominal NZGBs (monthly)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ / NZDM monthly (R1 and R3 around day 13–14; D10, C5, C50 on the last business day; D30 around the 18th; L1, L2, S40, B21, D35) · month M is published within month M+1",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1201.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzgb_outstanding": {
    "source_id": "D30:nominal_total",
@@ -1585,7 +1745,26 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "layer_block": "B",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Nominal NZGBs on issue (monthly)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ / NZDM monthly (R1 and R3 around day 13–14; D10, C5, C50 on the last business day; D30 around the 18th; L1, L2, S40, B21, D35) · month M is published within month M+1",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE",
+   "chart": {
+    "momentum": null,
+    "noise_min": 1100.0,
+    "readings": 5,
+    "trend": [
+     212896.5,
+     215480.0,
+     218063.5
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "treasury_residual_cash": {
    "source_id": "TSY:FI Residual Cash",
@@ -1634,7 +1813,21 @@
    "badge": "mensual · referencia",
    "layer_block": "B",
    "source_url": "https://www.treasury.govt.nz/publications/financial-statements-government",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Core Crown residual cash (month; Treasury, monthly financial statements)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "The Treasury · monthly Crown financial statements (interim) · month M is published about 5–6 weeks later (within M+2)",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE",
+   "chart": {
+    "momentum": null,
+    "noise_min": null,
+    "readings": 5,
+    "trend": null
+   }
   },
   "tbill_allocation_ratio": {
    "source_id": "NZDM:tbill_allocated_over_offered",
@@ -1775,7 +1968,20 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-01",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill volume allocated / offered (under-allocation = NZDM rejecting yields)",
+   "unit_en": "ratio",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.14,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "tbill_1y_yield": {
    "source_id": "NZDM:tbill_1y_wavg",
@@ -1916,7 +2122,20 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-01",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill ~1-year series weighted-average yield (hike pricing at the Crown's cost)",
+   "unit_en": "%",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.02415,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "nzdm_ecp_on_issue": {
    "source_id": "NZDM:ECP-onissue.xlsx",
@@ -2060,7 +2279,26 @@
    "role": "reference_monthly",
    "badge": "mensual · referencia",
    "layer_block": "B",
-   "estado": "REFERENCIA"
+   "estado": "REFERENCIA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZDM Euro-Commercial Paper on issue (month-end) — Crown cash-management footprint",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "role_en": "reference_monthly",
+   "badge_en": "monthly · reference",
+   "estado_en": "REFERENCE",
+   "chart": {
+    "momentum": null,
+    "noise_min": 403.591,
+    "readings": 5,
+    "trend": [
+     6476.7826,
+     6659.1582,
+     6841.5338
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   }
  },
  "derived": {
@@ -2265,10 +2503,38 @@
      "STRESS_low": null
     },
     "window": "104w",
-    "n": 104
+    "n": 104,
+    "levels_es": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    },
+    "levels_en": {
+     "WATCH_high": "WATCH_high",
+     "WATCH_low": "WATCH_low",
+     "STRESS_high": "STRESS_high",
+     "STRESS_low": "STRESS_low"
+    }
    },
    "side": "high",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "VIGILANCIA",
+   "level_en": "WATCH",
+   "label_en": "T-bill (~3m) tender yield − OCR (bp)",
+   "unit_en": "bps",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 0.95,
+    "readings": 5,
+    "trend": [
+     32.8,
+     35.3,
+     37.8
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "tbill_bid_to_cover": {
    "source_id": null,
@@ -2467,11 +2733,32 @@
      "WATCH": 2.0,
      "STRESS": 1.5
     },
-    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)"
+    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)",
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS"
+    },
+    "note_en": "capped at WATCH unless 2 of the last 3 tenders (N6)"
    },
    "in_range": null,
    "secondary_level": "SAFE",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill tender coverage (volume-weighted across the 3 series, Tuesday)",
+   "unit_en": "x",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.21,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bond_bid_to_cover": {
    "source_id": null,
@@ -2670,11 +2957,36 @@
      "WATCH": 2.0,
      "STRESS": 1.5
     },
-    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)"
+    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)",
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS"
+    },
+    "note_en": "capped at WATCH unless 2 of the last 3 tenders (N6)"
    },
    "in_range": null,
    "secondary_level": "SAFE",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB tender coverage ratio (volume-weighted across lines, Thursday) — WATCH-only unless persistent",
+   "unit_en": "x",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 0.219,
+    "readings": 5,
+    "trend": [
+     4.3559,
+     4.1518,
+     3.9477
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "bond_tail_bp": {
    "source_id": null,
@@ -2873,10 +3185,31 @@
      "WATCH": 2,
      "STRESS": 4
     },
-    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)"
+    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)",
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS"
+    },
+    "note_en": "capped at WATCH unless 2 of the last 3 tenders (N6)"
    },
    "secondary_level": "SAFE",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "NZGB tender tail = highest accepted − weighted average successful yield (bp, worst line)",
+   "unit_en": "bps",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.1,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "tbill_allocation": {
    "source_id": null,
@@ -3075,9 +3408,30 @@
      "WATCH": 0.75,
      "STRESS": 0.5
     },
-    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)"
+    "note": "capped at WATCH unless 2 of the last 3 tenders (N6)",
+    "levels_es": {
+     "WATCH": "VIGILANCIA",
+     "STRESS": "ESTRÉS"
+    },
+    "levels_en": {
+     "WATCH": "WATCH",
+     "STRESS": "STRESS"
+    },
+    "note_en": "capped at WATCH unless 2 of the last 3 tenders (N6)"
    },
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill volume allocated / offered (under-allocation = NZDM rejecting yields)",
+   "unit_en": "ratio",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.14,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "issuance_ahead_5d": {
    "label": "Tender settlements in the next 5 business days (known drain)",
@@ -3097,7 +3451,12 @@
     }
    ],
    "level": "SAFE",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Tender settlements in the next 5 business days (known drain)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "estado_en": "FRESH"
   },
   "long_end_turnover_share": {
    "source_id": null,
@@ -3290,7 +3649,23 @@
     ]
    },
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Turnover share of NZGB lines maturing ≥ 2034 (weekly, D9)",
+   "unit_en": "ratio",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 0.0118,
+    "readings": 5,
+    "trend": [
+     0.26433,
+     0.25386,
+     0.24339
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "mmt_note": {
    "label": "MMT note",
@@ -3298,7 +3673,10 @@
    "status": "fresh",
    "date": null,
    "text": "Crown spending credits settlement accounts (creates net financial assets); taxes debit them; NZGB and T-bill tenders drain settlement cash on settlement without changing the private sector's net financial assets — they swap reserves for bonds. New Zealand publishes no daily Crown cash figure: the desk reads the Crown through the residual movement of settlement cash after RBNZ operations, and confirms it monthly with D10 / R3.",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "MMT note",
+   "text_en": "Crown spending credits settlement accounts (creates net financial assets); taxes debit them; NZGB and T-bill tenders drain settlement cash on settlement without changing the private sector's net financial assets — they swap reserves for bonds. New Zealand publishes no daily Crown cash figure: the desk reads the Crown through the residual movement of settlement cash after RBNZ operations, and confirms it monthly with D10 / R3.",
+   "estado_en": "FRESH"
   },
   "tender_settled": {
    "source_id": "NZDM tenders, settlement by convention T+1 bills / T+3 bonds",
@@ -3627,7 +4005,19 @@
     ]
    },
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Tenders settled (bills + bonds; − settlement cash)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 200.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bill_matured": {
    "source_id": "NZDM tenders",
@@ -3956,7 +4346,24 @@
     ]
    },
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Treasury bills matured (+)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "FLAT",
+    "noise_min": 875.0,
+    "readings": 5,
+    "trend": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "momentum_en": "FLAT",
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "tender_coverage": {
    "source_id": "NZDM tenders",
@@ -4285,7 +4692,19 @@
     ]
    },
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Tender coverage (bills + bonds, mean per day)",
+   "unit_en": "ratio",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.9025,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "net_issuance_private_daily": {
    "source_id": "derived",
@@ -4614,7 +5033,23 @@
     ]
    },
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net issuance to the private sector (daily; − = drain)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 200.0,
+    "readings": 5,
+    "trend": [
+     104.0,
+     108.0,
+     112.0
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "net_issuance_private_5d": {
    "source_id": "derived",
@@ -4944,7 +5379,20 @@
    },
    "equivalence_note": "v0.4 v2: −tenders settled + bill maturities + market bond redemptions + market coupons (net of the RBNZ LSAP holding and NZDM repurchases by line) + repurchases settled; reconciled to D10 bond maturities (two-sided from the first month-end of the register on file)",
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net issuance to the private sector, 5 sessions (− = drain)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "equivalence_note_en": "v0.4 v2: −tenders settled + bill maturities + market bond redemptions + market coupons (net of the RBNZ LSAP holding and NZDM repurchases by line) + repurchases settled; reconciled to D10 bond maturities (two-sided from the first month-end of the register on file)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 97.5,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "tender_settlements_next_4w": {
    "label": "Tender settlements ahead (scheduled drain)",
@@ -4966,7 +5414,10 @@
      350.0
     ]
    ],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "Tender settlements ahead (scheduled drain)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "estado_en": "FRESH"
   },
   "bill_maturities_next_4w": {
    "label": "Bill maturities ahead (scheduled injection)",
@@ -4975,7 +5426,10 @@
    "status": "fresh",
    "date": "2026-12-06",
    "calendar": [],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "Bill maturities ahead (scheduled injection)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "estado_en": "FRESH"
   },
   "coupons_market_next_4w": {
    "label": "Market coupons, next 4 weeks",
@@ -4984,7 +5438,10 @@
    "status": "fresh",
    "date": "2026-12-06",
    "calendar": [],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "Market coupons, next 4 weeks",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "estado_en": "FRESH"
   },
   "ecp_on_issue": {
    "source_id": "NZDM:ECP-onissue.xlsx",
@@ -5122,7 +5579,24 @@
    },
    "equivalence_note": "Crown cash outside the RBNZ (context)",
    "calendar_status": "fresh",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Euro-Commercial Paper on issue (month-end, NZDM)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "equivalence_note_en": "Crown cash outside the RBNZ (context)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 403.591,
+    "readings": 5,
+    "trend": [
+     6476.7826,
+     6659.1582,
+     6841.5338
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "govt_cash_influence_residual": {
    "source_id": "D12 + D3 + NZDM",
@@ -5326,7 +5800,22 @@
    "validacion": "",
    "etiqueta": "flujo fiscal implícito · aproximación",
    "week_partial": true,
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Implied weekly fiscal flow (+ injects / − drains) · approximation",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "formula_en": "ΔESAS − ΔOMO book − (− bond issuance + market bond maturities − bill issuance + bill maturities) − RBNZ LGFA sales, by settlement date; LSAP sales to NZDM are excluded",
+   "etiqueta_en": "implied fiscal flow · approximation",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1950.82,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "govt_cash_influence_residual_4w": {
    "source_id": "semanal 3.1",
@@ -5528,7 +6017,21 @@
    "etiqueta_aproximacion": "aproximación",
    "formula": "suma de 4 semanas de la serie semanal 3.1",
    "validacion": "",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Implied fiscal flow, 4-week sum · approximation",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "formula_en": "4-week sum of the weekly 3.1 series",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1442.2495,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "govt_cash_influence_residual_13w": {
    "source_id": "semanal 3.1",
@@ -5730,7 +6233,21 @@
    "etiqueta_aproximacion": "aproximación",
    "formula": "suma de 13 semanas de la serie semanal 3.1",
    "validacion": "",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Implied fiscal flow, 13-week sum · approximation",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "formula_en": "13-week sum of the weekly 3.1 series",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 1570.7305,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "bonds_issued_weekly": {
    "source_id": "NZDM tender history + syndication",
@@ -5940,7 +6457,21 @@
      "importe": 350.0
     }
    ],
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Weekly bond issuance (tenders + syndications, by settlement) · approximation",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "formula_en": "accepted tenders (nominal + inflation-indexed, T+3) + syndications, by settlement date; no non-market issuance (t559u 5)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 25.0,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "tbills_issued_weekly": {
    "source_id": "NZDM tender history",
@@ -6142,7 +6673,21 @@
    "etiqueta_aproximacion": "aproximación",
    "formula": "Σ nominal adjudicado ÷ (1 + rendimiento medio/100 × días/365), días = vencimiento − liquidación",
    "validacion": "",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Weekly T-bill issuance (settlement cash, T+1) · approximation",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "formula_en": "Σ allotted nominal ÷ (1 + average yield/100 × days/365), days = maturity − settlement",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": "TURNING",
+    "noise_min": 0.1545,
+    "readings": 5,
+    "trend": null,
+    "momentum_en": "TURNING"
+   }
   },
   "tbills_maturing": {
    "source_id": "NZDM tender history",
@@ -6315,7 +6860,24 @@
     }
    ],
    "validacion": "",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "T-bill maturities (exact calendar, all reopenings)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 97.5,
+    "readings": 5,
+    "trend": [
+     1256.0,
+     1342.0,
+     1428.0
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "tbill_net_contribution_daily": {
    "source_id": "3.3",
@@ -6648,7 +7210,24 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-02",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net T-bill contribution to reserves (maturities − issuance), daily",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 38.067,
+    "readings": 5,
+    "trend": [
+     -229.0853,
+     -231.6296,
+     -234.1739
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "tbill_net_contribution_weekly": {
    "source_id": "3.3",
@@ -6846,7 +7425,24 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-04",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Net T-bill contribution to reserves, weekly",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 35.322,
+    "readings": 5,
+    "trend": [
+     -229.0853,
+     -231.6296,
+     -234.1739
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "bond_maturities_calendar": {
    "source_id": "NZDM bonds on issue + D3",
@@ -6936,7 +7532,20 @@
    "subtract_lsap": true,
    "origin": "t559u punto 1 (Sander, 6-dic-2026): se restan las tenencias LSAP del RBNZ; la parte del RBNZ no inyecta (el pago va de la cuenta del Gobierno al RBNZ, no toca las ESAS). Misma regla que el AUD (solo lo que está en manos privadas). Alimenta 3.1 y 3.6",
    "validacion": "",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Market bond maturities (excluding the RBNZ share)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "NZDM · events (tenders, syndications, maturities, repurchases): the latest event stands with its real date; it does not expire with age",
+   "origin_en": "t559u point 1 (Sander, 6-Dec-2026): RBNZ LSAP holdings are subtracted; the RBNZ share does not inject (the payment goes from the Government account to the RBNZ, it does not touch ESAS). Same rule as AUD (only privately held). Feeds 3.1 and 3.6",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": null,
+    "readings": 5,
+    "trend": null
+   }
   },
   "tender_schedule_weekly": {
    "label": "Subastas anunciadas (oferta prevista, no adjudicación)",
@@ -6963,7 +7572,12 @@
     }
    ],
    "calendar_label": "bonos: 11:30 NZ del primer día hábil de la semana; letras: 11:30 NZ del día hábil anterior a la subasta",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "Announced tenders (planned offer, not allotment)",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "etiqueta_en": "oferta prevista",
+   "calendar_label_en": "bonds: 11:30 NZ on the first business day of the week; bills: 11:30 NZ on the business day before the tender",
+   "estado_en": "FRESH"
   },
   "nzgb_outstanding_weekly": {
    "source_id": "NZDM on issue + 3.2 + 3.4",
@@ -7166,7 +7780,25 @@
    "etiqueta_aproximacion": "aproximación",
    "formula": "último fin de mes del fichero on-issue (nominales) + emisión 3.2 − vencimientos − recompras",
    "validacion": "",
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
+   "label_en": "Nominal NZGBs outstanding, weekly · approximation",
+   "unit_en": "NZD millions (display: bn = 10^9)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
+   "formula_en": "latest month-end of the on-issue file (nominal) + 3.2 issuance − maturities − repurchases",
+   "estado_en": "FRESH",
+   "chart": {
+    "momentum": null,
+    "noise_min": 200.0,
+    "readings": 5,
+    "trend": [
+     211865.0,
+     212082.0,
+     212299.0
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   },
   "b_confirmation": {
    "label": "Confirmación B (mensual · referencia)",
@@ -7184,30 +7816,41 @@
     "govt_cash_influence_month": {
      "direction": "INYECTA",
      "date": "2026-10-30",
-     "current": true
+     "current": true,
+     "direction_en": "INJECTS"
     },
     "bond_maturities_month": {
      "direction": "ESTABLE",
      "date": "2026-10-30",
-     "current": true
+     "current": true,
+     "direction_en": "STEADY"
     },
     "crown_settlement_account": {
      "direction": "INYECTA",
      "date": "2026-10-31",
-     "current": true
+     "current": true,
+     "direction_en": "INJECTS"
     },
     "treasury_residual_cash": {
      "direction": "INYECTA",
      "date": "2026-10-31",
-     "current": true
+     "current": true,
+     "direction_en": "INJECTS"
     },
     "nzgb_outstanding": {
      "direction": "DRENA",
      "date": "2026-10-31",
-     "current": true
+     "current": true,
+     "direction_en": "DRAINS"
     }
    },
-   "estado": "FRESCA"
+   "estado": "FRESCA",
+   "label_en": "B confirmation (monthly · reference)",
+   "state_en": "CONFIRMS",
+   "a_direction_en": "INJECTS",
+   "b_direction_en": "INJECTS",
+   "text_en": "monthly fiscal references (D10, R3, D30, Treasury, October 2026): CONFIRMS reading A",
+   "estado_en": "FRESH"
   }
  },
  "signals": {
@@ -7228,7 +7871,8 @@
     0.5
    ],
    "score_v02": 0.0,
-   "score_flows_only": 0.0
+   "score_flows_only": 0.0,
+   "mode_en": "sum"
   },
   "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±1000) · semana 2256.541 m",
   "alerts": [
@@ -7238,11 +7882,23 @@
     "direction": "INYECTA",
     "value": 1114.774,
     "threshold": {
-     "INYECTA": 1000,
-     "DRENA": -1000
+     "WATCH_high": 1000,
+     "WATCH_low": -1000
     },
     "status": "fresh",
-    "action_hint": "flujo fiscal implícito (aproximación), suma 4 semanas"
+    "action_hint": "flujo fiscal implícito (aproximación), suma 4 semanas",
+    "level_es": "VIGILANCIA",
+    "threshold_es": {
+     "WATCH_high": 1000,
+     "WATCH_low": -1000
+    },
+    "level_en": "WATCH",
+    "threshold_en": {
+     "WATCH_high": 1000,
+     "WATCH_low": -1000
+    },
+    "direction_en": "INJECTS",
+    "action_hint_en": "implied fiscal flow (approximation), 4-week sum"
    },
    {
     "metric": "govt_cash_influence",
@@ -7255,7 +7911,22 @@
      "STRESS_low": null
     },
     "status": "fresh",
-    "action_hint": "D10 monthly government cash influence (two-sided p80/p20)"
+    "action_hint": "D10 monthly government cash influence (two-sided p80/p20)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "WATCH_high": 4427.6,
+     "WATCH_low": -804.3,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH_high": 4427.6,
+     "WATCH_low": -804.3,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "action_hint_en": "D10 monthly government cash influence (two-sided p80/p20)"
    },
    {
     "metric": "csa_mom",
@@ -7268,7 +7939,22 @@
      "STRESS_low": null
     },
     "status": "fresh",
-    "action_hint": "Crown settlement account swing (R3, monthly)"
+    "action_hint": "Crown settlement account swing (R3, monthly)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "WATCH_high": 3681.0,
+     "WATCH_low": -2827.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH_high": 3681.0,
+     "WATCH_low": -2827.0,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "action_hint_en": "Crown settlement account swing (R3, monthly)"
    },
    {
     "metric": "tbill_bid_to_cover",
@@ -7279,7 +7965,18 @@
      "STRESS": 1.5
     },
     "status": "fresh",
-    "action_hint": "< 2.0x WATCH, < 1.5x STRESS if 2 of 3 (N6)"
+    "action_hint": "< 2.0x WATCH, < 1.5x STRESS if 2 of 3 (N6)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": 2.0,
+     "ESTRÉS": 1.5
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH": 2.0,
+     "STRESS": 1.5
+    },
+    "action_hint_en": "< 2.0x WATCH, < 1.5x STRESS if 2 of 3 (N6)"
    },
    {
     "metric": "bond_bid_to_cover",
@@ -7290,7 +7987,18 @@
      "STRESS": 1.5
     },
     "status": "fresh",
-    "action_hint": "< 2.0x WATCH, < 1.5x STRESS if 2 of 3 (N6)"
+    "action_hint": "< 2.0x WATCH, < 1.5x STRESS if 2 of 3 (N6)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": 2.0,
+     "ESTRÉS": 1.5
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH": 2.0,
+     "STRESS": 1.5
+    },
+    "action_hint_en": "< 2.0x WATCH, < 1.5x STRESS if 2 of 3 (N6)"
    },
    {
     "metric": "bond_tail_bp",
@@ -7301,7 +8009,18 @@
      "STRESS": 4
     },
     "status": "fresh",
-    "action_hint": "highest accepted − wavg, worst line (2/4 bp desk proposal)"
+    "action_hint": "highest accepted − wavg, worst line (2/4 bp desk proposal)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": 2,
+     "ESTRÉS": 4
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH": 2,
+     "STRESS": 4
+    },
+    "action_hint_en": "highest accepted − wavg, worst line (2/4 bp desk proposal)"
    },
    {
     "metric": "tbill_allocation",
@@ -7312,7 +8031,18 @@
      "STRESS": 0.5
     },
     "status": "fresh",
-    "action_hint": "allocated / offered — NZDM rejecting yields (< 0.9 WATCH)"
+    "action_hint": "allocated / offered — NZDM rejecting yields (< 0.9 WATCH)",
+    "level_es": "NORMAL",
+    "threshold_es": {
+     "VIGILANCIA": 0.75,
+     "ESTRÉS": 0.5
+    },
+    "level_en": "NORMAL",
+    "threshold_en": {
+     "WATCH": 0.75,
+     "STRESS": 0.5
+    },
+    "action_hint_en": "allocated / offered — NZDM rejecting yields (< 0.9 WATCH)"
    },
    {
     "metric": "tbill_yield_minus_ocr_bps",
@@ -7325,7 +8055,22 @@
      "STRESS_low": null
     },
     "status": "fresh",
-    "action_hint": "3m bill at the Crown's cost vs OCR (hike pricing / demand)"
+    "action_hint": "3m bill at the Crown's cost vs OCR (hike pricing / demand)",
+    "level_es": "VIGILANCIA",
+    "threshold_es": {
+     "WATCH_high": 30.91,
+     "WATCH_low": -34.1,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "level_en": "WATCH",
+    "threshold_en": {
+     "WATCH_high": 30.91,
+     "WATCH_low": -34.1,
+     "STRESS_high": null,
+     "STRESS_low": null
+    },
+    "action_hint_en": "3m bill at the Crown's cost vs OCR (hike pricing / demand)"
    }
   ],
   "confidence": "alta",
@@ -7337,8 +8082,15 @@
    "score_b": 0.5,
    "b_current": true,
    "a_direction": "INYECTA",
-   "b_direction": "INYECTA"
-  }
+   "b_direction": "INYECTA",
+   "a_direction_en": "INJECTS",
+   "b_direction_en": "INJECTS"
+  },
+  "label_es": "INYECCIÓN",
+  "label_en": "INJECTION",
+  "detail_en": "implied fiscal flow 4 weeks 1114.774 m (threshold ±1000) · week 2256.541 m",
+  "confidence_en": "high",
+  "b_confirmation_en": "CONFIRMS"
  },
  "history": {
   "dates": [
@@ -7625,7 +8377,8 @@
     "wavg": 3.6,
     "tender_no": "1892",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-15",
@@ -7642,7 +8395,8 @@
     "wavg": 4.544,
     "tender_no": "1013",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-15",
@@ -7659,7 +8413,8 @@
     "wavg": 4.9419,
     "tender_no": "1013",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-15",
@@ -7676,7 +8431,8 @@
     "wavg": 5.4975,
     "tender_no": "1013",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-20",
@@ -7693,7 +8449,8 @@
     "wavg": 3.1333,
     "tender_no": "1893",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-20",
@@ -7710,7 +8467,8 @@
     "wavg": 3.2834,
     "tender_no": "1893",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-20",
@@ -7727,7 +8485,8 @@
     "wavg": 3.7075,
     "tender_no": "1893",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-22",
@@ -7744,7 +8503,8 @@
     "wavg": 4.475,
     "tender_no": "1014",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-22",
@@ -7761,7 +8521,8 @@
     "wavg": 4.9948,
     "tender_no": "1014",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-27",
@@ -7778,7 +8539,8 @@
     "wavg": 3.1919,
     "tender_no": "1894",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-27",
@@ -7795,7 +8557,8 @@
     "wavg": 3.3615,
     "tender_no": "1894",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-27",
@@ -7812,7 +8575,8 @@
     "wavg": 0.0,
     "tender_no": "1894",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-29",
@@ -7829,7 +8593,8 @@
     "wavg": 4.2189,
     "tender_no": "1015",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-10-29",
@@ -7846,7 +8611,8 @@
     "wavg": 4.9942,
     "tender_no": "1015",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-03",
@@ -7863,7 +8629,8 @@
     "wavg": 2.958,
     "tender_no": "1895",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-03",
@@ -7880,7 +8647,8 @@
     "wavg": 3.1904,
     "tender_no": "1895",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-03",
@@ -7897,7 +8665,8 @@
     "wavg": 3.5075,
     "tender_no": "1895",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-05",
@@ -7914,7 +8683,8 @@
     "wavg": 4.2163,
     "tender_no": "1016",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-05",
@@ -7931,7 +8701,8 @@
     "wavg": 4.7249,
     "tender_no": "1016",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-05",
@@ -7948,7 +8719,8 @@
     "wavg": 5.2605,
     "tender_no": "1016",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-10",
@@ -7965,7 +8737,8 @@
     "wavg": 2.9912,
     "tender_no": "1896",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-10",
@@ -7982,7 +8755,8 @@
     "wavg": 3.176,
     "tender_no": "1896",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-10",
@@ -7999,7 +8773,8 @@
     "wavg": 3.4158,
     "tender_no": "1896",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-12",
@@ -8016,7 +8791,8 @@
     "wavg": 4.1157,
     "tender_no": "1017",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-12",
@@ -8033,7 +8809,8 @@
     "wavg": 4.7341,
     "tender_no": "1017",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-17",
@@ -8050,7 +8827,8 @@
     "wavg": 3.0314,
     "tender_no": "1897",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-17",
@@ -8067,7 +8845,8 @@
     "wavg": 3.199,
     "tender_no": "1897",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-17",
@@ -8084,7 +8863,8 @@
     "wavg": 3.53,
     "tender_no": "1897",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-19",
@@ -8101,7 +8881,8 @@
     "wavg": 4.3151,
     "tender_no": "1018",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-19",
@@ -8118,7 +8899,8 @@
     "wavg": 4.8029,
     "tender_no": "1018",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-24",
@@ -8135,7 +8917,8 @@
     "wavg": 3.0508,
     "tender_no": "1898",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-24",
@@ -8152,7 +8935,8 @@
     "wavg": 3.1854,
     "tender_no": "1898",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-24",
@@ -8169,7 +8953,8 @@
     "wavg": 3.4712,
     "tender_no": "1898",
     "kind": "tbill",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-26",
@@ -8186,7 +8971,8 @@
     "wavg": 3.9279,
     "tender_no": "1019",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-11-26",
@@ -8203,7 +8989,8 @@
     "wavg": 4.5196,
     "tender_no": "1019",
     "kind": "bond",
-    "source": "xlsx"
+    "source": "xlsx",
+    "source_en": "xlsx"
    },
    {
     "tender_date": "2026-12-01",
@@ -8221,7 +9008,8 @@
     "low_acc": 3.03,
     "high_acc": 3.085,
     "wavg": 3.053,
-    "source": "html"
+    "source": "html",
+    "source_en": "html"
    },
    {
     "tender_date": "2026-12-01",
@@ -8239,7 +9027,8 @@
     "low_acc": 3.18,
     "high_acc": 3.2,
     "wavg": 3.1912,
-    "source": "html"
+    "source": "html",
+    "source_en": "html"
    },
    {
     "tender_date": "2026-12-01",
@@ -8257,7 +9046,8 @@
     "low_acc": 3.495,
     "high_acc": 3.505,
     "wavg": 3.5,
-    "source": "html"
+    "source": "html",
+    "source_en": "html"
    },
    {
     "tender_date": "2026-12-03",
@@ -8275,7 +9065,8 @@
     "low_acc": 4.385,
     "high_acc": 4.395,
     "wavg": 4.3904,
-    "source": "html"
+    "source": "html",
+    "source_en": "html"
    },
    {
     "tender_date": "2026-12-03",
@@ -8293,7 +9084,8 @@
     "low_acc": 4.765,
     "high_acc": 4.7725,
     "wavg": 4.7694,
-    "source": "html"
+    "source": "html",
+    "source_en": "html"
    }
   ],
   "upcoming": [
@@ -8320,604 +9112,736 @@
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-09-30",
     "label": "INJECTION",
-    "score": 0.5
-   },
-   {
-    "date": "2026-09-30",
-    "label": "INJECTION",
-    "score": 0.5
-   },
-   {
-    "date": "2026-09-30",
-    "label": "INJECTION",
-    "score": 0.5
+    "score": 0.5,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
     "label": "NEUTRAL",
-    "score": 0.0
+    "score": 0.0,
+    "label_en": "NEUTRAL"
+   },
+   {
+    "date": "2026-10-30",
+    "label": "NEUTRAL",
+    "score": 0.0,
+    "label_en": "NEUTRAL"
+   },
+   {
+    "date": "2026-10-30",
+    "label": "NEUTRAL",
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    }
   ]
  },
- "sin_dato_nuevo": []
+ "sin_dato_nuevo": [],
+ "equivalence_quality_en": "medium",
+ "equivalence_note_en": "No daily cash statement (DTS analog) in New Zealand. Daily footprint = desk derivation autonomous_flow_daily (Layer 1); weekly = NZDM tender results (issuance drain on T+3 settlement) and the monthly tender schedule (known drain dates); monthly = R3 Crown settlement accounts (14th) and D10 government cash influence (end of following month); Treasury monthly financial statements ~6 weeks lag = confirmation. Weight 0.15 | v0.2: NZDM HTML result pages at 14:35 NZT (T-bills T+1, bonds T+3) are the primary weekly source; residual daily flow is coincident/noisy with a reconciliation band",
+ "chart_text_en": {
+  "CHART_GAINING": "GAINING",
+  "CHART_FADING": "FADING",
+  "CHART_TURNING": "TURNING",
+  "CHART_FLAT": "FLAT",
+  "CHART_TREND_LABEL": "trend if unchanged — not a forecast",
+  "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
+  "CHART_NO_DATA": "insufficient data",
+  "CHART_NO_DATES": "no scheduled dates in the window"
+ }
 }

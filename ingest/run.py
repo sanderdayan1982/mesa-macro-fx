@@ -2652,7 +2652,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
-    if ccy in ("cad", "aud"):  # t536u: el AUD escribe sus *_es con el mismo anotador (GEN_ES de narrative.py)
+    if ccy in ("cad", "aud", "nzd"):  # t557u: el NZD también (panel en inglés t548u + gráficas t550u). t536u: el AUD escribe sus *_es con el mismo anotador (GEN_ES de narrative.py)
         from . import narrative as _Nlab
         _miss = _Nlab.annotate_cad_data_dir(data_dir) if ccy == "cad" else _Nlab.annotate_data_dir(data_dir)
         if _miss:
