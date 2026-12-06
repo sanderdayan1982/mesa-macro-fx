@@ -2100,7 +2100,7 @@
    },
    "funding_m5": {
     "value": "media de las últimas 5 observaciones dentro de una ventana máxima de 10 días hábiles; < 3 observaciones = sin dato",
-    "origin": "t559u punto 4"
+    "origin": "t559u punto 4 (Sander, 6-dic-2026): m5 = últimas 5 observaciones en ≤ 10 días hábiles; < 3 = sin dato (no vota, hueco en la gráfica). Era desde el 2-abr-2026 (https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/04/changes-to-rbnz-open-market-operations-to-come-into-effect-from-today); con menos de 120 observaciones de la era, era_thin: sin ESTRÉS, FRICCIÓN sí (> p80 y > 0) con la marca visible. Suelo de ESTRÉS +10 pb = precio de la OMO (OCR + 10). Detalle en blocks.rates.funding_stress"
    },
    "bonds_issued_include_non_market": {
     "value": false,
@@ -2116,12 +2116,12 @@
    "fiscal": {
     "residual_4w_bps_of": "suma 4 semanas del flujo fiscal implícito (3.1)",
     "threshold_m": 1000,
-    "origin": "PENDIENTE DE DECISIÓN DE SANDER: ±1.000 millones en 4 semanas ≈ p40 de |suma 4 semanas| 2021–2026 (la orden no fija umbral); INYECTA > +1.000, DRENA < −1.000, ESTABLE entre medias"
+    "origin": "PENDIENTE DE DECISIÓN DE SANDER (ver t557u.pendiente_decision_sander.fiscal_a_threshold_m): ±1.000 millones en 4 semanas; INYECTA > +1.000, DRENA < −1.000, ESTABLE entre medias"
    },
    "banking": {
     "rule": "bloque A por precio: hipoteca especial 2 años aproximada y BKBM 90 d − OCR, cambio a 28 días, mayoría (blocks.price_direction, mínimo 2 válidas)",
     "min_valid": 2,
-    "origin": "orden t557u punto 5; min_valid 2 porque el bloque A del NZD tiene 2 series (PENDIENTE DE DECISIÓN DE SANDER)"
+    "origin": "orden t557u punto 5; PENDIENTE DE DECISIÓN DE SANDER (ver t557u.pendiente_decision_sander.banking_a_min_valid)"
    }
   },
   "b_reading": {
@@ -2214,7 +2214,42 @@
    "nominal subastado como importe de un vencimiento",
    "«Total FX swaps» de D12 como libro o efecto neto de swaps",
    "espejos no oficiales de B2 u otras tablas"
-  ]
+  ],
+  "pendiente_decision_sander": {
+   "marker": "PENDIENTE DE DECISIÓN DE SANDER",
+   "fiscal_a_threshold_m": {
+    "marker": "PENDIENTE DE DECISIÓN DE SANDER",
+    "value": 1000,
+    "used_at": "t557u.a_direction_cuts.fiscal.threshold_m",
+    "why": "la orden t557u no fija umbral para la dirección A fiscal (suma 4 semanas del flujo fiscal implícito 3.1)",
+    "evidence": {
+     "source": "history/nzd/t557u_govt_cash_influence_residual_weekly.csv (semanas 2021-01-01..2026-12-03, 307 sumas de 4 semanas)",
+     "abs_4w_percentiles_m": {
+      "p25": 1852,
+      "p40": 3007,
+      "p50": 3643,
+      "p60": 4273
+     },
+     "share_abs_above_1000_pct": 85.7,
+     "classification_2021_2026": {
+      "INYECTA": 196,
+      "DRENA": 67,
+      "ESTABLE": 44
+     },
+     "note": "±1.000 m queda hacia el p14 de |suma 4 semanas| (no el p40 que decía la primera nota, corregida): casi toda semana vota; un umbral en p40 sería ±3.000 m"
+    }
+   },
+   "banking_a_min_valid": {
+    "marker": "PENDIENTE DE DECISIÓN DE SANDER",
+    "value": 2,
+    "used_at": "t557u.a_direction_cuts.banking.min_valid",
+    "why": "el bloque A de banca del NZD tiene solo 2 series (hipoteca especial 2 años aproximada y BKBM 90 d − OCR)",
+    "evidence": {
+     "series_in_block": 2,
+     "note": "con min_valid 2 la mayoría exige las dos series válidas (mayoría de 2 = acuerdo); con 1 una sola serie decidiría la dirección. El CAD/AUD usan mayoría sobre más series"
+    }
+   }
+  }
  },
  "publish_rule": {
   "order": "t514u/t557u",
