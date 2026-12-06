@@ -41,3 +41,49 @@ Efecto FX: las letras "débiles" (≤ p10) dan Δ +0,25 % a 5 sesiones (t 2,2) e
 ## Corrección conjunta (v2, tras la triangulación)
 
 FDR conjunto: ninguna prueba B del NZD baja de q 0,35 (y el spread usado no es funding). Etiqueta `frecuencia_de_era` para el BC y `banda_por_diseño` para el Tesoro; sub-era del marco nuevo `provisional_era_corta`.
+
+---
+
+# t557u / t559u (diciembre de 2026) · proxies diarios/semanales del NZD, regla A + B
+
+Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `validation/nzd_t557u_validacion.json` · funding: `validation/nzd_funding_stress.csv`.
+
+## Regla por capa
+- Puntuación = **0,85 × A + 0,15 × B** (`t557u.layer_mix`). Si B no está vigente según su calendario real, la capa vale A y B tiene peso 0.
+- Estados de B:
+  - CONFIRMA cuando A y B van en el mismo sentido.
+  - SIN CONTRADICCIÓN cuando uno de los dos está ESTABLE.
+  - CONTRADICE cuando van en sentidos opuestos: bandera `<CAPA>_DIVERGENTE` y confianza un nivel menos.
+  - SIN DATO NUEVO cuando B está vencida.
+- Banco central A: puntuación diaria del RBNZ (D12/D3), con corte ±0,25. B: R1/R3/D10.
+- Fiscal A: suma de 4 semanas del flujo implícito 3.1, con umbral ±1.000 m (**PENDIENTE DE DECISIÓN DE SANDER**). B: D10, R3, D30 y Treasury IFS.
+- Banca A: por precio, con la hipoteca especial 2 años aproximada y BKBM 90 d − OCR. Cambio a 28 días, mayoría, min_valid 2 (**PENDIENTE DE DECISIÓN DE SANDER**). B: crédito, dinero y depósitos mensuales.
+- Tipos: funding m5 (t559u):
+  - FRICCIÓN si m5 > p80 y > 0, con salida en ≤ p70.
+  - ESTRÉS si m5 > p97, hay persistencia (intervención en la ventana y dato > 0), m5 ≥ +10 pb y dato > p80. Salida si m5 ≤ p90 o dato ≤ p80.
+  - Nunca ESTRÉS con era_thin (menos de 120 observaciones desde el 2-abr-2026).
+
+## Resultados de validación (2021-01 → 2026-10) con los meses que fallan
+| Proxy | Resultado | Falla |
+|---|---|---|
+| 2.2 libro OMO | corr 0,9998 · 66/70 | 2021-02, 2021-03, 2021-05, 2026-10 |
+| 2.3 base monetaria aprox. | corr cambios 1,0 · 0,02 % | — |
+| 2.4 LSAP reconstruido | 51/70 frente a R1 → no se activa (B) | 19 meses de 2021–2024 |
+| 3.1 flujo fiscal implícito | corr 0,801 · signo 60/70 | 2021-03, 2021-08, 2022-08, 2023-02, 2023-06, 2023-08, 2024-08, 2025-05, 2025-09, 2026-03 |
+| 3.2 bonos (sin fuera de mercado) | corr 0,9924 · 70/70 | — |
+| 3.3 letras emisión / vencimientos | corr 0,9943 / 0,9975 | — |
+| 3.4 vencimientos sin LSAP | corr 0,9803 · MAE 137 m · abril de 2025: 8.487 frente a 6.942 | — |
+| 3.6 NZGB nominales (mensual / semanal) | 0,9855 / 0,9533 | 2021-07 |
+| 5 hipoteca 2 años aprox. | MAE 0,21 pp · 40/57 | 17 meses (ver acta) |
+
+## Funding en la era (2-abr → 3-dic-2026)
+- 11 días de FRICCIÓN en 3 episodios: 15–20 de abril, 13 de mayo y 4–11 de noviembre.
+- 0 días de ESTRÉS (era_thin, 62 de 120) y 46 días sin dato.
+- Cortes actuales: p80 7,67 · p97 8,8 pb.
+
+## Constantes PENDIENTE DE DECISIÓN DE SANDER (`config/nzd.json` → `t557u.pendiente_decision_sander`)
+- Fiscal A ±1.000 m en 4 semanas:
+  - Queda hacia el p14 de |suma 4 s| (p40 = 3.007 m).
+  - El 85,7 % de las semanas vota.
+  - Reparto 2021–2026: 196 INYECTA / 67 DRENA / 44 ESTABLE.
+- Banca A min_valid 2: hay 2 series en el bloque A, así que exige acuerdo.
