@@ -18,6 +18,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from ingest import charts as C  # noqa: E402
+from ingest.narrative import CHART_EN as GEN_EN  # noqa: E402  (tabla compañera de GEN_EN)
 
 TABS = ["command", "regime", "alerts", "agent", "calendar", "history", "system"]
 RAW = "https://raw.githubusercontent.com/sanderdayan1982/mesa-macro-fx/main/"
@@ -36,6 +37,10 @@ def synthetic() -> list:
         f.append("sin noise_min la regla no debe dar FLAT")
     if C.momentum([1, 2, 3, 4], 0.1) is not None or C.trend([1, 2, 3, 4], "GAINING") is not None:
         f.append("con < 5 puntos no hay momentum ni prolongación")
+    if C.momentum([0, 1, 3, 4, 6], 0.05) is not None or C.trend([0, 1, 3, 4, 6], None) is None:
+        f.append("sin estado aplicable: sin pastilla (MIXED no está en la orden) y la prolongación sí se dibuja")
+    if C.momentum([10, 10.01, 10.03, 10.04, 10.07], None) is not None or C.momentum([5, 5, 5, 5, 5], None) != "FLAT":
+        f.append("sin noise_min: FLAT solo con los 4 cambios exactamente 0")
     if C.trend([0, 2, 4, 6, 5], "TURNING") is not None:
         f.append("con TURNING no hay prolongación")
     if C.trend([0, 1, 2, 3, 4], "GAINING") != [5.0, 6.0, 7.0]:
@@ -135,7 +140,8 @@ def browser(ccy, cfg) -> tuple:
                         const c = el.matches('[data-chart]') ? el : el.querySelector('[data-chart]');
                         return {m: el.dataset.metric, chart: c ? c.dataset.chart : null, svg: !!(c && c.querySelector('svg.hchart')),
                                 bands: c ? Array.from(c.querySelectorAll('rect.band')).map(b => b.dataset.level) : [],
-                                trend: c ? !!c.querySelector('polyline.trend') : false, label: c && c.querySelector('.trend-label') ? c.querySelector('.trend-label').textContent : null};
+                                trend: c ? !!c.querySelector('polyline.trend') : false, label: c && c.querySelector('.trend-label') ? c.querySelector('.trend-label').textContent : null,
+                                pill: (el.querySelector('.badge.mom') || {}).textContent || null};
                     })"""):
                     seen[m["m"]] = m
             br.close()
@@ -153,7 +159,10 @@ def browser(ccy, cfg) -> tuple:
         want = sorted(k for k in lv if any(k.upper().startswith(p) for p in ("WATCH", "VIGIL", "FRIC", "STRESS", "ESTR", "CRISIS")) and isinstance(lv[k], (int, float)))
         if m["chart"] == "history" and sorted(m["bands"]) != want:
             fails.append("%s %s: bandas %s ≠ umbrales de la tarjeta %s" % (ccy, key, m["bands"], want))
-        if m["trend"] and m["label"] != "trend if unchanged — not a forecast":
+        want_pill = GEN_EN["CHART_" + e["chart"]["momentum"]] if (e.get("chart") or {}).get("momentum") else None
+        if m["chart"] == "history" and m["pill"] != want_pill:
+            fails.append("%s %s: pastilla %s ≠ regla %s" % (ccy, key, m["pill"], want_pill))
+        if m["trend"] and m["label"] != GEN_EN["CHART_TREND_LABEL"]:
             fails.append("%s %s: la prolongación no lleva su rótulo" % (ccy, key))
         if m["trend"] != bool((e.get("chart") or {}).get("trend")) and m["chart"] == "history":
             fails.append("%s %s: prolongación dibujada ≠ datos" % (ccy, key))

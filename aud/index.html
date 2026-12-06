@@ -225,32 +225,38 @@ function thLines(ent){ const t=(ent&&ent.thresholds&&ent.thresholds.levels)||{};
 // ── t550u: per-card history chart (own SVG, no libraries). Data: ent.history (real dated prints) + ent.chart (momentum/trend from config charts) ──
 const CH_TIER=k=>{const u=String(k).toUpperCase(); return /^WATCH|^VIGIL/.test(u)?1:/^FRIC/.test(u)?2:/^STRESS|^ESTR/.test(u)?3:/^CRISIS/.test(u)?4:0;};
 const CH_FILL={1:'rgba(241,194,27,.10)',2:'rgba(255,140,40,.12)',3:'rgba(250,77,86,.13)',4:'rgba(250,77,86,.24)'};
-const CH_MOM={GAINING:'var(--red)',FADING:'var(--amber)',TURNING:'var(--blue)',FLAT:'var(--text3)',MIXED:'var(--text3)'};
+const CH_MOM={GAINING:'var(--red)',FADING:'var(--amber)',TURNING:'var(--blue)',FLAT:'var(--text3)'};
 function chBands(ent){ const lv=(ent.thresholds&&ent.thresholds.levels)||{}, le=(ent.thresholds&&ent.thresholds.levels_en)||{};
   const t=Object.keys(lv).filter(k=>CH_TIER(k)&&Number.isFinite(lv[k])).map(k=>({k,tier:CH_TIER(k),v:lv[k],label:(le[k]||(/^[A-Za-z0-9_]+$/.test(k)?k:'[levels_en missing]'))})).sort((a,b)=>a.tier-b.tier);
   if(!t.length) return {bands:[],dir:0};
   let dir=t.length>1?Math.sign(t[t.length-1].v-t[0].v):0;
   if(!dir){ const cur=Number(ent.value); const inTier=CH_TIER(ent.level||'')>=t[0].tier; dir=Number.isFinite(cur)?((cur>=t[0].v)===inTier?1:-1):1; }
   return {bands:t,dir}; }
+function chText(k,dflt){ const t=(D&&D.central_bank&&D.central_bank.chart_text_en)||{}; return t[k]||('['+k+' missing]'); }
 function hchart(ent,opts={}){
-  const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(Number); const n=vals.length; if(n<1) return '<div style="color:var(--text3);font-size:12px;padding:6px 0">insufficient data</div>';
+  const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(Number); const n=vals.length; if(n<1) return `<div style="color:var(--text3);font-size:12px;padding:6px 0">${chText('CHART_NO_DATA')}</div>`;
   const c=ent.chart||{}, tr=Array.isArray(c.trend)?c.trend.map(Number):[]; const {bands,dir}=chBands(ent);
   const W=opts.w||600,H=opts.h||110,PL=4,PR=150,PT=12,PB=16; const all=vals.concat(tr,bands.map(b=>b.v)); let mn=Math.min(...all),mx=Math.max(...all); if(mn===mx){mn-=1;mx+=1}
-  const r=mx-mn,lo=mn-r*.08,hi=mx+r*.08; const N=n+tr.length; const x=i=>N<2?(W-PL-PR)/2:PL+i/(N-1)*(W-PL-PR), y=v=>H-PB-((v-lo)/(hi-lo))*(H-PT-PB);
-  let s=''; const top=PT,bot=H-PB;
+  const r=mx-mn,lo=mn-r*.08,hi=mx+r*.08; const PW=W-PL-PR, WT=tr.length?PW*.14:0, WH=PW-WT;
+  const x=i=>n<2&&!tr.length?PL+PW/2:(i<=n-1?PL+(n<2?0:i/(n-1)*WH):PL+WH+(i-(n-1))/tr.length*WT), y=v=>H-PB-((v-lo)/(hi-lo))*(H-PT-PB);
+  let s=''; const top=PT,bot=H-PB, labs=[];
   bands.forEach((b,i)=>{ const nx=bands[i+1]; const y1=y(b.v), y2=nx?y(nx.v):(dir>0?top:bot); const a=Math.min(y1,y2), z=Math.max(y1,y2);
-    s+=`<rect class="band" data-level="${b.k}" x="${PL}" y="${a}" width="${W-PL-PR}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${W-PL-PR}" y2="${y1}" stroke="${CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)')}" stroke-dasharray="4 4"/><text x="${W-PL-PR-2}" y="${y1-3}" text-anchor="end" fill="var(--text2)" font-size="8" font-family="JetBrains Mono" font-weight="700">${b.label} ${fN(b.v)}</text>`; });
-  const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(lv.range_low!=null&&lv.range_high!=null) s+=`<rect x="${PL}" y="${y(lv.range_high)}" width="${W-PL-PR}" height="${Math.max(0,y(lv.range_low)-y(lv.range_high))}" fill="rgba(66,190,101,.08)"/>`;
-  if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PL}" y1="${y(0)}" x2="${W-PL-PR}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/>`;
+    s+=`<rect class="band" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)')}" stroke-dasharray="4 4"/>`;
+    labs.push({y:y1,t:`${b.label} ${fN(b.v)}`,fill:'var(--text2)',w:400,cls:'bandlabel'}); });
+  const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(lv.range_low!=null&&lv.range_high!=null) s+=`<rect x="${PL}" y="${y(lv.range_high)}" width="${PW}" height="${Math.max(0,y(lv.range_low)-y(lv.range_high))}" fill="rgba(66,190,101,.08)"/>`;
+  if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PL}" y1="${y(0)}" x2="${PL+PW}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/>`;
+  if(WT) s+=`<rect x="${PL+WH}" y="${PT}" width="${WT}" height="${H-PT-PB}" fill="rgba(255,255,255,.03)"/>`;
   const col=opts.color||'var(--blue)'; s+=`<polyline points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linejoin="round"/>`;
-  const k0=Math.max(0,n-5); s+=`<polyline class="last5" points="${vals.slice(k0).map((v,i)=>x(k0+i)+','+y(v)).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
-  for(let i=k0;i<n;i++) s+=`<circle cx="${x(i)}" cy="${y(vals[i])}" r="${i===n-1?3.5:2}" fill="${col}"/>`;
-  if(tr.length){ s+=`<polyline class="trend" points="${[vals[n-1]].concat(tr).map((v,i)=>x(n-1+i)+','+y(v)).join(' ')}" fill="none" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="5 4"/><text class="trend-label" x="${x(N-1)}" y="${PT-2}" text-anchor="end" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${c.trend_label_en||'trend if unchanged — not a forecast'}</text>`; }
-  s+=`<text class="lastval" x="${x(n-1)+6}" y="${y(vals[n-1])+3}" fill="${col}" font-size="9" font-family="JetBrains Mono" font-weight="700">${fN(vals[n-1])} · ${dates[n-1]||''}</text>`;
-  const mid=Math.floor((n-1)/2); [[0,'start'],[mid,'middle'],[n-1,'end']].forEach(([i,a])=>{ s+=`<text class="axis" x="${x(i)}" y="${H-3}" text-anchor="${a}" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${dates[i]||''}</text>`; });
-  const pill=c.momentum?`<span class="badge mom" data-momentum="${c.momentum}" style="color:${CH_MOM[c.momentum]||'var(--text3)'};border-color:currentColor" title="momentum of the last 5 readings (rule in config charts.momentum)">${c.momentum}</span>`:'';
+  const k0=Math.max(0,n-5); s+=`<polyline class="last5" points="${vals.slice(k0).map((v,i)=>x(k0+i)+','+y(v)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linejoin="round"/>`;
+  if(tr.length){ s+=`<polyline class="trend" points="${[vals[n-1]].concat(tr).map((v,i)=>x(n-1+i)+','+y(v)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 3"/><text class="trend-label" x="${PL+PW}" y="${PT-2}" text-anchor="end" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${c.trend_label_en||chText('CHART_TREND_LABEL')}</text>`; }
+  for(let i=k0;i<n;i++) s+=`<circle class="last5pt" cx="${x(i)}" cy="${y(vals[i])}" r="${i===n-1?4:2.6}" fill="${i===n-1?col:'#fff'}" stroke="#fff" stroke-width="${i===n-1?1.5:0}"/>`;
+  labs.push({y:y(vals[n-1]),t:`${fN(vals[n-1])} · ${dates[n-1]||''}`,fill:col,w:700,cls:'lastval',last:true});
+  labs.sort((a,b)=>a.y-b.y); for(let i=1;i<labs.length;i++) if(labs[i].y-labs[i-1].y<10) labs[i].y=labs[i-1].y+10; const ov=labs.length?labs[labs.length-1].y-(H-4):0; if(ov>0) labs.forEach(l=>l.y-=ov);
+  labs.forEach(l=>{ if(l.last) s+=`<line x1="${x(n-1+tr.length)+3}" y1="${y(tr.length?tr[tr.length-1]:vals[n-1])}" x2="${PL+PW+4}" y2="${l.y-3}" stroke="${col}" stroke-opacity=".35"/>`; s+=`<text class="${l.cls}" x="${PL+PW+6}" y="${l.y}" fill="${l.fill}" font-size="${l.last?9:8}" font-family="JetBrains Mono" font-weight="${l.w}">${l.t}</text>`; });
+  const mid=Math.floor((n-1)/2); (n>1?[[0,'start'],[mid,'middle'],[n-1,'end']]:[[0,'middle']]).forEach(([i,a])=>{ s+=`<text class="axis" x="${x(i)}" y="${H-3}" text-anchor="${a}" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${dates[i]||''}</text>`; });
+  const pill=c.momentum?`<span class="badge mom" data-momentum="${c.momentum}" style="color:${CH_MOM[c.momentum]||'var(--text3)'};border-color:currentColor" title="${chText('CHART_MOMENTUM_TITLE')}">${c.momentum_en||c.momentum}</span>`:'';
   return `${pill}<svg class="hchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" height="${H}">${s}</svg>`; }
-function barsChart(cal,opts={}){ const pts=(cal||[]).filter(v=>Array.isArray(v)&&Number.isFinite(Number(v[1]))); if(!pts.length) return `<svg class="hchart bars" viewBox="0 0 600 40" preserveAspectRatio="none" height="40"><text x="300" y="24" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="JetBrains Mono">no scheduled dates in the window</text></svg>`;
+function barsChart(cal,opts={}){ const pts=(cal||[]).filter(v=>Array.isArray(v)&&Number.isFinite(Number(v[1]))); if(!pts.length) return `<svg class="hchart bars" viewBox="0 0 600 40" preserveAspectRatio="none" height="40"><text x="300" y="24" text-anchor="middle" fill="var(--text3)" font-size="11" font-family="JetBrains Mono">${chText('CHART_NO_DATES')}</text></svg>`;
   const W=600,H=opts.h||90,PT=12,PB=16,P=6; const mx=Math.max(...pts.map(v=>Math.abs(Number(v[1])))) || 1; const bw=(W-2*P)/pts.length;
   let s=''; pts.forEach((v,i)=>{ const hh=Math.abs(Number(v[1]))/mx*(H-PT-PB); const x0=P+i*bw+bw*.15; s+=`<rect class="bar" x="${x0}" y="${H-PB-hh}" width="${bw*.7}" height="${hh}" fill="var(--blue)" opacity=".75"/><text class="axis" x="${x0+bw*.35}" y="${H-3}" text-anchor="middle" fill="var(--text3)" font-size="8" font-family="JetBrains Mono">${v[0]}</text><text x="${x0+bw*.35}" y="${H-PB-hh-3}" text-anchor="middle" fill="var(--text2)" font-size="8" font-family="JetBrains Mono">${fM(Number(v[1]))}</text>`; });
   return `<svg class="hchart bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" height="${H}">${s}</svg>`; }

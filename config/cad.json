@@ -2113,19 +2113,18 @@
     },
     "momentum": {
       "readings": 5,
-      "rule": "last 5 readings = 4 changes d1..d4. FLAT: every |d| < noise_min, or all 4 changes are exactly 0. TURNING: sign(d3) != sign(d4). GAINING: all d same sign and |d1|<|d2|<|d3|<|d4|. FADING: all d same sign and |d1|>|d2|>|d3|>|d4|. MIXED: anything else (not in the order; shown so no reading is forced into a state).",
-      "origin": "orden t550u de Sander, punto 2.4 (regla fija); MIXED es residual y se declara en el informe",
+      "rule": "5 últimas lecturas = 4 cambios d1..d4. FLAT: todo |d| < noise_min, o los 4 cambios exactamente 0. TURNING: signo(d3) != signo(d4). GAINING: todos del mismo signo y |d1|<|d2|<|d3|<|d4|. FADING: todos del mismo signo y |d1|>|d2|>|d3|>|d4|. Si no aplica ninguno: sin pastilla (MIXED queda como propuesta, no aplicada).",
+      "origin": "orden t550u de Sander, punto 2.4 (regla fija); sin pastilla cuando no aplica ninguno de los 4 estados: decisión del 6-dic-2026 (t509u: MIXED no se aplica sin OK de Sander)",
       "noise_min": {
         "method": "p25_abs_change",
         "percentile": 25,
         "min_changes": 8,
-        "origin": "por métrica, de sus propios datos: percentil 25 de |Δ| entre lecturas consecutivas en la ventana history (la era actual publicada: 120 d / 52 sem / 24 meses), excluyendo Δ = 0. Un cambio menor que el que superan 3 de cada 4 movimientos propios se trata como ruido (cuartil inferior, bisagra de Tukey). Con menos de 8 cambios no se calcula y FLAT no se aplica."
+        "origin": "por métrica, de sus propios datos: percentil 25 de |Δ| entre lecturas consecutivas en la ventana history (la era actual publicada: 120 d / 52 sem / 24 meses), excluyendo Δ = 0. Un cambio menor que el que superan 3 de cada 4 movimientos propios se trata como ruido (cuartil inferior, bisagra de Tukey). Con menos de 8 cambios no se calcula y FLAT no se aplica. Hueco de la orden, pendiente de aprobación: con < 8 cambios no hay noise_min y FLAT solo aplica con los 4 cambios exactamente 0; si no, sin pastilla. Método pendiente de validar por Claude (t519u)."
       }
     },
     "trend": {
       "periods": 3,
-      "fit": "least-squares slope of the last 5 readings",
-      "label_en": "trend if unchanged — not a forecast",
+      "fit": "pendiente por mínimos cuadrados de las 5 últimas lecturas",
       "origin": "orden t550u punto 2.5: no se dibuja con menos de 5 puntos ni con TURNING"
     },
     "exceptions": {}

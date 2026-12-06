@@ -9,7 +9,7 @@ import json
 import os
 from typing import Dict, List, Optional
 
-STATES = ("GAINING", "FADING", "TURNING", "FLAT", "MIXED")
+STATES = ("GAINING", "FADING", "TURNING", "FLAT")
 SECTIONS = ("series", "derived", "series_v04")
 
 
@@ -31,7 +31,8 @@ def noise_min(values: List[float], spec: dict) -> Optional[float]:
 
 
 def momentum(values: List[float], noise: Optional[float], readings: int = 5) -> Optional[str]:
-    """Regla fija de config charts.momentum.rule. None si no hay `readings` lecturas."""
+    """Regla fija de config charts.momentum (orden t550u). None si no hay `readings` lecturas o si no aplica ninguno de
+    los 4 estados (sin pastilla). Sin noise_min (< min_changes cambios) FLAT solo vale con los 4 cambios exactamente 0."""
     v = [x for x in values if x is not None][-readings:]
     if len(v) < readings:
         return None
@@ -47,14 +48,20 @@ def momentum(values: List[float], noise: Optional[float], readings: int = 5) -> 
             return "GAINING"
         if all(x > y for x, y in zip(a, a[1:])):
             return "FADING"
-    return "MIXED"
+    return None
+
+
+def would_be_mixed(values: List[float], noise: Optional[float], readings: int = 5) -> bool:
+    """Solo para el informe (propuesta MIXED, no aplicada): hay 5 lecturas y ningún estado aplica."""
+    v = [x for x in values if x is not None]
+    return len(v) >= readings and momentum(v, noise, readings) is None
 
 
 def trend(values: List[float], state: Optional[str], readings: int = 5, periods: int = 3) -> Optional[List[float]]:
     """Pendiente por mínimos cuadrados de las últimas `readings` lecturas, prolongada `periods` periodos desde la última.
     None con menos de `readings` puntos o con TURNING."""
     v = [x for x in values if x is not None][-readings:]
-    if len(v) < readings or state == "TURNING" or state is None:
+    if len(v) < readings or state == "TURNING":
         return None
     n = len(v)
     xm, ym = (n - 1) / 2.0, sum(v) / n
@@ -72,8 +79,19 @@ def chart_for(e: dict, cfg: dict) -> Optional[dict]:
     r = int(m.get("readings", 5))
     nz = noise_min(vals, m.get("noise_min") or {})
     st = momentum(vals, nz, r)
-    return {"momentum": st, "noise_min": nz, "readings": r,
-            "trend": trend(vals, st, r, int(t.get("periods", 3))), "trend_label_en": t.get("label_en")}
+    from .narrative import CHART_EN as GEN_EN
+    out = {"momentum": st, "noise_min": nz, "readings": r, "trend": trend(vals, st, r, int(t.get("periods", 3)))}
+    if st:
+        out["momentum_en"] = GEN_EN["CHART_" + st]
+    if out["trend"]:
+        out["trend_label_en"] = GEN_EN["CHART_TREND_LABEL"]
+    return out
+
+
+def chart_text_en() -> dict:
+    """Textos fijos de la gráfica, desde GEN_EN (orden t550u punto 2.7)."""
+    from .narrative import CHART_EN as GEN_EN
+    return {k: v for k, v in GEN_EN.items() if k.startswith("CHART_")}
 
 
 def annotate_data_dir(data_dir: str, cfg: dict) -> Dict[str, int]:
@@ -109,6 +127,7 @@ def annotate_data_dir(data_dir: str, cfg: dict) -> Dict[str, int]:
                         e["chart"] = c
                         n += 1
         if n:
+            d["chart_text_en"] = chart_text_en()
             with open(p, "w", encoding="utf-8") as f:
                 json.dump(d, f, indent=1, ensure_ascii=False)
                 if raw.endswith("\n"):
