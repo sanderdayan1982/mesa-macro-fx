@@ -2621,6 +2621,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             q["labels_en_missing"] = _miss_en
             save_json(qpath, q)
             print("labels_en missing: %s" % _miss_en)
+        # t550u (orden de Sander): gráfica por tarjeta; momentum y tendencia salen de history con la regla de config charts
+        from . import charts as _CH
+        print("charts: %s" % _CH.annotate_data_dir(data_dir, cfg))
 
     print("regime=%s score=%s flags=%s blocks=%s errors=%s" % (regime["regime"], regime["weighted_score"], regime["flags"], list(blocks), errors))
     return 0 if not errors else 2

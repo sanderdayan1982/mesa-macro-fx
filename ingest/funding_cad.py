@@ -164,7 +164,7 @@ def full_era_cuts(spec: dict, rows: List[dict]) -> Dict[str, float]:
     return {k: percentile_value(s, float(p[1:])) for k, p in spec["percentiles"].items()}
 
 
-def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
+def entry_from_path(spec: dict, rows: List[dict], hist: int = 52, history_len: Optional[int] = None) -> dict:
     """derived entry for rates.funding_stress_5d (value = media 5 d, level from the path's last row)."""
     ok = [r for r in rows if r.get("mean5_bps") is not None]
     if not ok:
@@ -185,6 +185,8 @@ def entry_from_path(spec: dict, rows: List[dict], hist: int = 52) -> dict:
             "band_position": L["band_position"], "crisis_3d": L["crisis_3d"],
             "stress_entry_gates": {"mean5_floor_bps": (spec.get("stress_floor") or {}).get("mean5_at_least_bps"), "floor_ok": L.get("floor_ok"), "day_above_p80": L.get("day_above_p80")},
             "sparkline": [r["mean5_bps"] for r in ok[-hist:]], "rule": spec.get("rule"), "order": "t519u"}
+    if history_len:  # t550u: dated history for the per-card chart (config charts.history_len.daily); same rows as sparkline
+        out["history"] = {"dates": [r["date"] for r in ok[-int(history_len):]], "values": [r["mean5_bps"] for r in ok[-int(history_len):]]}
     if (spec.get("friction_floor") or {}).get("mean5_above_bps") is not None:  # t529u: solo si la moneda lo configura (el CAD no cambia)
         out["friction_gate"] = {"mean5_above_bps": spec["friction_floor"]["mean5_above_bps"]}
     return out
@@ -199,7 +201,7 @@ def apply_rates(cfg: dict, rates: dict, raw: Dict[str, Series], or_daily: Series
     lo = cfg["blocks"]["central_bank"]["thresholds"]["reserves"]["primary_absolute"]["boc_target_range"][0]
     rows = path(spec, raw.get("overnight_rate", []), raw.get("policy_rate", []), raw.get("band_low", []), raw.get("bank_rate", []),
                 or_daily, term_repo_ops, reserves_daily, lo)
-    ent = entry_from_path(spec, rows)
+    ent = entry_from_path(spec, rows, history_len=((cfg.get("charts") or {}).get("history_len") or {}).get("daily"))  # t550u
     D = rates["derived"]
     from .blocks import inherit_calendar  # t521u: real calendar of CORRA and the target (boc_daily_t1)
     inherit_calendar(ent, [(rates.get("series") or {}).get(x) for x in ("overnight_rate", "policy_rate")], ["overnight_rate", "policy_rate"])

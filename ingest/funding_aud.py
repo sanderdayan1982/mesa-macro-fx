@@ -60,7 +60,7 @@ def apply_rates(cfg: dict, rates: dict, raw: Dict[str, Series], ops: List[dict],
     if not spec or not rates:
         return rates
     rw = rows(cfg, raw, ops, es_daily)
-    ent = F.entry_from_path(spec, rw)
+    ent = F.entry_from_path(spec, rw, history_len=((cfg.get("charts") or {}).get("history_len") or {}).get("daily"))  # t550u
     ent["source_id"] = "FIRMMCRID − FIRMMCRTD"
     ent["etiqueta"] = LABEL_ES.get(ent.get("level"), ent.get("etiqueta"))
     lv = (ent.get("thresholds") or {}).get("levels") or {}
