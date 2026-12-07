@@ -1393,15 +1393,16 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             ops_rows = ops
         except Exception as e:  # noqa
             _err("snb_money_market_operations", e)
-    # SNB Bills register: small list, needed by the daily ladder → every lane
-    try:
-        rows, pub = PC.SnbBillsRegisterProvider(src["snb_bills_register"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
-        if rows:
-            data["_bills_rows"] = rows  # type: ignore  (list of dicts; excluded from history CSVs)
-            if pub:
-                E.log_event(oplog, "BILLS_REGISTER", "system", {"publishing_date": pub, "lines": len(rows), "total_m": PC.SnbBillsRegisterProvider.total(rows)})
-    except Exception as e:  # noqa
-        _err("snb_bills_register", e)
+    if fx or not cfg.get("t569u"):
+        # SNB Bills register: small list, needed by the daily ladder → every lane
+        try:
+            rows, pub = PC.SnbBillsRegisterProvider(src["snb_bills_register"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
+            if rows:
+                data["_bills_rows"] = rows  # type: ignore  (list of dicts; excluded from history CSVs)
+                if pub:
+                    E.log_event(oplog, "BILLS_REGISTER", "system", {"publishing_date": pub, "lines": len(rows), "total_m": PC.SnbBillsRegisterProvider.total(rows)})
+        except Exception as e:  # noqa
+            _err("snb_bills_register", e)
     # ── quarterly ──
     if "quarterly" in lanes or (a.backfill and "daily" in lanes):
         _cube("snbfxtr", "snbfxtr", None, "2015-01-01" if a.backfill else _since(0, 400))
@@ -1452,7 +1453,7 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 with open(saved, "rb") as stream:
                     efv_records["mmdrc"] = T9.efv_records(stream.read())
         E.log_event(oplog, "CHF_T569U", "system",
-                    T9.finalize(cfg, blocks, data, t569_merged, efv_records, markets, today))
+                    T9.finalize(cfg, blocks, data, t569_merged, efv_records, markets, today, hist_dir))
     return blocks
 
 
@@ -1489,7 +1490,7 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
             pj = os.path.join(ROOT, "fixtures", "chf_hist", "efv_%s_cells.json" % tag)
             if os.path.exists(raw_x):
                 efv_records[tag] = O.efv_records_from_cells(PC.xlsx_sheets(open(raw_x, "rb").read()))
-            elif os.path.exists(pj):
+            elif fx and os.path.exists(pj):
                 efv_records[tag] = O.efv_records_from_cells(_json.load(open(pj, encoding="utf-8")))
     mm = O.mmdrc_flows(efv_records.get("mmdrc") or [], days)
     bfl = O.bond_flows(efv_records.get("bonds") or [], days)
@@ -1515,9 +1516,10 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
     # 3 · weekly proxy v0.4 on the GI grid
     gi = S.clean(data.get("snbgwdchfsgw:GI", []))
     ops_net = S.merge_series(bf["bills_net_daily"], rf["repo_net_daily"], lambda x, y: round(x + y, 3)) if bf["bills_net_daily"] and rf["repo_net_daily"] else (bf["bills_net_daily"] or rf["repo_net_daily"])
-    px = O.intervention_proxy(gi, ops_net, ni, ops_cut)
+    px = {} if cfg.get("t569u") and not fx else O.intervention_proxy(gi, ops_net, ni, ops_cut)
     gi_level = gi[-1][1] if gi else None
-    V4.enrich_central_bank(blocks["central_bank"], cfg, rf, bf, cal_b, absorption, recon_es, recon_vr, px, ops_cut)
+    if not cfg.get("t569u") or fx:
+        V4.enrich_central_bank(blocks["central_bank"], cfg, rf, bf, cal_b, absorption, recon_es, recon_vr, px, ops_cut)
     V4.enrich_fiscal(blocks["fiscal"], cfg, mm, bfl, cal, ni, asof, own_avail, gi_level)
     blocks["fiscal"]["_operation_schedules"] = EF.swiss_operations(efv_records, ops)
     for k, ser in (("ops_net_daily", ops_net), ("absorption_stock_daily", absorption), ("net_issuance_private_daily", ni), ("fx_intervention_proxy_v04", px.get("proxy_weekly", []))):

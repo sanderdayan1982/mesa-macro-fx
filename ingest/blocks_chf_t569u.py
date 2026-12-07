@@ -284,10 +284,10 @@ def _market_entries(cfg, cb, data, markets, today):
     return {row["date"] for row in days if row["cp"]}
 
 
-def finalize(cfg, blocks, data, merged, efv, markets, today):
+def finalize(cfg, blocks, data, merged, efv, markets, today, hist_dir=None):
     result = point0(cfg, blocks, merged)
     _central_bank_approximations(cfg, blocks["central_bank"], data, today)
-    _market_entries(cfg, blocks["central_bank"], data, markets, today)
+    support = _market_entries(cfg, blocks["central_bank"], data, markets, today)
     fiscal = blocks["fiscal"]
     fiscal["series"].pop("mmdrc_3m_yield_monthly", None)
     from .providers_chf import EfvAuctionsProvider as Provider, _serial_to_iso
@@ -307,4 +307,268 @@ def finalize(cfg, blocks, data, merged, efv, markets, today):
     fiscal["derived"]["mmdrc_bid_to_cover"] = _entry(
         cfg, "mmdrc_bid_to_cover", values["mmdrc_btc"], "Treasury bill demand", "Demanda de letras del Tesoro",
         "weekly", "x", cfg["sources"]["efv_mmdrc_auctions"]["url"])
+    _, funding_rows = _rates_entries(cfg, blocks, data, support, hist_dir)
+    mortgage = _banking_entries(cfg, blocks["banking"], data)
+    retire(cfg, blocks)
+    apply_calendars(cfg, blocks, today)
+    for name, changes in (
+        ("central_bank", S.diff_series(S.clean(data.get("snbgwdchfsgw:GI", [])))),
+        ("fiscal", S.diff_series(values["mmdrc_btc"], 1, -1)),
+        ("banking", S.diff_series(mortgage, 5, -1)),
+        ("rates", [(row["date"], -row["mean5_bps"]) for row in funding_rows]),
+    ):
+        _layer(cfg, name, blocks[name], cfg["t569u"]["layers"][name], changes, today)
     return result
+
+
+def headroom_periods(interest_date, count=36, lag=3):
+    """Consecutive minimum-reserve periods ordered from RP1 through RP36."""
+    end = Q._shift_month(interest_date.replace(day=20), -lag)
+    return [(start, Q._shift_month(start, 1) - timedelta(days=1))
+            for start in (Q._shift_month(end, -i) for i in range(count - 1, -1, -1))]
+
+
+def headroom(gi, factors, requirements, count, lag):
+    from statistics import mean
+    from .funding_cad import step_value
+
+    by_month = {d[:7]: v for d, v in requirements}
+    out = []
+    for d, amount in gi:
+        periods = headroom_periods(date.fromisoformat(d), count, lag)
+        values = [by_month.get(start.isoformat()[:7]) for start, _ in periods]
+        factor = step_value(factors, d)
+        if factor and all(v is not None and v > 0 for v in values):
+            out.append((d, round(amount / (factor * mean(values)), 6)))
+    return out
+
+
+def mortgage_approximation(curve, mortgages, timing, window):
+    from collections import defaultdict
+    from statistics import mean
+    from .funding_cad import step_value
+
+    monthly_curve = defaultdict(list)
+    for d, v in curve:
+        monthly_curve[d[:7]].append(v)
+    monthly_spread = {d[:7]: v - mean(monthly_curve[d[:7]]) for d, v in mortgages if d[:7] in monthly_curve}
+    month_end = {d[:7]: d for d, _ in mortgages}
+    margin = []
+    for month in sorted(monthly_spread):
+        d = date.fromisoformat(month + "-01")
+        months = [Q._shift_month(d, -i).isoformat()[:7] for i in range(window)]
+        if all(m in monthly_spread for m in months):
+            value = mean(monthly_spread[m] for m in months)
+            margin.extend(_published_monthly([(month_end[month], value)], **timing))
+    result, used = [], []
+    for d, value in curve:
+        diff = step_value(margin, d)
+        if diff is not None:
+            result.append((d, round(value + diff, 6)))
+            used.append((d, round(diff, 6)))
+    return result, used
+
+
+def _rates_entries(cfg, blocks, data, support_days, hist_dir):
+    from pathlib import Path
+    from . import funding_chf
+
+    t = cfg["t569u"]
+    cb, rates = blocks["central_bank"], blocks["rates"]
+    entries, derived = rates["series"], rates["derived"]
+    saron = S.clean(data.get("snbgwdzid:SARON", []))
+    policy = S.clean(data.get("snbgwdzid:LZ", []))
+    rates_calendar = entries["saron"].get("calendar") or CAL_DAILY
+    spread = S.merge_series(saron, policy, lambda a, b: 100 * (a - b))
+    derived["saron_minus_policy_bps"] = _entry(cfg, "saron_minus_policy_bps", spread,
+        "SARON − SNB policy rate", "SARON − tipo oficial del SNB", "daily", "bps", "SNB SARON + SNBLZ", rates_calendar)
+    for term, code in (("sar1w", "H2"), ("sar1m", "H4"), ("sar3m", "H5"),
+                       ("saron_1m_compound", "H6"), ("saron_3m_compound", "H7")):
+        original = S.clean(data.get("zirepo:" + code, []))
+        label = entries[term].get("label", term)
+        entries[term] = _entry(cfg, term, original, label, t["zirepo_labels_es"][term], "daily", "%",
+                               "zirepo:" + code, CAL_ZIREPO)
+        if term in ("sar1w", "sar1m", "sar3m"):
+            key = term + "_minus_saron_bps"
+            values = S.merge_series(original, saron, lambda a, b: 100 * (a - b))
+            derived[key] = _entry(cfg, key, values, term.upper() + " − SARON", term.upper() + " − SARON",
+                                  "daily", "bps", "zirepo:" + code + " + SARON", CAL_ZIREPO)
+    funding_spec = t["funding"]
+    rows = funding_chf.replay(funding_spec, spread, support_days, t["pending"]["stress_floor_bps"]["value"],
+                             Q._holidays(cfg, "ch_holidays"))
+    if hist_dir:
+        funding_chf.validation_csv(Path(hist_dir).parents[1] / "validation" / "chf_funding_stress.csv", rows)
+    funding = _entry(cfg, "funding_stress", [(r["date"], r["mean5_bps"]) for r in rows],
+        "Funding stress · SARON − policy rate (5-day mean)", "Tensión de financiación · SARON − tipo (media de 5 días)",
+        "daily", "bps", "SNB SARON + SNBLZ", rates_calendar, markers=t["sub_eras"], review_due=t["review_due"])
+    if rows:
+        last = rows[-1]
+        level = last["level"]
+        funding.update(level={"NORMAL": "SAFE", "FRICTION": "WATCH"}.get(level, level), level_en=level,
+                       era_thin=last["era_thin"], era_sessions=last["era_sessions"],
+                       friction_confirmed=level != "NORMAL", support_in_window=last["support_in_window"],
+                       thresholds={"levels": {"FRICTION": last.get("p80"), "STRESS": last.get("p97")},
+                                   "stress_gates_en": "STRESS requires the band-based floor, the daily spread above p80, and an SNB support operation within five sessions."})
+    derived["funding_stress"] = funding
+    factor = S.clean(data.get("snbgwdzid:FREI", []))
+    gi = S.clean(data.get("snbgwdchfsgw:GI", []))
+    ga = S.clean(data.get("bamire:TB|GA", []))
+    spec = t["headroom"]
+    cb["derived"]["threshold_utilisation"] = _entry(
+        cfg, "threshold_utilisation", headroom(gi, factor, ga, **spec["value"]), "threshold headroom — aggregate approximation",
+        "Holgura del umbral — aproximación agregada", "weekly", "ratio", "snbgwdchfsgw:GI + snbgwdzid:FREI + bamire:TB|GA",
+        CAL_CUBE, approximation=True, display_only=True, origin=spec["origin"])
+    return spread, rows
+
+
+def _banking_entries(cfg, banking, data):
+    t = cfg["t569u"]
+    curves = {}
+    for tenor, curve, mortgage in (("5y", "nss:J05M0", "zikrepro:05Q|50"), ("10y", "nss:J10M0", "zikrepro:05Q|10")):
+        values, margin = mortgage_approximation(S.clean(data.get(curve, [])), S.clean(data.get(mortgage, [])),
+            t["release_timing"]["zikrepro"]["value"], t["mortgage_margin_months"]["value"])
+        key = "mortgage_fixed_" + tenor
+        e = _approx(cfg, key, values, f"{tenor} fixed mortgage rate", f"Tipo de hipoteca fija a {tenor[:-1]} años",
+                    "daily", "%", curve + " + " + mortgage, CAL_DAILY)
+        e["margin_pct_points"] = margin[-1][1] if margin else None
+        if margin:
+            e["margin_history"] = {"dates": [d for d, _ in margin[-120:]], "values": [v for _, v in margin[-120:]]}
+        banking["derived"][key] = e
+        curves[tenor] = values
+    banking["derived"]["domestic_bank_reserves"] = _entry(cfg, "domestic_bank_reserves", data.get("snbgwdchfsgw:GI", []),
+        "Domestic bank reserves at the SNB (weekly average)", "Reservas de bancos nacionales en el SNB (media semanal)",
+        "weekly", "CHF mn", "snbgwdchfsgw:GI", CAL_CUBE, display_only=True)
+    return S.merge_series(curves["5y"], curves["10y"], lambda a, b: (a + b) / 2)
+
+
+def retire(cfg, blocks):
+    for block, groups in cfg["t569u"]["retired"].items():
+        for container, keys in groups.items():
+            for key in keys:
+                blocks[block][container].pop(key, None)
+    for block in blocks.values():
+        block["history"] = {}
+        block.pop("history_daily", None)
+        block.pop("v04", None)
+
+
+def _current(entry):
+    return entry.get("status") in ("fresh", "source_current")
+
+
+def _direction(changes, start, cuts):
+    step = S.clean([(d, v) for d, v in changes if d >= start])
+    if len(step) < 2:
+        return None, None
+    date_, latest = step[-1]
+    bounds = [S.percentile_value([v for _, v in step[:-1]], p) for p in cuts]
+    direction = "INYECTA" if latest > bounds[1] and latest > 0 else "DRENA" if latest < bounds[0] and latest < 0 else "ESTABLE"
+    return direction, {"date": date_, "value": latest, "p_low": bounds[0], "p_high": bounds[1]}
+
+
+def _layer(cfg, name, block, spec, changes, today):
+    from .blocks import _CONF_DOWN, confirm_state, layer_mix
+
+    def get(key):
+        return block["series"].get(key) or block["derived"].get(key) or {}
+
+    t = cfg["t569u"]
+    signs = {"INYECTA": 1, "DRENA": -1, "ESTABLE": 0}
+    start = t["funding"]["era_start"]["value"]
+    a, calc = _direction(changes, start, t["pending"][name + "_direction"]["value"])
+    if not all(_current(get(key)) for key in spec["vote_inputs"]):
+        a = None
+    scored = []
+    confirmations = {}
+    latest_b = None
+    for key, sign in spec["reference"].items():
+        e = get(key)
+        if not e:
+            continue
+        e.update(role="reference_quarterly" if e["frequency"] == "quarterly" else "reference_monthly", layer_block="B")
+        change = e.get("change_abs")
+        d = e.get("date")
+        current = _current(e) and d is not None and change is not None
+        b = ("INYECTA" if change * sign > 0 else "DRENA" if change * sign < 0 else "ESTABLE") if current else None
+        state = confirm_state(a or "NO SIGNAL", b, not current)
+        e["b_confirmation"] = state
+        # The value is carried for comparison, with one eligible A observation per release.
+        if current:
+            latest_b = max(latest_b or d, d)
+            published = e.get("published")
+            a_date = (calc or {}).get("date")
+            last_a = changes[-2][0] if len(changes) >= 2 else None
+            if name != "rates" and sign and published and a_date and last_a and last_a < published <= today.isoformat():
+                if a_date >= published or Q._next_bd(date.fromisoformat(a_date), Q._holidays(cfg, "ch_holidays")).isoformat() >= published:
+                    scored.append(signs[b])
+        confirmations[key] = {"state": state, "date": d, "direction": b, "published": e.get("published")}
+        if current:
+            e["status"] = "reference"
+    total = sum(scored)
+    b = "INYECTA" if total > 0 else "DRENA" if total < 0 else "ESTABLE" if scored else None
+    divergent = any(x["state"] == "CONTRADICE" for x in confirmations.values())
+    state = "CONTRADICE" if divergent else confirm_state(a or "NO SIGNAL", b, not scored)
+    weights = layer_mix(t)
+    b_weight = weights["B"] if b is not None and a is not None else 0
+    score = (1 - b_weight) * signs[a] + b_weight * signs.get(b, 0) if a is not None else 0
+    flag = spec["flag"]
+    confidence = "alta" if a is not None else "baja"
+    if divergent:
+        confidence = _CONF_DOWN[confidence]
+    block["signals"] = {"score": round(score, 4), "label": a or "NO SIGNAL",
+        "traffic_light": {"INYECTA": "GREEN", "DRENA": "RED", "ESTABLE": "YELLOW"}.get(a, "NONE"),
+        "confidence": confidence, "flags": [flag] if divergent else [], "b_confirmation": state,
+        "b_references": confirmations, "mix": {"A": 1 - b_weight, "B": b_weight, "a_direction": a, "b_direction": b},
+        "components": {"direction": calc}}
+    if a and calc:
+        block["as_of"] = calc["date"]
+    block["derived"]["b_confirmation"] = {
+        "label": "Reference confirmation", "label_en": "Reference confirmation", "label_es": "Confirmación de referencia",
+        "value": None, "status": "reference", "state": state, "date": latest_b, "regime_vote": bool(b_weight)}
+
+
+def apply_calendars(cfg, blocks, today):
+    from . import event_freshness as EF
+
+    t = cfg["t569u"]
+    schedules = (blocks["fiscal"].get("_operation_schedules") or {})
+    EF.apply(cfg, blocks, schedules, today)
+    for name, block in blocks.items():
+        references = t["layers"][name]["reference"]
+        for container in ("series", "derived"):
+            for key, e in block[container].items():
+                sid = e.get("source_id") or ""
+                d = e.get("date")
+                if not d:
+                    continue
+                if d > today.isoformat():
+                    e.update(status="unavailable", age_days=None, date=None, value=None,
+                             scheduled=e.get("scheduled") or [{"date": d, "value": e.get("value")}])
+                    continue
+                day = date.fromisoformat(d)
+                e["age_days"] = (today - day).days
+                cal = (CAL_CUBE if sid.startswith(("snbgwdchfsgw:", "snbgwdmigirow:")) else
+                       CAL_ZIREPO if sid.startswith("zirepo:") else CAL_DAILY if sid.startswith("nss:") else None)
+                if cal:
+                    _apply(e, cal, cfg)
+                if key in references and not sid.startswith("zirepo:"):
+                    if e.get("frequency") == "quarterly":
+                        lag, release_day = 4, 1
+                    elif sid.startswith("snbbipo:"):
+                        lag, release_day = 1, 13
+                    else:
+                        lag, release_day = 2, 23
+                    observed_month = day.replace(day=release_day)
+                    published = Q._shift_month(observed_month, lag)
+                    next_pub = Q._shift_month(published, 3 if e.get("frequency") == "quarterly" else 1)
+                    e["expected_publication"] = published.isoformat()
+                    e["next_publication"] = next_pub.isoformat()
+                    if today <= next_pub and e.get("value") is not None:
+                        e.update(status="fresh", calendar_status="fresh")
+                    elif e.get("value") is not None:
+                        e.update(status="stale", calendar_status="stale")
+                if e.get("calendar_unknown") and e.get("value") is not None:
+                    e.update(status="fresh", calendar_status="fresh")
+    ladder = blocks["central_bank"]["series"]["bills_maturity_ladder"]
+    if ladder.get("scheduled"):
+        ladder.update(status="reference", calendar_status="reference")
