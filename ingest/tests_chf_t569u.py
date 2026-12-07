@@ -94,6 +94,54 @@ class Methodology(unittest.TestCase):
         self.assertEqual(band, [("2026-12-03", 0.0333), ("2026-12-04", 0.3333)])
         self.assertEqual(blocks_chf.band_stress_cut(floor, 0.0, 0.25), 0.3333)
 
+    def test_band_position_four_cuts_are_derived_from_offsets_and_special_rate(self):
+        from . import blocks_chf
+        spec = CFG["blocks"]["rates"]["thresholds"]["band_position"]
+        floor = CFG["t569u"]["decided"]["stress_floor_bps"]["value"]
+        offsets = spec["offsets_bps"]
+        self.assertEqual({k: v.get("value") for k, v in offsets.items() if "value" in v},
+                         {"watch_above": 0, "watch_below": -5, "stress_below": -10})
+        self.assertEqual(offsets["stress_above"]["from"], "t569u.decided.stress_floor_bps")
+        for key, item in offsets.items():
+            self.assertTrue(item["origin"], key)
+        cuts = blocks_chf.band_cuts(spec, floor, 0.0, 0.25)
+        self.assertEqual(cuts, {"watch_above": 0.1667, "stress_above": 0.3333, "watch_below": 0.0, "stress_below": -0.1667})
+        self.assertLess(cuts["watch_above"], cuts["stress_above"])
+        # a different special rate (+30 bp over the policy rate: band 35 bp) recomputes every cut by itself
+        wider = blocks_chf.band_cuts(spec, floor, 0.0, 0.30)
+        self.assertEqual(wider, {"watch_above": round(5 / 35, 4), "stress_above": round(10 / 35, 4), "watch_below": 0.0, "stress_below": round(-5 / 35, 4)})
+        # a different stress floor moves only stress_above
+        self.assertEqual(blocks_chf.band_cuts(spec, 8, 0.0, 0.25)["stress_above"], round(13 / 30, 4))
+
+    def test_band_position_states_at_the_boundaries(self):
+        from . import blocks_chf
+        spec = CFG["blocks"]["rates"]["thresholds"]["band_position"]
+        floor = CFG["t569u"]["decided"]["stress_floor_bps"]["value"]
+        for spread_bp, expected in ((-11, ("STRESS", "low")), (-10, ("STRESS", "low")), (-6, ("WATCH", "low")),
+                                    (-5, ("SAFE", None)), (-4, ("SAFE", None)), (-1, ("SAFE", None)),
+                                    (0, ("WATCH", "high")), (4, ("WATCH", "high")), (5, ("STRESS", "high"))):
+            saron_pct = spread_bp / 100
+            series = blocks_chf.band_position_series([("2026-12-04", saron_pct)], [("2026-12-04", 0.0)], [("2026-12-04", 0.25)])
+            cuts = blocks_chf.band_cuts(spec, floor, 0.0, 0.25)
+            self.assertEqual(blocks_chf.band_level(series[-1][1], cuts), expected, spread_bp)
+        self.assertEqual(blocks_chf.band_level(None, cuts), ("NO DATA", None))
+
+    def test_band_position_has_no_typed_cut_and_low_side_is_called_floor_leak(self):
+        spec = CFG["blocks"]["rates"]["thresholds"]["band_position"]
+        for key in ("watch_above", "stress_above", "watch_below", "stress_below"):
+            self.assertNotIn(key, spec)
+        self.assertEqual(set(spec["offsets_bps"]), {"watch_above", "stress_above", "watch_below", "stress_below"})
+        import json, re
+        from pathlib import Path
+        source = (Path(__file__).parent / "blocks_chf.py").read_text()
+        self.assertEqual(re.findall(r"0\.1667|0\.3333|-0\.1667", source), [])
+        self.assertIn("floor leak", spec["note"])
+        self.assertNotIn("stress", spec["note"].split("lado bajo")[1].lower().split(";")[0])
+        rates = json.loads((Path(__file__).parent.parent / "data" / "chf" / "rates.json").read_text())["derived"]["band_position"]
+        self.assertIn("floor leak", rates["label_es"])
+        self.assertIn("floor leak", rates["side_note_en"])
+        self.assertEqual(set(rates["thresholds"]["levels"]), {"WATCH_high", "STRESS_high", "FLOOR_LEAK_WATCH_low", "FLOOR_LEAK_low"})
+
     def test_crisis_needs_three_consecutive_sessions_at_the_special_rate(self):
         t = CFG["t569u"]
         days = ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]

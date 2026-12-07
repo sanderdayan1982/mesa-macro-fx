@@ -178,3 +178,10 @@ Calendario oficial de días de compensación SIC de SIX (servicio PCR_P, SIC CHF
 - `band_position` pasa a `(saron − (policy_rate − 0.05)) / (special_rate − (policy_rate − 0.05))`: con tipo oficial 0 % la banda va de −5 a +25 pb (30 pb de ancho). 0 = ancla de absorción (repo a plazo, tipo oficial − 5 pb); 1 = techo del tipo especial. El corte de STRESS equivalente se calcula de `stress_floor_bps`: (5 + 5) / 30 = 0,3333; no se escribe a mano. Es coherente con `saron_minus_absorption_rate_bps` (+10 pb STRESS).
 - Sin cambios en el resto de la regla: p97 sin look-ahead, día > p80, actuación discrecional del SNB, salida con media < p90 o día ≤ p80, `crisis_trigger` de tres sesiones y era desde el 20-jun-2025.
 - Resultado: 0 días de la era cumplen la entrada de STRESS a +5 pb (359 medias admisibles hasta el 4-dic-2026, todas NORMAL; media máxima −3,8 pb, dato diario máximo −3,0 pb).
+
+## t577u · Cortes de `band_position` derivados de offsets (7-dic-2026)
+
+- Los cuatro cortes de `band_position` se calculan en ejecución desde offsets en pb sobre el tipo oficial (`config/chf.json`, `blocks.rates.thresholds.band_position.offsets_bps`, cada uno con su origen) y del Sondersatz: corte = (offset + 5) / (Sondersatz − (tipo − 5 pb)) en pb. Banda = [tipo − 5, Sondersatz], 30 pb hoy.
+- Offsets: `stress_above` = `stress_floor_bps` (+5, t576u) → 0,3333; `watch_above` = 0 (el SARON llega al tipo oficial) → 0,1667; `watch_below` = −5 (repo a una semana, CHF_05) → 0; `stress_below` = −10 (ajuste fino a un día, suelo duro, CHF_05) → −0,1667. Si el SNB cambia el tipo especial, los cortes se recalculan.
+- El lado alto es tensión de financiación. El lado bajo es floor leak (exceso de liquidez que se escapa del ancla, FLOOR_LEAK); los textos lo dicen así, sin «stress» para el lado bajo.
+- Control sobre `history/chf/snbgwdzid:SARON.csv` y `LZ.csv`, era desde el 20-jun-2025 (371 sesiones): 41 días de WATCH bajo (SARON entre −6 y −8 pb), 0 de STRESS bajo, 0 de WATCH alto, 0 de STRESS alto. El 4-dic (−4 pb, 0,0333) queda SAFE.

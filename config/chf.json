@@ -1130,11 +1130,25 @@
     "band_position": {
      "method": "absolute",
      "direction": "two_sided",
-     "watch_above": 0.7,
-     "watch_below": 0.15,
-     "stress_below": 0.05,
-     "note": "DESK PROPOSAL (watch and low-side cuts unchanged); band = [policy − 5 bp, special_rate] = [−5, +25] bp at policy 0 %",
-     "stress_above_derived": "t576u: computed at run time from t569u.decided.stress_floor_bps: (stress_floor_bps + 5) / (special_rate − anchor, in bp) = (5 + 5) / 30 = 0.3333; never typed by hand"
+     "note": "Cortes derivados en ejecución desde offsets_bps (pb sobre el tipo oficial) y del Sondersatz: corte = (offset + 5) / (special_rate − (policy_rate − 0.05) en pb); banda = [tipo − 5, Sondersatz] (30 pb con tipo 0 % y Sondersatz +25 pb). Lado alto = tensión de financiación (WATCH/STRESS); lado bajo = floor leak (exceso de liquidez que se escapa del ancla, FLOOR_LEAK). Ningún corte tecleado.",
+     "offsets_bps": {
+      "watch_above": {
+       "value": 0,
+       "origin": "Tipo oficial del SNB: el SARON llega al tipo oficial. Coincide con la nota «+5 = at policy (friction)» de saron_minus_absorption_rate_bps (0 + 5 pb sobre el ancla). Decisión de Sander del 7-dic-2026 (t577u)."
+      },
+      "stress_above": {
+       "from": "t569u.decided.stress_floor_bps",
+       "origin": "Regla común de la mesa (t576u): tipo oficial + stress_floor_bps (+5 pb). Se lee de t569u.decided.stress_floor_bps, no se teclea aquí."
+      },
+      "watch_below": {
+       "value": -5,
+       "origin": "Repo a una semana del SNB a tipo oficial − 5 pb, tipo fijo, adjudicación completa (SNB Economic Note 2026-04, CHF_05): WATCH bajo (floor leak) cuando el SARON cae por debajo (< tipo − 5 pb). Decisión de Sander del 7-dic-2026 (t577u)."
+      },
+      "stress_below": {
+       "value": -10,
+       "origin": "Repo de ajuste fino a un día a tipo oficial − 10 pb, suelo duro (SNB Economic Note 2026-04, CHF_05): FLOOR LEAK cuando el SARON está en tipo − 10 pb o por debajo (≤). Decisión de Sander del 7-dic-2026 (t577u)."
+      }
+     }
     },
     "saron_minus_absorption_rate_bps": {
      "method": "percentile",

@@ -50,10 +50,34 @@ def band_position_series(saron, pol, eng):
             if d in pol_f and d in eng_f and eng_f[d] != pol_f[d] - BAND_ANCHOR_OFFSET]
 
 
+def band_cuts(spec, stress_floor_bps, policy_pct, special_pct):
+    """The four band_position cuts, derived at run time from offsets in bp over the policy rate (config offsets_bps) and the special rate:
+    cut = (offset + 5) / band width in bp, band = [policy − 5 bp, special rate] (30 bp today). stress_above reads stress_floor_bps (t576u)."""
+    width_bp = round((special_pct - (policy_pct - BAND_ANCHOR_OFFSET)) * 100, 6)
+    off = {k: (stress_floor_bps if "from" in v else v["value"]) for k, v in spec["offsets_bps"].items()}
+    return {k: round((o + BAND_ANCHOR_OFFSET * 100) / width_bp, 4) for k, o in off.items()}
+
+
 def band_stress_cut(stress_floor_bps, policy_pct, special_pct):
     """STRESS cut in band_position units, derived from stress_floor_bps: (floor + 5) / band width in bp = (5 + 5) / 30."""
     width_bp = round((special_pct - (policy_pct - BAND_ANCHOR_OFFSET)) * 100, 6)
     return round((stress_floor_bps + BAND_ANCHOR_OFFSET * 100) / width_bp, 4)
+
+
+def band_level(value, cuts):
+    """(level, side) of a band_position reading. High side = funding stress (WATCH/STRESS); low side = floor leak (internal level WATCH/STRESS, side 'low').
+    Inclusive at the cuts: ≥ stress_above, ≥ watch_above, ≤ stress_below (tipo − 10 o menos), < watch_below (por debajo de tipo − 5)."""
+    if value is None:
+        return "NO DATA", None
+    if value >= cuts["stress_above"]:
+        return "STRESS", "high"
+    if value >= cuts["watch_above"]:
+        return "WATCH", "high"
+    if value <= cuts["stress_below"]:
+        return "STRESS", "low"
+    if value < cuts["watch_below"]:
+        return "WATCH", "low"
+    return "SAFE", None
 
 
 def _two_sided(name: str, ser: Series, spec: dict, freq: str, prev: Optional[str]) -> dict:
@@ -512,11 +536,24 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     # t576u (Sander, 7-dic-2026): the band runs from the absorption anchor (term repo, policy − 5 bp) to the special rate
     bp = band_position_series(saron, pol, eng)
     band_spec = dict(_spec(th, "band_position") or {})
+    D["band_position"] = entry("band_position", bp, "Position in the band [absorption anchor (policy − 5 bp), special rate] (0..1)", "daily", "ratio", cfg, spec=None, prev_level=pl.get("band_position"), z_window=30, lag_days=saron_lag)
     if bp:
-        band_spec["stress_above"] = band_stress_cut(cfg["t569u"]["decided"]["stress_floor_bps"]["value"], dict(_ffill(pol, saron))[bp[-1][0]], dict(_ffill(eng, saron))[bp[-1][0]])
-    D["band_position"] = entry("band_position", bp, "Position in the band [absorption anchor (policy − 5 bp), special rate] (0..1)", "daily", "ratio", cfg, spec=band_spec, prev_level=pl.get("band_position"), z_window=30, lag_days=saron_lag)
-    if bp:
-        _apply(D["band_position"], _two_sided("band_position", bp, dict(band_spec, method="absolute"), "daily", pl.get("band_position")))
+        pol_l, eng_l = dict(_ffill(pol, saron))[bp[-1][0]], dict(_ffill(eng, saron))[bp[-1][0]]
+        cuts = band_cuts(band_spec, cfg["t569u"]["decided"]["stress_floor_bps"]["value"], pol_l, eng_l)
+        lvl, side = band_level(bp[-1][1], cuts)
+        e = D["band_position"]
+        e["level"], e["side"] = lvl, side
+        e["thresholds"] = {"method": "absolute", "two_sided": True, "unit": "band_position",
+                           "levels": {"WATCH_high": cuts["watch_above"], "STRESS_high": cuts["stress_above"],
+                                      "FLOOR_LEAK_WATCH_low": cuts["watch_below"], "FLOOR_LEAK_low": cuts["stress_below"]},
+                           "offsets_bps": {k: (cfg["t569u"]["decided"]["stress_floor_bps"]["value"] if "from" in v else v["value"]) for k, v in band_spec["offsets_bps"].items()},
+                           "note": "derived at run time from offsets in bp over the policy rate and the special rate; high side = funding stress, low side = floor leak"}
+        e["side_note_en"] = "High side = funding stress; low side = floor leak (excess liquidity escaping the anchor)"
+        e["side_note_es"] = "Lado alto = tensión de financiación; lado bajo = floor leak (exceso de liquidez que se escapa del ancla)"
+        e["label_es"] = "Posición en la banda [ancla de absorción (tipo oficial − 5 pb), tipo especial] (0..1); lado alto = tensión de financiación, lado bajo = floor leak"
+        if side == "low":
+            e["level_en"] = "FLOOR LEAK" if lvl == "STRESS" else "FLOOR LEAK WATCH"
+            e["level_es"] = "FLOOR LEAK" if lvl == "STRESS" else "FLOOR LEAK (vigilancia)"
     sar3m = raw["sar3m"]
     t3 = S.merge_series(sar3m, saron, lambda a, s: round((a - s) * 100, 2))
     D["sar3m_minus_saron_bps"] = entry("sar3m_minus_saron_bps", t3, "SAR3M − SARON (bps; term premium / cut-hike pricing; lagged)", "daily", "bps", cfg, spec=_spec(th, "sar3m_minus_saron_bps"), prev_level=pl.get("sar3m_minus_saron_bps"), z_window=30)
@@ -557,7 +594,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     if fc and mys and mys[-1][1] <= -10:
         flags.append("COLLATERAL_SCARCITY")
     alerts = [_alert("saron_minus_absorption_rate_bps", D["saron_minus_absorption_rate_bps"], "0 = at the absorption anchor; +5 = at policy (friction); +10 STRESS; +20 CRISIS"),
-              _alert("band_position", D["band_position"], "0 = absorption anchor (term repo, policy − 5 bp), 1 = special rate ceiling"),
+              _alert("band_position", D["band_position"], "0 = absorption anchor (term repo, policy − 5 bp), 1 = special rate ceiling; high side = funding stress, low side = floor leak"),
               _alert("sar3m_minus_saron_bps", D["sar3m_minus_saron_bps"], "term premium / hike pricing (3-week lag)"),
               _alert("curve_10y_2y_bps", D["curve_10y_2y_bps"], "Confederation curve slope"),
               _alert("confed_10y_5d_change_bps", D["confed_10y_5d_change_bps"], "±15 bp WATCH, ±25 bp STRESS in 5 sessions")]
