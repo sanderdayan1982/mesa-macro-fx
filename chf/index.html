@@ -209,14 +209,17 @@ const CH_TXT='font-family:JetBrains Mono,monospace;font-size:10px;line-height:12
 function chAxis(items){ return `<div class="hc-axis" style="position:relative;height:13px;${CH_TXT};color:var(--text3)">${items.map(([p,a,t])=>`<span class="axis hc-t" style="position:absolute;left:${p}%;transform:translateX(${a==='start'?0:a==='end'?-100:-50}%)">${t}</span>`).join('')}</div>`; }
 function hchart(ent,opts={}){
   const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v)); const n=vals.length; const fin=vals.filter(v=>v!=null); const brk=(()=>{const t=dates.map(d=>Date.parse(String(d).slice(0,10))),d=[],b=new Set();for(let i=1;i<t.length;i++) if(isFinite(t[i])&&isFinite(t[i-1])) d.push((t[i]-t[i-1])/864e5);if(d.length<2) return b; const s=d.slice().sort((a,c)=>a-c),m=s[Math.floor(s.length/2)],lim=m<=1.5?7:m<=8?11:m<=35?42:m<=100?110:m*1.6;for(let i=1;i<t.length;i++) if(isFinite(t[i])&&isFinite(t[i-1])&&(t[i]-t[i-1])/864e5>lim) b.add(i); return (ent.chart&&ent.chart.event_series)?new Set():b;})(); if(n<1||!fin.length) return `<div class="hc-t" style="${CH_TXT};color:var(--text3);padding:6px 0">${chText('CHART_NO_DATA')}</div>`;
-  const c=ent.chart||{}, tr=Array.isArray(c.trend)?c.trend.map(Number):[]; const {bands,dir}=chBands(ent);
-  const W=600,H=opts.h||110,PL=4,PR=4,PT=6,PB=6; const all=fin.concat(tr,bands.map(b=>b.v)); let mn=Math.min(...all),mx=Math.max(...all); if(mn===mx){mn-=1;mx+=1}
+  const c=ent.chart||{}, tr=Array.isArray(c.trend)?c.trend.map(Number):[]; const {bands,dir}=chBands(ent); const lowB=chLowBands(ent);
+  const W=600,H=opts.h||110,PL=4,PR=4,PT=6,PB=6; const all=fin.concat(tr,bands.map(b=>b.v),lowB.map(b=>b.v)); let mn=Math.min(...all),mx=Math.max(...all); if(mn===mx){mn-=1;mx+=1}
   const r=mx-mn,lo=mn-r*.08,hi=mx+r*.08; const PW=W-PL-PR, WT=tr.length?PW*.14:0, WH=PW-WT;
   const x=i=>n<2&&!tr.length?PL+PW/2:(i<=n-1?PL+(n<2?0:i/(n-1)*WH):PL+WH+(i-(n-1))/tr.length*WT), y=v=>H-PB-((v-lo)/(hi-lo))*(H-PT-PB);
   let s=''; const top=PT,bot=H-PB, leg=[];
   bands.forEach((b,i)=>{ const nx=bands[i+1]; const y1=y(b.v), y2=nx?y(nx.v):(dir>0?top:bot); const a=Math.min(y1,y2), z=Math.max(y1,y2); const ln=CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)');
     s+=`<rect class="band" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${ln}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
     leg.push(`<span class="bandlabel hc-t" style="color:var(--text2)"><span style="display:inline-block;width:10px;height:8px;background:${ln};margin-right:3px"></span>${b.label} ${fN(b.v)}</span>`); });
+  lowB.forEach((b,i)=>{ const nx=lowB[i+1]; const y1=y(b.v), y2=nx?y(nx.v):bot; const a=Math.min(y1,y2), z=Math.max(y1,y2); const ln=CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)');
+    s+=`<rect class="band band-low" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${ln}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+    leg.push(`<span class="bandlabel hc-t" style="color:var(--text2)"><span style="display:inline-block;width:10px;height:8px;background:${ln};margin-right:3px"></span>${b.label} ${Number(b.v).toFixed(2).replace('-','−')}</span>`); });
   const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(Number.isFinite(lv.range_low)&&Number.isFinite(lv.range_high)) s+=`<rect x="${PL}" y="${y(lv.range_high)}" width="${PW}" height="${Math.max(0,y(lv.range_low)-y(lv.range_high))}" fill="rgba(66,190,101,.08)"/>`;
   if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PL}" y1="${y(0)}" x2="${PL+PW}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
   if(WT) s+=`<rect x="${PL+WH}" y="${PT}" width="${WT}" height="${H-PT-PB}" fill="rgba(255,255,255,.04)"/>`;
@@ -243,6 +246,9 @@ function barsChart(cal,opts={}){ const pts=(cal||[]).filter(v=>Array.isArray(v)&
   const vals=many?'':`<div class="hc-axis" style="position:relative;height:13px;${CH_TXT};color:var(--text2)">${pts.map((v,i)=>`<span class="hc-t" style="position:absolute;left:${pc(i)}%;transform:translateX(-50%)">${fm(Number(v[1]))}</span>`).join('')}</div>`;
   return `<svg class="hchart bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" style="display:block">${s}</svg>${chAxis(lab.map(([p,a,t])=>[p,a,t]))}${vals}`; }
 // CHF layers, historical observations and publication status.
+// t578u: low side of a two-sided band (floor leak): keys *_low with their levels_en label, ordered from the anchor downwards
+function chLowBands(ent){ const th=ent.thresholds||{}, lv=th.levels||{}, le=th.levels_en||{}; if(!th.two_sided) return [];
+  return Object.keys(lv).filter(k=>/_low$/.test(k)&&Number.isFinite(lv[k])).map(k=>({k,tier:/WATCH/.test(k)?1:3,v:lv[k],label:le[k]||k})).sort((a,b)=>b.v-a.v); }
 const layerNames={central_bank:'Central bank',fiscal:'Treasury',banking:'Bank transmission',rates:'Rates and money market'};
 const B_STATE={'CONFIRMA':'CONFIRMS','SIN CONTRADICCIÓN':'NO CONTRADICTION','CONTRADICE':'CONTRADICTS','SIN DATO NUEVO':'NO NEW DATA'};
 const DIR={INYECTA:'INJECTION',DRENA:'DRAIN',ESTABLE:'STABLE'};

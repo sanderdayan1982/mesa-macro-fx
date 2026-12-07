@@ -1,15 +1,15 @@
 {
  "currency": "CHF",
- "generated_at": "2026-12-07T15:47:10+00:00",
+ "generated_at": "2026-12-07T16:28:31+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.415,
+ "weighted_score": 0.33,
  "block_scores": {
   "central_bank": 0.7,
   "rates": 0,
-  "fiscal": 1.0,
+  "fiscal": 0.15,
   "banking": 0
  },
  "weights": {
@@ -72,10 +72,10 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 1.0,
-   "label": "INYECTA",
-   "traffic_light": "GREEN",
-   "as_of": "2026-12-01",
+   "score": 0.15,
+   "label": "ESTABLE",
+   "traffic_light": "YELLOW",
+   "as_of": "2026-12-04",
    "detail": "",
    "raw_regime": "NEUTRAL",
    "cuts": {
@@ -91,36 +91,25 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.225,
+    "effective_score": 0.15,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-01",
+    "as_of": "2026-12-04",
     "recent": [
      [
-      "2026-11-25",
-      -0.036
-     ],
-     [
-      "2026-11-27",
-      -0.0315
-     ],
-     [
-      "2026-11-30",
-      -0.0315
-     ],
-     [
-      "2026-12-01",
-      1.0
+      "2026-12-04",
+      0.15
      ]
     ],
-    "pending_days": null
+    "pending_days": null,
+    "method_tag": "t578u_net_issuance_private_weekly"
    },
    "components": {
     "direction": {
-     "date": "2026-12-01",
-     "value": 0.997,
-     "p_low": -0.9902,
-     "p_high": 0.9812
+     "date": "2026-12-04",
+     "value": -111.75,
+     "p_low": -245.63,
+     "p_high": 123.15
     }
    }
   },
@@ -128,8 +117,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.82,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.82 shown for context",
+   "score": 0.48,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.48 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -284,7 +273,7 @@
    "name": "Confederation Drain",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 3,
    "unknown": 1,
    "required": [
@@ -302,7 +291,7 @@
     },
     {
      "condition": "fiscal.b_confirmation == CONFIRMA",
-     "met": true
+     "met": false
     }
    ]
   },
