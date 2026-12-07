@@ -943,7 +943,21 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 if not first_row or first_row[0] > era:
                     first = era[:7].replace("-", "")
             got = api.fetch("FM01", ["STRDCLUCON", "STRDCLUCONH", "STRDCLUCONL", "STRDCLUCV"], first, _ym(0))
+            try:  # t586u: the final of the previous business day comes from the live «Final results» list
+                api_last = max((d for d, v in got.get("STRDCLUCON", []) if v is not None), default=None)
+                fin, fin_errs = PJ.BojTonaFinalProvider(src["boj_call_market"]["index"], fixtures_dir=fx, raw_dir=raw_dir).fetch(api_last)
+                for x in fin_errs:
+                    _err("boj_tona_final", Exception(x))
+                for code, points in fin.items():
+                    have = {d for d, v in got.get(code, []) if v is not None}
+                    got[code] = sorted([p for p in got.get(code, []) if p[1] is not None] + [p for p in points if p[0] not in have])
+            except Exception as e:  # noqa
+                _err("boj_tona_final", e)
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
+            if not fx:
+                import datetime as _dtm
+                from zoneinfo import ZoneInfo as _ZI
+                data["_tona_final_now"] = _dtm.datetime.now(_ZI("Asia/Tokyo")).isoformat(timespec="minutes")
         except Exception as e:  # noqa
             _err("boj_api[FM01]", e)
         try:

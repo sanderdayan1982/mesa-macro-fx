@@ -478,6 +478,16 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
                             "levels": {k: latest.get(k) for k in ("p80", "p90", "p97") if latest.get(k) is not None}},
                 label_en="Funding conditions · TONA minus policy rate, 5 sessions",
                 label_es="Condiciones de financiación · TONA menos tipo oficial, 5 sesiones")
+    if data.get("_tona_final_now"):
+        from datetime import datetime as _dt
+        from .flows_jpy import holidays_in_year
+        from .ops_jpy import holidays as _jp_closed
+        now = _dt.fromisoformat(data["_tona_final_now"])
+        closed = _jp_closed(cfg) | {d.isoformat() for y in (now.year - 1, now.year) for d in holidays_in_year(y)}
+        last_day = tona[-1][0] if tona else None
+        funding.apply_final_freshness(mean, last_day, now, closed)
+        if mean.get("no_new_data"):
+            funding.apply_final_freshness(D["tona_minus_ioer_bps"], last_day, now, closed)
     D["funding_stress_5d"] = mean
     D["overnight_minus_deposit_bps"] = dict(D["tona_minus_ioer_bps"], label="TONA − deposit facility rate")
     hi_sp = S.merge_series(th_, ioer, lambda a, c: round((a - c) * 100, 2))

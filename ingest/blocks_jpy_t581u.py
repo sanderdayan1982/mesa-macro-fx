@@ -354,7 +354,7 @@ def finalize(cfg, blocks, data):
 
     for key in ("tona", "tona_volume", "call_1w", "call_1m", "call_3m", "trr_on", "jgb_2y", "jgb_10y", "jgb_30y"):
         item = rates["series"].get(key)
-        if item:
+        if item and item.get("status") in CURRENT | {"reference"}:  # t586u: a withheld rate is listed once, in its own layer
             bank["series"][key] = dict(item, display_only=True)
     # The banking vote uses verified price readings. Thin call quotes and raw curves
     # remain visible at their own observation dates, alongside the classified inputs.

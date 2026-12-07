@@ -516,6 +516,64 @@ class BojCallMarketProvider:
         return {k: [(date, v)] for k, v in vals.items()}, []
 
 
+# ───────────────────────── BoJ TONA final results (live «Final results» list) ─────────────────────────
+class BojTonaFinalProvider:
+    """Final TONA for the previous business day, published around 10:00 JST on
+    https://www.boj.or.jp/en/statistics/market/short/mutan/index.htm («Final results» list,
+    d_release/md/YYYY/mdYYYYMMDD.xlsx). The stat-search API (FM01) lags it; the API value replaces it when published."""
+    name = "boj_tona_final"
+    BASE = "https://www.boj.or.jp"
+    LINK = re.compile(r'href="(/en/statistics/market/short/mutan/d_release/md/\d{4}/md(\d{8})\.xlsx)"')
+    LABELS = {"Average": "STRDCLUCON", "Maximum": "STRDCLUCONH", "Minimum": "STRDCLUCONL"}
+
+    def __init__(self, index_url: str, fixtures_dir: Optional[str] = None, raw_dir: Optional[str] = None):
+        self.index_url, self.fixtures_dir, self.raw_dir = index_url, fixtures_dir, raw_dir
+
+    @classmethod
+    def final_links(cls, html: str) -> List[Tuple[str, str]]:
+        start = html.find('id="p04"')
+        end = html.find('id="p05"', start + 1) if start >= 0 else -1
+        section = html[start:end] if start >= 0 and end > start else html
+        out = {}
+        for path, ymd in cls.LINK.findall(section):
+            out["%s-%s-%s" % (ymd[:4], ymd[4:6], ymd[6:])] = cls.BASE + path
+        return sorted(out.items())
+
+    @classmethod
+    def parse_final(cls, cells: Dict[str, object]) -> Dict[str, float]:
+        out: Dict[str, float] = {}
+        for r, row in _rows(cells).items():
+            label = row.get("B")
+            if not isinstance(label, str):
+                continue
+            en = label.replace("\r", "").split("\n")[-1].strip()
+            code = cls.LABELS.get(en)
+            if code and isinstance(row.get("C"), float):
+                out[code] = row["C"]
+        return out
+
+    def fetch(self, after: Optional[str]) -> Tuple[Dict[str, Series], List[str]]:
+        if self.fixtures_dir:
+            path = os.path.join(self.fixtures_dir, "boj_tona_final.csv")
+            return (read_fixture(path) if os.path.exists(path) else {}), []
+        html = _http(self.index_url)
+        _snapshot(self.raw_dir, "mutan_index.htm", html)
+        out: Dict[str, Series] = {}
+        errs: List[str] = []
+        for day, url in self.final_links(html):
+            if after and day <= after:
+                continue
+            try:
+                blob = _http(url, binary=True)
+            except Exception as e:  # noqa
+                errs.append("tona final %s: %s" % (day, e))
+                continue
+            _snapshot(self.raw_dir, "md%s.xlsx" % day.replace("-", ""), blob)
+            for code, value in self.parse_final(xlsx_cells(blob)).items():
+                out.setdefault(code, []).append((day, value))
+        return out, errs
+
+
 # ───────────────────────── MoF JGB yields (CSV) ─────────────────────────
 class MofYieldsProvider:
     name = "mof_jgb_yields"

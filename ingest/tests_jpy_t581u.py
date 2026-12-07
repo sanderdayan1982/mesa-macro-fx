@@ -15,7 +15,7 @@ from . import ops_jpy as J
 from . import funding_jpy as funding
 from .calendar_jpy import purchase_schedules, upcoming
 from .flows_jpy import portfolio_block, repatriation_from_mof
-from .providers_jpy import BojDailyCabProvider, MofAuctionHtmlProvider, MofReceiptsProvider, xlsx_cells
+from .providers_jpy import BojTonaFinalProvider, BojDailyCabProvider, MofAuctionHtmlProvider, MofReceiptsProvider, xlsx_cells
 from .blocks_jpy_t581u import etf_pace_check, reconcile_accounts
 from .blocks_jpy_v04 import fiscal_weeks
 
@@ -414,6 +414,44 @@ class T584uDecisionTests(unittest.TestCase):
         self.assertTrue(check["display_only"])
         january = etf_pace_check(CONFIG, {}, [("2026-12-31", 100.0), ("2027-01-10", 0.0)])
         self.assertEqual(january["pace_per_year"], 8600)
+
+
+class T586uTonaFinalAndWithheldTests(unittest.TestCase):
+    """t586u: live «Final results» list for TONA, 11:00 Tokyo freshness, unique withheld list."""
+
+    def test_saved_7_december_page_reads_the_4_december_final(self):
+        html = (FIX / "mutan_index_20261207.htm").read_text(encoding="utf-8", errors="replace")
+        links = BojTonaFinalProvider.final_links(html)
+        self.assertEqual(links[-1], ("2026-12-04", "https://www.boj.or.jp/en/statistics/market/short/mutan/d_release/md/2026/md20261204.xlsx"))
+        self.assertNotIn("2026-12-07", dict(links))  # 7-dic is provisional (mp), never read as final
+        values = BojTonaFinalProvider.parse_final(xlsx_cells((FIX / "md20261204.xlsx").read_bytes()))
+        self.assertEqual(values, {"STRDCLUCON": 1.227, "STRDCLUCONH": 1.229, "STRDCLUCONL": 1.2})
+
+    def test_missing_previous_final_at_11_tokyo_is_no_new_data_and_does_not_vote(self):
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("Asia/Tokyo")
+        closed = J.holidays(CONFIG)
+        due = funding.tona_final_due
+        self.assertEqual(due(datetime(2026, 12, 8, 11, 0, tzinfo=tz), closed), "2026-12-07")
+        self.assertEqual(due(datetime(2026, 12, 8, 10, 59, tzinfo=tz), closed), "2026-12-04")
+        self.assertEqual(due(datetime(2026, 12, 7, 11, 0, tzinfo=tz), closed), "2026-12-04")
+        self.assertEqual(due(datetime(2026, 12, 6, 12, 0, tzinfo=tz), closed), "2026-12-03")
+        late = funding.apply_final_freshness({"status": "fresh", "level": "NORMAL"}, "2026-12-04",
+                                             datetime(2026, 12, 8, 11, 0, tzinfo=tz), closed)
+        self.assertEqual((late["status"], late["level"], late["state"]), ("stale", "NO DATA", "SIN DATO NUEVO"))
+        self.assertIn("sin dato nuevo", late["withheld_cause"])
+        from .publish_clean import classify
+        self.assertIsNone(classify(late))  # withheld → out of the vote, listed in «Withheld series»
+        ok = funding.apply_final_freshness({"status": "fresh", "level": "NORMAL"}, "2026-12-07",
+                                           datetime(2026, 12, 8, 11, 0, tzinfo=tz), closed)
+        self.assertEqual((ok["status"], ok["level"]), ("fresh", "NORMAL"))
+
+    def test_no_series_repeats_in_the_withheld_list(self):
+        quality = json.loads((ROOT / "data" / "jpy" / "quality.json").read_text())
+        keys = [w["key"] for w in quality["withheld"]]
+        self.assertEqual(len(keys), len(set(keys)), keys)
+        rows = [(r.get("serie") or r.get("key"), r.get("código") or r.get("codigo")) for r in quality.get("retenidas", [])]
+        self.assertEqual(len(rows), len(set(rows)), rows)
 
 
 if __name__ == "__main__":

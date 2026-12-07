@@ -68,6 +68,27 @@ def replay(cfg: dict, spread, support=()) -> list:
     return rows
 
 
+def tona_final_due(now, closed: set):
+    """Business day whose final TONA must be out: at or after 11:00 Tokyo on a business day, the previous
+    business day; before that (or on a closed day), the business day before the last business day."""
+    from .ops_jpy import adjacent_session
+    today = now.date()
+    open_today = today.weekday() < 5 and today.isoformat() not in closed
+    reference = today if open_today and (now.hour, now.minute) >= (11, 0) else adjacent_session(today, -1, closed)
+    return adjacent_session(reference, -1, closed).isoformat()
+
+
+def apply_final_freshness(entry: dict, last_day, now, closed: set) -> dict:
+    """t586u: a missing final at 11:00 Tokyo → «sin dato nuevo», out of the vote."""
+    due = tona_final_due(now, closed)
+    entry["final_due"] = due
+    if last_day is None or last_day < due:
+        entry.update(status="stale", calendar_status="stale", level="NO DATA", friction_confirmed=False,
+                     no_new_data=True, state="SIN DATO NUEVO",
+                     withheld_cause=f"sin dato nuevo: falta el definitivo de la TONA del {due} a las 11:00 de Tokio")
+    return entry
+
+
 def band_cuts(cfg: dict, width_bps: float) -> dict:
     band = cfg["t581u"]["funding"]["band_offsets"]
     offsets = {

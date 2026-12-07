@@ -99,3 +99,10 @@ Orden literal: [ORDEN_ENZO_JPY_t585u.md](ORDEN_ENZO_JPY_t585u.md). Sander la tit
    - Conciliaciones de JGB y préstamos: cuadran con fuente primaria en el tramo 20–30-nov (JGB residuo 0; préstamos 684.169 publicado = reconstruido); los intervalos sin cobertura del libro de operaciones quedan sin confirmación y no se imputan.
    - Las series sin dato o sin calendario siguen en «Withheld series» o como `calendar_unknown`.
 5. **JASDEC** sigue fuera: el CP por sector solo está en PDF semanal sin licencia clara de reutilización.
+
+## 11 · Arreglos t586u antes del merge, 7-dic-2026
+
+Orden literal: [ORDEN_ENZO_JPY_t586u.md](ORDEN_ENZO_JPY_t586u.md). Sander aprueba ±0,25 en el JPY; la armonización del corte entre monedas queda para revisarla aparte.
+
+1. **TONA definitiva.** La API FM01 publica con retraso (el 7-dic, valor del 4-dic vacío). El lector toma el definitivo del día hábil anterior de la lista viva «Final results» de https://www.boj.or.jp/en/statistics/market/short/mutan/index.htm (d_release/md/YYYY/mdYYYYMMDD.xlsx: Average/Maximum/Minimum); el valor de la API lo sustituye cuando llega. Con la página guardada del 7-dic el último definitivo leído es el 4-dic (1,227 %; máx. 1,229; mín. 1,200). Regla de frescura: si a las 11:00 de Tokio de un día hábil falta el definitivo del día hábil anterior, `funding_stress_5d` y `tona_minus_ioer_bps` quedan «sin dato nuevo», fuera del voto y en «Withheld series».
+2. **Retenidas sin duplicados.** `call_1m` salía dos veces porque la capa de banca copiaba como contexto la serie de tipos aunque estuviera retenida. Ahora la copia solo se hace si la serie es publicable; la retenida aparece una vez, en su capa. Un test exige que ninguna serie se repita en la lista.
