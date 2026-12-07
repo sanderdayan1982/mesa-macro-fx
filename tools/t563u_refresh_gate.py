@@ -9,19 +9,32 @@ Si falla: sale con 1 y escribe la incidencia en logs/<ccy>/refresh_gate.json (el
 data/<ccy> bueno, guarda la incidencia y marca el run en rojo). Por qué JSON y no el test de panel con navegador: el navegador
 (playwright + chromium) añade minutos y una dependencia frágil a cada refresco de las 8 monedas (varias veces al día), y 5 de las 8
 monedas no tienen panel de 7 pestañas con test; el panel pinta exactamente estos campos, así que el chequeo de JSON cubre la causa.
-Uso: python tools/t563u_refresh_gate.py --ccy nzd [--data-dir data/nzd] [--no-log]"""
+t590u (orden de Sander, 7-dic-2026): el CAD de las 21:30Z del 7-dic pasó la barrera con equivalence_note_en y detail_en ausentes porque
+la barrera solo exigía label_en en las entradas de serie y el español dentro de los *_en que existen (un gemelo vacío o ausente no se veía),
+y no leía quality.labels_en_missing, donde el anotador ya había listado los tres textos. Desde t590u, además:
+  5) quality.json con labels_en_missing / labels_es_missing no vacíos no pasa;
+  6) un campo de texto X con gemelo X_en vacío no pasa (8 monedas); en las monedas con panel en inglés, un X de narrative.FREE_KEYS_EN
+     en español sin X_en (ausente) tampoco pasa (equivalence_note_en incluido);
+  7) pase nuevo del anotador inglés sobre una copia (= tests_t548u_en §4b) sin faltantes, e idempotente (= tests_t537u_idempotencia);
+  8) con --run-tests, ejecuta antes de publicar los mismos tests que fallaron en main: el test de panel con navegador de la moneda
+     (cad t531u, aud t536u, nzd t557u, chf t569u, jpy t581u) y, en las monedas que cubren (cad, aud), tests_t537u_idempotencia y tests_t548u_en.
+Uso: python tools/t563u_refresh_gate.py --ccy nzd [--data-dir data/nzd] [--no-log] [--run-tests]"""
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from ingest import texts_en as TE  # noqa: E402
+from ingest import narrative as N  # noqa: E402
 
 EN_PANELS = ("cad", "aud", "nzd", "chf", "jpy")   # monedas cuya anotación inglesa está activa (ingest/run.py)
 SKIP_FILES = ("news.json", "oplog.json", "notify_state.json", "revisions.json")
@@ -52,6 +65,10 @@ def check_dir(data_dir: str, ccy: str) -> list:
                         fails.append("%s %s.%s: label_en missing («%s»)" % (fn, sec, k, e["label"][:80]))
 
         if fn == "quality.json" and isinstance(obj, dict):
+            # t590u: el anotador lista aquí lo que no tiene traducción; una lista no vacía no se publica
+            for lk in ("labels_en_missing", "labels_es_missing"):
+                for x in (obj.get(lk) or [])[:20]:
+                    fails.append("%s %s: «%s»" % (fn, lk, str(x)[:120]))
             required = {
                 "withheld": ("cause_en", "label_en"),
                 "retenidas": ("causa_en", "serie_en", "capa_en"),
@@ -63,11 +80,17 @@ def check_dir(data_dir: str, ccy: str) -> list:
                         if not isinstance(value, str) or not value.strip():
                             fails.append("%s %s[%d]: %s missing" % (fn, section, i, field))
 
+        if ccy in NARRATIVE_EN and fn not in ("agent.json",):
+            fails.extend("%s %s" % (fn, x) for x in absent_twins(obj))
+
         def walk(o, p):
             if isinstance(o, dict):
                 for k, v in o.items():
                     q = "%s.%s" % (p, k) if p else k
                     if isinstance(v, str):
+                        if not k.endswith("_en") and v.strip() and (k + "_en") in o and not (isinstance(o[k + "_en"], str) and o[k + "_en"].strip()) \
+                                and not isinstance(o[k + "_en"], (dict, list)):
+                            fails.append("%s %s_en: vacío (texto «%s»)" % (fn, q, v[:80]))   # t590u: gemelo inglés vacío, 8 monedas
                         if MISSING_RX.search(v):
                             fails.append("%s %s: «%s»" % (fn, q, v[:80]))
                         if UNDEF_RX.search(v):
@@ -84,6 +107,89 @@ def check_dir(data_dir: str, ccy: str) -> list:
                 for i, v in enumerate(o):
                     walk(v, "%s[%d]" % (p, i))
         walk(obj, "")
+    return fails
+
+
+NARRATIVE_EN = ("cad", "aud", "nzd")   # t590u: monedas cuyo inglés escribe narrative.annotate_en_data_dir (ingest/run.py)
+
+
+def absent_twins(o, path="") -> list:
+    """t590u: mismo recorrido que narrative.annotate_free_en: un texto en español de FREE_KEYS_EN sin su X_en no se publica
+    (así faltó equivalence_note_en en el CAD de las 21:30Z del 7-dic)."""
+    out = []
+    if isinstance(o, list):
+        for i, x in enumerate(o):
+            out += absent_twins(x, "%s[%d]" % (path, i))
+        return out
+    if not isinstance(o, dict):
+        return out
+    for k, v in o.items():
+        if k in N._SKIP_FREE or N._twin(k, o) or k.endswith("_en"):
+            continue
+        q = "%s.%s" % (path, k) if path else k
+        if k in N.FREE_KEYS_EN and (k + "_en") not in o:
+            vals = [v] if isinstance(v, str) else v if isinstance(v, list) and all(isinstance(x, str) for x in v) else []
+            if any(isinstance(x, str) and x and _es(x) for x in vals):
+                out.append("%s_en missing (texto «%s»)" % (q, str(v)[:80]))
+            if vals or isinstance(v, str):
+                continue
+        if isinstance(v, (dict, list)):
+            out += absent_twins(v, q)
+    return out
+
+
+def annotation_pass(data_dir: str, ccy: str) -> list:
+    """t590u: lo mismo que tests_t548u_en §4b y tests_t537u_idempotencia, para cualquier moneda con panel en inglés:
+    una pasada nueva del anotador inglés sobre una copia no encuentra faltantes y una segunda pasada no cambia nada."""
+    if ccy not in NARRATIVE_EN or not os.path.isdir(data_dir):
+        return []
+    fails = []
+    tmp = tempfile.mkdtemp(prefix="t590u_gate_")
+    try:
+        d1, d2 = os.path.join(tmp, "uno", ccy), os.path.join(tmp, "dos", ccy)
+        shutil.copytree(data_dir, d1)
+        m1 = N.annotate_en_data_dir(d1, ccy, root=ROOT)
+        for x in (m1 or [])[:20]:
+            fails.append("pase del anotador inglés: sin inglés «%s»" % str(x)[:120])
+        shutil.copytree(d1, d2)
+        m2 = N.annotate_en_data_dir(d2, ccy, root=ROOT)
+        if m1 != m2:
+            fails.append("anotador inglés no idempotente: la lista de faltantes cambia al anotar dos veces")
+        import filecmp
+        for fn in sorted(os.listdir(d1)):
+            if fn.endswith(".json") and not filecmp.cmp(os.path.join(d1, fn), os.path.join(d2, fn), shallow=False):
+                fails.append("anotador inglés no idempotente: anotar dos veces cambia %s" % fn)
+    except Exception as e:  # un anotador que revienta tampoco publica
+        fails.append("pase del anotador inglés: error %s" % e)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return fails
+
+
+# t590u: los tests que fallaron en main tras el CAD de las 21:30Z del 7-dic, por moneda (los dos comunes cubren cad y aud)
+PANEL_TESTS = {"cad": "tests_cad_t531u_panel", "aud": "tests_aud_t536u_panel", "nzd": "tests_nzd_t557u_panel",
+               "chf": "tests_chf_t569u_panel", "jpy": "tests_jpy_t581u_panel"}
+COMMON_TESTS = {"tests_t537u_idempotencia": ("cad", "aud"), "tests_t548u_en": ("cad", "aud")}
+
+
+def tests_for(ccy: str) -> list:
+    out = [PANEL_TESTS[ccy]] if ccy in PANEL_TESTS else []
+    return out + [t for t, ccys in COMMON_TESTS.items() if ccy in ccys]
+
+
+def run_tests(ccy: str) -> list:
+    fails = []
+    env = dict(os.environ, T531U_REQUIRE_BROWSER="1")
+    for m in tests_for(ccy):
+        try:
+            r = subprocess.run([sys.executable, "-m", "ingest.%s" % m], cwd=ROOT, env=env, capture_output=True, text=True, timeout=900)
+            rc, out = r.returncode, (r.stdout or "") + (r.stderr or "")
+        except subprocess.TimeoutExpired:
+            rc, out = 124, "timeout"
+        print("GATE TEST %s %d" % (m, rc))
+        if rc != 0:
+            lines = [x for x in out.splitlines() if x.startswith("FAIL")] or out.splitlines()[-3:]
+            fails.append("test %s rc=%d: %s" % (m, rc, " | ".join(lines)[:300]))
     return fails
 
 
@@ -110,9 +216,14 @@ def main() -> int:
     ap.add_argument("--ccy", required=True)
     ap.add_argument("--data-dir")
     ap.add_argument("--no-log", action="store_true")
+    ap.add_argument("--run-tests", action="store_true", help="t590u: ejecuta además los tests de panel / t537u / t548u de la moneda")
     a = ap.parse_args()
     ccy = a.ccy.lower()
-    fails = check_dir(a.data_dir or os.path.join(ROOT, "data", ccy), ccy)
+    data_dir = a.data_dir or os.path.join(ROOT, "data", ccy)
+    fails = check_dir(data_dir, ccy)
+    fails += annotation_pass(data_dir, ccy)
+    if a.run_tests:
+        fails += run_tests(ccy)
     for x in fails[:40]:
         print("GATE FAIL", x)
     if fails and not a.no_log:

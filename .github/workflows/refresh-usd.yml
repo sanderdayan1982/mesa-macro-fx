@@ -76,7 +76,7 @@ jobs:
         run: |
           # t563u (orden de Sander): un refresco que no pasa la barrera NO se publica; se queda el último data/usd bueno y la incidencia
           # queda en logs/usd/refresh_gate.json (el run termina en rojo en el paso siguiente)
-          if python tools/t563u_refresh_gate.py --ccy usd; then
+          if python tools/t563u_refresh_gate.py --ccy usd --run-tests; then
             echo "ok=true" >> $GITHUB_OUTPUT
           else
             echo "ok=false" >> $GITHUB_OUTPUT
