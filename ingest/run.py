@@ -959,15 +959,21 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             _err("boj_accounts", e)
     # ── weekly: auctions + ITS snapshot ──
     if "weekly" in lanes or "daily" in lanes:
+        xls_last = None
         try:
             au = PJ.MofAuctionProvider(src["mof_auction_results"]["url_jgb"], fixtures_dir=fx, raw_dir=raw_dir).fetch(since="2022-01-01")
+            if au:
+                xls_last = max((series[-1][0] for key, series in au.items() if key.startswith("btc_") and series), default=None)
             data.update(_merge_hist(hist_dir, au, list(au)) if not fx else au)
         except Exception as e:  # noqa
             _err("mof_auction_results", e)
         # HTML calendar + per-auction result pages: covers the ~2-month lag of the XLS and adds the TAIL (yield at lowest accepted − average)
         try:
-            xls_last = max([s[-1][0] for k, s in data.items() if k.startswith("btc_") and s] or ["2026-01-01"])
-            since = xls_last if a.backfill else max(xls_last, (today - timedelta(days=45)).isoformat())
+            archive = os.path.join(hist_dir, "mof_auction_results_jgbs.xls")
+            if not xls_last and os.path.exists(archive):
+                from .ops_jpy import parse_mof_jgb_xls
+                xls_last = max(r["auction"] for r in parse_mof_jgb_xls(archive))
+            since = xls_last or (today - timedelta(days=90)).isoformat()
             months, d = [], date(int(since[:4]), int(since[5:7]), 1)
             while d <= today.replace(day=1):
                 months.append("%02d%02d" % (d.year % 100, d.month))
@@ -981,7 +987,17 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             if not fx:
                 got = _merge_hist(hist_dir, got, list(got))
             data.update(got)
+            data["_auction_calendar_errors"] = errs
             if cal:
+                cached = load_json(os.path.join(hist_dir, "_auction_calendar.json")) or []
+                cached = {(r["date"], r["issue"]): r for r in cached if isinstance(r, dict)}
+                for row in cal:
+                    key = row["date"], row["issue"]
+                    saved = cached.get(key, {})
+                    if not row.get("settlements") and saved.get("settlements") and row.get("result_href") == saved.get("result_href"):
+                        row.update(settlements=saved["settlements"], settlement_date=saved["settlement_date"])
+                    cached[key] = row
+                cal = sorted(cached.values(), key=lambda row: (row["date"], row["issue"]))
                 data["_auction_calendar"] = cal  # type: ignore  (list of dicts; not a Series — excluded from history CSVs)
                 if not fx:  # side archive so the lanes that do not fetch the calendar (provisional, ten-day, monthly) keep the entry
                     json.dump(cal, open(os.path.join(hist_dir, "_auction_calendar.json"), "w", encoding="utf-8"))
@@ -1054,16 +1070,6 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         except Exception as e:  # noqa
             errors.append("jpy_v04: %s" % e)
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "jpy_v04", "error": str(e)})
-    # FAMILIAS-01 M2 shadow. Reads the ITS snapshot already on disk (and CHF/USD
-    # weekly files already in history/). Writes data/mesa/FLOWS_weekly.json only.
-    # Does not touch the blocks, so fiscal.json / foreign_jgb_flow_weekly stay as built above.
-    if not fx:
-        try:
-            from . import flows_jpy as FJ
-            FJ.publish(ROOT, today=today)
-        except Exception as e:  # noqa
-            errors.append("flows_weekly: %s" % e)
-            E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "flows_weekly", "error": str(e)})
     return blocks
 
 
@@ -1239,7 +1245,12 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
                     f.write(blob)
                 mei = J.parse_mei(blob, u.rsplit("/", 1)[-1])
                 _time.sleep(1.0)
-                jb = _bin(src["mof_auction_results"]["url_jgb"], timeout=120)
+                jgb_raw = os.path.join(raw_dir, "Auction_Results_for_JGBs.xls")
+                if os.path.exists(jgb_raw) and ("daily" in a.lane or a.lane in ("all", "weekly")):
+                    with open(jgb_raw, "rb") as stream:
+                        jb = stream.read()
+                else:
+                    jb = _bin(src["mof_auction_results"]["url_jgb"], timeout=120)
                 _time.sleep(1.0)
                 tbb = _bin(src["mof_auction_results"]["url_tbills"], timeout=120)
                 for nm, b in (("mof_auction_results_jgbs.xls", jb), ("mof_auction_results_tbills.xls", tbb)):
@@ -1259,27 +1270,46 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
                 tbb = open(tb_p, "rb").read() if os.path.exists(tb_p) else None
             jgb = J.parse_mof_jgb_xls(jb if jb else os.path.join(hx, "mof_auction_results_jgbs.xls"))
             tb = J.parse_mof_tbill_xls(tbb if tbb else os.path.join(hx, "mof_auction_results_tbills.xls"))
+        jgb, tb, mof_cut, xls_cut, gaps = J.merge_mof_results(jgb, tb, data.get("_auction_calendar", []), today.isoformat())
+        for msg in data.get("_auction_calendar_errors", []):
+            if msg.startswith("calendar "):
+                month = msg.split()[1].rstrip(":")
+                if len(month) == 4 and month.isdigit():
+                    first = date(2000 + int(month[:2]), int(month[2:]), 1)
+                    if first.isoformat() > xls_cut:
+                        mof_cut = min(mof_cut, (first - timedelta(days=1)).isoformat())
         imap = J.issue_map(jgb)
         by_mat = J.mei_to_maturity(mei, imap)
         unm = by_mat.pop("_unmapped", [])
         cl = J.coupon_lines(imap, mei)
-        # the MoF 'past auction results' XLS lags the calendar by weeks: flows are cut at the last ISSUE date in the file (never
-        # maturities without the issuance that refinances them); the calendars ahead stay complete
-        mof_cut = max([r["issue"] for r in jgb + tb if r.get("issue")] or [today.isoformat()])
-        mof_cut = min(mof_cut, today.isoformat())
-        ni = J.net_issuance(jgb, tb, by_mat, cl, [d for d in days if d <= mof_cut], today=mof_cut)
+        if not fx:
+            import glob as _glob
+            previous_mei = {}
+            for path in sorted(_glob.glob(os.path.join(raw_dir, "mei*.xlsx"))):
+                with open(path, "rb") as stream:
+                    snapshot = J.parse_mei(stream.read(), os.path.basename(path))
+                if snapshot.get("asof"):
+                    previous_mei[snapshot["asof"]] = J.mei_to_maturity(snapshot, imap)
+            maturities = {r["maturity"] for r in jgb if r.get("maturity")}
+            for maturity in maturities:
+                if maturity <= today.isoformat():
+                    eligible = [day for day in previous_mei if day < maturity]
+                    if eligible:
+                        previous = previous_mei[max(eligible)]
+                        if maturity in previous:
+                            by_mat[maturity] = previous[maturity]
+        closed = J.holidays(cfg)
+        ni = J.net_issuance(jgb, tb, by_mat, cl, [d for d in days if d <= mof_cut and d not in closed],
+                            today=mof_cut, cash_bills=True, closed=closed)
+        ahead = J.net_issuance(jgb, tb, by_mat, cl, [], today=today.isoformat(), cash_bills=True, closed=closed)
         for k in ("jgb_redemptions_net_ahead", "jgb_redemptions_gross_ahead", "tbill_maturities_ahead", "jgb_coupons_net_ahead", "jgb_coupons_gross_ahead"):
-            full = J.net_issuance(jgb, tb, by_mat, cl, [], today=today.isoformat()).get(k, [])
-            ni[k] = [(d, v) for d, v in full if d > today.isoformat()]
+            ni[k] = ahead[k]
         mei_note = {"asof": mei.get("asof"), "published": mei.get("published"), "total": round(sum(r["amount"] for r in mei.get("rows", [])), 1),
                     "unmapped": [list(x) for x in unm][:10], "jgb_records": len(jgb), "tbill_records": len(tb), "mof_cut": mof_cut,
-                    "mof_lag_days": (today - date.fromisoformat(mof_cut)).days}
+                    "mof_lag_days": (today - date.fromisoformat(mof_cut)).days, "xls_cut": xls_cut, "coverage_gaps": gaps}
     except Exception as e:  # noqa
         errors.append("jpy_net_issuance: %s" % e)
         E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "jpy_net_issuance", "error": str(e)})
-        ni_p = os.path.join(hist_dir, "net_issuance_private_daily.csv")
-        if os.path.exists(ni_p):
-            ni["net_issuance_private_daily"] = clean([(r[0], float(r[1])) for r in csv.reader(open(ni_p, encoding="utf-8")) if r and r[0] != "date" and r[1] not in ("", "None")])
     cab = S.clean(daily["final"].get("cab", []))
     cab_level = cab[-1][1] if cab else (S.clean(data.get("cab", []))[-1][1] if data.get("cab") else None)
     if blocks.get("fiscal"):
@@ -2755,7 +2785,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         E.log_event(oplog, "AGENT_DAILY_LOG_ERROR", "system", {"error": str(e)})
         print("daily_log error: %s" % e)
     # ── Telegram (config/notify.json): one message per transition; dry run without secrets ──
-    if ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true":
+    if ccy != "jpy" and (ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true"):
         try:
             from . import notify as NT
             nres = NT.run_events(ccy, ROOT)

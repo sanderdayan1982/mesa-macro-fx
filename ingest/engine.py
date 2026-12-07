@@ -106,6 +106,11 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
         bt = dual.get("block_thresholds") or {}
         c = bt.get(name) if isinstance(bt.get(name), dict) else bt
         inj, drn = c.get("injection_enter", c.get("injection", 0.5)), c.get("drain_enter", c.get("drain", -0.5))
+        if cfg.get("currency") == "JPY" and name == "fiscal" and cfg.get("t581u", {}).get("fiscal"):
+            cut = cfg["t581u"]["pending"]["fiscal_direction_cut"]
+            return dict(injection_enter=cut["value"], injection_exit=cut["value"],
+                        drain_enter=-cut["value"], drain_exit=-cut["value"],
+                        evidence=cut, rule=cfg["t581u"]["fiscal"]["direction"])
         return {"injection_enter": inj, "injection_exit": c.get("injection_exit", inj), "drain_enter": drn, "drain_exit": c.get("drain_exit", drn),
                 "evidence": c.get("evidence") or {}, "rule": c.get("rule")}
 

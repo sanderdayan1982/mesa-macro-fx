@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 
 from . import ops_jpy as J
-from .providers_jpy import BojDailyCabProvider, xlsx_cells
+from .providers_jpy import BojDailyCabProvider, MofAuctionHtmlProvider, xlsx_cells
+from .blocks_jpy_v04 import fiscal_weeks
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "ingest" / "fixtures" / "t581u"
@@ -57,6 +58,63 @@ class DailyReleaseTests(unittest.TestCase):
                 if path.suffix in {".py", ".sh", ".js", ".yml", ".yaml"}:
                     self.assertNotIn(obsolete, path.read_text(encoding="utf-8"), str(path))
         self.assertNotIn(obsolete, json.dumps(source))
+
+
+class AuctionTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = MofAuctionHtmlProvider.parse_calendar((FIX / "cal2611e.htm").read_text())
+
+    def test_competitive_and_non_price_auction_settle_once(self):
+        auction = next(r for r in self.rows if r["date"] == "2026-11-05")
+        read = lambda name: (FIX / ("eresul_eresul" + name + ".htm")).read_text()
+        self.assertTrue(auction["npc2_href"].endswith("eresul20261105a.htm"))
+        with self.assertRaisesRegex(ValueError, "Non-price competitive II"):
+            MofAuctionHtmlProvider.parse_settlement(read("20261105"), auction)
+        [record] = MofAuctionHtmlProvider.parse_settlement(read("20261105"), auction, read("20261105a"))
+        self.assertEqual((record["issue"], record["maturity"]), ("2026-11-06", "2036-09-20"))
+        self.assertEqual((record["accepted"], record["npc1"], record["npc2"], record["issued_total"]),
+                         (19719, 6266, 2439, 28424))
+
+    def test_bill_discount_uses_auction_price_and_face_at_maturity(self):
+        auction = next(r for r in self.rows if r["date"] == "2026-11-06")
+        html = (FIX / "etbill_etbillresul_eresul20261106.htm").read_text()
+        [record] = MofAuctionHtmlProvider.parse_settlement(html, auction)
+        self.assertEqual((record["issue_no"], record["issue"], record["maturity"]), (1417, "2026-11-09", "2027-02-15"))
+        self.assertEqual((record["accepted"], record["npc1"], record["avg_price"]), (23832.9, 7167, 99.6679))
+        self.assertEqual(J.tbill_cash_ledger([record, record])[1417]["issue_cash"], 30896.949)
+        self.assertEqual(J.tbill_cash_ledger([record])[1417]["redemption_cash"], 30999.9)
+
+    def test_reopening_amounts_reconcile_to_result(self):
+        auction = next(r for r in self.rows if r["date"] == "2026-11-20" and r["reopening_href"])
+        read = lambda name: (FIX / ("eresul_eresul" + name + ".htm")).read_text()
+        self.assertTrue(auction["reopening_href"].endswith("eresul20261120a.htm"))
+        rows = MofAuctionHtmlProvider.parse_settlement(read("20261120"), auction, read("20261120a"))
+        self.assertEqual(len(rows), 34)
+        self.assertEqual(sum(row["issued_total"] for row in rows), 6991)
+        self.assertTrue(all(row["issue"] == "2026-11-24" for row in rows))
+
+    def test_merge_uses_xls_coverage_and_withholds_unknown_settlements(self):
+        archive = [dict(type_jp="2年債", issue_no=490, auction="2026-10-29", issue="2026-11-02",
+                        maturity="2028-11-01", issued_total=29303, coupon=1)]
+        next_issue = dict(archive[0], issue_no=491, auction="2026-11-05", issue="2026-11-06", issued_total=100)
+        calendar = [dict(date="2026-10-29", settlements=[dict(archive[0], issued_total=999)]),
+                    dict(date="2026-11-05", settlements=[next_issue, next_issue])]
+        jgb, _, cutoff, old_cutoff, gaps = J.merge_mof_results(archive, [], calendar, "2026-11-06")
+        self.assertEqual([r["issued_total"] for r in jgb], [29303, 100])
+        self.assertEqual((cutoff, old_cutoff, gaps), ("2026-11-06", "2026-11-02", []))
+        calendar.append(dict(date="2026-11-04", settlement_date="2026-11-05"))
+        self.assertEqual(J.merge_mof_results(archive, [], calendar, "2026-11-06")[2], "2026-11-04")
+
+    def test_weekly_sign_and_reconciliation(self):
+        flows = {"net_issuance_private_daily": [("2026-11-02", 0), ("2026-11-04", -4),
+                                                  ("2026-11-05", 5), ("2026-11-06", -10),
+                                                  ("2026-11-09", 0)],
+                 "issued_jgb": [("2026-11-04", -4)], "issued_tbill": [("2026-11-06", -10)],
+                 "matured_tbill": [("2026-11-05", 5)]}
+        week, partial = fiscal_weeks(flows, J.holidays(CONFIG), "2026-11-09")
+        self.assertEqual((week["value"], week["sessions"], week["partial_week"]), (-9, 4, False))
+        self.assertEqual(week["reconciliation"]["Unexplained residual"], 0)
+        self.assertTrue(partial["partial_week"])
 
 
 if __name__ == "__main__":

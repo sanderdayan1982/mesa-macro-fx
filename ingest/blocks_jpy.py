@@ -300,22 +300,6 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     big = (fv is not None and abs(fv) >= 30000) or (zv is not None and abs(zv) >= 2)
     D["fiscal_big_day"] = {"label": "FISCAL_BIG_DAY (|flow| ≥ ¥3 tn or |Z| ≥ 2)", "value": bool(big), "direction": ("DRAIN" if (fv or 0) < 0 else "INJECTION") if big else None,
                            "status": "fresh" if fv is not None else "unavailable", "date": D["fiscal_flow_daily"]["date"], "note": b["derived"]["fiscal_big_day"]["note"]}
-    proj = raw["treasury_funds_projection"]
-    gap = S.merge_series(tf, proj, lambda a, p: a - p) if proj else []
-    D["fiscal_projection_gap"] = entry("fiscal_projection_gap", gap, "Final − BoJ projection (surprise)", "daily", unit, cfg, status="fresh" if gap else "unavailable", z_window=60,
-                                       equivalence_note="requires the jp (projection) lane; offline = unavailable")
-    # FX intervention suspect: daily outlier without tax/auction context (dates learned later) OR monthly FEFSA ≥ 3x prior year OR MASDM26 outlier
-    fef, fefpy = raw["fefsa_receipts_monthly"], S.clean(data.get("fefsa_receipts_py", []))
-    fx26 = raw["fx_factor_monthly"]
-    ratio = S.merge_series(fef, fefpy, lambda a, p: round(a / p, 2) if p else None)
-    monthly_hit = bool(ratio and ratio[-1][1] >= 3)
-    z26 = [(d, v) for d, v in S.rolling_zscore(fx26, 36) if v is not None]
-    fx_hit = bool(z26 and abs(z26[-1][1]) >= 3)
-    daily_hit = bool(zv is not None and zv <= -3)
-    D["fx_intervention_suspect"] = {"label": "FX_INTERVENTION_SUSPECT", "value": bool(daily_hit or monthly_hit or fx_hit), "status": "fresh" if (tf or fef) else "unavailable",
-                                    "date": max([x for x in (D["fiscal_flow_daily"]["date"], fef[-1][0] if fef else None) if x] or [None]),
-                                    "daily_outlier": daily_hit, "fefsa_receipts_vs_prior_year": ratio[-1][1] if ratio else None, "fefsa_month": fef[-1][0] if fef else None,
-                                    "masdm26_z": z26[-1][1] if z26 else None, "note": b["derived"]["fx_intervention_suspect"]["sign"]}
     btc = [S.clean(data.get(k, [])) for k in ("btc_20y", "btc_30y", "btc_40y")]
     merged: Dict[str, List[float]] = {}
     for s_ in btc:
@@ -368,19 +352,19 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     D["fiscal_regime_score"] = {"label": "Fiscal regime score (capped ±1.5)", "value": score, "range": [-1.5, 1.5], "status": "fresh", "date": D["fiscal_flow_daily"]["date"]}
     D["mmt_note"] = {"label": "MMT note", "value": None, "status": "fresh", "date": None,
                      "text": "Government payments create net financial assets; taxes destroy them; JGB/T-Bill issuance drains reserves without changing that stock. The daily BoJ factor nets all of it — the MoF monthly Excel attributes it."}
-    alerts = [_alert("fiscal_flow_zscore", D["fiscal_flow_zscore"], "|Z| ≥ 2 = extraordinary daily flow (tax day, JGB settlement, pension, FX intervention)"),
+    alerts = [_alert("fiscal_flow_zscore", D["fiscal_flow_zscore"], "|Z| ≥ 2 = extraordinary daily flow (tax day, JGB settlement, pension)"),
               {"metric": "fiscal_flow_20d_cum", "level": "WATCH" if reg == "DRAIN" else "SAFE" if reg != "NO DATA" else "NO DATA", "value": D["fiscal_flow_20d_cum"]["value"], "threshold": None,
                "status": D["fiscal_flow_20d_cum"]["status"], "action_hint": "20-session cumulative below p20 = fiscal drain"},
               _alert("bid_to_cover_superlong", D["bid_to_cover_superlong"], "weak super-long demand feeds the QT_STRESS overlay"),
               _alert("auction_tail_superlong_bp", D["auction_tail_superlong_bp"], "wide tail = dealers demanded concession; ≥ 6 bp STRESS, ≥ 12 bp CRISIS (May-2025 20Y type event)"),
               {"metric": "auction_calendar", "level": E["auction_calendar"]["level"], "value": E["auction_calendar"]["value"], "threshold": None, "status": E["auction_calendar"]["status"],
                "action_hint": ("next super-long: %s %s" % (nxt_sl["date"], nxt_sl["tenor"])) if nxt_sl else "no super-long auction in the published calendar"}]
-    flags = (["FISCAL_BIG_DAY"] if big else []) + (["FX_INTERVENTION_SUSPECT"] if D["fx_intervention_suspect"]["value"] else []) \
+    flags = (["FISCAL_BIG_DAY"] if big else []) \
         + (["SUPER_LONG_TAIL"] if D["auction_tail_superlong_bp"].get("level") in ("WATCH", "STRESS", "CRISIS") else []) + (["SUPER_LONG_SUPPLY_AHEAD"] if supply_ahead else [])
     tl = "NONE" if reg == "NO DATA" else "GREEN" if reg == "INJECTION" else "RED" if reg == "DRAIN" else "YELLOW"
     signals = {"traffic_light": tl, "score": score, "label": reg, "flags": flags, "components": CF.to_dict(),
-               "detail": "flow %s (Z %s) · 5d %s · 20d %s (%s) · FEFSA/py %s · BTC super-long %s" % (fv, zv, D["fiscal_flow_5d_cum"]["value"], D["fiscal_flow_20d_cum"]["value"], sb["signal"],
-                                                                                            D["fx_intervention_suspect"]["fefsa_receipts_vs_prior_year"], D["bid_to_cover_superlong"]["value"]), "alerts": alerts}
+               "detail": "flow %s (Z %s) · 5d %s · 20d %s (%s) · BTC super-long %s" % (fv, zv, D["fiscal_flow_5d_cum"]["value"], D["fiscal_flow_20d_cum"]["value"], sb["signal"],
+                                                                                            D["bid_to_cover_superlong"]["value"]), "alerts": alerts}
     hd = [d for d, _ in S.tail(tf, 120)]
     history = {"dates": hd, "rows": {k: [dict(v).get(d) for d in hd] for k, v in (("treasury_funds_daily", tf), ("fiscal_flow_5d_cum", c5), ("fiscal_flow_20d_cum", c20), ("fiscal_flow_zscore", z))},
                "monthly": {"dates": [d for d, _ in S.tail(raw["taxes_monthly"], 24)],

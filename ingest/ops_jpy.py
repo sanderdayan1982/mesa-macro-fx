@@ -212,7 +212,7 @@ DAILY_ITEMS: List[Tuple[str, str]] = [  # (key, JP label regex, applied to the w
     ("mbase", r"^マネタリーベース"), ("req_cum", r"所要準備額（積数）"), ("req_daily", r"所要準備額（１日平均）"),
     ("rem_cum", r"残り要積立額（積数）"), ("rem_daily", r"残り要積立額（１日平均）"),
 ]
-DAILY_KEYS = [k for k, _ in DAILY_ITEMS]
+DAILY_KEYS = [k for k, _ in DAILY_ITEMS] + ["clf_new"]
 VERSIONS = ("proj", "prov", "final")
 _VER_HDR = {"proj": "予想", "prov": "速報", "final": "確報"}
 _JP_MD = re.compile(r"（\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
@@ -293,6 +293,8 @@ def parse_daily_file(blob, filename: str) -> dict:
                 a = _num(row[ci]) if ci < len(row) else None
                 b = _num(nxt[ci]) if ci < len(nxt) else None
                 out[ver][key] = None if a is None and b is None else (a or 0.0) + (b or 0.0)
+                if key == "loans" and a is not None and a > 0:
+                    out[ver]["clf_new"] = a
             break
     return {"date": d, "kind": kind, "proj": out["proj"], "prov": out["prov"], "final": out["final"], "notes": notes}
 
@@ -792,6 +794,65 @@ def parse_mof_tbill_xls(path_or_bytes) -> List[dict]:
     return out
 
 
+def merge_mof_results(jgb, bills, calendar, today):
+    """Extend the XLS settlement coverage with complete MoF auction results by issue date."""
+    # TB in the JGB workbook repeats records in the dedicated T-Bill workbook.
+    jgb = [r for r in jgb if r["type_jp"] != "TB"]
+    cutoff = max(r["issue"] for r in jgb + bills if r.get("issue"))
+    known = {(r["type_jp"], r["issue_no"], r["auction"], r.get("issue")) for r in jgb + bills}
+    issue_terms = issue_map(jgb)
+    extra_jgb, extra_bills, gaps = [], [], []
+    for auction in sorted(calendar, key=lambda r: r["date"]):
+        if auction["date"] > today:
+            continue
+        records = auction.get("settlements", [])
+        if not records:
+            issue_day = auction.get("settlement_date") or auction["date"]
+            if issue_day > cutoff:
+                gaps.append(issue_day)
+            continue
+        for r in records:
+            if r["issue"] <= cutoff or (r["type_jp"], r["issue_no"], r["auction"], r["issue"]) in known:
+                continue
+            r = dict(r)
+            if r["type_jp"] == "TB":
+                extra_bills.append(r)
+            else:
+                key = (r["type_jp"], r["issue_no"])
+                if not r.get("maturity"):
+                    terms = issue_terms.get(key)
+                    if not terms or not terms.get("maturity"):
+                        gaps.append(r["issue"])
+                        continue
+                    r.update(maturity=terms["maturity"], coupon=terms["coupon"])
+                else:
+                    issue_terms[key] = r
+                extra_jgb.append(r)
+            known.add((r["type_jp"], r["issue_no"], r["auction"], r["issue"]))
+    covered = min(today, max([cutoff] + [r["issue"] for r in extra_jgb + extra_bills]))
+    if gaps:
+        covered = min(covered, (date.fromisoformat(min(gaps)) - timedelta(days=1)).isoformat())
+    return jgb + extra_jgb, bills + extra_bills, covered, cutoff, sorted(set(gaps))
+
+
+def tbill_cash_ledger(records: List[dict]) -> Dict[int, dict]:
+    """Distinct privately auctioned bill numbers, discount cash at issue and face cash at maturity."""
+    ledger = {}
+    for r in records:
+        if not (r.get("issue") and r.get("maturity")):
+            continue
+        no = r["issue_no"]
+        price, face = r.get("avg_price"), r["issued_total"]
+        if price is None or price <= 0:
+            raise ValueError(f"No weighted average price for T-Bill {no}")
+        item = {"issue": r["issue"], "maturity": r["maturity"],
+                "issue_cash": round(face * price / 100, 3), "redemption_cash": face}
+        if no in ledger and ledger[no] != item:
+            raise ValueError(f"Conflicting issue terms for T-Bill {no}")
+        ledger[no] = item
+    return ledger
+
+
 # ───────────────────────── 9. issue map / holdings by maturity ─────────────────────────
 def issue_map(jgb_recs: List[dict]) -> Dict[Tuple[str, int], dict]:
     """(type_jp, issue_no) → {maturity, coupon, tenor_years, issued_total (Σ over auctions incl. reopenings), first_issue, auctions}"""
@@ -865,7 +926,7 @@ def coupon_lines(imap: Dict[Tuple[str, int], dict], mei: Optional[dict]) -> List
 
 # ───────────────────────── 10. net issuance ─────────────────────────
 def net_issuance(jgb_recs: List[dict], tbill_recs: List[dict], mei_by_maturity: Dict[str, float], coupon_lines_: Optional[List[dict]], days: List[str],
-                 today: Optional[str] = None, horizon_days: int = 365) -> Dict[str, Series]:
+                 today: Optional[str] = None, horizon_days: int = 365, *, cash_bills: bool = False, closed=()) -> Dict[str, Series]:
     """100m, + = reserves created. Flows (<= today): issued_jgb (−), issued_tbill (−), matured_tbill (+ gross), matured_jgb_gross (+),
     matured_jgb_net (+ gross − BoJ holding at that maturity, floored at 0), coupons_jgb_gross / coupons_jgb_net,
     net_issuance_private_daily (dense: −issued_jgb − issued_tbill + matured_tbill + matured_jgb_net; coupons kept OUT).
@@ -876,6 +937,14 @@ def net_issuance(jgb_recs: List[dict], tbill_recs: List[dict], mei_by_maturity: 
     today = today or date.today().isoformat()
     end = (date.fromisoformat(today) + timedelta(days=horizon_days)).isoformat()
     start = days[0] if days else today
+    def settle(day):
+        if not closed:
+            return _roll(day)
+        current = date.fromisoformat(day)
+        if current.weekday() < 5 and day not in closed:
+            return day
+        return adjacent_session(current, 1, closed).isoformat()
+
     iss_j: Dict[str, float] = defaultdict(float)
     iss_t: Dict[str, float] = defaultdict(float)
     mat_t: Dict[str, float] = defaultdict(float)
@@ -884,27 +953,32 @@ def net_issuance(jgb_recs: List[dict], tbill_recs: List[dict], mei_by_maturity: 
         v = r.get("issued_total") or 0.0
         if r.get("type_jp") == "TB":
             if r.get("issue"):
-                iss_t[_roll(r["issue"])] += v
+                iss_t[settle(r["issue"])] += v
             if r.get("maturity"):
-                mat_t[_roll(r["maturity"])] += v
+                mat_t[settle(r["maturity"])] += v
             continue
         if r.get("issue"):
-            iss_j[_roll(r["issue"])] += v
+            iss_j[settle(r["issue"])] += v
         if r.get("maturity"):
             mat_j[r["maturity"]] += v
-    for r in tbill_recs:
-        v = r.get("issued_total") or 0.0
-        if r.get("issue"):
-            iss_t[_roll(r["issue"])] += v
-        if r.get("maturity"):
-            mat_t[_roll(r["maturity"])] += v
+    if cash_bills:
+        for bill in tbill_cash_ledger(tbill_recs).values():
+            iss_t[settle(bill["issue"])] += bill["issue_cash"]
+            mat_t[settle(bill["maturity"])] += bill["redemption_cash"]
+    else:
+        for r in tbill_recs:
+            v = r.get("issued_total") or 0.0
+            if r.get("issue"):
+                iss_t[settle(r["issue"])] += v
+            if r.get("maturity"):
+                mat_t[settle(r["maturity"])] += v
     mbm = {d: v for d, v in (mei_by_maturity or {}).items() if not str(d).startswith("_")}
     gross: Dict[str, float] = defaultdict(float)
     net_j: Dict[str, float] = defaultdict(float)
     share: List[Tuple[str, float]] = []
     for m, v in sorted(mat_j.items()):
         h = mbm.get(m, 0.0)
-        rm = _roll(m)
+        rm = settle(m)
         gross[rm] += v
         net_j[rm] += max(v - h, 0.0)
         if today < m <= end and v > 0:
@@ -926,7 +1000,7 @@ def net_issuance(jgb_recs: List[dict], tbill_recs: List[dict], mei_by_maturity: 
                     continue
                 if not (start <= d <= end and d <= m and d > fi):
                     continue
-                rd = _roll(d)
+                rd = settle(d)
                 cg[rd] += p * c / 200.0
                 cn[rd] += max(p - h, 0.0) * c / 200.0
     net: Dict[str, float] = defaultdict(float)

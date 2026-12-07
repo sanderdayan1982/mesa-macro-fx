@@ -18,6 +18,9 @@ import os
 import re
 import time
 import zipfile
+from datetime import datetime
+from html import unescape
+from urllib.parse import urljoin
 from typing import Dict, List, Optional, Tuple
 from xml.etree import ElementTree as ET
 from .series import Series, clean
@@ -722,8 +725,7 @@ class MofAuctionProvider:
 
 # ───────────────────────── MoF auction calendar + per-auction result pages (HTML, current months) ─────────────────────────
 class MofAuctionHtmlProvider:
-    """Monthly calendar  calendar/{YY}{MM}e.htm  → rows (date, issue, result link). Result pages  calendar/eresul/eresulYYYYMMDD.htm
-    carry competitive bids / accepted / yield at lowest accepted price / yield at average price → bid-to-cover AND tail (bp),
+    """Monthly calendar with JGB/T-Bill settlement and yield context from the result pages.
     which the historical XLS does not have. Covers the gap between the XLS (updated with ~2 months lag) and today. billion yen."""
     name = "mof_auction_html"
     MIN_GAP_S = 0.7
@@ -735,7 +737,7 @@ class MofAuctionHtmlProvider:
         self._last = 0.0
 
     @staticmethod
-    def _cells(html: str) -> List[List[Tuple[str, Optional[str]]]]:
+    def _cells(html: str, link_index: int = 0) -> List[List[Tuple[str, Optional[str]]]]:
         """First <table> → rows of (text, href-of-first-link)."""
         m = re.search(r"<table.*?</table>", html, re.S | re.I)
         if not m:
@@ -744,11 +746,10 @@ class MofAuctionHtmlProvider:
         for tr in re.findall(r"<tr.*?</tr>", m.group(0), re.S | re.I):
             cells = []
             for td in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S | re.I):
-                href = re.search(r'href="([^"]+)"', td)
-                txt = re.sub(r"<[^>]+>", " ", td)
-                txt = re.sub(r"&nbsp;|&#160;", " ", txt)
+                links = re.findall(r'href="([^"]+)"', td)
+                txt = unescape(re.sub(r"<[^>]+>", " ", td))
                 txt = re.sub(r"\s+", " ", txt).strip()
-                cells.append((txt, href.group(1) if href else None))
+                cells.append((txt, links[link_index].strip() if len(links) > link_index else None))
             if cells:
                 rows.append(cells)
         return rows
@@ -763,7 +764,7 @@ class MofAuctionHtmlProvider:
     @classmethod
     def parse_calendar(cls, html: str) -> List[Dict[str, Optional[str]]]:
         out = []
-        for row in cls._cells(html):
+        for row, secondary in zip(cls._cells(html), cls._cells(html, link_index=1)):
             if len(row) < 4:
                 continue
             d = cls._date(row[0][0])
@@ -771,7 +772,10 @@ class MofAuctionHtmlProvider:
                 continue
             issue = row[1][0]
             m = cls.TENOR_RE.match(issue)
-            out.append({"date": d, "issue": issue, "tenor": (m.group(1) + "y") if m else None, "result_href": row[3][1]})
+            out.append({"date": d, "issue": issue, "tenor": (m.group(1) + "y") if m else None,
+                        "result_href": row[3][1], "announcement_href": row[2][1],
+                        "reopening_href": secondary[3][1], "npc2_href": row[4][1] if len(row) > 4 else None,
+                        "npc2_expected": len(row) > 4 and row[4][0].lower() == "detail"})
         return out
 
     @staticmethod
@@ -797,7 +801,7 @@ class MofAuctionHtmlProvider:
             return None
         bids = pick(r"amounts of competitive bids")
         acc = pick(r"amounts of bids accepted \(billion")
-        hy = pick(r"yield at the\s*lowest accepted")
+        hy = pick(r"yield at the\s*lowest accepted|^highest accepted yield$")
         avg = pick(r"yield at the average")
         out: Dict[str, Optional[float]] = {"bids": bids, "accepted": acc, "hy": hy, "avg_yield": avg,
                                            "btc": round(bids / acc, 3) if (bids and acc) else None,
@@ -805,54 +809,171 @@ class MofAuctionHtmlProvider:
                                            "nonprice1": pick(r"non-price -?competitive auction ⅰ|auction i for")}
         return out
 
+    @staticmethod
+    def _date_field(value: str) -> str:
+        for fmt in ("%m/%d/%Y", "%B %d, %Y"):
+            try:
+                return datetime.strptime(value, fmt).date().isoformat()
+            except ValueError:
+                continue
+        raise ValueError(f"Unrecognized MoF date {value!r}")
+
+    @classmethod
+    def announcement_issue_date(cls, html: str) -> Optional[str]:
+        for row in cls._cells(html):
+            if len(row) >= 2 and re.search(r"issue date", row[0][0], re.I):
+                try:
+                    return cls._date_field(row[1][0])
+                except ValueError:
+                    return None
+        return None
+
+    @staticmethod
+    def _security_type(label: str) -> Tuple[str, Optional[int]]:
+        from .ops_jpy import SHEET_TENOR
+
+        label = label.lower()
+        match = re.search(r"(\d+)-year", label)
+        tenor = int(match[1]) if match else None
+        if "discount bill" in label:
+            return "TB", None
+        if "inflation-indexed" in label:
+            return "10年物価連動", tenor
+        kind = f"GX{tenor}年債" if "climate transition" in label else f"{tenor}年債"
+        if kind not in SHEET_TENOR:
+            raise ValueError(f"Unrecognized MoF security {label!r}")
+        return kind, tenor
+
+    @classmethod
+    def parse_settlement(cls, html: str, auction: dict, supplementary: Optional[str] = None) -> List[dict]:
+        """Competitive and non-price allotments, or the issue-level reopenings. Amounts in JPY 100m."""
+        rows = cls._cells(html)
+        if len(rows) < 2:
+            raise ValueError("MoF settlement table is missing")
+        header = [name.lower() for name, _ in rows[0]]
+        fields = dict(zip(header, (value for value, _ in rows[1])))
+        issued = cls._date_field(fields["issue date"])
+        auction_day = cls._date_field(fields["auction date"])
+        if auction_day != auction["date"]:
+            raise ValueError(f"MoF auction date mismatch {auction_day} vs {auction['date']}")
+        base = {"auction": auction_day, "issue": issued, "maturity": None, "coupon": None,
+                "npc1": 0.0, "npc2": 0.0, "source": auction.get("result_href")}
+        summary = cls.parse_result(html)
+        if summary.get("accepted") is None:
+            raise ValueError("Competitive allotment was not published")
+        if auction["issue"].lower().startswith("liquidity enhancement"):
+            reopened = cls._cells(supplementary or "")
+            if len(reopened) < 2 or not reopened[0][2][0].lower().startswith("re-opened amounts"):
+                raise ValueError("Issue-level reopening results were not published")
+            records = []
+            for row in reopened[1:]:
+                if len(row) < 3:
+                    continue
+                kind, tenor = cls._security_type(row[0][0])
+                amount = cls._num(row[2][0])
+                if amount is None:
+                    raise ValueError("Reopened amount was not published")
+                value = round(amount * 10, 3)
+                records.append(dict(base, type_jp=kind, tenor_years=tenor, issue_no=int(row[1][0]),
+                                    accepted=value, issued_total=value, source=auction.get("reopening_href")))
+            if round(sum(r["issued_total"] for r in records), 3) != round(summary["accepted"] * 10, 3):
+                raise ValueError("Issue-level reopenings do not reconcile to the accepted allotment")
+            return records
+        kind, tenor = cls._security_type(auction["issue"])
+        volume = summary["accepted"]
+        # NPC II's page repeats the auction and NPC I columns. Take only the NPC II amount.
+        if auction.get("npc2_expected") and not supplementary:
+            raise ValueError("Non-price competitive II results were not published")
+        if supplementary:
+            extra = cls._cells(supplementary)
+            if len(extra) < 2:
+                raise ValueError("Non-price competitive II table is missing")
+            extra_fields = dict(zip((name.lower() for name, _ in extra[0]), (value for value, _ in extra[1])))
+            if any(extra_fields.get(k) != fields.get(k) for k in ("issue number", "auction date", "issue date")):
+                raise ValueError("Non-price competitive II belongs to another auction")
+        else:
+            extra_fields = fields
+
+        def nonprice(record, numeral):
+            roman = re.compile(r"auction\s+(?:%s)\b" % numeral, re.I)
+            value = next((v for k, v in record.items() if re.search(r"non-?\s*price", k) and roman.search(k)), None)
+            if value is None:
+                return 0.0
+            n = cls._num(value)
+            if n is None and value not in {"-", "―", "—", "－"}:
+                raise ValueError(f"Unreadable non-price allotment {value!r}")
+            return round((n or 0.0) * 10, 3)
+
+        npc1 = nonprice(fields, "ⅰ|i")
+        npc2 = nonprice(extra_fields, "ⅱ|ii")
+        maturity = cls._date_field(fields["maturity date"])
+        price = cls._num(fields.get("weighted average price (per 100 yen)", ""))
+        if kind == "TB" and (price is None or price <= 0):
+            raise ValueError("T-Bill weighted average price was not published")
+        return [dict(base, type_jp=kind, tenor_years=tenor, issue_no=int(fields["issue number"]),
+                     maturity=maturity, coupon=cls._num(fields.get("nominal coupon", "")),
+                     accepted=round(volume * 10, 3), npc1=npc1, npc2=npc2,
+                     issued_total=round(volume * 10 + npc1 + npc2, 3), avg_price=price)]
+
     def fetch(self, months: List[str], since: Optional[str] = None, today: Optional[str] = None) -> Tuple[Dict[str, Series], List[dict], List[str]]:
-        """months: ['2608','2609'] → ({btc_<t>, hy_<t>, avgy_<t>, tail_<t>}, calendar rows (all tenors, incl. T-Bills), errors)."""
+        """Read each auction result once for both settlement cash flows and bid/yield context."""
         if self.fixtures_dir:
             got = read_fixture(os.path.join(self.fixtures_dir, "mof_auctions_html.csv")) if os.path.exists(os.path.join(self.fixtures_dir, "mof_auctions_html.csv")) else {}
             return got, [], []
         out: Dict[str, List] = {}
         cal: List[dict] = []
         errs: List[str] = []
-        for ym in months:
+
+        def get(url):
             self._last = _sleep_gap(self._last, self.MIN_GAP_S)
+            return _http(url)
+
+        for ym in months:
             url = "%s%se.htm" % (self.base, ym)
             try:
-                html = _http(url)
+                html = get(url)
             except FileNotFoundError:
-                continue  # month not published yet
+                if today and ym <= today[2:4] + today[5:7]:
+                    errs.append(f"calendar {ym}: missing")
+                continue
             except ProviderError as e:
                 errs.append("calendar %s: %s" % (ym, e))
                 continue
             _snapshot(self.raw_dir, "auction_calendar_%s.htm" % ym, html.encode("utf-8"))
             rows = self.parse_calendar(html)
-            cal.extend(rows)
+            if not rows:
+                errs.append(f"calendar {ym}: no auction rows")
             for r in rows:
-                if not r["tenor"] or not r["result_href"] or (since and r["date"] < since) or (today and r["date"] > today):
+                r["source_url"] = url
+                cal.append(r)
+                if since and r["date"] < since:
                     continue
                 href = r["result_href"]
-                rurl = href if href.startswith("http") else self.base + href.lstrip("./")
-                self._last = _sleep_gap(self._last, self.MIN_GAP_S)
-                try:
-                    rh = _http(rurl)
-                except FileNotFoundError:
-                    continue  # result not out yet (auction day, before 12:35 JST)
-                except ProviderError as e:
-                    errs.append("result %s %s: %s" % (r["date"], r["tenor"], e))
+                future = today and r["date"] > today
+                if not href or future:
+                    if r.get("announcement_href"):
+                        try:
+                            r["settlement_date"] = self.announcement_issue_date(get(urljoin(url, r["announcement_href"])))
+                        except (FileNotFoundError, ProviderError):
+                            pass
                     continue
-                res = self.parse_result(rh)
-                if res.get("btc") is None:
-                    errs.append("result %s %s: STRUCTURE CHANGE — bids/accepted not found" % (r["date"], r["tenor"]))
+                res_url = urljoin(url, href)
+                try:
+                    result = get(res_url)
+                    supplement = r.get("reopening_href") or r.get("npc2_href")
+                    extra = get(urljoin(url, supplement)) if supplement else None
+                    r["settlements"] = self.parse_settlement(result, r, extra)
+                    r["settlement_date"] = r["settlements"][0]["issue"]
+                except (FileNotFoundError, ProviderError, ValueError, KeyError, IndexError) as e:
+                    errs.append(f"result {r['date']} {r['issue']}: {e}")
                     continue
                 t = r["tenor"]
-                out.setdefault("btc_%s" % t, []).append((r["date"], res["btc"]))
-                if res.get("hy") is not None:
-                    out.setdefault("hy_%s" % t, []).append((r["date"], res["hy"]))
-                if res.get("avg_yield") is not None:
-                    out.setdefault("avgy_%s" % t, []).append((r["date"], res["avg_yield"]))
-                if res.get("tail_bp") is not None:
-                    out.setdefault("tail_%s" % t, []).append((r["date"], res["tail_bp"]))
+                if t:
+                    res = self.parse_result(result)
+                    for key, src in (("btc", "btc"), ("hy", "hy"), ("avgy", "avg_yield"), ("tail", "tail_bp")):
+                        if res.get(src) is not None:
+                            out.setdefault(f"{key}_{t}", []).append((r["date"], res[src]))
         return {k: clean(v) for k, v in out.items()}, cal, errs
-
 
 # ───────────────────────── MoF ITS weekly (Shift-JIS CSV) ─────────────────────────
 class MofItsProvider:

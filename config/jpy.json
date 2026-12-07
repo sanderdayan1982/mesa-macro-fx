@@ -6,7 +6,7 @@
  "jurisdiction": "Japan",
  "central_bank": "Bank of Japan (BoJ)",
  "treasury": "Ministry of Finance (MoF) — Financial Bureau (JGB issuance, treasury funds)",
- "monetary_sovereignty": "full (JPY issuer, floating FX, domestic-currency debt; MoF FX intervention possible)",
+ "monetary_sovereignty": "Full (JPY issuer, floating FX and domestic-currency debt)",
  "framework": "Floor system with excess reserves ~28x required: Complementary Deposit Facility (IOER) at the policy rate = floor; Complementary Lending Facility (basic loan rate) = ceiling at policy + 25 bp; uncollateralized overnight call rate target 'around 1.0%' since 2026-06-17 (MPM 2026-06-16, 7-1). QT: monthly JGB purchases stepping down ~0.2 tn per quarter to ~2.0 tn from April 2027 (plan MPM 2026-06-16, no interim review). TONA normally trades 2-3 bp BELOW IOER (non-IOER institutions lend below the floor) — that is structure, not friction.",
  "timezone_source": "Asia/Tokyo",
  "timezone_operator": "Africa/Malabo",
@@ -426,7 +426,7 @@
      "db": "MD06",
      "freq": "monthly",
      "status": "verified (metadata)",
-     "role": "attribution of monthly CAB changes; MASDM26 = FX (FEFSA settlement of MoF intervention shows here)"
+     "role": "Attribution of monthly changes in current accounts"
     },
     "cab_by_sector": {
      "id": "MACAB1013,MACAB1023,MACAB1043,MACAB1053,MACAB1183,MACAB1201",
@@ -574,7 +574,7 @@
   "fiscal": {
    "title": "2 · Treasury / fiscal equivalent — Ministry of Finance treasury funds (daily via BoJ) + JGB issuance",
    "equivalence_quality": "high",
-   "equivalence_note": "'Treasury funds and others' in the BoJ daily file IS the daily net fiscal flow (taxes/issuance in, spending/redemptions out) — a DTS at daily resolution, T+1 final with same-day provisional and next-day projection. Government deposits at the BoJ are small (MoF manages cash with T-Bills) and only ten-day.",
+   "equivalence_note": "Treasury and others is the observed daily effect on reserves. The fiscal vote reads net market issuance by settlement week.",
    "series": {
     "treasury_funds_daily": {
      "id": "label:Treasury funds and others (Minus: net receipt of funds)",
@@ -644,7 +644,7 @@
      "db": "MD06",
      "freq": "monthly",
      "status": "verified (metadata)",
-     "role": "MoF FX intervention settlement shows here"
+     "role": "Foreign exchange factor in the monthly BoJ accounts"
     },
     "auction_calendar": {
      "id": null,
@@ -689,7 +689,7 @@
      "freq": "monthly",
      "status": "verified",
      "verified": "2026-08 values read 2026-09-08",
-     "role": "yen-buying FX intervention footprint (receipts = MoF took in yen); Aug-2026 = 162,092 vs 5,968 a year earlier"
+     "role": "Monthly Foreign Exchange Fund Special Account receipts, MoF"
     },
     "fefsa_payments_monthly": {
      "id": "label:Special Accounts/Foreign Exchange Equalization Fund payments",
@@ -741,10 +741,6 @@
      "formula": "abs(fiscal_flow_daily) >= 30000 or abs(fiscal_flow_zscore) >= 2",
      "note": "3 tn yen; threshold to be calibrated on the backfilled 2025-2026 history"
     },
-    "fiscal_projection_gap": {
-     "formula": "treasury_funds_daily(final) - treasury_funds_projection(same date)",
-     "note": "BoJ projection error — large positive surprise with no auction/tax explanation = FX_INTERVENTION_SUSPECT candidate"
-    },
     "fiscal_regime": {
      "formula": "regime(fiscal_flow_20d_cum percentile, zscore)",
      "values": [
@@ -752,11 +748,6 @@
       "NEUTRAL",
       "DRAIN"
      ]
-    },
-    "fx_intervention_suspect": {
-     "formula": "(fiscal_flow_daily negative outlier |z| ≥ 3 on a day with no auction settlement and no tax date) OR (fefsa_receipts_monthly / fefsa_receipts_monthly_prior_year ≥ 3) OR (fx_factor_monthly MASDM26 outlier)",
-     "sign": "yen buying = MoF receives yen = negative daily factor / FEFSA receipts; yen selling = positive / FEFSA payments",
-     "note": "daily = suspect, monthly = confirmation (Gemini/CodeWord/Qwen)"
     },
     "bid_to_cover_superlong": {
      "formula": "mean bid_to_cover of latest 20Y/30Y/40Y auctions",
@@ -1375,7 +1366,6 @@
    "TRANSMISSION_FAILURE": "banking RED while central_bank GREEN",
    "JGB_COLLATERAL_SQUEEZE": "gc_minus_ioer_bps ≥ 3 persistent AND slf_daily ≥ p95",
    "CLF_USED": "clf_loans_daily > 0",
-   "FX_INTERVENTION_SUSPECT": "daily: fiscal_flow_daily negative outlier |z| ≥ 3 with no auction settlement/tax date; monthly confirmation: FEFSA receipts ≥ 3x prior year (MoF Excel) or MASDM26 outlier",
    "BOJ_CREDIT_DEPENDENCE_ELEVATED": "boj_credit_dependence ≥ p80 → _STRESS if tona_minus_ioer_bps ≥ WATCH else _HEALTHY",
    "SUPER_LONG_STRESS": "curve_30y_10y_bps >= p97",
    "DATA_DEGRADED": "quality < 70 or reconciliation cab_dod vs cab_net_change_daily fails",
@@ -1409,7 +1399,7 @@
   },
   "dual": {
    "version": "0.4",
-   "status": "calibrated by replay 2026-09-09 (engine v0.3, era 2024-07-31, 102 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+   "status": "Fiscal vote from completed MoF settlement weeks (t581u)",
    "era_start": "2024-07-31",
    "anchor_percentiles": true,
    "level_weight": 1.0,
@@ -1457,7 +1447,7 @@
    "rule": "three regimes per currency (engine v0.3): central_bank and fiscal from their block score with era-calibrated entry/exit cuts on the 7-day mean score; general = agreement only (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN, partial or conflict → NEUTRAL labelled); percentile windows anchored to era_start; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime",
    "v04": {
     "fiscal": {
-     "active": true,
+     "active": false,
      "component": {
       "name": "treasury_5d",
       "source": "treasury_realized_daily",
@@ -1710,13 +1700,6 @@
     "category": "fiscal"
    },
    {
-    "id": "fx_intervention_suspect",
-    "metric": "fiscal.fx_intervention_suspect",
-    "when": "> 0",
-    "severity": "WARNING",
-    "category": "fx"
-   },
-   {
     "id": "jgb_purchases_vs_plan",
     "metric": "central_bank.jgb_purchases_vs_plan_pct",
     "when": "level >= WATCH",
@@ -1738,7 +1721,7 @@
     "category": "data"
    }
   ],
-  "note": "rule grammar (engine): 'level >= X' | '> n' | 'abs >= n' | '<= drain' | '<= band_low' | quality.<field>; fx_intervention_suspect boolean → value True > 0"
+  "note": "rule grammar (engine): 'level >= X' | '> n' | 'abs >= n' | '<= drain' | '<= band_low' | quality.<field>"
  },
  "scenarios": {
   "origin": "liquidity-only set",
@@ -1824,17 +1807,6 @@
      "fiscal.fiscal_flow_20d_cum >= injection",
      "central_bank.cab_20d_change > 0",
      "rates.tona_minus_policy_bps level == SAFE"
-    ]
-   },
-   {
-    "id": "L7",
-    "name": "FX Intervention Footprint",
-    "bias": "NEUTRAL",
-    "min": 2,
-    "conditions": [
-     "fiscal.fx_intervention_suspect == true",
-     "fiscal.fiscal_flow_zscore <= -3",
-     "central_bank.cab_dod level >= WATCH"
     ]
    }
   ]
@@ -2078,6 +2050,17 @@
     "jp": "projection"
    }
   },
-  "pending": {}
+  "pending": {
+   "fiscal_direction_cut": {
+    "value": 0.5,
+    "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm · normalized sign vote −1/0/+1, between zero and each directional outcome",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+   }
+  },
+  "fiscal": {
+   "method_tag": "mof-settlement-complete-weeks-t581u",
+   "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm",
+   "direction": "negative drains reserves; positive adds reserves; zero is neutral"
+  }
  }
 }

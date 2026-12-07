@@ -1684,7 +1684,7 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
         p = os.path.join(root, "data", ccy, "agent.json")
         with open(p, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1, ensure_ascii=False)
-        if ccy == "chf" and os.environ.get("GITHUB_ACTIONS") != "true":
+        if ccy == "jpy" or (ccy == "chf" and os.environ.get("GITHUB_ACTIONS") != "true"):
             return out
         try:
             from . import liquidity_reporter as LR
