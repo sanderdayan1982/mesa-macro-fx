@@ -38,3 +38,43 @@ main f7a5334b) compara 3 campos *_es del CAD que cambian con el dato real:
 - data/cad/rates.json signals.alerts[0].threshold_es: p97 5,882 → 5,876 (la era suma una sesión).
 No se cambia ni el test ni la copia sin orden. Con la barrera ejecutando tests_t548u_en, todo refresco del CAD y del AUD queda retenido
 mientras no se decida (el test recorre los dos).
+
+## t593u · §3 de tests_t548u_en: estáticos frente a dependientes del dato (8-dic-2026)
+
+Orden: actas/ORDEN_ENZO_t593u.md. Sander autoriza expresamente modificar el test existente tests_t548u_en §3: «arregla el test, no el dato».
+
+### Campos dependientes del dato (lista escrita en el test, `DATA_DEPENDENT_ES`, con comentario)
+Los que nombra la orden y los que cambiaron en los refrescos de datos del bot de CAD/AUD desde el fixture t554u (29fe79a0f):
+- `signals/label_es` (5: CAD central_bank, fiscal, rates; AUD central_bank, fiscal)
+- `regimes/*/label_es` (4: CAD y AUD, central_bank y fiscal)
+- `threshold_es` (16, dentro de alerts)
+- `detail_es` del signal_log (75: 62 AUD + 13 CAD)
+- `alerts/*` (level_es, message_es, threshold_es de alerts.json y de signals.alerts)
+- `flags_es` (3)
+- `omo_share_of_es/level_es` y `omo_share_of_es/price_confirmation/level_es` (AUD)
+- `tib_settled/level_es` (AUD)
+- `history/rows/omo_share_of_es` (AUD, serie numérica)
+Estáticos (igualdad exacta): el resto (etiquetas, nombres, notas de método, levels_es, rules_es, changelog, régimen…).
+
+### Rutas dependientes esperadas
+El fixture `ingest/fixtures/t548u_identity/es_fields_main.json.gz` pasa a tener dos partes:
+- `static`: 454 rutas → valor (igualdad exacta);
+- `data_dependent_paths`: 188 rutas, solo rutas, sin valores.
+§3 falla si falta alguna ruta esperada («los dependientes deben existir»).
+Ausencia legítima vista en los refrescos posteriores al fixture t554u: solo `data/aud/fiscal.json/derived/tib_settled/level_es`,
+cuando tib_settled está retenida (refrescos AUD del 7-dic 02:30Z y 07:37Z). Se acepta solo si quality.json la lista como retenida (regla t566u).
+El signal_log solo crece (añade entradas al final); las demás ausencias vistas en el historial son anteriores al fixture (campos *_es aún no escritos).
+
+### Fixture
+642 → 454 entradas en la comparación exacta; 188 rutas pasan a `data_dependent_paths`. Diff de los estáticos antes/después = 0
+(ningún estático cambia, ninguno se añade).
+
+### Excepciones de «no vacío» (comunicadas a Sander)
+1. `level_es` = null se acepta si el propio `level` es null (alertas de datos de alerts.json; 8 casos).
+2. `threshold_es` = {} se acepta si el propio `threshold` es {} (alertas informativas; 3 casos).
+
+### Test del test (ingest/tests_t593u_section3_static_dynamic.py)
+- borrar un estático (rules_es del CAD; levels_es del AUD) → §3 falla;
+- signals/label_es INYECCIÓN → NEUTRAL (banco central y fiscal del CAD) → §3 pasa;
+- borrar fiscal signals/label_es del CAD → §3 falla;
+- dependiente fuera del vocabulario, vacío o con NaN → §3 falla.
