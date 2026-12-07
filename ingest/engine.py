@@ -585,7 +585,7 @@ def _calendar_jpy(cfg: dict, cal: dict, now: datetime, blocks: Dict[str, dict]) 
 
     upcoming = jpy_upcoming(cfg, blocks, now)
     return {"currency": cfg["currency"], "block": "calendar", "generated_at": now_iso(), "timezone_operator": cfg.get("timezone_operator"),
-            "wat_offset_note": "Tokyo = WAT + 8h all year (JST has no DST)", "upcoming": upcoming[:40], "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
+            "wat_offset_note": "Tokyo = WAT + 8h all year (JST has no DST)", "upcoming": upcoming, "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 

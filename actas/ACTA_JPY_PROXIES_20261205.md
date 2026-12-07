@@ -61,3 +61,17 @@ JASDEC lista papel comercial semanal por sector emisor. La licencia habilitante 
 L1 y L4 se activan con la lectura de financiación TONA oficial de cinco sesiones. L1 sustituyó la dependencia crediticia decenal por el régimen confirmado del Banco Central. L4 conserva CLF y repo como contexto y la TONA máxima queda fuera de su activación. L3 y L6 leen la emisión semanal liquidada. L5 conserva el movimiento observado de la curva de JGB. L2 conserva sus condiciones de precio y préstamo de valores.
 
 El desglose de transacciones distingue compras de JGB, financiación contra colateral y billetes. La magnitud típica de cada tramo se calcula como mediana absoluta con observaciones previas del periodo. En ETF/J-REIT se registra el anuncio de ventas del 30-oct. Falta una serie de transacciones de la que derivar una fase observada de ETF/J-REIT. [BoJ, reducción de compras de JGB de julio de 2024](https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240731a.htm), [BoJ, revisión de junio de 2026](https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260616b.pdf), [BoJ, ETF y J-REIT](https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261030a.pdf), [BoJ, ritmo de ventas](https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030c.pdf).
+
+## 9 · Refresco real, 7-dic-2026
+
+Refresco JPY `all` desde fuentes primarias, generado a las 19:40:56 UTC. Régimen general NEUTRAL, compuesto +0,226. El calendario contiene 45 eventos programados del 8-dic al 29-ene, dentro del horizonte hasta el 31-ene. Las fechas de liquidación aparecen cuando el MoF las ha publicado en el anuncio o en el resultado.
+
+| Capa | Estado de la capa | Puntuación | Fecha de la capa |
+| --- | --- | ---: | --- |
+| Banco central | NEUTRAL | 0.67 | 2026-12-04 |
+| Tesoro | DRAIN | -1 | 2026-12-04 |
+| Transmisión por precio | NEUTRAL | 0 | 2026-12-03 |
+| Tipos | CORRIDOR CALM | 0.75 | 2026-12-07 |
+| Flujos de cartera | NEUTRAL | 0 | 2026-11-28 |
+
+El refresco registra 15 entradas retenidas con fecha y causa en `quality.json`. Los dos avisos de calendario son `pooled_supplied`, sin calendario de usos verificado, y `auction_calendar`, ficha de anuncios sin cadencia de observación propia. Las cinco series fiscales de liquidaciones y vencimientos tienen sus fechas de operación. La evidencia de pruebas y los pendientes operativos están en el registro de Codex.
