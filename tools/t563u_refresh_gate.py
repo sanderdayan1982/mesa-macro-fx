@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from ingest import texts_en as TE  # noqa: E402
 
-EN_PANELS = ("cad", "aud", "nzd")          # monedas cuya anotación inglesa está activa (ingest/run.py)
+EN_PANELS = ("cad", "aud", "nzd", "chf")   # monedas cuya anotación inglesa está activa (ingest/run.py)
 SKIP_FILES = ("news.json", "oplog.json", "notify_state.json", "revisions.json")
 ENTRY_SECTIONS = ("series", "derived", "series_v04")
 MISSING_RX = re.compile(r"_en missing|LABEL_EN MISSING", re.I)

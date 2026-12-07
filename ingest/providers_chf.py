@@ -19,6 +19,8 @@ import re
 import time
 import zipfile
 from typing import Dict, List, Optional, Tuple
+from datetime import date, datetime
+import subprocess
 from xml.etree import ElementTree as ET
 from .series import Series, clean
 from .providers import ProviderError, UA
@@ -83,6 +85,15 @@ class SnbCubeProvider:
     def __init__(self, base_url: str = "https://data.snb.ch/api", fixtures_dir: Optional[str] = None, raw_dir: Optional[str] = None):
         self.base, self.fixtures_dir, self.raw_dir = base_url.rstrip("/"), fixtures_dir, raw_dir
         self._last = 0.0
+
+    def publication_date(self, cube_id: str, since: str) -> Optional[str]:
+        """Read the portal's publication timestamp for the edition just fetched."""
+        self._last = _sleep_gap(self._last, self.MIN_GAP_S)
+        text = _http(f"{self.base}/cube/{cube_id}/data/csv/en?fromDate={since}", timeout=20, retries=1)
+        for row in csv.reader(io.StringIO(text.lstrip("\ufeff")), delimiter=";"):
+            if row and row[0] == "PublishingDate" and len(row) > 1:
+                return row[1][:10]
+        return None
 
     @staticmethod
     def _key(meta_key: str, warehouse: bool) -> str:
@@ -247,6 +258,53 @@ def _rows_of(cells: Dict[str, object]) -> Dict[int, Dict[str, object]]:
     return rows
 
 
+# ───────────────────────── SNB interestRates.xlsx (fuente del día, t570u punto 0.1) ─────────────────────────
+class SnbInterestRatesXlsxProvider:
+    """https://www.snb.ch/public/rates/interestRates.xlsx — fichero vivo del SNB (≈12 meses, sale el mismo día).
+    Columnas: SNBLZ (tipo oficial), Sondersatz (tipo especial, facilidad de escasez), SNBGIRO1 / SNBGIRO2 (remuneración de los depósitos
+    a la vista hasta / por encima del umbral), Zinsabschlag (descuento en pb), SNBFBF (factor umbral), SARH (SARON al cierre, T-1), R10
+    (rendimiento a 10 años de la Confederación). Claves: 'snbrates:<columna>'. El cubo snbgwdzid queda como histórico (paquete semanal)."""
+    COLS = ("SNBLZ", "Sondersatz", "SNBGIRO1", "SNBGIRO2", "Zinsabschlag", "SNBFBF", "SARH", "R10")
+
+    def __init__(self, url: str = "https://www.snb.ch/public/rates/interestRates.xlsx", fixtures_dir: Optional[str] = None, raw_dir: Optional[str] = None):
+        self.url, self.fixtures_dir, self.raw_dir = url, fixtures_dir, raw_dir
+        self.as_of: Optional[str] = None
+
+    @classmethod
+    def parse(cls, blob: bytes) -> Dict[str, Series]:
+        sheets = xlsx_sheets(blob)
+        cells = next(iter(sheets.values()))
+        rows = _rows_of(cells)
+        hdr_row = next((r for r in sorted(rows) if [str(rows[r].get(c, "")).strip() for c in ("B", "C")] == ["SNBLZ", "Sondersatz"]), None)
+        if hdr_row is None:
+            raise ProviderError("interestRates.xlsx: header row SNBLZ/Sondersatz not found")
+        col_of = {str(v).strip(): c for c, v in rows[hdr_row].items() if str(v).strip() in cls.COLS}
+        out: Dict[str, List[Tuple[str, float]]] = {"snbrates:%s" % k: [] for k in cls.COLS}
+        for r in sorted(rows):
+            if r <= hdr_row:
+                continue
+            d = rows[r].get("A")
+            iso = _serial_to_iso(float(d)) if isinstance(d, (int, float)) and not isinstance(d, bool) else None
+            if not iso:
+                continue
+            for k, c in col_of.items():
+                v = rows[r].get(c)
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    out["snbrates:%s" % k].append((iso, float(v)))
+        return {k: clean(v) for k, v in out.items() if v}
+
+    def fetch(self) -> Dict[str, Series]:
+        if self.fixtures_dir:
+            pth = os.path.join(self.fixtures_dir, "chf_interestRates.xlsx")
+            if not os.path.exists(pth):
+                return {}
+            blob = open(pth, "rb").read()
+        else:
+            blob = _http(self.url, binary=True, timeout=60)
+            _snapshot(self.raw_dir, "interestRates.xlsx", blob)
+        return self.parse(blob)
+
+
 # ───────────────────────── SNB money market operations (gmges.en.xlsx, monthly) ─────────────────────────
 class SnbOpsProvider:
     """Single sheet; header row: Transaction date | SNB (CP/CT) | Contract/term | from | to | Type | Procedure | Yield % |
@@ -293,17 +351,24 @@ class SnbOpsProvider:
         from collections import defaultdict
         absorbed, supplied, swaps = defaultdict(float), defaultdict(float), defaultdict(float)
         bills_btc, bills_yield, repo_daily = {}, {}, defaultdict(float)
+        missing_absorbed, missing_supplied = set(), set()
         for o in ops:
             mo = o["date"][:7]
             me = _norm_date(mo)
+            absorbed.setdefault(me, 0.0)
+            supplied.setdefault(me, 0.0)
             alloc = o["allocation"] or 0.0
             if o["type"].lower().startswith("swap"):
                 swaps[me] += alloc
                 continue
             if o["side"] == "CT":
                 absorbed[me] += alloc
+                if o["allocation"] is None:
+                    missing_absorbed.add(me)
             elif o["side"] == "CP":
                 supplied[me] += alloc
+                if o["allocation"] is None:
+                    missing_supplied.add(me)
             tdays = int(re.sub(r"\D", "", o["term"]) or 0) if re.search(r"\d", o["term"]) else 0
             if o["type"].lower().startswith("snb bills") and 20 <= tdays <= 35:  # the weekly ~28-day bill (27T/28T/29T)
                 if o["bids"] and alloc:
@@ -312,7 +377,11 @@ class SnbOpsProvider:
                     bills_yield[o["date"]] = o["yield"]
             if o["type"].lower().startswith("repo") and o["side"] == "CT":
                 repo_daily[o["date"]] += alloc
-        # unreported months = 0 only inside the covered range
+        for month in missing_absorbed:
+            del absorbed[month]
+        for month in missing_supplied:
+            del supplied[month]
+        # A month is covered only when the workbook contains dated rows for it.
         mk = lambda d: clean([(k, round(v, 1)) for k, v in d.items()])
         return {"ops_absorbed_month": mk(absorbed), "ops_supplied_month": mk(supplied), "ops_swaps_month": mk(swaps),
                 "bills_btc": clean(list(bills_btc.items())), "bills_yield_28d": clean(list(bills_yield.items())), "repo_absorb_daily": mk(repo_daily)}
@@ -376,13 +445,20 @@ class EfvAuctionsProvider:
             return None
 
     @classmethod
+    def mmdrc_3m(cls, recs: List[dict], tenor: List[int]) -> List[dict]:
+        lo, hi = tenor
+        return [r for r in recs
+                if (days := cls._num(next((v for h, v in r.items() if "(days)" in h), None))) is not None
+                and lo <= days <= hi]
+
+    @classmethod
     def series_mmdrc(cls, recs: List[dict]) -> Dict[str, Series]:
         btc, yl, iss = [], [], []
         for r in recs:
             bids = cls._num(next((v for h, v in r.items() if h.startswith("total bids") and "without" not in h), None))
             amt = cls._num(next((v for h, v in r.items() if h.startswith("amount of issue")), None))
             y = cls._num(next((v for h, v in r.items() if h.startswith("yield")), None))
-            if bids and amt:
+            if bids is not None and amt:
                 btc.append((r["_date"], round(bids / amt, 3)))
             if y is not None:
                 yl.append((r["_date"], round(y * 100, 4)))  # file stores decimal (−0.00083) → percent
@@ -443,3 +519,152 @@ class EfvAuctionsProvider:
             except ProviderError as e:
                 errs.append("efv %s: %s" % (tag, e))
         return out, errs
+
+
+class SnbDailyOperationsProvider:
+    """Parse the SNB's public CHF repo and Bills reports without retaining amounts."""
+
+    @staticmethod
+    def fetch_pdf(url, parser):
+        pdf = _http(url, binary=True, timeout=45)
+        layout = subprocess.run(["pdftotext", "-layout", "-", "-"], input=pdf, capture_output=True, check=True)
+        return parser(layout.stdout.decode("utf-8"))
+
+    @staticmethod
+    def support_notices(atom):
+        """Dated SNB ad hoc notices that explicitly announce CHF liquidity provision."""
+        from zoneinfo import ZoneInfo
+
+        try:
+            root = ET.fromstring(atom)
+        except ET.ParseError as exc:
+            raise ProviderError("SNB ad hoc Atom feed unreadable") from exc
+        ns = {"atom": "http://www.w3.org/2005/Atom"}
+        if root.tag != "{http://www.w3.org/2005/Atom}feed":
+            raise ProviderError("SNB ad hoc Atom feed unreadable")
+        days = set()
+        for item in root.findall("atom:entry", ns):
+            content = " ".join(item.findtext("atom:" + field, "", ns) for field in ("title", "summary", "content"))
+            content = re.sub(r"<[^>]+>", " ", content).lower()
+            if re.search(r"\b(chf|swiss francs?)\b", content) and re.search(r"liquidity[- ]providing|provi(?:de|des|ding) liquidity", content):
+                stamp = item.findtext("atom:published", "", ns) or item.findtext("atom:updated", "", ns)
+                if stamp:
+                    days.add(datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Zurich")).date().isoformat())
+        return sorted(days)
+
+    @staticmethod
+    def publication_calendar(ics):
+        """Group the SNB's announced dates by English publication set."""
+        grouped = {"Monthly banking statistics": [], "SNB balance sheet items": [],
+                   "Interest rates and exchange rates": []}
+        for event in re.sub(r"\r?\n[ \t]", "", ics).split("BEGIN:VEVENT")[1:]:
+            summary = re.search(r"(?m)^SUMMARY:(.*)", event)
+            stamp = re.search(r"(?m)^DTSTART[^:]*:(\d{8})", event)
+            if summary and stamp:
+                for title in grouped:
+                    if summary.group(1).startswith(title):
+                        grouped[title].append(datetime.strptime(stamp.group(1), "%Y%m%d").date().isoformat())
+        if not all(grouped.values()):
+            raise ProviderError("SNB iCalendar missing publication sets")
+        return {title: sorted(set(dates)) for title, dates in grouped.items()}
+
+    @staticmethod
+    def _date(value):
+        return date.fromisoformat("-".join(reversed(value.split(".")[:3])))
+
+    @classmethod
+    def repos(cls, layout):
+        rows = []
+        for line in layout.splitlines():
+            cols = line.split()
+            if len(cols) < 7 or not re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", cols[0]) or cols[1] not in ("CT", "CP"):
+                continue
+            day, side, contract, payment, redemption = cols[:5]
+            kind = next((c for c in cols[5:] if c in ("F", "I")), None)
+            if kind is None:
+                continue
+            numbers = [float(c) for c in cols[cols.index(kind, 5) + 1:] if re.fullmatch(r"-?\d+\.\d+", c)]
+            rows.append({"date": cls._date(day).isoformat(), "side": side, "contract": contract,
+                         "settlement_date": cls._date(payment).isoformat(), "maturity_date": cls._date(redemption).isoformat(),
+                         "term_days": (cls._date(redemption) - cls._date(payment)).days, "rate_type": kind,
+                         "rate_pct": numbers[0] if kind == "F" and numbers else None,
+                         "spread_bps": numbers[-1] if kind == "I" and numbers else None})
+        dates = re.findall(r"(?m)^\s*(\d{2}\.\d{2}\.\d{4})\s+\d+/\d+\s*$", layout)
+        if not rows or not dates:
+            raise ProviderError("SNB CHF repo report: missing dated rows or publication date")
+        return cls._date(dates[0]).isoformat(), rows
+
+    @classmethod
+    def bills(cls, layout):
+        rows = []
+        for line in layout.splitlines():
+            cols = line.replace(",", " ").split()
+            if len(cols) < 10 or not re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", cols[0]) or not re.fullmatch(r"CH[0-9A-Z]{10}", cols[1]):
+                continue
+            day, isin, _, _, term, payment, redemption = cols[:7]
+            numbers = [float(c) for c in cols[7:] if re.fullmatch(r"-?\d+\.\d+", c)]
+            if len(numbers) >= 2 and term.isdecimal():
+                rows.append({"date": cls._date(day).isoformat(), "isin": isin, "term_days": int(term),
+                             "settlement_date": cls._date(payment).isoformat(), "maturity_date": cls._date(redemption).isoformat(),
+                             "yield_pct": numbers[1]})
+        if not rows:
+            raise ProviderError("SNB Bills report: no marginal yields parsed")
+        return rows
+
+    @classmethod
+    def bills_calendar(cls, html):
+        from html.parser import HTMLParser
+
+        class Rows(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.row = None
+                self.cell = None
+                self.rows = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "tr":
+                    self.row = []
+                if tag == "td" and self.row is not None:
+                    self.cell = []
+
+            def handle_data(self, value):
+                if self.cell is not None:
+                    self.cell.append(value)
+
+            def handle_endtag(self, tag):
+                if tag == "td" and self.cell is not None:
+                    self.row.append("".join(self.cell).strip())
+                    self.cell = None
+                if tag == "tr" and self.row is not None:
+                    self.rows.append(self.row)
+                    self.row = None
+
+        parser = Rows()
+        parser.feed(html)
+        out = []
+        for cells in parser.rows:
+            if len(cells) >= 6 and re.fullmatch(r"CH[0-9A-Z]{10}", cells[0]) and re.fullmatch(r"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}", cells[1]):
+                out.append({"isin": cells[0], "date": cls._date(cells[1][:10]).isoformat(),
+                            "settlement_date": cls._date(cells[3]).isoformat(), "maturity_date": cls._date(cells[4]).isoformat(),
+                            "term_days": int(cells[5].split()[0])})
+        if not out:
+            raise ProviderError("SNB Bills calendar: no auction dates parsed")
+        return out
+
+
+    @classmethod
+    def efv_calendar(cls, layout, kind):
+        rows = []
+        for line in layout.splitlines():
+            cells = line.split()
+            if kind == "mmdrc" and len(cells) == 5 and re.fullmatch(r"CH[0-9A-Z]{10}", cells[0]):
+                isin, auction, settlement, maturity, tenor = cells
+                rows.append({"isin": isin, "_date": cls._date(auction).isoformat(),
+                             "settlement_date": cls._date(settlement).isoformat(),
+                             "maturity_date": cls._date(maturity).isoformat(), "term_days": int(tenor)})
+            elif kind == "bonds" and len(cells) == 2 and re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", cells[0]) and cells[1] == "11:00":
+                rows.append({"_date": cls._date(cells[0]).isoformat()})
+        if not rows:
+            raise ProviderError("EFV issuance calendar: no firm auction dates parsed")
+        return rows

@@ -453,7 +453,7 @@ def build_calendar(cfg: dict, blocks: Dict[str, dict]) -> dict:
     if cfg.get("currency") == "JPY":
         return _calendar_jpy(cfg, cal, now)
     if cfg.get("currency") == "CHF":
-        return _calendar_chf(cfg, cal, now)
+        return _calendar_chf(cfg, cal, now, blocks)
     if cfg.get("currency") == "NZD":
         return _calendar_nzd(cfg, cal, now)
     if cfg.get("currency") == "USD":
@@ -585,19 +585,23 @@ def _calendar_jpy(cfg: dict, cal: dict, now: datetime) -> dict:
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 
-def _calendar_chf(cfg: dict, cal: dict, now: datetime) -> dict:
+def _calendar_chf(cfg: dict, cal: dict, now: datetime, blocks=None) -> dict:
     items = []
     for d in cal.get("snb_mpa_2026", []) + cal.get("snb_mpa_2027", []):
         items.append({"date": d, "title": "SNB monetary policy assessment (policy rate, threshold factor, FX stance)", "type": "central_bank", "impact": "HIGH", "time_local": cal.get("decision_time", "09:30 Zurich")})
+    if cal.get("policy_conference_time"):
+        for event in items:
+            event.update(conference_time_local=cal["policy_conference_time"],
+                         source="https://www.snb.ch/en/services-events/digital-services/event-schedule")
     d = now.date()
     nb = d + timedelta(days=1)
     while nb.weekday() >= 5:
         nb += timedelta(days=1)
-    items.append({"date": nb.isoformat(), "title": "SNB policy rates / SARON (T-1, 10:00) + Confederation NSS curve (11:00)", "type": "rates", "impact": "MEDIUM", "time_local": "10:00 / 11:00 Zurich"})
+    items.append({"date": nb.isoformat(), "title": "SNB rates file and SARON (T-1) + Confederation NSS curve (11:00)", "type": "rates", "impact": "MEDIUM", "time_local": "10:00 / 11:00 Zurich"})
     mon = d + timedelta(days=1)
     while mon.weekday() != 0:
         mon += timedelta(days=1)
-    items.append({"date": mon.isoformat(), "title": "SNB weekly sight deposits (week to Friday) — domestic vs other; FX-intervention proxy", "type": "central_bank", "impact": "HIGH", "time_local": "10:00 Zurich"})
+    items.append({"date": mon.isoformat(), "title": "SNB weekly sight deposits (week to Friday) — domestic and other deposits", "type": "central_bank", "impact": "HIGH", "time_local": "10:00 Zurich"})
     tue = d + timedelta(days=1)
     while tue.weekday() != 1:
         tue += timedelta(days=1)
@@ -612,6 +616,16 @@ def _calendar_chf(cfg: dict, cal: dict, now: datetime) -> dict:
     items.append({"date": (nm + timedelta(days=19)).isoformat(), "title": "Banks (loans, balance sheets), money stock M1–M3, minimum reserves, mortgage rates", "type": "banking", "impact": "LOW", "time_local": ""})
     items.append({"date": None, "title": "SNB Bills 28-day auctions (weekly) and 1-week absorbing repos (daily) — sterilisation of excess reserves", "type": "central_bank", "impact": "MEDIUM", "time_local": ""})
     items.append({"date": None, "title": "Confederation bond auction (monthly, Wednesday; EFV calendar)", "type": "fiscal", "impact": "MEDIUM", "time_local": ""})
+    if cfg.get("t569u") and blocks:
+        items = [item for item in items if item["date"] and "auction" not in item["title"]]
+        layers = blocks.get("central_bank", {}), blocks.get("fiscal", {})
+        for layer, key, title, kind in (
+            (layers[0], "scheduled_bills_auctions", "SNB Bills auction", "central_bank"),
+            (layers[1], "scheduled_bond_settlements", "Confederation bond settlement", "fiscal"),
+            (layers[1], "scheduled_mmdrc_auctions", "Confederation Treasury bill auction", "fiscal"),
+        ):
+            for day in sorted({row["date"] for row in layer.get(key, [])})[:4]:
+                items.append({"date": day, "title": title, "type": kind, "impact": "MEDIUM", "time_local": ""})
     upcoming = sorted([i for i in items if (i["date"] or "9999") >= now.date().isoformat()], key=lambda x: x["date"] or "9999")
     for i in upcoming:
         if i["date"]:

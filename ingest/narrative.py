@@ -33,6 +33,8 @@ LEVEL_ES_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS",
 LEVEL_ES_SERIES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
 # t531u/t532u · fases del balance en español (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN; STEADY → ESTABLE); un código que no esté aquí sale tal cual y un test falla.
 PHASE_ES = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN", "STEADY": "ESTABLE"}
+CHF_PHASE_ES = {"FX_EXPANSION": "EXPANSIÓN POR COMPRAS", "FX_CONTRACTION": "CONTRACCIÓN POR VENTAS",
+            "ABSORBING": "DRENAJE POR ABSORCIÓN", "SUPPLYING": "APORTACIÓN DE LIQUIDEZ"}
 # t536u · orden de Sander 6-dic-2026 (AUD = opción B del CAD): las traducciones que necesita el AUD viven aquí, junto a GEN_ES,
 # en tablas aparte para no ampliar GEN_ENUM (enumeración del régimen general que leen gate.py y agent.json del CAD).
 TRANSMISSION_ES = {"GREEN": "RELAJA", "RED": "ENDURECE", "YELLOW": "ESTABLE", "NO SIGNAL": "SIN SEÑAL"}
@@ -52,6 +54,8 @@ FRESH_EN = {"fresh": "fresh", "reference": "reference", "source_current": "CURRE
 LEVEL_EN_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICTION", "STRESS": "STRESS", "CRISIS": "CRISIS", "NO DATA": "NO DATA", "NODATA": "NO DATA"}
 LEVEL_EN_SERIES = {"SAFE": "NORMAL", "WATCH": "WATCH", "STRESS": "STRESS", "CRISIS": "CRISIS", "NO DATA": "NO DATA", "NODATA": "NO DATA"}
 PHASE_EN = {"QE": "QE", "QT": "QT", "REPOSICION": "REPLENISHMENT", "ESTABLE": "STEADY", "NORMALIZATION": "NORMALIZATION", "STEADY": "STEADY"}
+CHF_PHASE_EN = {"FX_EXPANSION": "EXPANSION THROUGH PURCHASES", "FX_CONTRACTION": "CONTRACTION THROUGH SALES",
+            "ABSORBING": "DRAIN THROUGH ABSORPTION", "SUPPLYING": "LIQUIDITY PROVISION"}
 TRANSMISSION_EN = {"GREEN": "EASING", "RED": "TIGHTENING", "YELLOW": "STABLE", "NO SIGNAL": "NO SIGNAL"}
 ROLE_EN = {"context": "CONTEXT", "vote": "VOTES"}
 SIGNAL_EN = {"BAND_LOW": "LOW BAND", "BAND_HIGH": "HIGH BAND", "BAND_MID": "MID BAND", **TRANSMISSION_EN}
@@ -396,7 +400,8 @@ def _annotate_obj_en(obj, path, missing, funding):
 
 
 def translate_phase(code, lang="es"):
-    return _lookup(code, PHASE_EN if lang == "en" else PHASE_ES)
+    phase, missing = _lookup(code, PHASE_EN if lang == "en" else PHASE_ES)
+    return _lookup(code, CHF_PHASE_EN if lang == "en" else CHF_PHASE_ES) if missing else (phase, missing)
 
 
 _NOTE_PHASE = re.compile(r"phase (\S+)")
@@ -911,9 +916,33 @@ SPEC: Dict[str, dict] = {
     },
 }
 
+CHF_T569U_SPEC = {
+        "cb": "SNB (Banco Nacional Suizo)", "tsy": "Tesorería Federal",
+        "unit": (1000.0, "mm CHF", 1),
+        "glossary": {"SNB": "Banco Nacional Suizo", "SARON": "Swiss Average Rate Overnight", "MMDRC": "Money Market Debt Register Claims"},
+        "reserves": ("central_bank", "series", "sight_deposits_domestic_weekly", "depósitos a la vista de bancos nacionales", True),
+        "portfolio": [], "portfolio_monthly": [("central_bank", "series", "fx_investments", "inversiones en divisas")],
+        "ops": [], "govt": ("fiscal", "series", "amounts_due_to_confederation", "saldos de la Confederación en el SNB"),
+        "fiscal": {"week": ("fiscal", "derived", "net_issuance_private_5d", "cinco sesiones"), "month": None, "q13": None, "label": "emisión neta al sector privado"},
+        "issuance": {"gross": ("fiscal", "derived", "confed_issued_gross"), "redemptions": ("fiscal", "derived", "confed_redeemed_gross"), "freq": "daily"},
+        "auctions": [("fiscal", "derived", "mmdrc_bid_to_cover", "MMDRC: demanda de letras")],
+        "spread": ("rates", "derived", "saron_minus_policy_bps", "SARON − tipo oficial"),
+        "friction": ("rates", "derived", "funding_stress", "friction_confirmed"),
+    }
+
 # t547u · vocabulario inglés de las ranuras (solo CAD y AUD, los dos paneles en inglés): mismas claves y mismas rutas que SPEC; solo cambian
 # los textos y la unidad «mm» → «bn» (mismo divisor: las mismas cifras).
 SPEC_EN: Dict[str, dict] = {
+    "chf": {
+        "cb": "SNB (Swiss National Bank)", "tsy": "Federal Treasury", "unit": (1000.0, "bn CHF", 1),
+        "glossary": {"SNB": "Swiss National Bank", "SARON": "Swiss Average Rate Overnight", "MMDRC": "Money Market Debt Register Claims"},
+        "reserves": ("central_bank", "series", "sight_deposits_domestic_weekly", "domestic banks’ sight deposits", True),
+        "portfolio_monthly": [("central_bank", "series", "fx_investments", "foreign currency investments")],
+        "govt": ("fiscal", "series", "amounts_due_to_confederation", "Confederation balances at the SNB"),
+        "fiscal": {"week": ("fiscal", "derived", "net_issuance_private_5d", "five sessions"), "month": None, "q13": None, "label": "net issuance to the private sector"},
+        "auctions": [("fiscal", "derived", "mmdrc_bid_to_cover", "MMDRC: Treasury bill demand")],
+        "spread": ("rates", "derived", "saron_minus_policy_bps", "SARON − policy rate"),
+    },
     "cad": {
         "cb": "BoC (Bank of Canada)", "tsy": "Government of Canada (Receiver General)",
         "unit": (1000.0, "bn CAD", 1), "glossary": {"BoC": "Bank of Canada", "CORRA": "Canadian Overnight Repo Rate Average", "MMT": "Modern Monetary Theory", "CB": "central bank"},
@@ -1358,6 +1387,8 @@ def f6_price(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
     lvl = e.get("nivel") or e.get("level") or "—"  # t521u: la medida CAD funding_stress_5d publica su nivel en español
     if _LANG[0] == "en":  # t547u: el nivel sale con su nombre inglés desde el código (financiación: NORMAL / FRICTION / STRESS / CRISIS)
         lvl = (LEVEL_EN_FUNDING if spec["spread"][2] in _FUNDING_KEYS else LEVEL_EN_SERIES).get(e.get("level"), e.get("level") or "—")
+    elif lvl == "SAFE":  # t572u (Sander, 7-dic-2026): el texto español dice NORMAL; el código interno del JSON sigue siendo SAFE
+        lvl = "NORMAL"
     fr = None
     if spec.get("friction"):
         p = spec["friction"]
@@ -1513,14 +1544,15 @@ def update_ledger(prev: Optional[dict], regime: dict, blocks: dict) -> Tuple[dic
 # ───────────────────────────── build ─────────────────────────────
 def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe: Optional[dict], calendar: Optional[dict] = None, alerts: Optional[dict] = None, lang: str = "es") -> dict:
     """lang="es" (por defecto): la narrativa de siempre. t547u: lang="en" (solo CAD y AUD) construye la gemela inglesa con las mismas plantillas."""
+    spec = CHF_T569U_SPEC if ccy == "chf" and blocks.get("central_bank", {}).get("methodology") == "t569u" else SPEC[ccy]
     if lang == "en":
         prev_lang = _LANG[0]
         _LANG[0] = "en"
         try:
-            return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, {**SPEC[ccy], **SPEC_EN[ccy]}, UNIT_GLOSSARY_EN)
+            return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, {**spec, **SPEC_EN[ccy]}, UNIT_GLOSSARY_EN)
         finally:
             _LANG[0] = prev_lang
-    return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, SPEC[ccy], UNIT_GLOSSARY)
+    return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, spec, UNIT_GLOSSARY)
 
 
 def _build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe: Optional[dict], calendar: Optional[dict], alerts: Optional[dict], spec: dict, unit_glossary: dict) -> dict:
@@ -1619,10 +1651,11 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
     out = build(ccy, blocks, regime, prev, jefe, cal, al)
     try:
         from . import liquidity_reporter as LR
-        out["liquidity_bulletin"] = LR.build_for_ccy(ccy, root=root, write_agent=False)
+        if ccy != "chf":
+            out["liquidity_bulletin"] = LR.build_for_ccy(ccy, root=root, write_agent=False)
     except Exception:
         pass
-    if ccy in SPEC_EN:  # t547u: boletín en inglés para el panel (el español no cambia)
+    if ccy in SPEC_EN and ccy != "chf":  # t547u: boletín en inglés para el panel (el español no cambia)
         try:
             from . import liquidity_reporter as LR
             out["liquidity_bulletin_en"] = LR.build_en_for_ccy(ccy, root=root)
@@ -1636,10 +1669,15 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
         out["narrative"] = "daily_log retenido por la puerta anti-invención: " + "; ".join(out["gate"]["failures"])
     if ccy in SPEC_EN:  # t547u: gemela inglesa para el panel (campos *_en aparte); la española no cambia
         out.update(english_twin(ccy, blocks, regime, prev, jefe, cal, al))
+    if ccy == "chf":
+        from .blocks_chf_t569u import annotate_agent
+        annotate_agent(out, blocks, regime, cal)
     if write:
         p = os.path.join(root, "data", ccy, "agent.json")
         with open(p, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1, ensure_ascii=False)
+        if ccy == "chf" and os.environ.get("GITHUB_ACTIONS") != "true":
+            return out
         try:
             from . import liquidity_reporter as LR
             LR.generate_report(root=root, write=True)

@@ -386,3 +386,12 @@ PATTERNS_EN += [
     (re.compile(r"menos de (?P<count>\d+) observaciones del overnight en los últimos (?P<days>\d+) días hábiles: sin dato hoy \(no vota\)"),
      lambda m: "fewer than %s overnight observations in the last %s business days: no data today (excluded from voting)" % (m["count"], m["days"])),
 ]
+
+
+# CHF reference states use the same codes across layer and agent output.
+CHF_REFERENCE_EN = {
+    "CONFIRMA": "CONFIRMS",
+    "SIN CONTRADICCIÓN": "NO CONTRADICTION",
+    "CONTRADICE": "CONTRADICTS",
+    "SIN DATO NUEVO": "NO NEW DATA",
+}

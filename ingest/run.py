@@ -10,6 +10,7 @@ import json
 import os
 import sys
 from typing import Dict, List, Optional
+from datetime import datetime, timezone
 from . import blocks as B
 from . import engine as E
 from .providers import ValetProvider, StatCanProvider, ReceiverGeneralProvider, IadbProvider, OnsProvider, RbaProvider, ProviderError, fetch_rss
@@ -26,7 +27,7 @@ from . import providers_usd as PU
 from . import blocks_eur as BE
 from . import providers_eur as PE
 from . import event_freshness as EF
-from .quality import evaluate_series, system_summary
+from .quality import evaluate_series, system_summary, _holidays
 from .series import Series, clean
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1340,6 +1341,8 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     cube = PC.SnbCubeProvider(fixtures_dir=fx, raw_dir=raw_dir)
     efv_records: Dict[str, list] = {}
     ops_rows: list = []
+    release_path = os.path.join(hist_dir, "_snb_publication_dates.json")
+    releases = (load_json(release_path) or {}) if not fx else {}
 
     def _cube(tag: str, cube_id: str, dim_sel, since: str, warehouse: bool = False, fixture=None) -> None:
         try:
@@ -1347,6 +1350,15 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             if not got:
                 raise ProviderError("no series returned")
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
+            if not fx and cube_id in cfg.get("t569u", {}).get("cube_publication_dates", []):
+                try:
+                    published = cube.publication_date(cube_id, _since(0, 400))
+                    if published:
+                        for sid, points in got.items():
+                            if points:
+                                releases[sid] = {"observation": points[-1][0], "published": published}
+                except (ProviderError, OSError):
+                    pass  # the observation is valid; the precise publication date remains unverified
         except Exception as e:  # noqa
             _err(tag, e)
 
@@ -1357,6 +1369,12 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         _cube("snbgwdzid[saron]", "snbgwdzid", "D0(SARON)", _since(900, 45), fixture="snbgwdzid_saron")
         _cube("nss_curve", src["snb_confed_curve_daily"]["warehouse_cube"], src["snb_confed_curve_daily"]["dimSel"], _since(900, 45), warehouse=True, fixture="nss")
         _cube("zirepo", "zirepo", "D0(H0,H1,H2,H4,H5,H6,H7,H8)", _since(900, 60))
+        if cfg.get("t569u"):  # t570u 0.1: fichero vivo del SNB como fuente del día (el cubo snbgwdzid queda como histórico)
+            try:
+                got = PC.SnbInterestRatesXlsxProvider(src["snb_interest_rates_daily"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
+                data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
+            except Exception as e:  # noqa
+                _err("snb_interest_rates_xlsx", e)
     # ── weekly (Monday) ──
     if "weekly" in lanes or "daily" in lanes:
         _cube("snbgwdchfsgw", "snbgwdchfsgw", "D0(GI,UEB,TG)", _since(2000, 60))
@@ -1375,29 +1393,28 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     # ── monthly ──
     if "monthly" in lanes or (a.backfill and "daily" in lanes):
         m_since = "2019-01-01" if a.backfill else _since(0, 120)
-        _cube("snbbipo", "snbbipo", "D0(GFG,D,FRGSF,GSGSF,GD,T0,N,GB,VB,GBI,US,VRGSF,ES,UT,T1)", m_since)
-        _cube("snbmoba", "snbmoba", src["snb_monetary_base"]["dimSel"], m_since)
+        _cube("snbbipo", "snbbipo", "D0(GFG,D,FRGSF,GSGSF,GD,T0,N,VB,GBI,US,VRGSF,ES,UT,T1)", m_since)
         _cube("bamire", "bamire", src["snb_min_reserves"]["dimSel"], m_since)
         _cube("bakredinausbm", "bakredinausbm", src["snb_banks_credit"]["dimSel"], m_since)
         _cube("babilpobm", "babilpobm", src["snb_banks_balance_sheet"]["dimSel"], m_since)
         _cube("snbmonagg", "snbmonagg", src["snb_monetary_aggregates"]["dimSel"], m_since)
         _cube("zikrepro", "zikrepro", src["snb_published_rates"]["dimSel"], m_since)
-        _cube("zimoma", "zimoma", "D0(EG3M)", m_since)
         try:
             got, ops = PC.SnbOpsProvider(src["snb_money_market_operations"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
             ops_rows = ops
         except Exception as e:  # noqa
             _err("snb_money_market_operations", e)
-    # SNB Bills register: small list, needed by the daily ladder → every lane
-    try:
-        rows, pub = PC.SnbBillsRegisterProvider(src["snb_bills_register"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
-        if rows:
-            data["_bills_rows"] = rows  # type: ignore  (list of dicts; excluded from history CSVs)
-            if pub:
-                E.log_event(oplog, "BILLS_REGISTER", "system", {"publishing_date": pub, "lines": len(rows), "total_m": PC.SnbBillsRegisterProvider.total(rows)})
-    except Exception as e:  # noqa
-        _err("snb_bills_register", e)
+    if fx or not cfg.get("t569u"):
+        # SNB Bills register: small list, needed by the daily ladder → every lane
+        try:
+            rows, pub = PC.SnbBillsRegisterProvider(src["snb_bills_register"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
+            if rows:
+                data["_bills_rows"] = rows  # type: ignore  (list of dicts; excluded from history CSVs)
+                if pub:
+                    E.log_event(oplog, "BILLS_REGISTER", "system", {"publishing_date": pub, "lines": len(rows), "total_m": PC.SnbBillsRegisterProvider.total(rows)})
+        except Exception as e:  # noqa
+            _err("snb_bills_register", e)
     # ── quarterly ──
     if "quarterly" in lanes or (a.backfill and "daily" in lanes):
         _cube("snbfxtr", "snbfxtr", None, "2015-01-01" if a.backfill else _since(0, 400))
@@ -1415,6 +1432,14 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 p = os.path.join(hist_dir, "%s.csv" % k)
                 if os.path.exists(p):
                     data[k] = clean([(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date"])
+    t569_merged = {}
+    if cfg.get("t569u") and not fx:  # t570u 0.1: el histórico de interestRates.xlsx también se recarga en las vías que no lo descargan
+        for k in ("snbrates:SNBLZ", "snbrates:Sondersatz", "snbrates:SNBGIRO1", "snbrates:SNBGIRO2", "snbrates:Zinsabschlag", "snbrates:SNBFBF", "snbrates:SARH", "snbrates:R10"):
+            p = os.path.join(hist_dir, "%s.csv" % k)
+            if k not in data and os.path.exists(p):
+                data[k] = clean([(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date"])
+        from . import blocks_chf_t569u as T9
+        t569_merged = T9.merge_daily_file(data)  # en memoria: los CSV del cubo ya están escritos arriba y siguen siendo solo del cubo
     # tier parameters are step series (the portal repeats them daily; fixtures/history keep only the changes) → carry forward onto the SARON grid
     sar = data.get("snbgwdzid:SARON")
     if sar:
@@ -1423,7 +1448,8 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 ev = data[k]
                 data[k] = clean(ev + [x for x in BJ._ffill(ev, sar) if x[0] > ev[-1][0]])
     blocks["rates"] = BC.build_rates(cfg, data, prev.get("rates"))
-    blocks["central_bank"] = BC.build_central_bank(cfg, data, prev.get("central_bank"))
+    blocks["central_bank"] = BC.build_central_bank(cfg, data, prev.get("central_bank"),
+                                                phase_in_finalize=bool(cfg.get("t569u") and not fx))
     blocks["fiscal"] = BC.build_fiscal(cfg, data, prev.get("fiscal"))
     blocks["banking"] = BC.build_banking(cfg, data, blocks.get("rates"), prev.get("banking"))
     if str(cfg.get("config_version", "")).startswith("0.4"):
@@ -1431,6 +1457,18 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             _chf_v04(cfg, a, blocks, data, ops_rows, efv_records, hist_dir, oplog, errors, fx, src, raw_dir)
         except Exception as e:  # noqa
             _err("chf_v04", e)
+    if cfg.get("t569u") and not fx:
+        from . import blocks_chf_t569u as T9
+        markets = T9.fetch_markets(cfg, raw_dir, _err)
+        if releases:
+            save_json(release_path, releases)
+        if not efv_records.get("mmdrc"):
+            saved = os.path.join(raw_dir, "efv_mmdrc.xlsx")
+            if os.path.isfile(saved):
+                with open(saved, "rb") as stream:
+                    efv_records["mmdrc"] = T9.efv_records(stream.read())
+        E.log_event(oplog, "CHF_T569U", "system",
+                    T9.finalize(cfg, blocks, data, t569_merged, efv_records, markets, today, hist_dir, releases))
     return blocks
 
 
@@ -1467,7 +1505,7 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
             pj = os.path.join(ROOT, "fixtures", "chf_hist", "efv_%s_cells.json" % tag)
             if os.path.exists(raw_x):
                 efv_records[tag] = O.efv_records_from_cells(PC.xlsx_sheets(open(raw_x, "rb").read()))
-            elif os.path.exists(pj):
+            elif fx and os.path.exists(pj):
                 efv_records[tag] = O.efv_records_from_cells(_json.load(open(pj, encoding="utf-8")))
     mm = O.mmdrc_flows(efv_records.get("mmdrc") or [], days)
     bfl = O.bond_flows(efv_records.get("bonds") or [], days)
@@ -1493,11 +1531,29 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
     # 3 · weekly proxy v0.4 on the GI grid
     gi = S.clean(data.get("snbgwdchfsgw:GI", []))
     ops_net = S.merge_series(bf["bills_net_daily"], rf["repo_net_daily"], lambda x, y: round(x + y, 3)) if bf["bills_net_daily"] and rf["repo_net_daily"] else (bf["bills_net_daily"] or rf["repo_net_daily"])
-    px = O.intervention_proxy(gi, ops_net, ni, ops_cut)
+    px = {} if cfg.get("t569u") and not fx else O.intervention_proxy(gi, ops_net, ni, ops_cut)
     gi_level = gi[-1][1] if gi else None
-    V4.enrich_central_bank(blocks["central_bank"], cfg, rf, bf, cal_b, absorption, recon_es, recon_vr, px, ops_cut)
+    if not cfg.get("t569u") or fx:
+        V4.enrich_central_bank(blocks["central_bank"], cfg, rf, bf, cal_b, absorption, recon_es, recon_vr, px, ops_cut)
     V4.enrich_fiscal(blocks["fiscal"], cfg, mm, bfl, cal, ni, asof, own_avail, gi_level)
-    blocks["fiscal"]["_operation_schedules"] = EF.swiss_operations(efv_records, ops)
+    if cfg.get("t569u") and not fx and outstanding and asof:
+        outstanding_total = round(sum(row.get("placed_market") or 0 for row in outstanding), 4)
+        total_key = "efv_bonds_placed_market"
+        total = _merge_hist(hist_dir, {total_key: [(asof, outstanding_total)]}, [total_key])[total_key]
+        append_history_csv(os.path.join(hist_dir, total_key + ".csv"), total_key, total)
+        blocks["fiscal"]["series"]["bonds_outstanding"] = B.entry(
+            "bonds_outstanding", total, "Confederation bonds outstanding (placed with the market)", "monthly",
+            cfg["units"]["balance_sheet"], cfg, source_id="EFV:ausstehende-anleihen.xlsx")
+    operations = EF.swiss_operations(efv_records, ops)
+    if cfg.get("t569u") and not fx:
+        for kind, schedule_key in (("bonds", "bond_settlement"), ("mmdrc", "mmdrc_settlement"), ("mmdrc", "mmdrc_maturity")):
+            field = "maturity" if schedule_key.endswith("maturity") else "settlement"
+            dates = [{"date": O._iso(row.get(field))} for row in efv_records.get(kind, [])]
+            operations[schedule_key] = EF.schedule(dates, "date")
+        operations["bond_coupons"] = EF.schedule(
+            [{"date": d} for d, _ in cal.get("coupons_market_paid", []) + cal.get("coupons_market_ahead", [])], "date")
+        blocks["fiscal"]["_issuance_daily"] = ni if efv_records.get("mmdrc") and efv_records.get("bonds") else []
+    blocks["fiscal"]["_operation_schedules"] = operations
     for k, ser in (("ops_net_daily", ops_net), ("absorption_stock_daily", absorption), ("net_issuance_private_daily", ni), ("fx_intervention_proxy_v04", px.get("proxy_weekly", []))):
         if ser:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ser)
@@ -2593,6 +2649,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    if ccy == "chf" and cfg.get("t569u") and not a.fixtures:
+        from . import blocks_chf_t569u as T9
+        quality["checks"] = T9.quality_checks(cfg, blocks, today)
+        quality["refresh_business_days"] = T9.refresh_business_days(quality["generated_at"], datetime.now(timezone.utc), cfg, "ch_holidays")
+        quality["refresh_calendar"] = {"daily_utc": cfg["calendar"]["daily_refresh_utc"], "holidays": _holidays(cfg, "ch_holidays")}
     if unknown_calendars:
         quality["event_calendars"] = unknown_calendars
         for path, notice in unknown_calendars.items():
@@ -2622,6 +2683,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     scenarios = E.evaluate_scenarios(cfg, blocks, regime)  # confirmed regimes available to «regime.<block> == X» conditions
     alerts_path = os.path.join(log_dir, "alerts.json")
     existing = (load_json(alerts_path) or {}).get("alerts", [])
+    if ccy == "chf" and cfg.get("t569u"):
+        allowed = {r["id"] for r in cfg["alerts"]["rules"]}
+        existing = [entry for entry in existing if entry.get("rule_id") in allowed]
     alerts = E.evaluate_alerts(cfg, blocks, quality, existing)
     revs: List[dict] = []
     keep = cfg.get("revisions", {}).get("series", [])
@@ -2690,17 +2754,21 @@ def main(argv: Optional[List[str]] = None) -> int:
         E.log_event(oplog, "AGENT_DAILY_LOG_ERROR", "system", {"error": str(e)})
         print("daily_log error: %s" % e)
     # ── Telegram (config/notify.json): one message per transition; dry run without secrets ──
-    try:
-        from . import notify as NT
-        nres = NT.run_events(ccy, ROOT)
-        E.log_event(oplog, "NOTIFY", "system", nres)
-        print("notify mode=%s messages=%d delivered=%d" % (nres.get("mode"), nres.get("messages", 0), nres.get("ok", 0)))
-    except Exception as e:
-        E.log_event(oplog, "NOTIFY_ERROR", "system", {"error": str(e)})
-        print("notify error: %s" % e)
+    if ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true":
+        try:
+            from . import notify as NT
+            nres = NT.run_events(ccy, ROOT)
+            E.log_event(oplog, "NOTIFY", "system", nres)
+            print("notify mode=%s messages=%d delivered=%d" % (nres.get("mode"), nres.get("messages", 0), nres.get("ok", 0)))
+        except Exception as e:
+            E.log_event(oplog, "NOTIFY_ERROR", "system", {"error": str(e)})
+            print("notify error: %s" % e)
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
+    if ccy == "chf" and cfg.get("t569u") and not a.fixtures:
+        from . import charts as CH
+        CH.annotate_data_dir(data_dir, cfg)
     if ccy in ("cad", "aud", "nzd"):  # t557u: el NZD también (panel en inglés t548u + gráficas t550u). t536u: el AUD escribe sus *_es con el mismo anotador (GEN_ES de narrative.py)
         from . import narrative as _Nlab
         _miss = _Nlab.annotate_cad_data_dir(data_dir) if ccy == "cad" else _Nlab.annotate_data_dir(data_dir)

@@ -53,8 +53,24 @@
     "ZIABP": "discount in bp",
     "FREI": "threshold factor"
    },
-   "freq": "daily (T-1, published 10:00 CET)",
+   "freq": "weekly package: daily rows published Monday 10:00 CET with data to the previous Friday (PublishingDate 2026-11-30 10:00 and 2026-12-07 10:00, verified 2026-12-07); historical source since t569u — the daily source is snb_interest_rates_daily",
    "verified": "2026-09-04: LZ 0, SARON −0.04, ENG 0.25, ZIGBL 0, ZIG −0.25, ZIABP 25, FREI 13.5 (since 2026-08-03)"
+  },
+  "snb_interest_rates_daily": {
+   "url": "https://www.snb.ch/public/rates/interestRates.xlsx",
+   "columns": [
+    "SNBLZ",
+    "Sondersatz",
+    "SNBGIRO1",
+    "SNBGIRO2",
+    "Zinsabschlag",
+    "SNBFBF",
+    "SARH",
+    "R10"
+   ],
+   "freq": "daily: official rates of day T published the same day; SARON (SARH) T-1; ~12 months rolling",
+   "verified": "2026-12-07: header 2026-12-04; SNBLZ 0, Sondersatz 0.25, SNBGIRO1 0, SNBGIRO2 -0.25, Zinsabschlag 25, SNBFBF 13.5, SARH(03-dic) -0.04, R10 0.629",
+   "origin": "t570u punto 0.1 / t571u (aprobado)"
   },
   "snb_sight_deposits_weekly": {
    "cube": "snbgwdchfsgw",
@@ -104,7 +120,7 @@
   },
   "snb_monetary_base": {
    "cube": "snbmoba",
-   "dimSel": "D0(N0,GB,N1,RF,G)",
+   "dimSel": "D0(N0,N2,GB,N1,RF,G)",
    "freq": "monthly",
    "verified": "2026-07: N0 511424, GB 440891, N1 70533; RF 878897 (06)"
   },
@@ -234,7 +250,7 @@
   "central_bank": {
    "title": "1 · Central bank liquidity — SNB sight deposits, tiered remuneration, absorption (Bills + repos), FX-driven balance sheet",
    "equivalence_quality": "high",
-   "equivalence_note": "Sight deposits of domestic banks = reserves (weekly, Monday). Threshold system: 0% up to factor × minimum reserves, −0.25% above. SNB absorbs ~155 bn with Bills and 1-week repos at policy − 5 bp — that is the market anchor, not the policy rate.",
+   "equivalence_note": "Weekly domestic sight deposits lead the layer. Daily CHF operations report direction and pricing. Monthly balance-sheet items provide confirmation.",
    "series": {
     "sight_deposits_domestic_weekly": {
      "id": "snbgwdchfsgw:GI",
@@ -383,8 +399,7 @@
      "label": "Claims from CHF repos (liquidity-supplying) — emergency signal",
      "freq": "monthly",
      "status": "verified",
-     "verified": "2026-07 = 0",
-     "zero_if_empty": true
+     "verified": "2026-07 = 0"
     },
     "secured_loans": {
      "id": "snbbipo:GD",
@@ -394,7 +409,7 @@
      "status": "verified"
     },
     "monetary_base": {
-     "id": "snbmoba:N0",
+     "id": "snbmoba:N2",
      "table": "snb_monetary_base",
      "label": "Monetary base (monthly)",
      "freq": "monthly",
@@ -428,8 +443,7 @@
      "table": "snb_money_market_operations",
      "label": "Liquidity supplied by SNB operations in the month (emergency signal)",
      "freq": "monthly",
-     "status": "verified",
-     "zero_if_empty": true
+     "status": "verified"
     },
     "swap_balances_chf": {
      "id": "snbbipo:GSGSF",
@@ -498,7 +512,7 @@
      "note": "liquidity returning if not rolled"
     },
     "balance_sheet_phase": {
-     "formula": "ABSORBING if absorption_stock rising 3 months; RELEASING if falling 3 months; FX_EXPANSION if fx_transactions_quarterly > 0 and sight deposits 13w up; STEADY otherwise"
+     "formula": "t572u: transacciones trimestrales snbfxtr, cambios mensuales ES + VRGSF y repos CP."
     },
     "score": {
      "formula": "weighted: sight_deposits_13w_change_pct band (±1), absorption_share level (−0.5 WATCH, −1 STRESS), supplying ops > 0 (−1), fx_intervention_proxy_weekly ≥ WATCH (+0.5)",
@@ -607,7 +621,7 @@
   "fiscal": {
    "title": "2 · Treasury — Confederation cash at the SNB (proxy), MMDRC and bond auctions (AFF/EFV)",
    "equivalence_quality": "medium-low",
-   "equivalence_note": "No daily statement and no monthly cash report (AFF site verified 2026-09-08: annual/budget only). Monthly 'Amounts due to the Confederation' (SNB balance sheet) + weekly MMDRC auctions + monthly bond auctions. Weight 0.10. The weekly 'other sight deposits' series is NOT a Confederation proxy (C6).",
+   "equivalence_note": "Treasury bill auction results lead the layer. Market settlements are dated separately. Confederation balances and bonds outstanding are monthly references.",
    "series": {
     "amounts_due_to_confederation": {
      "id": "snbbipo:VB",
@@ -732,7 +746,7 @@
   "banking": {
    "title": "3 · Banking transmission — domestic loans and mortgages, customer deposits, liquid assets, money stock",
    "equivalence_quality": "medium",
-   "equivalence_note": "Monthly only (~20th). Swiss credit is 85% mortgages (housing/collateral signal); transmission read through customer deposits, bank liquid assets and the published mortgage-rate pass-through (zikrepro).",
+   "equivalence_note": "The paired daily mortgage approximations form one price reading. Domestic reserves are context. Bank credit, money and offered mortgage rates are references.",
    "series": {
     "loans_domestic_total": {
      "id": "bakredinausbm:AV1,I,T1,F",
@@ -801,7 +815,7 @@
      "verified": "2026-07 = 1231109"
     },
     "monetary_base_monthly": {
-     "id": "snbmoba:N0",
+     "id": "snbmoba:N2",
      "table": "snb_monetary_base",
      "label": "Monetary base",
      "freq": "monthly",
@@ -888,7 +902,7 @@
   "rates": {
    "title": "4 · Rates and money market — SARON vs the tiered corridor, repo term curve, Confederation NSS curve",
    "equivalence_quality": "high",
-   "equivalence_note": "SARON daily (T-1). Market anchor = policy − 5 bp (absorbing repos). SARON compound / term repo rates lag 3 weeks (SNB) until SIX is wired. Confederation curve daily from the SNB warehouse (NSS, 11:00).",
+   "equivalence_note": "Daily SARON relative to the SNB policy rate leads the layer. The liquid corridor uses the above-threshold remuneration rate and the special rate.",
    "series": {
     "saron": {
      "id": "snbgwdzid:SARON",
@@ -1160,7 +1174,7 @@
   },
   "weights_note": "v0.1 PROPOSAL: sight deposits and absorption dominate the CHF story; fiscal is small and proxied (0.10); banking 0.15 because Swiss credit (mortgages) is the domestic transmission channel and monthly data are good. To be triangulated.",
   "reserves_metric": "central_bank.excess_to_required_ratio",
-  "stress_spread_metric": "rates.saron_minus_absorption_rate_bps",
+  "stress_spread_metric": "rates.funding_stress",
   "values": [
    "LIQUIDITY_INJECTION",
    "LIQUIDITY_DRAIN",
@@ -1169,11 +1183,11 @@
    "NEUTRAL"
   ],
   "rules": {
-   "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: saron_minus_absorption_rate_bps ≥ STRESS persistent AND (supplying_repos > 0 OR mm_operations_supplied_month > 0 OR secured_loans rising); quantity anchor (excess_to_required_ratio ≤ STRESS) is a dead-man switch",
-   "FLOOR_FRICTION": "reserves ample AND friction_confirmed (SARON at/above policy 3 sessions)",
-   "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
-   "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
-   "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+   "FLOOR_FRICTION": "Five-session SARON spread above p80 and zero",
+   "LIQUIDITY_SCARCITY": "Funding stress confirmed by the era and operations gates",
+   "LIQUIDITY_DRAIN": "Confirmed central bank and fiscal drain",
+   "LIQUIDITY_INJECTION": "Confirmed central bank and fiscal injection",
+   "NEUTRAL": "Confirmed readings are stable, incomplete or divergent"
   },
   "orthogonal_flags": {
    "FX_INTERVENTION_SUSPECT": "C12: sight_deposits_wow ≥ p90 (or ≥ +5000) AND (bills_maturing_week + known repo maturities) < 50% of the jump; monthly confirmation GBI/GSGSF; quarterly snbfxtr > 1000",
@@ -1199,26 +1213,11 @@
    "min_live_weeks": 26,
    "note": "percentile windows anchored at 2025-06-20 (policy 0%) for spreads; weekly sight deposits window 260w (5y) available from the portal; min_n guard: daily 120, weekly 26, monthly 12; persistence counts exclude reserve-period end (18–20) — R5"
   },
-  "overlays": {
-   "STERILISATION_STRESS": {
-    "min": 2,
-    "conditions": [
-     "central_bank.absorption_share level >= WATCH",
-     "rates.saron_minus_absorption_rate_bps level >= WATCH",
-     "fiscal.mmdrc_bid_to_cover level >= WATCH",
-     "central_bank.other_sight_deposits_wow level >= WATCH"
-    ],
-    "note": "C4/C5: threshold utilisation removed (per-bank thresholds unobservable); absorption share and foreign sight deposits added",
-    "values": [
-     "STERILISATION_STRESS_LOW",
-     "STERILISATION_STRESS_HIGH"
-    ]
-   }
-  },
+  "overlays": {},
   "stress_spread_alias": "rates.saron_minus_policy_bps",
   "dual": {
    "version": "0.4",
-   "status": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-09-22, 207 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+   "status": "t569u A+B signals; original regime weights and confirmation retained",
    "era_start": "2022-09-22",
    "anchor_percentiles": true,
    "level_weight": 1.0,
@@ -1239,7 +1238,7 @@
    },
    "block_thresholds": {
     "central_bank": {
-     "injection_enter": 1.0,
+     "injection_enter": 0.5,
      "injection_exit": 0.5,
      "drain_enter": -0.5,
      "drain_exit": -0.5,
@@ -1248,7 +1247,8 @@
       "injection": "frecuencia_de_era",
       "drain": "frecuencia_de_era"
      },
-     "rule": "era p80/p20 (exit p67/p33) of the 7-day mean score, nearest attainable, exit after 0 days inside"
+     "rule": "era p80/p20 (exit p67/p33) of the 7-day mean score, nearest attainable, exit after 0 days inside",
+     "origin": "Existing symmetric v0.2 ±0.5 cuts, on t569u direction scores bounded by ±1"
     },
     "fiscal": {
      "injection_enter": 0.25,
@@ -1263,40 +1263,7 @@
      "rule": "era p80/p20 (exit p67/p33) of the 7-day mean score, nearest attainable, exit after 0 days inside"
     }
    },
-   "rule": "three regimes per currency (engine v0.3): central_bank and fiscal from their block score with era-calibrated entry/exit cuts on the 7-day mean score; general = agreement only (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN, partial or conflict → NEUTRAL labelled); percentile windows anchored to era_start; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime",
-   "v04": {
-    "fiscal": {
-     "active": true,
-     "component": {
-      "name": "net_issuance_5d",
-      "source": "net_issuance_private_daily",
-      "kind": "daily5",
-      "lag": 2,
-      "sign": 1,
-      "denominator": "central_bank.sight_deposits_domestic_weekly",
-      "reconciliation": "MMDRC + bonos por liquidación T+2 (EFV)"
-     },
-     "cuts": {
-      "injection_enter": 0.034,
-      "injection_exit": 0.0092,
-      "drain_enter": -0.0701,
-      "drain_exit": -0.0392
-     },
-     "evidence": {
-      "injection": "frecuencia_de_era",
-      "drain": "frecuencia_de_era",
-      "stability": "estable",
-      "B12_rho": 0.182,
-      "B12_p_bootstrap": 0.1079,
-      "coverage_era": 1.0,
-      "sign_warning": true,
-      "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable) · aviso: ρ a 12 s con signo no MMT (0.182, no significativo)"
-     },
-     "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
-     "unit": "% of the reserves stock, 5-session sum (weekly components enter as a step)",
-     "rule": "engine v0.4: net_issuance_5d → cuts = era p80/p20 (exit p67/p33) of the 2-print mean, hysteresis + persistence as v0.3; first v0.4 run starts from confirmed NEUTRAL"
-    }
-   }
+   "rule": "three regimes per currency (engine v0.3): central_bank and fiscal from their block score with era-calibrated entry/exit cuts on the 7-day mean score; general = agreement only (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN, partial or conflict → NEUTRAL labelled); percentile windows anchored to era_start; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime"
   },
   "composite_note": "weights (4 blocks) now produce the desk composite score for context; the reported regime is the general regime (central bank + treasury)",
   "dual_v02": {
@@ -1427,113 +1394,50 @@
   "note": "portal revisions tracked per date"
  },
  "alerts": {
-  "origin": "CAD/GBP/AUD/JPY alert state machine",
-  "lifecycle": [
-   "active",
-   "resolved"
-  ],
-  "keep_last": 100,
+  "keep_last": 80,
   "rules": [
    {
-    "id": "sight_deposits_jump",
+    "id": "sight_deposit_change",
     "metric": "central_bank.sight_deposits_wow",
     "when": "level >= WATCH",
-    "severity": "WARNING",
-    "category": "reserves"
+    "severity": "WATCH",
+    "category": "Central bank"
    },
    {
-    "id": "snb_supplying",
-    "metric": "central_bank.supplying_repos",
-    "when": "> 0",
-    "severity": "CRITICAL",
-    "category": "emergency"
-   },
-   {
-    "id": "saron_at_policy",
-    "metric": "rates.saron_minus_absorption_rate_bps",
+    "id": "treasury_reading",
+    "metric": "fiscal.direction_a",
     "when": "level >= WATCH",
-    "severity": "WARNING",
-    "category": "funding"
+    "severity": "WATCH",
+    "category": "Treasury"
    },
    {
-    "id": "saron_stress",
-    "metric": "rates.saron_minus_absorption_rate_bps",
-    "when": "level >= STRESS",
-    "severity": "CRITICAL",
-    "category": "funding"
-   },
-   {
-    "id": "absorption_share_watch",
-    "metric": "central_bank.absorption_share",
+    "id": "mortgage_reading",
+    "metric": "banking.direction_a",
     "when": "level >= WATCH",
-    "severity": "WARNING",
-    "category": "sterilisation"
+    "severity": "WATCH",
+    "category": "Bank transmission"
    },
    {
-    "id": "confed_big_move",
-    "metric": "fiscal.confed_cash_mom",
+    "id": "funding_reading",
+    "metric": "rates.funding_stress",
     "when": "level >= WATCH",
-    "severity": "INFO",
-    "category": "fiscal",
-    "note": "grammar: engine has no percentile operator; confed_cash_mom is classified two-sided p90/p10 in the block, so level >= WATCH == |mom| beyond p90/p10"
-   },
-   {
-    "id": "mmdrc_weak",
-    "metric": "fiscal.mmdrc_bid_to_cover",
-    "when": "level >= WATCH",
-    "severity": "WARNING",
-    "category": "issuance"
-   },
-   {
-    "id": "curve_10y_spike",
-    "metric": "rates.confed_10y_5d_change_bps",
-    "when": "level >= WATCH",
-    "severity": "WARNING",
-    "category": "curve"
-   },
-   {
-    "id": "credit_weak",
-    "metric": "banking.credit_impulse",
-    "when": "level >= STRESS",
-    "severity": "WARNING",
-    "category": "transmission"
-   },
-   {
-    "id": "data_degraded",
-    "metric": "quality.critical_count",
-    "when": "> 0",
-    "severity": "CRITICAL",
-    "category": "data"
-   },
-   {
-    "id": "foreign_sight_jump",
-    "metric": "central_bank.other_sight_deposits_wow",
-    "when": "level >= WATCH",
-    "severity": "WARNING",
-    "category": "reserves"
-   },
-   {
-    "id": "bills_anomaly",
-    "metric": "central_bank.bills_yield_minus_saron_bps",
-    "when": "abs >= 3",
-    "severity": "INFO",
-    "category": "sterilisation"
+    "severity": "WATCH",
+    "category": "Funding"
    }
-  ],
-  "note": "rules use the engine grammar: 'level >= X', '> n', 'abs >= pX'"
+  ]
  },
  "scenarios": {
   "origin": "liquidity-only set",
   "items": [
    {
     "id": "L1",
-    "name": "FX Intervention / Reserve Creation",
+    "name": "Reserve Creation",
     "bias": "RESERVE CREATION",
     "min": 2,
     "conditions": [
-     "central_bank.sight_deposits_wow level >= WATCH",
-     "central_bank.fx_investments_change_pct >= p80",
-     "central_bank.balance_sheet_phase == FX_EXPANSION"
+     "regime.central_bank == INJECTION",
+     "central_bank.b_confirmation == CONFIRMA",
+     "central_bank.sight_deposits_wow level >= WATCH"
     ]
    },
    {
@@ -1541,34 +1445,32 @@
     "name": "Sterilisation Squeeze",
     "bias": "STERILISATION SQUEEZE",
     "min": 2,
-    "required": ["rates.saron_minus_absorption_rate_bps level >= WATCH"],
+    "required": [
+     "rates.funding_stress level >= WATCH"
+    ],
     "conditions": [
-     "central_bank.absorption_share level >= WATCH",
-     "rates.saron_minus_absorption_rate_bps level >= WATCH",
+     "regime.central_bank == DRAIN",
+     "rates.funding_stress level >= WATCH",
      "fiscal.mmdrc_bid_to_cover level >= WATCH"
     ]
    },
    {
     "id": "L3",
-    "name": "Tier Leak (rates to −0.25)",
+    "name": "Tier Leak",
     "bias": "RATE LEAK",
     "min": 2,
     "conditions": [
-     "rates.floor_leak == true",
-     "central_bank.absorption_share level >= WATCH",
-     "rates.sar3m_minus_saron_bps level >= WATCH"
+     "rates.saron_minus_policy_bps <= p20",
+     "regime.central_bank == DRAIN"
     ]
    },
    {
     "id": "L4",
     "name": "Funding Stress",
     "bias": "FUNDING STRESS",
-    "min": 2,
-    "required": ["rates.saron_minus_absorption_rate_bps level >= STRESS"],
+    "min": 1,
     "conditions": [
-     "rates.saron_minus_absorption_rate_bps level >= STRESS",
-     "central_bank.supplying_repos > 0",
-     "rates.band_position level >= WATCH"
+     "rates.funding_stress level >= STRESS"
     ]
    },
    {
@@ -1576,12 +1478,13 @@
     "name": "Confederation Drain",
     "bias": "FISCAL DRAIN",
     "min": 2,
-    "required": ["regime.fiscal == DRAIN"],
+    "required": [
+     "regime.fiscal == DRAIN"
+    ],
     "conditions": [
      "regime.fiscal == DRAIN",
-     "fiscal.confed_cash_mom >= p80",
      "central_bank.sight_deposits_4w_change <= p20",
-     "fiscal.fiscal_regime == DRAIN"
+     "fiscal.b_confirmation == CONFIRMA"
     ]
    },
    {
@@ -1608,9 +1511,9 @@
    "2027-09-23",
    "2027-12-16"
   ],
-  "decision_time": "09:30 Europe/Zurich (press release), 10:00 news conference",
+  "decision_time": "09:30 CET",
   "sight_deposits_release": "Monday 10:00 CET for the week ending Friday (cube snbgwdchfsgw)",
-  "policy_rates_release": "daily 10:00 CET, T-1 (cube snbgwdzid; SARON of Friday appears Monday)",
+  "policy_rates_release": "interestRates.xlsx same day (SARON T-1); cube snbgwdzid weekly package Monday 10:00 CET (t569u 0.1)",
   "confed_curve_release": "daily 11:00 CET, T-1 (warehouse NSS)",
   "balance_sheet_release": "monthly — day PENDING (set on first live run from portal announcements)",
   "money_market_operations_release": "last working day of the month 09:00 CET, previous month",
@@ -1622,8 +1525,36 @@
   "fx_transactions_release": "quarterly, with the Quarterly Bulletin / interim results (snbfxtr)",
   "mmdrc_auctions": "Tuesday auction, Thursday settlement (EFV calendar 2026 PDF — parser Phase 3)",
   "bond_auctions": "monthly, Wednesday (EFV calendar 2026 PDF)",
-  "ch_holidays_2026": "pending — business days defined by SARON series presence",
-  "next_mpa_note": "2026-09-24: watch threshold factor (next cut would be the 9th), FX language, absorption stance"
+  "ch_holidays_2026": [
+   "2026-01-01",
+   "2026-01-02",
+   "2026-04-03",
+   "2026-04-06",
+   "2026-05-01",
+   "2026-05-14",
+   "2026-05-25",
+   "2026-12-25"
+  ],
+  "next_mpa_note": "2026-09-24: watch threshold factor (next cut would be the 9th), FX language, absorption stance",
+  "ch_holidays_2027": [
+   "2027-01-01",
+   "2027-03-26",
+   "2027-03-29",
+   "2027-05-06",
+   "2027-05-17"
+  ],
+  "ch_holidays_source": {
+   "scope": "weekday non-clearing days of SIC RTGS (CHF, service PCR_P); weekends excluded",
+   "primary": "SIX Interbank Clearing, Clearing Day Calendar (production CSV, service PCR_P: weekday where 'Clearing day' != 'Calendar day'), https://api.six-group.com/api/epcd/clearingday/v1/calendar.csv (file stamp 2026-12-07T12:15+01:00, covers 2026-12-07..2028-01-04)",
+   "schedule_pdf": "SIX, Schedule of clearing days 2027 (SIC column, 24-Dec-2026..2-Jan-2028), https://www.six-group.com/dam/download/banking-services/interbank-clearing/en/payment_services/sic/banking-holidays.pdf (read 2026-12-07)",
+   "past_2026": "2026-01-01..2026-12-06 are past dates no longer in the forward-only SIX file; each one checked as a weekday without SARON fixing in SNB interestRates.xlsx / snbgwdzid:SARON (SARON is fixed on every SIX trading day); matches the SIC bank holiday set",
+   "page": "https://www.six-group.com/en/products-services/banking-services/interbank-clearing/online-services/clearing-day-calendar.html",
+   "licence": "Public documents (PDF marked 'Sensitivity: C1 Public'; CSV downloadable without login). SIX disclaimer: no liability for completeness/accuracy. Only dates (facts) are used; no file is redistributed.",
+   "verified": "2026-12-07",
+   "valid_until": "2027-12-31"
+  },
+  "daily_refresh_utc": "10:00",
+  "policy_conference_time": "10:00 CET"
  },
  "refresh_lanes": {
   "daily": {
@@ -1729,62 +1660,733 @@
   },
   "holidays": "ch_holidays",
   "series": {
-   "central_bank.derived.bills_maturing_week": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u"
+   "central_bank.derived.snb_bills_28d_yield": {
+    "schedule": "snb_bills_28",
+    "reason": "28-day Bills auctions",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
-   "central_bank.derived.repo_ct_matured": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u",
-    "schedule": "repo_maturity"
+   "central_bank.derived.snb_bills_long_yield": {
+    "schedule": "snb_bills_long",
+    "reason": "Longer Bills auctions",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
-   "central_bank.derived.repo_ct_settled": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u",
-    "schedule": "repo_settlement"
+   "central_bank.derived.bills_yield_minus_saron_bps": {
+    "schedule": "snb_bills_28",
+    "reason": "28-day Bills auctions matched with same-day SARON",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
    "central_bank.series.bills_maturity_ladder": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u"
+    "schedule": "snb_bills_maturity",
+    "reason": "SNB Bills redemptions by ISIN",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
-   "central_bank.series.snb_bills_auction_month": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u"
+   "fiscal.series.mmdrc_3m_auction_yield": {
+    "schedule": "mmdrc_3m",
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
-   "fiscal.derived.bond_own_retained": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "bond_settlement"
+   "rates.series.mmdrc_3m_yield": {
+    "schedule": "mmdrc_3m",
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
-   "fiscal.derived.bond_settled": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "bond_settlement"
-   },
-   "fiscal.derived.mmdrc_matured": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "mmdrc_maturity"
-   },
-   "fiscal.derived.mmdrc_settled": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "mmdrc_settlement"
-   },
-   "fiscal.series.auction_calendar": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
+   "fiscal.derived.mmdrc_bid_to_cover": {
+    "schedule": "mmdrc_3m",
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
    "fiscal.series.bond_auction_results": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "bond_auction"
+    "schedule": "bond_auction",
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
-   "fiscal.series.mmdrc_auction_results": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "mmdrc_auction"
+   "fiscal.derived.bond_bid_to_cover": {
+    "schedule": "bond_auction",
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_own_holdings_share": {
+    "schedule": "bond_auction",
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_settled": {
+    "schedule": "bond_settlement",
+    "reason": "Confederation bond settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_own_retained": {
+    "schedule": "bond_settlement",
+    "reason": "Confederation bond settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.mmdrc_matured": {
+    "schedule": "mmdrc_maturity",
+    "reason": "Treasury bill maturities",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.mmdrc_settled": {
+    "schedule": "mmdrc_settlement",
+    "reason": "Treasury bill settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.coupons_market_paid": {
+    "schedule": "bond_coupons",
+    "reason": "Expected coupon dates from EFV outstanding list",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    }
   }
- }
+ },
+ "t569u": {
+  "order": "t570u (ORDEN_ENZO_CHF_PROXIES, 05-dic-2026) + t569u (07-dic-2026) + t571u (respuestas de Sander, 07-dic-2026) + t572u (decisiones de Sander, 07-dic-2026)",
+  "point0": {
+   "0.1": "interestRates.xlsx = fuente del día; snbgwdzid = histórico (paquete semanal del lunes 10:00 CET); un reloj por fuente (snb_rates_daily_t1 / snb_weekly_mon)",
+   "0.2": "zirepo = edición mensual con filas diarias (snb_zirepo_edition); referencia B (t571u punto 4)",
+   "0.3": "rendoblid/rendoblim: ningún uso en el CHF (grep 2026-12-07)",
+   "0.4": "base monetaria = snbmoba:N2 (Utilisation: N1 + GB); N0 = N2 en las 922 filas; se retira banking.monetary_base_monthly",
+   "0.5": "babilpobm vivo (domestic office perspective, dato 2026-09 publicado 2026-11-23); se mantiene (t571u)",
+   "0.6": "EFV Excel en tanto por uno, el proveedor multiplica por 100; rates.mmdrc_3m_yield filtra 80–100 días (t571u)",
+   "origin": "t570u punto 0; aprobado en t571u"
+  },
+  "mmdrc_tenor_days": {
+   "value": [
+    80,
+    100
+   ],
+   "origin": "t571u §0.6, EFV resultate-gmbf.xlsx, maturity period (days)"
+  },
+  "release_timing": {
+   "bamire": {
+    "value": {
+     "lag": 2,
+     "historical_rule": "first_working_day_after_20",
+     "dates": [
+      "2026-01-21",
+      "2026-02-23",
+      "2026-03-23",
+      "2026-04-21",
+      "2026-05-21",
+      "2026-06-22",
+      "2026-07-21",
+      "2026-08-21",
+      "2026-09-21",
+      "2026-10-21",
+      "2026-11-23",
+      "2026-12-21",
+      "2027-01-21",
+      "2027-02-22",
+      "2027-03-22",
+      "2027-04-21",
+      "2027-05-21",
+      "2027-06-21",
+      "2027-07-21",
+      "2027-08-23",
+      "2027-09-21",
+      "2027-10-21",
+      "2027-11-22",
+      "2027-12-21"
+     ]
+    },
+    "publication_set": "Monthly banking statistics",
+    "origin": "SNB Monthly banking statistics · feeds iCalendar 2026–2027 leídos el 7-dic-2026 (t569u.release_calendar); para fechas anteriores, cadencia oficial de https://data.snb.ch/en/calendar aplicada a lunes–viernes como aproximación; lag: edición contrastada con PublishingDate en https://data.snb.ch/api/cube/bamire/data/csv/en"
+   },
+   "snbbipo": {
+    "value": {
+     "lag": 1,
+     "historical_rule": "last_working_day",
+     "dates": [
+      "2026-01-30",
+      "2026-02-27",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-29",
+      "2026-06-30",
+      "2026-07-31",
+      "2026-08-31",
+      "2026-09-30",
+      "2026-10-30",
+      "2026-11-30",
+      "2026-12-31",
+      "2027-01-29",
+      "2027-02-26",
+      "2027-03-31",
+      "2027-04-30",
+      "2027-05-31",
+      "2027-06-30",
+      "2027-07-30",
+      "2027-08-31",
+      "2027-09-30",
+      "2027-10-29",
+      "2027-11-30",
+      "2027-12-31"
+     ]
+    },
+    "publication_set": "SNB balance sheet items",
+    "origin": "SNB SNB balance sheet items · feeds iCalendar 2026–2027 leídos el 7-dic-2026 (t569u.release_calendar); para fechas anteriores, cadencia oficial de https://data.snb.ch/en/calendar aplicada a lunes–viernes como aproximación; lag: edición contrastada con PublishingDate en https://data.snb.ch/api/cube/snbbipo/data/csv/en"
+   },
+   "zikrepro": {
+    "value": {
+     "lag": 2,
+     "historical_rule": "first_working_day",
+     "dates": [
+      "2026-01-05",
+      "2026-02-02",
+      "2026-03-02",
+      "2026-04-01",
+      "2026-05-04",
+      "2026-06-01",
+      "2026-07-01",
+      "2026-08-03",
+      "2026-09-01",
+      "2026-10-01",
+      "2026-11-02",
+      "2026-12-01",
+      "2027-01-04",
+      "2027-02-01",
+      "2027-03-01",
+      "2027-04-01",
+      "2027-05-03",
+      "2027-06-01",
+      "2027-07-01",
+      "2027-08-02",
+      "2027-09-01",
+      "2027-10-01",
+      "2027-11-01",
+      "2027-12-01"
+     ]
+    },
+    "publication_set": "Interest rates and exchange rates",
+    "origin": "SNB Interest rates and exchange rates · feeds iCalendar 2026–2027 leídos el 7-dic-2026 (t569u.release_calendar); para fechas anteriores, cadencia oficial de https://data.snb.ch/en/calendar aplicada a lunes–viernes como aproximación; lag: edición contrastada con PublishingDate en https://data.snb.ch/api/cube/zikrepro/data/csv/en"
+   }
+  },
+  "market_sources": {
+   "repos": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/financial-markets/repo_conducted_operations/publications0_en/repo_conducted_operations.n.pdf",
+   "bills": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/financial-markets/snb_bills_res/publications0_en/snb_bills_res.n.pdf",
+   "bills_calendar": "https://marketoperations.snb.ch/en/snb-bills",
+   "notices": "https://marketoperations.snb.ch/public/marketoperation/v1/ad-hoc-communication/en.atom.xml"
+  },
+  "funding": {
+   "era_start": {
+    "value": "2025-06-20",
+    "origin": "SNB decision of 19 June 2025 and validation/chf_t571u_comparacion_subera.json (Δp90 0.0 bp, Δp97 0.2 bp) https://www.snb.ch/public/publication/en/www-snb-ch/publications/quarterly-bulletin/2025/quartbul_2025_2_komplett/0_en/quartbul_2025_2_komplett.en.pdf#page=39"
+   },
+   "min_sessions": {
+    "value": 120,
+    "origin": "t569u §2.2 and t571u"
+   },
+   "window": {
+    "value": 5,
+    "origin": "t571u, rolling five business sessions"
+   },
+   "percentiles": {
+    "value": {
+     "p80": 80,
+     "p90": 90,
+     "p97": 97
+    },
+    "origin": "t571u, expanding sample of five-session means through the prior session"
+   },
+   "friction_floor": {
+    "value": 0,
+    "origin": "t571u, positive mean spread"
+   },
+   "current_band": {
+    "value": {
+     "floor_offset_bps": -25,
+     "ceiling_offset_bps": 25
+    },
+    "origin": "SNBGIRO2 and Sondersatz https://www.snb.ch/public/rates/interestRates.xlsx"
+   }
+  },
+  "sub_eras": [
+   {
+    "date": "2026-03-01",
+    "label_en": "Threshold factor 16.5 → 15",
+    "url": "https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20260126"
+   },
+   {
+    "date": "2026-07-01",
+    "label_en": "Special rate spread +50 → +25 bp",
+    "url": "https://www.snb.ch/public/rates/interestRates.xlsx"
+   },
+   {
+    "date": "2026-08-01",
+    "label_en": "Threshold factor 15 → 13.5",
+    "url": "https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20260622"
+   }
+  ],
+  "review_due": {
+   "from": "2026-08-01",
+   "min_sessions": 120,
+   "estimated": "2027-01-15",
+   "origin": "t571u; review when the August sub-era reaches 120 published sessions"
+  },
+  "headroom": {
+   "value": {
+    "count": 36,
+    "lag": 3
+   },
+   "origin": "SNB Instruction sheet governing interest on sight deposits, 2-nov-2026, punto 4 (https://www.snb.ch/dam/jcr:dcc7163a-5893-48c2-81a3-ed42a2457377/vz_mb.en.pdf) + comunicado SNB 26-ene-2026 (https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20260126)"
+  },
+  "mortgage_margin_months": {
+   "value": 12,
+   "origin": "t570u §5 and validation/chf_t569u_resultados.json"
+  },
+  "layer_mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "origin": "t570u, decisión de Sander 05-dic-2026"
+  },
+  "zirepo_labels_es": {
+   "sar1w": "SAR a una semana",
+   "sar1m": "SAR a un mes",
+   "sar3m": "SAR a tres meses",
+   "saron_1m_compound": "SARON compuesto a un mes",
+   "saron_3m_compound": "SARON compuesto a tres meses",
+   "confed_5y": "Rendimiento de la Confederación a cinco años",
+   "confed_10y": "Rendimiento de la Confederación a diez años"
+  },
+  "layers": {
+   "central_bank": {
+    "flag": "BANCO_CENTRAL_DIVERGENTE",
+    "vote_inputs": [
+     "sight_deposits_domestic_weekly"
+    ],
+    "reference": {
+     "reserve_compliance_monthly": 1,
+     "min_reserve_requirement": -1,
+     "fx_investments": 1,
+     "total_assets": 1,
+     "banknotes": -1,
+     "sight_deposits_foreign": 1,
+     "swap_balances_chf": 1,
+     "snb_bills": -1,
+     "absorbing_repos": -1,
+     "supplying_repos": 1,
+     "secured_loans": 1,
+     "mm_operations_absorbed_month": -1,
+     "mm_operations_supplied_month": 1,
+     "snb_bills_auction_month": -1,
+     "bills_maturity_ladder": 0,
+     "fx_transactions_quarterly": 1
+    },
+    "summary_en": "Weekly domestic sight deposits lead the layer. Daily CHF operations report direction and pricing. Monthly balance-sheet items provide confirmation."
+   },
+   "fiscal": {
+    "flag": "FISCAL_DIVERGENTE",
+    "vote_inputs": [
+     "mmdrc_bid_to_cover",
+     "mmdrc_3m_auction_yield"
+    ],
+    "reference": {
+     "amounts_due_to_confederation": -1,
+     "bonds_outstanding": -1
+    },
+    "summary_en": "Treasury bill auction results lead the layer. Market settlements are dated separately. Confederation balances and bonds outstanding are monthly references."
+   },
+   "banking": {
+    "flag": "TRANSMISION_DIVERGENTE",
+    "vote_inputs": [
+     "mortgage_fixed_5y",
+     "mortgage_fixed_10y"
+    ],
+    "reference": {
+     "loans_domestic_total": 1,
+     "mortgages_domestic": 1,
+     "other_loans_domestic": 1,
+     "customer_deposits": 1,
+     "bank_liquid_assets": 1,
+     "m1": 1,
+     "m2": 1,
+     "m3": 1,
+     "due_to_banks": -1,
+     "mortgage_rate_fixed_5y": -1,
+     "mortgage_rate_fixed_10y": -1,
+     "mortgage_rate_variable": -1
+    },
+    "summary_en": "The paired daily mortgage approximations form one price reading. Domestic reserves are context. Bank credit, money and offered mortgage rates are references."
+   },
+   "rates": {
+    "flag": "TIPOS_DIVERGENTE",
+    "vote_inputs": [
+     "funding_stress"
+    ],
+    "reference": {
+     "sar1w": -1,
+     "sar1m": -1,
+     "sar3m": -1,
+     "saron_1m_compound": -1,
+     "saron_3m_compound": -1,
+     "sar1w_minus_saron_bps": -1,
+     "sar1m_minus_saron_bps": -1,
+     "sar3m_minus_saron_bps": -1
+    },
+    "summary_en": "Daily SARON relative to the SNB policy rate leads the layer. The liquid corridor uses the above-threshold remuneration rate and the special rate."
+   }
+  },
+  "retired": {
+   "central_bank": {
+    "series": [
+     "sight_deposits_domestic_monthly"
+    ],
+    "derived": [
+     "net_liquidity",
+     "fx_intervention_proxy_weekly",
+     "fx_intervention_suspect",
+     "fx_intervention_proxy_v04",
+     "fx_intervention_proxy_v04_partial",
+     "threshold_capacity",
+     "gross_reserve_creation",
+     "absorption_share",
+     "other_sight_deposits_wow",
+     "bills_maturing_week",
+     "bills_roll_off_4w",
+     "score",
+     "fx_investments_change_pct"
+    ],
+    "series_v04": []
+   },
+   "fiscal": {
+    "series": [
+     "mmdrc_3m_yield_monthly",
+     "auction_calendar",
+     "mmdrc_auction_results"
+    ],
+    "derived": [
+     "bond_tail_bp",
+     "bond_settlements_ahead",
+     "fiscal_regime",
+     "net_issuance_month",
+     "mmdrc_yield_minus_saron_bps",
+     "confed_cash_mom",
+     "mmdrc_maturities_next_4w",
+     "mmdrc_settlements_announced",
+     "coupons_next_4w",
+     "redemptions_next_4w",
+     "bonds_outstanding_asof",
+     "bond_redemptions_market_next_12m",
+     "coupons_market_next_4w"
+    ]
+   },
+   "banking": {
+    "series": [
+     "monetary_base_monthly"
+    ],
+    "derived": [
+     "money_multiplier",
+     "transmission_signal",
+     "mortgage_5y_minus_policy_bps",
+     "credit_impulse",
+     "loans_yoy_pct",
+     "mortgages_yoy_pct",
+     "deposits_yoy_pct",
+     "loan_to_deposit",
+     "liquid_assets_to_deposits",
+     "m3_yoy_pct"
+    ]
+   },
+   "rates": {
+    "series": [],
+    "derived": [
+     "saron_minus_absorption_rate_bps",
+     "saron_3m_compound_minus_policy_bps",
+     "friction_confirmed",
+     "floor_leak",
+     "score",
+     "mmdrc_3m_minus_saron_bps"
+    ]
+   }
+  },
+  "holiday_review_days": {
+   "value": 60,
+   "origin": "t571u, warn before the end of verified SIX holidays"
+  },
+  "sight_deposits_tolerance": {
+   "value": 0.001,
+   "origin": "SNB snbgwdchfsgw CHF millions reported to CHF 1,000 precision"
+  },
+  "phases": {
+   "absorption_start": {
+    "value": "2022-09-22",
+    "origin": "SNB, anuncio del drenaje con SNB Bills y repos CT de 22-sep-2022 enlazado en t569u.phases.periods"
+   },
+   "driver_series": {
+    "fx": "snbfxtr:T0",
+    "bills": "snbbipo:ES",
+    "ct": "snbbipo:VRGSF",
+    "cp": "ops_supplied_month"
+   },
+   "periods": [
+    {
+     "label_en": "Net foreign currency sales",
+     "from": "2022",
+     "through": "2023",
+     "origin": "Annual net sales, SNB Annual Report 2023",
+     "url": "https://www.snb.ch/dam/jcr:1771c369-2e5f-4ce0-8de6-9b61cdfcef70/annrep_2023_rechenschaft.en.pdf#page=48"
+    },
+    {
+     "label_en": "Drain via SNB Bills and CT repos",
+     "from": "2022-09-22",
+     "url": "https://www.snb.ch/public/publication/en/www-snb-ch/publications/communication/speeches/2022/ref_20220922_amr/0_en/ref_20220922_amr.en.pdf#page=2"
+    }
+   ],
+   "sources": {
+    "fx": "https://data.snb.ch/en/topics/snb/cube/snbfxtr",
+    "absorption": "https://data.snb.ch/en/topics/snb/cube/snbbipo",
+    "supply": "https://www.snb.ch/dam/jcr:dd367aa2-9c2f-41c1-be62-9c50d61c52c1/gmges.en.xlsx",
+    "daily_repos": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/financial-markets/repo_conducted_operations/publications0_en/repo_conducted_operations.n.pdf",
+    "notices": "https://marketoperations.snb.ch/en/adhoc"
+   },
+   "percentiles": {
+    "fx": {
+     "value": 50,
+     "origin": "Mediana de |compras netas trimestrales| de snbfxtr:T0 en el histórico anterior al trimestre evaluado. t572u §2.2. Periodo de la mediana: 2020-03-31 a 2026-03-31 (trimestres anteriores al evaluado 2026-06-30), n = 25 observaciones, mediana 5.058 millones CHF. Aprobado por Claude (t519u) en t574u, 7-dic-2026."
+    },
+    "absorption": {
+     "value": 50,
+     "origin": "Mediana de |variación mensual de ES + VRGSF| de snbbipo desde el inicio operativo del drenaje del 22-sep-2022, con pares de cierres consecutivos y anteriores al mes evaluado. t572u §2.2. Periodo de la mediana: 2022-10-31 a 2026-09-30 (meses anteriores al evaluado 2026-10-31), n = 48 observaciones, mediana 9.668,06 millones CHF. Aprobado por Claude (t519u) en t574u, 7-dic-2026."
+    }
+   }
+  },
+  "efv_calendars": {
+   "mmdrc_2026": "https://www.efv.admin.ch/dam/en/sd-web/962GRmuHDjrK/GMBF-Kalender-2026.pdf",
+   "bonds_2026": "https://www.efv.admin.ch/dam/en/sd-web/kb0UBOFNnfjG/Kalender-Anleihen-2026.pdf",
+   "mmdrc_2027": "https://cms.news.admin.ch/fileservice/sdweb-docs-prod-nsbcch-files/files/2026/11/16/2dfd439a-2db1-4d55-9eb7-cd038b977cf7.pdf",
+   "bonds_2027": "https://cms.news.admin.ch/fileservice/sdweb-docs-prod-nsbcch-files/files/2026/11/16/76095514-e719-4c82-93ae-652b127cc9a7.pdf"
+  },
+  "labels_es": {
+   "saron": "SARON",
+   "policy_rate": "Tipo oficial del SNB",
+   "rate_up_to_threshold": "Remuneración hasta el umbral",
+   "rate_above_threshold": "Remuneración por encima del umbral",
+   "threshold_factor": "Factor del umbral",
+   "special_rate": "Tipo especial de la facilidad de escasez",
+   "fx_investments": "Inversiones en divisas",
+   "total_assets": "Activos totales",
+   "banknotes": "Billetes en circulación",
+   "sight_deposits_total_weekly": "Depósitos a la vista totales",
+   "sight_deposits_foreign": "Depósitos a la vista extranjeros",
+   "min_reserve_requirement": "Reservas mínimas exigidas",
+   "min_reserve_sight_deposits": "Depósitos computables para reservas mínimas",
+   "amounts_due_to_confederation": "Saldos de la Confederación en el SNB",
+   "bonds_outstanding": "Bonos de la Confederación en circulación"
+  },
+  "zero_if_empty": {
+   "supplying_repos": {
+    "value": false,
+    "origin": "snbbipo FRGSF absence has no verified zero convention"
+   },
+   "mm_operations_supplied_month": {
+    "value": true,
+    "origin": "t572u §2.1: gmges es la lista completa del mes publicado. Cero solo si el mes tiene filas y ninguna es CP."
+   },
+   "swap_balances_chf": {
+    "value": false,
+    "origin": "SNB snbbipo GSGSF contains explicit zero observations since 2019; retain reported zeros."
+   }
+  },
+  "cube_publication_dates": [
+   "snbbipo",
+   "bamire",
+   "bakredinausbm",
+   "babilpobm",
+   "snbmonagg",
+   "zikrepro",
+   "snbfxtr",
+   "zirepo"
+  ],
+  "decided": {
+   "stress_floor_bps": {
+    "value": 12.5,
+    "origin": "Geometría de la banda del SNB: tipo oficial 0 % y techo = tipo especial = tipo + 25 pb (desde el 1-jul-2026). Se aplica la regla del CAD y el AUD («el overnight se aleja por arriba al menos lo que…»), pero el suelo de los saldos por encima del umbral (tipo − 25 pb) es simétrico al techo: con 25 pb, ESTRÉS solo saltaría con el SARON en el tipo de emergencia, que ya es crisis. Sander fija el punto medio entre el tipo oficial y el tipo especial: FRICCIÓN de 0 a +12,5 pb; ESTRÉS desde +12,5 pb con las demás condiciones (p97, dato del día > p80, intervención discrecional del SNB). Decisión de Sander del 7-dic-2026."
+   },
+   "central_bank_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (variación semanal de GI del SNB (millones de CHF)), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "fiscal_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (variación con signo invertido de la cobertura EFV de 80–100 días), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "banking_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (variación de cinco sesiones con signo invertido de la media de ambas aproximaciones hipotecarias), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "rates_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (media de cinco sesiones con signo invertido del diferencial SARON − tipo oficial), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "lsff_usage": {
+    "value": null,
+    "origin": "el SNB no publica el uso diario; la intervención discrecional del día se detecta con los repos CP del bloque diario de operaciones (evento sin importe) y con los avisos del SNB (t572u)"
+   },
+   "crisis_trigger": {
+    "value": {
+     "consecutive_days": 3
+    },
+    "origin": "CAD: ingest/funding_cad.py y config/cad.json, band_position ≥ 0,5 (objetivo +10 pb) durante tres sesiones consecutivas, con rama SLF pendiente. AUD: ingest/funding_aud.py delega en ingest/funding_cad.py y config/aud.json fija band_position ≥ 0,5714 (precio OMO, objetivo +10 pb) durante tres sesiones consecutivas. NZD: ingest/funding_nzd.py y config/nzd.json llegan hasta STRESS, con OMO ad hoc u ORRF como confirmación. CHF: SARON − SNBLZ ≥ Sondersatz − SNBLZ durante tres sesiones hábiles consecutivas según interestRates.xlsx (https://www.snb.ch/public/rates/interestRates.xlsx). El SNB no publica el uso diario de LSFF; la rama queda sin dato, como SLF en CAD (t572u)."
+   },
+   "banknotes_phase_start": {
+    "value": null,
+    "origin": "los billetes no definen fase; las fases se definen con transacciones (t572u 2.2)"
+   }
+  },
+  "release_calendar": {
+   "value": [
+    "https://data.snb.ch/calendar/data_snb_ch_calendar_2026.en.ics",
+    "https://data.snb.ch/calendar/data_snb_ch_calendar_2027.en.ics"
+   ],
+   "read_on": "2026-12-07",
+   "origin": "https://data.snb.ch/en/calendar · feeds oficiales iCalendar 2026 y 2027"
+  }
+ },
+ "publish_rule": {
+  "origin": "t570u §7.8, t569u §2.3",
+  "vote_inputs": {
+   "central_bank": [
+    "sight_deposits_domestic_weekly"
+   ],
+   "fiscal": [
+    "mmdrc_bid_to_cover",
+    "mmdrc_3m_auction_yield"
+   ],
+   "banking": [
+    "mortgage_fixed_5y",
+    "mortgage_fixed_10y"
+   ],
+   "rates": [
+    "funding_stress"
+   ]
+  },
+  "allowed_states": [
+   "FRESCA",
+   "REFERENCIA"
+  ],
+  "order": "t570u §7.8 / t569u §2.8"
+ },
+ "charts": {
+  "history_len": {
+   "daily": 160,
+   "weekly": 104,
+   "monthly": 60,
+   "quarterly": 36,
+   "event": 104,
+   "default": 90
+  },
+  "event_series": {
+   "central_bank.derived.snb_bills_28d_yield": {
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "28-day Bills auctions",
+    "kind": "operation"
+   },
+   "central_bank.derived.snb_bills_long_yield": {
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "Longer Bills auctions",
+    "kind": "operation"
+   },
+   "central_bank.derived.bills_yield_minus_saron_bps": {
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "28-day Bills auctions matched with same-day SARON",
+    "kind": "operation"
+   },
+   "central_bank.series.bills_maturity_ladder": {
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "SNB Bills redemptions by ISIN",
+    "kind": "operation"
+   },
+   "fiscal.series.mmdrc_3m_auction_yield": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "80–100 day Treasury bill auctions",
+    "kind": "operation"
+   },
+   "rates.series.mmdrc_3m_yield": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "80–100 day Treasury bill auctions",
+    "kind": "operation"
+   },
+   "fiscal.derived.mmdrc_bid_to_cover": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "80–100 day Treasury bill auctions",
+    "kind": "operation"
+   },
+   "fiscal.series.bond_auction_results": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond auctions",
+    "kind": "operation"
+   },
+   "fiscal.derived.bond_bid_to_cover": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond auctions",
+    "kind": "operation"
+   },
+   "fiscal.derived.bond_own_holdings_share": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond auctions",
+    "kind": "operation"
+   },
+   "fiscal.derived.bond_settled": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond settlements",
+    "kind": "operation"
+   },
+   "fiscal.derived.bond_own_retained": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond settlements",
+    "kind": "operation"
+   },
+   "fiscal.derived.mmdrc_matured": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Treasury bill maturities",
+    "kind": "operation"
+   },
+   "fiscal.derived.mmdrc_settled": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Treasury bill settlements",
+    "kind": "operation"
+   },
+   "fiscal.derived.coupons_market_paid": {
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Expected coupon dates from EFV outstanding list",
+    "kind": "operation"
+   }
+  }
+ },
+ "layers": [
+  {
+   "order": 1,
+   "block": "central_bank",
+   "name": "Banco central",
+   "name_en": "Central bank"
+  },
+  {
+   "order": 2,
+   "block": "fiscal",
+   "name": "Tesoro",
+   "name_en": "Treasury"
+  },
+  {
+   "order": 3,
+   "block": "banking",
+   "name": "Transmisión bancaria",
+   "name_en": "Bank transmission"
+  },
+  {
+   "order": 4,
+   "block": "rates",
+   "name": "Tipos",
+   "name_en": "Rates and money market"
+  }
+ ]
 }
