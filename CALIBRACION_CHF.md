@@ -1,4 +1,53 @@
-# CHF — calibración empírica del régimen dual (A + B), 2026-09-09
+# Calibración CHF · t569u / t570u / t571u
+
+## Aproximaciones activadas
+
+Resultados de `tools/t569u_validacion_chf.py` y `validation/chf_t569u_resultados.json`. Las diferencias se definen como aproximación menos referencia. La correlación en cambios se calcula sobre las diferencias entre observaciones consecutivas.
+
+| Lectura y referencia | Periodo / n | Corr. nivel | Corr. cambio | Error medio | Error absoluto medio | Dirección | Referencia de la orden |
+|---|---|---:|---:|---:|---:|---:|---|
+| GU del día 19 frente a GN | 2021-02..2026-09 / 68 | 1.0000 | 1.0000 | 184.1957 CHF millones | 187.8177 CHF millones | 100.0 % | Corr. 1,000 y EAM 187 millones |
+| Cumplimiento frente a EGP | 2021-02..2026-09 / 68 | 0.9860 | 0.0772 | 19.0575 pp | 27.1334 pp | 89.6 % | EAM 27 pp, dirección 89,7 % |
+| Base frente a snbmoba | 2021-03..2026-10 / 68 | 0.9999 | 0.9884 | 455.3080 CHF millones | 1071.3239 CHF millones | 97.0 % | Corr. cambios 0,988, EAM 1.049 millones, dirección 97,1 % |
+| Última subasta 80–100 días del mes frente a EG3M | 2021-01..2026-11 / 71 | 1.0000 | 1.0000 | -0.0000 pp | 0.0001 pp | 100.0 % | Corr. cambios 0,990, EAM 0,002 pp, dirección 97,1 % |
+| Hipoteca 5 años frente a zikrepro | 2022-01..2026-10 / 58 | 0.9458 | 0.7541 | 0.0134 pp | 0.1363 pp | 78.9 % | EAM 0,136 pp, dirección 78,9 % |
+| Hipoteca 10 años frente a zikrepro | 2022-01..2026-10 / 58 | 0.9297 | 0.7151 | 0.0013 pp | 0.1399 pp | 71.9 % | EAM 0,140 pp, dirección 71,9 % |
+
+### Meses de fallo de dirección
+
+- GU del día 19 frente a GN. Ninguno.
+- Cumplimiento frente a EGP. 2022-07, 2023-10, 2024-04, 2024-07, 2024-08, 2025-04, 2025-06.
+- Base frente a snbmoba. 2023-01, 2025-04.
+- Última subasta 80–100 días del mes frente a EG3M. Ninguno.
+- Hipoteca 5 años frente a zikrepro. 2022-05, 2022-10, 2023-03, 2023-07, 2023-08, 2023-09, 2023-10, 2024-04, 2025-06, 2026-01, 2026-04, 2026-10.
+- Hipoteca 10 años frente a zikrepro. 2022-08, 2022-10, 2023-01, 2023-03, 2023-04, 2023-07, 2023-08, 2023-10, 2024-04, 2024-09, 2025-06, 2025-07, 2025-11, 2026-01, 2026-02, 2026-08.
+
+
+La validación del cumplimiento en reproducción tiene una muestra de 68 periodos. El valor 0,0772 en la correlación de cambios pertenece al cumplimiento, mientras que 1,0000 corresponde a la comprobación de GU contra GN. La comparación de base usa el alias histórico N0, comprobado contra N2 en el punto 0. Los datos más recientes usan la fecha de publicación del portal cuando está disponible. El histórico operativo aplica los retardos provisionales de `t569u.release_timing` a los meses sin fecha de publicación archivada.
+
+## Voto de capas
+
+A pesa 0,85 y B 0,15 en la observación elegible que incorpora una nueva referencia publicada. Con 0 referencias elegibles, A pesa 1. Por cada B se compara el signo con A. Una contradicción reduce la confianza un nivel. Las series de `zirepo` comparan y se muestran como referencia; quedan fuera de la puntuación y los escenarios.
+
+| Capa | Lectura A | Convención |
+|---|---|---|
+| Banco central | Cambio semanal de GI | Positivo para aumento de reservas |
+| Fiscal | Cambio de la cobertura de las letras de 80–100 días | Signo negativo para más demanda de emisión |
+| Banca | Cambio en cinco sesiones de la media de las dos hipotecas aproximadas | Signo negativo para endurecimiento por precio |
+| Tipos | Media de cinco sesiones de SARON menos tipo oficial | Signo negativo para tensión por encima del tipo |
+
+Las cuatro lecturas usan p20/p80 de observaciones previas de la misma era y del mismo indicador. El signo también debe apuntar en la dirección del corte. Las constantes y sus orígenes están en `t569u.pending` y llevan la marca **PENDIENTE DE DECISIÓN DE SANDER**. Para B, el signo del cambio publicado se normaliza según `t569u.layers.<capa>.reference`. La mayoría de B elegibles aporta −1, 0 o +1. Los pesos del régimen entre capas son 0,45 / 0,30 / 0,10 / 0,15 para BC / tipos / fiscal / banca.
+
+## Financiación y holgura
+
+La era del SARON arranca el 20-jun-2025. El análisis t571u obtuvo diferencias de 0,0 pb en p90 y 0,2 pb en p97 antes y después de agosto. Los cambios efectivos de 1-mar, 1-jul y 1-ago de 2026 marcan sub-eras. Las distribuciones de la media de cinco sesiones son crecientes y excluyen la observación corriente. El CSV `validation/chf_funding_stress.csv` registra cada media admisible, sus cortes y la presencia de un repo CP. El umbral provisional de STRESS es +25 pb. Aplica la distancia al suelo desde CAD y AUD a la remuneración sobre el umbral (tipo −25 pb). La facultad de escasez cotiza al tipo especial (hoy tipo +25 pb). Su uso diario independiente sigue pendiente de verificar. La revisión de agosto se activa al llegar a 120 sesiones.
+
+Para la holgura, las reservas mínimas corresponden a 36 periodos con un desfase de tres meses. El RP36 para el interés de noviembre empieza el 20 de agosto y termina el 19 de septiembre. El cociente GI ÷ (FREI × media de GA) sirve como contexto agregado de la capa de banco central. [Hoja SNB de 2-nov-2026, sección 4](https://www.snb.ch/dam/jcr:dcc7163a-5893-48c2-81a3-ed42a2457377/vz_mb.en.pdf) · [Comunicado de 26-ene-2026](https://www.snb.ch/en/publications/communication/press-releases/2026/pre_20260126).
+
+## Calibración histórica de septiembre de 2026
+
+Esta sección conserva el estudio anterior a t569u. Sus reglas y métricas corresponden al replay de septiembre.
+
 
 Replay as-of semanal 2012-01 → 2026-09 (766 semanas; `ingest/calibrate.py --ccy chf --fixtures fixtures/chf_hist --era 2022-09-22`). Datos primarios capturados hoy del portal del SNB (Swiss National Bank): depósitos a la vista semanales desde 2009 (snbgwdchfsgw), reservas mínimas (snbgwdmigirow, bamire desde 2005), parámetros del sistema escalonado desde 2019-06 (snbgwdzid), SARON (Swiss Average Rate Overnight) desde 1999 (zirepo), balance mensual desde 1996 (snbbipo), base monetaria, transacciones FX trimestrales; operaciones de mercado monetario del fichero oficial gmges.xlsx (1.606 operaciones desde 2019-11: repos CT/CP y SNB Bills con vencimientos, de donde sale la escalera de vencimientos que el registro habría mostrado cada semana); subastas de la AFF/EFV (Administración Federal de Finanzas): GMBF/MMDRC (Money Market Debt Register Claims, 767 desde 2012) y bonos de la Confederación (302 desde 2011), leídas de los XLSX oficiales; USD/CHF diario del IADB del Banco de Inglaterra (XUDLSFD, francos por dólar, desde 2005; el portal del SNB sólo publica el cambio mensual). Retardos de publicación aplicados en el replay (balance +10 d, reservas mínimas +45 d, operaciones +31 d, FX trimestral +90 d). Detalle en `calibration/chf/`.
 

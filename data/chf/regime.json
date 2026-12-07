@@ -1,16 +1,16 @@
 {
  "currency": "CHF",
- "generated_at": "2026-12-04T18:44:20+00:00",
- "as_of": "2026-11-27",
+ "generated_at": "2026-12-07T11:02:42+00:00",
+ "as_of": "2026-12-04",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.375,
+ "weighted_score": 0.415,
  "block_scores": {
-  "central_bank": 0.0,
-  "rates": 0.75,
-  "fiscal": 0.0,
-  "banking": 1.0
+  "central_bank": 0.7,
+  "rates": 0,
+  "fiscal": 1.0,
+  "banking": 0
  },
  "weights": {
   "central_bank": 0.45,
@@ -21,17 +21,17 @@
  "blocks_used": 4,
  "regimes": {
   "central_bank": {
-   "regime": "DRAIN",
-   "confirmed": "DRAIN",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
-   "label": "NEUTRAL",
-   "traffic_light": "YELLOW",
-   "as_of": "2026-11-27",
-   "detail": "GI 427618.0 (wow 3542.0, 13w -0.8514%, NEUTRAL) · absorption 156302.2038 (26.8%) · ratio 8.7x · factor 13.5 · phase STEADY",
-   "raw_regime": "DRAIN",
+   "score": 0.7,
+   "label": "INYECTA",
+   "traffic_light": "GREEN",
+   "as_of": "2026-12-04",
+   "detail": "",
+   "raw_regime": "NEUTRAL",
    "cuts": {
-    "injection_enter": 1.0,
+    "injection_enter": 0.5,
     "injection_exit": 0.5,
     "drain_enter": -0.5,
     "drain_exit": -0.5
@@ -41,75 +41,60 @@
     "drain": "frecuencia_de_era"
    },
    "state": {
-    "confirmed": "DRAIN",
-    "raw": "DRAIN",
-    "effective_score": -0.5,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": 0.35,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-11-27",
+    "as_of": "2026-12-04",
     "recent": [
-     [
-      "2026-11-20",
-      -1.0
-     ],
      [
       "2026-11-27",
       0.0
+     ],
+     [
+      "2026-12-04",
+      0.7
      ]
     ],
     "pending_days": null
    },
    "components": {
-    "mode": "sum",
-    "level_weight": 1.0,
-    "flow": {
-     "sight_deposits_13w_band": 0.0
-    },
-    "level": {
-     "absorption_share_level": 0.0
-    },
-    "weights": {},
-    "range": [
-     -1.5,
-     1.5
-    ],
-    "score_v02": 0.0,
-    "score_flows_only": 0.0
+    "direction": {
+     "date": "2026-12-04",
+     "value": 6343.0,
+     "p_low": -3191.0,
+     "p_high": 3482.0
+    }
    }
   },
   "fiscal": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0118,
-   "label": "NEUTRAL",
-   "traffic_light": "YELLOW",
-   "as_of": "2026-12-02",
-   "detail": "Confederation 13983.427630200002 (mom -3578.235) · MMDRC 5.517x at -0.0237% (1.6 bp vs SARON) · bonds 1.189x",
+   "score": 1.0,
+   "label": "INYECTA",
+   "traffic_light": "GREEN",
+   "as_of": "2026-12-01",
+   "detail": "",
    "raw_regime": "NEUTRAL",
    "cuts": {
-    "injection_enter": 0.034,
-    "injection_exit": 0.0092,
-    "drain_enter": -0.0701,
-    "drain_exit": -0.0392
+    "injection_enter": 0.25,
+    "injection_exit": 0.25,
+    "drain_enter": -0.25,
+    "drain_exit": -0.25
    },
    "evidence": {
-    "injection": "frecuencia_de_era",
-    "drain": "frecuencia_de_era",
-    "stability": "estable",
-    "B12_rho": 0.182,
-    "B12_p_bootstrap": 0.1079,
-    "coverage_era": 1.0,
-    "sign_warning": true,
-    "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable) · aviso: ρ a 12 s con signo no MMT (0.182, no significativo)"
+    "injection": "banda_por_diseño",
+    "drain": "banda_por_diseño"
    },
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.024,
+    "effective_score": 0.225,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-02",
+    "as_of": "2026-12-01",
     "recent": [
      [
       "2026-11-25",
@@ -125,78 +110,17 @@
      ],
      [
       "2026-12-01",
-      -0.0315
-     ],
-     [
-      "2026-12-02",
-      0.0118
+      1.0
      ]
     ],
-    "pending_days": null,
-    "engine": "0.4"
+    "pending_days": null
    },
    "components": {
-    "mode": "sum",
-    "level_weight": 1.0,
-    "flow": {
-     "confed_balances_mom_band": 0.0
-    },
-    "level": {},
-    "weights": {},
-    "range": [
-     -0.5,
-     0.5
-    ],
-    "score_v02": 0.0,
-    "score_flows_only": 0.0
-   },
-   "engine": "0.4",
-   "component": {
-    "name": "net_issuance_5d",
-    "source": "net_issuance_private_daily",
-    "kind": "daily5",
-    "lag": 2,
-    "sign": 1,
-    "denominator": "central_bank.sight_deposits_domestic_weekly",
-    "reconciliation": "MMDRC + bonos por liquidación T+2 (EFV)"
-   },
-   "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
-   "print": {
-    "raw": 50.5,
-    "denominator": 427618.0,
-    "denominator_date": "2026-11-27",
-    "today": "2026-12-04",
-    "note": null
-   },
-   "v03_shadow": {
-    "regime": "NEUTRAL",
-    "score": 0.0,
-    "raw_regime": "NEUTRAL",
-    "cuts": {
-     "injection_enter": 0.25,
-     "injection_exit": 0.25,
-     "drain_enter": -0.25,
-     "drain_exit": -0.25
-    },
-    "as_of": "2026-12-01",
-    "state": {
-     "confirmed": "NEUTRAL",
-     "raw": "NEUTRAL",
-     "effective_score": 0.0,
-     "candidate": null,
-     "candidate_since": null,
-     "as_of": "2026-12-01",
-     "recent": [
-      [
-       "2026-11-24",
-       0.0
-      ],
-      [
-       "2026-12-01",
-       0.0
-      ]
-     ],
-     "pending_days": null
+    "direction": {
+     "date": "2026-12-01",
+     "value": 0.997,
+     "p_low": -0.9902,
+     "p_high": 0.9812
     }
    }
   },
@@ -204,8 +128,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
-   "rule": "partial (DRAIN vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.00 shown for context",
+   "score": 0.82,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.82 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -217,80 +141,76 @@
    },
    "block_thresholds": {
     "central_bank": {
-     "injection_enter": 1.0,
+     "injection_enter": 0.5,
      "injection_exit": 0.5,
      "drain_enter": -0.5,
      "drain_exit": -0.5
     },
     "fiscal": {
-     "injection_enter": 0.034,
-     "injection_exit": 0.0092,
-     "drain_enter": -0.0701,
-     "drain_exit": -0.0392
+     "injection_enter": 0.25,
+     "injection_exit": 0.25,
+     "drain_enter": -0.25,
+     "drain_exit": -0.25
     }
    },
    "engine": "0.3",
-   "v04_blocks": [
-    "fiscal"
-   ],
+   "v04_blocks": [],
    "agreement_only": true,
    "era_start": "2022-09-22",
-   "era_weeks": 218,
+   "era_weeks": 219,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
     "mode": "mean"
    },
    "level_weight": 1.0,
-   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-09-22, 207 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
+   "calibration": "t569u A+B signals; original regime weights and confirmation retained"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_STEADY"
+  "PHASE_FX_ASSETS_CONTRACTING",
+  "BANCO_CENTRAL_DIVERGENTE"
  ],
- "overlays": {
-  "STERILISATION_STRESS": null,
-  "STERILISATION_STRESS_conditions_met": 0
- },
+ "overlays": {},
  "inputs": {
   "reserves_level": "SAFE",
-  "reserves_in_range": true,
-  "reserves_above_range": true,
+  "reserves_in_range": null,
+  "reserves_above_range": null,
   "spread_level": "SAFE",
-  "spread_bps": 1.0,
+  "spread_bps": -4.0,
   "friction_confirmed": false
  },
  "rules": {
-  "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: saron_minus_absorption_rate_bps ≥ STRESS persistent AND (supplying_repos > 0 OR mm_operations_supplied_month > 0 OR secured_loans rising); quantity anchor (excess_to_required_ratio ≤ STRESS) is a dead-man switch",
-  "FLOOR_FRICTION": "reserves ample AND friction_confirmed (SARON at/above policy 3 sessions)",
-  "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
-  "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
-  "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+  "FLOOR_FRICTION": "Five-session SARON spread above p80 and zero",
+  "LIQUIDITY_SCARCITY": "Funding stress confirmed by the era and operations gates",
+  "LIQUIDITY_DRAIN": "Confirmed central bank and fiscal drain",
+  "LIQUIDITY_INJECTION": "Confirmed central bank and fiscal injection",
+  "NEUTRAL": "Confirmed readings are stable, incomplete or divergent"
  },
  "scenarios": [
   {
    "id": "L1",
-   "name": "FX Intervention / Reserve Creation",
+   "name": "Reserve Creation",
    "bias": "RESERVE CREATION",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 3,
-   "unknown": 2,
+   "unknown": 0,
    "required": [],
    "required_met": true,
    "details": [
     {
-     "condition": "central_bank.sight_deposits_wow level >= WATCH",
+     "condition": "regime.central_bank == INJECTION",
      "met": false
     },
     {
-     "condition": "central_bank.fx_investments_change_pct >= p80",
-     "met": null
+     "condition": "central_bank.b_confirmation == CONFIRMA",
+     "met": false
     },
     {
-     "condition": "central_bank.balance_sheet_phase == FX_EXPANSION",
-     "met": null
+     "condition": "central_bank.sight_deposits_wow level >= WATCH",
+     "met": true
     }
    ]
   },
@@ -303,16 +223,16 @@
    "total": 3,
    "unknown": 0,
    "required": [
-    "rates.saron_minus_absorption_rate_bps level >= WATCH"
+    "rates.funding_stress level >= WATCH"
    ],
    "required_met": false,
    "details": [
     {
-     "condition": "central_bank.absorption_share level >= WATCH",
+     "condition": "regime.central_bank == DRAIN",
      "met": false
     },
     {
-     "condition": "rates.saron_minus_absorption_rate_bps level >= WATCH",
+     "condition": "rates.funding_stress level >= WATCH",
      "met": false
     },
     {
@@ -323,25 +243,21 @@
   },
   {
    "id": "L3",
-   "name": "Tier Leak (rates to −0.25)",
+   "name": "Tier Leak",
    "bias": "RATE LEAK",
    "active": false,
    "conditions_met": 0,
-   "total": 3,
+   "total": 2,
    "unknown": 1,
    "required": [],
    "required_met": true,
    "details": [
     {
-     "condition": "rates.floor_leak == true",
+     "condition": "rates.saron_minus_policy_bps <= p20",
      "met": null
     },
     {
-     "condition": "central_bank.absorption_share level >= WATCH",
-     "met": false
-    },
-    {
-     "condition": "rates.sar3m_minus_saron_bps level >= WATCH",
+     "condition": "regime.central_bank == DRAIN",
      "met": false
     }
    ]
@@ -352,23 +268,13 @@
    "bias": "FUNDING STRESS",
    "active": false,
    "conditions_met": 0,
-   "total": 3,
+   "total": 1,
    "unknown": 0,
-   "required": [
-    "rates.saron_minus_absorption_rate_bps level >= STRESS"
-   ],
-   "required_met": false,
+   "required": [],
+   "required_met": true,
    "details": [
     {
-     "condition": "rates.saron_minus_absorption_rate_bps level >= STRESS",
-     "met": false
-    },
-    {
-     "condition": "central_bank.supplying_repos > 0",
-     "met": false
-    },
-    {
-     "condition": "rates.band_position level >= WATCH",
+     "condition": "rates.funding_stress level >= STRESS",
      "met": false
     }
    ]
@@ -378,9 +284,9 @@
    "name": "Confederation Drain",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 0,
-   "total": 4,
-   "unknown": 2,
+   "conditions_met": 1,
+   "total": 3,
+   "unknown": 1,
    "required": [
     "regime.fiscal == DRAIN"
    ],
@@ -391,16 +297,12 @@
      "met": false
     },
     {
-     "condition": "fiscal.confed_cash_mom >= p80",
-     "met": false
-    },
-    {
      "condition": "central_bank.sight_deposits_4w_change <= p20",
      "met": null
     },
     {
-     "condition": "fiscal.fiscal_regime == DRAIN",
-     "met": null
+     "condition": "fiscal.b_confirmation == CONFIRMA",
+     "met": true
     }
    ]
   },
@@ -431,8 +333,8 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
-  "backfill": false,
+  "lane": "all",
+  "backfill": true,
   "errors": []
  }
 }
