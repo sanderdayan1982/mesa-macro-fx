@@ -1574,13 +1574,24 @@ def update_ledger(prev: Optional[dict], regime: dict, blocks: dict) -> Tuple[dic
 def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe: Optional[dict], calendar: Optional[dict] = None, alerts: Optional[dict] = None, lang: str = "es") -> dict:
     """lang="es" (por defecto): la narrativa de siempre. t547u: lang="en" (solo CAD y AUD) construye la gemela inglesa con las mismas plantillas."""
     spec = CHF_T569U_SPEC if ccy == "chf" and blocks.get("central_bank", {}).get("methodology") == "t569u" else SPEC[ccy]
-    if ccy == "jpy" and blocks.get("fiscal", {}).get("signals", {}).get("method_tag"):
+    live_jpy = ccy == "jpy" and blocks.get("fiscal", {}).get("signals", {}).get("method_tag")
+    if live_jpy:
         spec = {**spec, "govt_control": True, "issuance": {**spec["issuance"], "reserve_signed": True}}
+    if lang == "en":
+        spec = {**spec, **SPEC_EN[ccy]}
+    if live_jpy:
+        windows = ("completed week", "4 complete weeks", "13 complete weeks") if lang == "en" else (
+            "semana completa", "4 semanas completas", "13 semanas completas")
+        label = "Net issuance to the private sector" if lang == "en" else "Emisión neta al sector privado"
+        spec = {**spec, "fiscal": {
+            window: ("fiscal", "derived", f"net_issuance_private_{key}", title)
+            for window, key, title in zip(("week", "month", "q13"), ("weekly", "4w", "13w"), windows)
+        } | {"label": label}}
     if lang == "en":
         prev_lang = _LANG[0]
         _LANG[0] = "en"
         try:
-            return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, {**spec, **SPEC_EN[ccy]}, UNIT_GLOSSARY_EN)
+            return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, spec, UNIT_GLOSSARY_EN)
         finally:
             _LANG[0] = prev_lang
     return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, spec, UNIT_GLOSSARY)

@@ -77,6 +77,17 @@ def _vote_fiscal(block: dict, cfg: dict, ni: Dict[str, Series], today: str) -> N
     if complete:
         e["reconciliation"] = complete[-1]["reconciliation"]
     block["derived"]["net_issuance_private_weekly"] = e
+    for count in (4, 13):
+        key = f"net_issuance_private_{count}w"
+        window = values[-count:]
+        consecutive = len(window) == count and (
+            date.fromisoformat(window[-1][0]) - date.fromisoformat(window[0][0])
+        ).days == 7 * (count - 1)
+        series = [(window[-1][0], round(sum(v for _, v in window), 3))] if consecutive and latest else []
+        reading = entry(key, series, f"Net issuance to the private sector · {count} complete weeks",
+                        "weekly", unit, cfg, source)
+        reading.update(display_only=True, label_sign="negative_drains_reserves")
+        block["derived"][key] = reading
     block["as_of"] = latest[0] if latest else e.get("date") or block.get("as_of")
     components = Comps(cfg, "sum")
     if score is not None:

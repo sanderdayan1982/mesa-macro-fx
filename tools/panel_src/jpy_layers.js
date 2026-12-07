@@ -74,6 +74,10 @@ function metricCard(block,key,e){
   const review=e.review_due?`<div class="card-src">Era review at ${e.review_due.min_sessions} sessions · about ${escapeHTML(e.review_due.estimated)}</div>`:'';
   const chart=e.history&&!e.data_version?`<div class="chart" data-chart="history">${hchart(e,{zero:e.unit==='bps'})}</div>`:'';
   const weekly=e.reconciliation?table(['Settlement leg','JPY 100 million'],Object.entries(e.reconciliation)):'';
+  const reconciled=e.reconciliation_rows?.length?table(['Period end','Opening balance','Net flow','Expected','Published','Residual','State'],
+    e.reconciliation_rows.slice(-3).reverse().map(row=>[row.date,...['opening_balance','net_flow','expected_balance','published_balance','residual'].map(key=>format(row[key],e.unit)),B_STATE[row.state]])):'';
+  const prices=e.price_inputs?table(['Price input','Observed','Condition'],Object.entries(e.price_inputs)
+    .map(([key,row])=>[(D.rates?.derived?.[key]?.label_en||key),row.date,row.level])):'';
   const phases=e.transaction_phases?table(['Instrument','Observed','Flow','Median magnitude','State'],Object.entries(e.transaction_phases)
     .map(([key,x])=>[key.replaceAll('_',' '),x.date,format(x.value,'JPY 100m'),format(x.median_abs,'JPY 100m'),x.state])):'';
   const value=e.value==null?'':format(e.value,e.unit);
@@ -83,7 +87,7 @@ function metricCard(block,key,e){
     ${value?`<div class="kpi sm">${escapeHTML(value)}</div>`:''}
     <div class="card-src">${escapeHTML(details.join(' · '))}</div>${chart}
     ${textThresholds?`<div class="note">${textThresholds}</div>`:''}${review}${limits?`<div class="card-src">${limits}</div>`:''}
-    ${schedules(e)}${weekly}${phases}</article>`;
+    ${schedules(e)}${weekly}${reconciled}${prices}${phases}</article>`;
 }
 function render(){
   const r=D.regime||{}, q=D.quality||{}, a=D.agent||{}, g=r.regimes||{};
@@ -127,7 +131,9 @@ function render(){
   const log=Object.entries(a.daily_log_en||{}).filter(([,line])=>line&&!/no (?:published )?data|not published by the source/i.test(line));
   $('agentGrid').innerHTML=textCard('Daily log',log.map(([,line])=>`<p class="note">${cleanText(line)}</p>`).join(''),'g12')
     +textCard('Liquidity bulletin',table(['Layer','Series','Observation','Value'],Object.entries(latest).map(([b,x])=>[layerNames[b],x.label_en,x.date,format(x.value,x.unit)])),'g12');
-  $('calGrid').innerHTML=textCard('Upcoming releases and operations',table(['Date','Time JST','Event','Settlement','Source'],(D.calendar?.upcoming||[]).map(x=>[x.date,x.time_local,x.title_en||x.title,x.settlement_date,x.source_url])),'g12');
+  const events=D.calendar?.upcoming||[];
+  $('calGrid').innerHTML=textCard('Upcoming releases and operations',table(['Date','Time JST','Event','Settlement','Status','Source'],
+    events.map(x=>[x.date,x.time_local,x.title_en||x.title,x.settlement_date,x.tentative?'Tentative':'Published',x.source_url])),'g12');
   $('histGrid').innerHTML=Object.entries(layerNames).map(([b,name])=>{
     const series={...(D[b]?.series||{}),...(D[b]?.derived||{})};
     const rows=Object.entries(series).filter(([,x])=>!x.data_version).flatMap(([,x])=>(x.history?.dates||[]).slice(-5).map((d,i,ds)=>[(x.label_en||x.label),d,format(x.history.values[x.history.values.length-ds.length+i],x.unit)]));

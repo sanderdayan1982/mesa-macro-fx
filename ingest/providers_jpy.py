@@ -325,6 +325,11 @@ class BojAccountsProvider:
         y, m, d = date.split("-")
         return "%s%s/ac%s%s%s.htm" % (self.base, y, y[2:], m, d)
 
+    @staticmethod
+    def publication_date(html: str) -> Optional[str]:
+        match = re.search(r"<p>\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*<br\s*/?>\s*Bank of Japan", html)
+        return datetime.strptime(match[1], "%B %d, %Y").date().isoformat() if match else None
+
     @classmethod
     def parse(cls, html: str) -> Dict[str, float]:
         """Labels and numbers live in separate <td>/<p> cells; walk the text tokens: a label is followed by its number.
@@ -632,6 +637,18 @@ class MofReceiptsProvider:
         self.base, self.fixtures_dir, self.raw_dir = base_url.rstrip("/") + "/", fixtures_dir, raw_dir
         self._last = 0.0
 
+    @staticmethod
+    def publication_date(rows: List[List[object]]) -> Optional[str]:
+        """The realised workbook dates its edition in the masthead above its title."""
+        title = next((i for i, row in enumerate(rows[:8])
+                      if "Receipts and Payments of the Treasury Funds with the Private Sector" in row), None)
+        if title is None or not title:
+            return None
+        texts = [str(value) for row in rows[title+1:title+3] for value in row]
+        if not any("Figures for " in value for value in texts):
+            return None
+        return next((published for value in rows[title-1] if (published := _serial_to_iso(value))), None)
+
     @classmethod
     def parse(cls, rows: List[List[object]]) -> Dict[str, float]:
         """Row label in one of the first 7 columns; numbers: receipts(prelim), receipts(prev yr), payments(prelim), payments(prev yr), balance(prelim), balance(prev yr), change."""
@@ -673,9 +690,12 @@ class MofReceiptsProvider:
             except ProviderError as e:
                 errs.append("mof receipts %s: %s" % (ym, e))
                 continue
-            _snapshot(self.raw_dir, "e%s%s.xls" % (y, m), blob)
             try:
-                vals = self.parse(_xls_rows(blob))
+                rows = _xls_rows(blob)
+                if not self.publication_date(rows):
+                    continue
+                vals = self.parse(rows)
+                _snapshot(self.raw_dir, "e%s%s.xls" % (y, m), blob)
             except ProviderError as e:
                 errs.append(str(e))
                 break

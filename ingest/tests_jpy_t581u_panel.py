@@ -58,6 +58,8 @@ class Panel(unittest.TestCase):
                 self.assertGreaterEqual(funding.locator(".hc-t").first.evaluate("(x) => parseFloat(getComputedStyle(x).fontSize)"), 10)
                 band = page.locator('[data-metric="rates.band_position"]')
                 self.assertEqual(band.locator(".band-low").count(), 2)
+                self.assertEqual(band.locator(".band[data-level=watch]").count(), 1)
+                self.assertEqual(band.locator(".band[data-level=stress]").count(), 1)
                 self.assertIn("Portfolio flows", rendered["command"])
                 self.assertIn("Unexplained residual", rendered["command"])
                 browser.close()

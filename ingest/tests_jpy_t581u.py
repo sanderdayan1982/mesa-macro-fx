@@ -1,7 +1,9 @@
 """JPY t581u checks against saved primary-source inputs."""
 from __future__ import annotations
 
+from collections import Counter
 from copy import deepcopy
+import csv
 import json
 from math import inf, nextafter
 from datetime import date, datetime, timedelta, timezone
@@ -13,7 +15,8 @@ from . import ops_jpy as J
 from . import funding_jpy as funding
 from .calendar_jpy import purchase_schedules, upcoming
 from .flows_jpy import portfolio_block
-from .providers_jpy import BojDailyCabProvider, MofAuctionHtmlProvider, xlsx_cells
+from .providers_jpy import BojDailyCabProvider, MofAuctionHtmlProvider, MofReceiptsProvider, xlsx_cells
+from .blocks_jpy_t581u import reconcile_accounts
 from .blocks_jpy_v04 import fiscal_weeks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -176,6 +179,18 @@ class FundingTests(unittest.TestCase):
                 for name, level in (("floor_leak_low", "FLOOR LEAK"), ("watch", "WATCH"), ("stress", "STRESS")):
                     self.assertEqual(funding.band_level(cuts[name], cuts), level)
 
+    def test_published_band_counts_match_the_weighted_tona_replay(self):
+        with (ROOT / "validation/jpy_funding_stress.csv").open() as stream:
+            era = CONFIG["t581u"]["funding"]["era_start"]["value"]
+            spread = [float(row["daily_bps"]) for row in csv.DictReader(stream) if row["date"] >= era]
+        report = json.loads((ROOT / "validation/jpy_t583u_band_counts.json").read_text())
+        width = report["current_width_bps"]
+        cuts = funding.band_cuts(CONFIG, width)
+        self.assertEqual((len(spread), min(spread), max(spread)),
+                         (report["sessions"], report["min_bps"], report["max_bps"]))
+        counts = Counter(funding.band_level(value / width, cuts) for value in spread)
+        self.assertEqual({key: counts[key] for key in report["class_counts"]}, report["class_counts"])
+
     def test_only_confirmed_non_scheduled_operations_or_clf_count(self):
         ops = [
             {"date": "2026-12-02", "kind": "jgb_purch", "instrument_en": "Up to 1 year", "allotted": 100},
@@ -246,6 +261,35 @@ class CalendarAndPublicationTests(unittest.TestCase):
     def test_settlement_gap_excludes_weekend_and_holiday_and_detects_sixth_session(self):
         self.assertEqual(self._uncovered_sessions("2026-11-02", "2026-11-10"), 5)
         self.assertEqual(self._uncovered_sessions("2026-11-02", "2026-11-11"), 6)
+
+
+class ReferenceChecks(unittest.TestCase):
+    def test_mof_masthead_distinguishes_actual_release_from_prospect(self):
+        rows = [["Ministry of Finance"], [46358.0],
+                ["Receipts and Payments of the Treasury Funds with the Private Sector"],
+                ["（Preliminary Figures for Nov.2026）"]]
+        self.assertEqual(MofReceiptsProvider.publication_date(rows), "2026-12-02")
+        rows[-1] = ["（Prospect for Dec.2026)"]
+        self.assertIsNone(MofReceiptsProvider.publication_date(rows))
+
+    def test_loans_and_banknotes_reconcile_independent_published_balances(self):
+        begin, end = "2026-11-02", "2026-11-04"  # Nov 3 was a BoJ holiday.
+        cb = {"series": {"boj_loans": {"date": end}, "banknotes": {"date": end}}, "derived": {}}
+        inputs = {
+            "ac_boj_loans": [(begin, 1000), (end, 1120)],
+            "ac_banknotes": [(begin, 20000), (end, 20200)],
+            "banknotes": [(end, -200)],
+            "_boj_operations": [{"kind": "pooled", "date": end, "start": end,
+                                  "end": "2026-11-05", "allotted": 100}],
+        }
+        reconcile_accounts(CONFIG, cb, inputs)
+        loan_row = cb["derived"]["boj_loans_reconciliation"]["reconciliation_rows"][-1]
+        self.assertEqual((loan_row["expected_balance"], loan_row["residual"]), (1100, 20))
+        self.assertEqual(cb["series"]["boj_loans"]["reconciliation_state"], "CONTRADICE")
+        self.assertEqual(cb["series"]["banknotes"]["reconciliation_state"], "CONFIRMA")
+        inputs["_boj_operations"][0]["allotted"] = None
+        reconcile_accounts(CONFIG, cb, inputs)
+        self.assertEqual(cb["series"]["boj_loans"]["reconciliation_state"], "SIN DATO NUEVO")
 
 
 class PortfolioTests(unittest.TestCase):

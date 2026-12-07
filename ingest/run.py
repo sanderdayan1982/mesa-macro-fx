@@ -1040,7 +1040,10 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         api = PJ.BojApiProvider(src["boj_api"]["base"], fixtures_dir=fx, raw_dir=raw_dir)
         for db, codes in (("MD13", ["FAAP@01", "FAAPOBAL1", "FAAPOBAL1@", "FAAPOBRDCD5"]), ("MD02", ["MAM1NAM2M2MO", "MAM1NAM3M3MO", "MAM1NAM3M1MO", "MAM1NAM3DMMO"]),
                           ("MD01", ["MABS1AN113", "MABS1AN114", "MABS2AN117"]), ("MD06", ["MASDM@01", "MASDM253", "MASDM254", "MASDM255", "MASDM273", "MASDM26", "MASDM58", "MASDM5F", "MASDM51", "MASDM@03", "MASDM@07", "MABCLE16"]),
-                          ("MD08", ["MACAB1013", "MACAB1023", "MACAB1043", "MACAB1053", "MACAB1183", "MACAB1201"])):
+                          ("MD08", ["MACAB1013", "MACAB1023", "MACAB1043", "MACAB1053", "MACAB1183", "MACAB1201"]),
+                          ("MD09", list(cfg["t581u"]["transaction_stock_codes"].values()))):
+            if fx and db == "MD09":
+                continue
             try:
                 got = api.fetch(db, codes, _ym(3700 if a.backfill else 400), _ym(0))
                 data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
@@ -1072,6 +1075,25 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                         "reference_date": parsed[-1][0],
                         "published": PJ.BojApiProvider._date("daily", series["LAST_UPDATE"]),
                     }
+        account_releases = {}
+        for snapshot in sorted(glob(os.path.join(raw_dir, "ac????????.htm"))):
+            d = PJ.BojApiProvider._date("daily", os.path.basename(snapshot)[2:10])
+            with open(snapshot, encoding="utf-8") as stream:
+                published = PJ.BojAccountsProvider.publication_date(stream.read())
+            if published:
+                account_releases[d] = published
+        receipt_releases = {}
+        for snapshot in sorted(glob(os.path.join(raw_dir, "e??????.xls"))):
+            d = PJ.BojApiProvider._date("monthly", os.path.basename(snapshot)[1:7])
+            with open(snapshot, "rb") as stream:
+                try:
+                    published = PJ.MofReceiptsProvider.publication_date(PJ._xls_rows(stream.read()))
+                except ProviderError:
+                    continue
+            if published:
+                receipt_releases[d] = published
+        cfg["_jpy_receipt_publications"] = receipt_releases
+        cfg["_jpy_account_publications"] = account_releases
         cfg["_jpy_source_publications"] = publications
     # history CSVs
     for i, ser in data.items():
@@ -1238,18 +1260,25 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
     else:
         old_ops = _read_csv_rows(o_arch)
         have = {r["date"] for r in old_ops}
+        pending_results = {r["date"] for r in old_ops
+                           if r["kind"] in {"jgb_purch", "pooled", "loans"} and not r.get("allotted")}
         back = 400 if a.backfill else 15
-        want = [d for d in J.business_days((today - timedelta(days=back)).isoformat(), today.isoformat()) if d not in have]
+        wanted = set(J.business_days((today - timedelta(days=back)).isoformat(), today.isoformat()))
+        want = sorted((wanted - have - J.holidays(cfg)) | pending_results)
         new_ops: List[dict] = []
+        refreshed_ops = set()
         for d in want:
             try:
                 blob = _bin("%s%s/ope%s.xlsx" % (ope_base, d[:4], d.replace("-", "")))
                 if blob:
-                    new_ops += J.parse_ope_file(blob, "ope%s.xlsx" % d.replace("-", ""))
+                    parsed = J.parse_ope_file(blob, "ope%s.xlsx" % d.replace("-", ""))
+                    if parsed and (d not in have or any(r["allotted"] is not None for r in parsed)):
+                        new_ops += parsed
+                        refreshed_ops.add(d)
             except Exception as e:  # noqa
                 errors.append("boj_ope[%s]: %s" % (d, str(e)[:60]))
             _time.sleep(1.0)
-        ops = _merge_csv_rows(o_arch, old_ops, new_ops, ["date", "kind", "instrument_jp", "instrument_en", "offered", "start", "end", "rate", "yield", "bids", "allotted"],
+        ops = _merge_csv_rows(o_arch, [r for r in old_ops if r["date"] not in refreshed_ops], new_ops, ["date", "kind", "instrument_jp", "instrument_en", "offered", "start", "end", "rate", "yield", "bids", "allotted"],
                               key=lambda r: (r["date"], r["instrument_jp"], str(r.get("start")), str(r.get("allotted"))))
         for r in ops:
             for k in ("offered", "rate", "yield", "bids", "allotted"):
@@ -1263,6 +1292,7 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
         "pooled_loans": S.add_series(opsf.get("pooled_supplied", []), opsf.get("pooled_repaid", [])),
         "banknotes": daily["final"].get("banknotes", []),
     }
+    data["_boj_operations"] = ops
     recon = opsf.get("jgb_purch_face_minus_cash", [])
     last_ops = max((r["date"] for r in ops), default=None)
     ops_note = {"last_date": last_ops, "lag_days": (today - date.fromisoformat(last_ops)).days if last_ops else None, "ope_files": len({r["date"] for r in ops}), "daily_files": note["daily_files"]}
@@ -1350,11 +1380,18 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
         if not fx:
             import glob as _glob
             previous_mei = {}
+            holdings_snapshots = {}
             for path in sorted(_glob.glob(os.path.join(raw_dir, "mei*.xlsx"))):
                 with open(path, "rb") as stream:
                     snapshot = J.parse_mei(stream.read(), os.path.basename(path))
                 if snapshot.get("asof"):
                     previous_mei[snapshot["asof"]] = J.mei_to_maturity(snapshot, imap)
+                    holdings_snapshots[snapshot["asof"]] = {
+                        "face": sum(row["amount"] for row in snapshot["rows"]),
+                        "maturities": previous_mei[snapshot["asof"]],
+                        "published": snapshot["published"],
+                    }
+            data["_boj_holdings_snapshots"] = holdings_snapshots
             maturities = {r["maturity"] for r in jgb if r.get("maturity")}
             for maturity in maturities:
                 if maturity <= today.isoformat():

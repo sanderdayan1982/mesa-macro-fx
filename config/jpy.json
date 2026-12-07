@@ -1969,10 +1969,6 @@
     "origin": "blocks.fiscal · t567u",
     "schedule": "matured_tbill"
    },
-   "fiscal.series.auction_calendar": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
-   },
    "fiscal.series.auction_results": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
     "origin": "blocks.fiscal · t567u",
@@ -2210,6 +2206,10 @@
     }
    }
   },
+  "price_transmission": {
+   "inputs": ["funding_stress_5d", "gc_minus_ioer_bps", "curve_10y_2y_bps", "curve_20y_10y_bps"],
+   "origin": "ORDEN_ENZO_JPY_PROXIES.md §5 · https://www.boj.or.jp/en/statistics/market/short/mutan/index.htm · https://www.jsda.or.jp/en/statistics/bonds/tokyorepo.html · https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm"
+  },
   "reference_mix": {
    "A": 0.85,
    "B": 0.15,
@@ -2282,9 +2282,15 @@
   },
   "coins": {
    "code": "MABS2AN117",
-   "origin": "https://www.stat-search.boj.or.jp/ssi/mtshtml/md01_m_1_en.html",
-   "reference_month": "2026-11",
-   "published": "2026-12-02"
+   "origin": "https://www.stat-search.boj.or.jp/ssi/mtshtml/md01_m_1_en.html"
+  },
+  "transaction_stock_codes": {
+   "etf": "MA030210316S",
+   "jreit": "MA030210317S",
+   "pooled_collateral": "MA03021036S",
+   "disaster_loans": "MA03021041S",
+   "climate_loans": "MA03021042S",
+   "loan_support": "MA03021033S"
   },
   "transactions": {
    "jgb_purchases": {
@@ -2300,10 +2306,30 @@
     "from": "2024-03-21",
     "origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm"
    },
-   "etf_jreit": {
-    "from": "2026-10-30",
+   "etf": {
+    "from": "2026-11-01",
     "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261030a.pdf",
     "revised": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030c.pdf"
+   },
+   "jreit": {
+    "from": "2025-09-19",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/etf_s1.htm"
+   },
+   "pooled_collateral": {
+    "from": "2026-09-25",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr260925a.pdf"
+   },
+   "disaster_loans": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo102.htm"
+   },
+   "climate_loans": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo105.htm"
+   },
+   "loan_support": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo81.htm"
    }
   }
  },

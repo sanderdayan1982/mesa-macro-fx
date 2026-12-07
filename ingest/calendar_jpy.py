@@ -47,7 +47,8 @@ def upcoming(cfg, blocks, now):
         add(meeting[-1], "BoJ governor’s press conference", "central_bank", mpm["origin"])
     for event in blocks.get("fiscal", {}).get("auction_announcements", []):
         add(event["date"], "MoF auction · " + event["issue"], "fiscal", event["source_url"],
-            settlement_date=event.get("settlement_date"), tentative=event.get("tentative", False))
+            settlement_date=event.get("settlement_date"),
+            tentative=bool(event.get("tentative") or not event.get("settlement_date")))
     plan = t["purchase_plan"]
     offers = {}
     for segment, dates in plan["dates"].items():
@@ -55,7 +56,9 @@ def upcoming(cfg, blocks, now):
             offers.setdefault(plan["from"][:4] + "-" + day, []).append(segment)
     closed = holidays(cfg)
     for day, segments in offers.items():
-        add(day, "BoJ outright JGB purchase offers", "central_bank", plan["origin"], segments=segments, tentative=True)
+        settlement = adjacent_session(date.fromisoformat(day), 1, closed).isoformat()
+        add(day, "BoJ outright JGB purchase offers", "central_bank", plan["origin"],
+            segments=segments, settlement_date=settlement, tentative=True)
     releases = t["portfolio"]["release_calendar"]
     for day in sorted(set(releases["dates"].values())):
         add(day, "MoF weekly portfolio flows", "portfolio_flows", releases["origin"], t["portfolio"]["time_jst"]+" JST")
