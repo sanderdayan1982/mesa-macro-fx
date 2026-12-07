@@ -3,13 +3,13 @@
  "block": "central_bank",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-07T07:58:40+00:00",
+ "generated_at": "2026-12-07T14:43:53+00:00",
  "as_of": "2026-12-07",
  "equivalence_quality": "high",
  "equivalence_note": "Settlement cash (ESAS balances) DAILY from D12 = WRESBAL analog with a one-day lag; weekly OMO reverse repos (D3) are the supply valve under the 2026 framework (full allotment at OCR + 10 bp → quantity is the signal, price is fixed); ORRF use = standing-facility stress; R1/R3 monthly for the balance-sheet composition (LSAP run-off, reverse repos, FX, CSA)",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 24,
+  "series_loaded": 21,
   "series_expected": 24,
   "last_fetch_ok": true,
   "errors": [],
@@ -2021,6 +2021,9 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-08",
+   "calendar_unknown": true,
+   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
+   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -4147,6 +4150,9 @@
    "etiqueta_aproximacion": "aproximación",
    "formula": "por línea no vencida: compras liquidadas − ventas liquidadas (nominal, no valor razonable)",
    "validacion": "",
+   "calendar_unknown": true,
+   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
+   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "REFERENCIA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -9283,6 +9289,9 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-07",
+   "calendar_unknown": true,
+   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
+   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -9446,6 +9455,9 @@
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-07",
+   "calendar_unknown": true,
+   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
+   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -11435,6 +11447,9 @@
     }
    ],
    "note": "la venta va del RBNZ a la oficina de deuda: no se suma como drenaje en ninguna capa (línea LSAP de D10 ≈ 0)",
+   "calendar_unknown": true,
+   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
+   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -11553,6 +11568,9 @@
     }
    ],
    "origin": "t559u punto 3: las ventas de bonos LGFA del RBNZ (D3 «LSAP bond sales - LGFAs») SÍ drenan ESAS: quien compra paga desde un banco comercial (mismo caso que los semis en Australia). Serie separada de las ventas a la NZDM; la etiqueta «QT a la NZDM: no drena reservas ESAS» solo vale para las ventas a la NZDM",
+   "calendar_unknown": true,
+   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
+   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -13299,9 +13317,9 @@
      null,
      null,
      null,
-     33515.0,
-     38581.0,
-     38842.0
+     null,
+     null,
+     null
     ],
     "settlement_balances_monthly": [
      null,
@@ -13337,9 +13355,9 @@
      null,
      null,
      null,
-     23318.0,
-     28511.0,
-     28822.0
+     null,
+     null,
+     null
     ],
     "d10_govt_cash_influence": [
      954.9,
@@ -13413,8 +13431,8 @@
      null,
      null,
      null,
-     3522.2,
-     -179.1,
+     null,
+     null,
      null
     ],
     "d10_net_fx_swaps": [
@@ -13686,6 +13704,8 @@
     "2026-12-07"
    ],
    "settlement": [
+    "2026-12-02",
+    "2026-12-08",
     "2026-12-09",
     "2026-12-15"
    ],
@@ -13697,12 +13717,6 @@
    ]
   },
   "signal_log": [
-   {
-    "date": "2026-11-05",
-    "label": "NEUTRAL",
-    "score": 0.0,
-    "label_en": "NEUTRAL"
-   },
    {
     "date": "2026-11-05",
     "label": "NEUTRAL",
@@ -14398,6 +14412,12 @@
     "label": "NEUTRAL",
     "score": 0.25,
     "label_en": "NEUTRAL"
+   },
+   {
+    "date": "2026-12-04",
+    "label": "INJECTION",
+    "score": 0.75,
+    "label_en": "INJECTION"
    },
    {
     "date": "2026-12-04",
