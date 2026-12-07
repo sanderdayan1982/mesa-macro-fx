@@ -1,6 +1,6 @@
 {
  "currency": "CHF",
- "generated_at": "2026-12-07T11:24:13+00:00",
+ "generated_at": "2026-12-07T12:23:55+00:00",
  "series": {
   "central_bank.sight_deposits_domestic_weekly": {
    "freshness": "fresh",
@@ -58,8 +58,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "central_bank.rate_up_to_threshold": {
@@ -68,8 +68,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "central_bank.rate_above_threshold": {
@@ -78,8 +78,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "central_bank.threshold_factor": {
@@ -88,8 +88,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "central_bank.special_rate": {
@@ -98,8 +98,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "central_bank.fx_investments": {
@@ -213,7 +213,17 @@
    "latest_outlier": false
   },
   "central_bank.mm_operations_absorbed_month": {
-   "freshness": "reference",
+   "freshness": "fresh",
+   "confidence": {
+    "score": 100,
+    "tier": "HIGH"
+   },
+   "last_valid_date": "2026-10-31",
+   "age_days": 37,
+   "latest_outlier": false
+  },
+  "central_bank.mm_operations_supplied_month": {
+   "freshness": "fresh",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -438,8 +448,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "rates.rate_above_threshold": {
@@ -448,8 +458,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "rates.special_rate": {
@@ -458,8 +468,8 @@
     "score": 100,
     "tier": "HIGH"
    },
-   "last_valid_date": "2026-12-04",
-   "age_days": 3,
+   "last_valid_date": "2026-12-07",
+   "age_days": 0,
    "latest_outlier": false
   },
   "rates.sar1w": {
@@ -584,9 +594,9 @@
   }
  },
  "system": {
-  "average": 97,
-  "abv90": 56,
-  "blw70": 2,
+  "average": 98,
+  "abv90": 57,
+  "blw70": 1,
   "lowest": {
    "series": "central_bank.bills_maturity_ladder",
    "score": 0
@@ -613,40 +623,8 @@
    "2027-05-17"
   ]
  },
- "withheld": [
-  {
-   "block": "central_bank",
-   "key": "mm_operations_supplied_month",
-   "label": "Liquidity supplied by SNB operations in the month (emergency signal)",
-   "source_id": "gmges.xlsx: sum(Allocation) where SNB=CP",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2022-09-30",
-   "next_publication": "2026-11-30",
-   "cause": "La edición mensual de gmges no contiene una fila CP para el mes publicado.",
-   "label_en": "Liquidity supplied by SNB operations in the month (emergency signal)",
-   "cause_es": "La edición mensual de gmges no contiene una fila CP para el mes publicado.",
-   "cause_en": "The published gmges edition contains no CP row for the reported month."
-  }
- ],
- "retenidas": [
-  {
-   "serie": "Liquidity supplied by SNB operations in the month (emergency signal)",
-   "codigo": "gmges.xlsx: sum(Allocation) where SNB=CP",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "mm_operations_supplied_month",
-   "ultimo_dato": "2022-09-30",
-   "debia_publicarse": "2026-11-30",
-   "causa": "La edición mensual de gmges no contiene una fila CP para el mes publicado.",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "Liquidity supplied by SNB operations in the month (emergency signal)",
-   "capa_en": "1 · Central bank",
-   "causa_es": "La edición mensual de gmges no contiene una fila CP para el mes publicado.",
-   "causa_en": "The published gmges edition contains no CP row for the reported month."
-  }
- ],
+ "withheld": [],
+ "retenidas": [],
  "vote_gate": [],
  "publish_rule": {
   "allowed": [
