@@ -1049,8 +1049,8 @@
      "note": "C3: STRESS SPREAD (primary). 0 = at the absorption anchor; +5 = at policy (friction); +10 STRESS; +20 CRISIS (special rate = +30); ≤ −10 persistent = FLOOR_LEAK (≈ −0.15%). +1 bp on 2026-09-04"
     },
     "band_position": {
-     "formula": "(saron − rate_above_threshold) / (special_rate − rate_above_threshold)",
-     "note": "0 = −0.25 tier, 1 = special rate ceiling; 0.42 on 2026-09-04"
+     "formula": "(saron − (policy_rate − 0.05)) / (special_rate − (policy_rate − 0.05))",
+     "note": "0 = absorption anchor (term repo, policy − 5 bp), 1 = special rate ceiling"
     },
     "sar3m_minus_saron_bps": {
      "formula": "(sar3m − saron) × 100",
@@ -1130,11 +1130,25 @@
     "band_position": {
      "method": "absolute",
      "direction": "two_sided",
-     "watch_above": 0.7,
-     "stress_above": 0.9,
-     "watch_below": 0.15,
-     "stress_below": 0.05,
-     "note": "DESK PROPOSAL; band = [rate_above_threshold, special_rate] = [−0.25, +0.25]"
+     "note": "Cortes derivados en ejecución desde offsets_bps (pb sobre el tipo oficial) y del Sondersatz: corte = (offset + 5) / (special_rate − (policy_rate − 0.05) en pb); banda = [tipo − 5, Sondersatz] (30 pb con tipo 0 % y Sondersatz +25 pb). Lado alto = tensión de financiación (WATCH/STRESS); lado bajo = floor leak (exceso de liquidez que se escapa del ancla, FLOOR_LEAK). Ningún corte tecleado.",
+     "offsets_bps": {
+      "watch_above": {
+       "value": 0,
+       "origin": "Tipo oficial del SNB: el SARON llega al tipo oficial. Coincide con la nota «+5 = at policy (friction)» de saron_minus_absorption_rate_bps (0 + 5 pb sobre el ancla). Decisión de Sander del 7-dic-2026 (t577u)."
+      },
+      "stress_above": {
+       "from": "t569u.decided.stress_floor_bps",
+       "origin": "Regla común de la mesa (t576u): tipo oficial + stress_floor_bps (+5 pb). Se lee de t569u.decided.stress_floor_bps, no se teclea aquí."
+      },
+      "watch_below": {
+       "value": -5,
+       "origin": "Repo a una semana del SNB a tipo oficial − 5 pb, tipo fijo, adjudicación completa (SNB Economic Note 2026-04, CHF_05): WATCH bajo (floor leak) cuando el SARON cae por debajo (< tipo − 5 pb). Decisión de Sander del 7-dic-2026 (t577u)."
+      },
+      "stress_below": {
+       "value": -10,
+       "origin": "Repo de ajuste fino a un día a tipo oficial − 10 pb, suelo duro (SNB Economic Note 2026-04, CHF_05): FLOOR LEAK cuando el SARON está en tipo − 10 pb o por debajo (≤). Decisión de Sander del 7-dic-2026 (t577u)."
+      }
+     }
     },
     "saron_minus_absorption_rate_bps": {
      "method": "percentile",
@@ -1895,7 +1909,9 @@
      "floor_offset_bps": -25,
      "ceiling_offset_bps": 25
     },
-    "origin": "SNBGIRO2 and Sondersatz https://www.snb.ch/public/rates/interestRates.xlsx"
+    "origin": "SNBGIRO2 and Sondersatz https://www.snb.ch/public/rates/interestRates.xlsx",
+    "published_floor_offset_bps": -5,
+    "published_origin": "Suelo = tipo oficial − 5 pb (repo a una semana del SNB, SNB Economic Note 2026-04, CHF_05; t576u); techo = Sondersatz (https://www.snb.ch/public/rates/interestRates.xlsx). SNBGIRO2 (−25 pb) sigue validándose aparte como tipo del tramo sobre umbral."
    }
   },
   "sub_eras": [
@@ -2197,8 +2213,8 @@
   ],
   "decided": {
    "stress_floor_bps": {
-    "value": 12.5,
-    "origin": "Geometría de la banda del SNB: tipo oficial 0 % y techo = tipo especial = tipo + 25 pb (desde el 1-jul-2026). Se aplica la regla del CAD y el AUD («el overnight se aleja por arriba al menos lo que…»), pero el suelo de los saldos por encima del umbral (tipo − 25 pb) es simétrico al techo: con 25 pb, ESTRÉS solo saltaría con el SARON en el tipo de emergencia, que ya es crisis. Sander fija el punto medio entre el tipo oficial y el tipo especial: FRICCIÓN de 0 a +12,5 pb; ESTRÉS desde +12,5 pb con las demás condiciones (p97, dato del día > p80, intervención discrecional del SNB). Decisión de Sander del 7-dic-2026."
+    "value": 5,
+    "origin": "Regla común de la mesa con el suelo real del SNB: repo a una semana a tipo oficial − 5 pb, tipo fijo, adjudicación completa (SNB Economic Note 2026-04, CHF_05). Ajuste fino a un día a −10 pb como suelo duro. Histórico SARON − tipo oficial (22-mar-2024 a 4-dic-2026, 681 sesiones): mínimo −8, máximo −3, nunca ≥ 0. Decisión de Sander del 7-dic-2026 (t576u); sustituye a +12,5 pb de t572u."
    },
    "central_bank_direction": {
     "value": [
