@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-07T09:47:51+00:00",
+ "generated_at": "2026-12-07T12:02:44+00:00",
  "as_of": "2026-12-07",
  "equivalence_quality": "high",
  "equivalence_note": "€STR (08:00 CET T+1) is the floor test: trades 5–10 bp below the DFR with abundant excess liquidity and should drift toward the DFR as liquidity falls (ECB Mar-2024 framework). STRESS SPREAD = €STR − DFR. Daily periphery premium = all-euro-area 10Y − AAA 10Y (verified 42 bp); country spreads monthly (IRS) until daily national yields are wired (Phase 3).",
@@ -13,13 +13,20 @@
   "series_expected": 18,
   "last_fetch_ok": true,
   "errors": [
+   "ecb_daily: EST.B.EU000A2QQF32.CR: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2QQF32.CR: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: EST.B.EU000A2X2A25.NB: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.NB: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: EST.B.EU000A2X2A25.R25: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R25: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EST.B.EU000A2X2A25.R75: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R75: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EST.B.EU000A2X2A25.TT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.TT: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EST.B.EU000A2X2A25.WT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EXR.D.USD.EUR.SP00.A: https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: FM.B.U2.EUR.4F.KR.DFR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: FM.B.U2.EUR.4F.KR.MLFR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MLFR.LEV: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: FM.B.U2.EUR.4F.KR.MRR_FR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: ILM.D.U2.C.A050500.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.A050500.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_daily: YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: ILM.D.U2.C.EXLIQ.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.EXLIQ.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: ILM.D.U2.C.L020100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: ILM.D.U2.C.L020200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
    "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
   ],
   "series_pending": 0
@@ -687,18 +694,17 @@
    "unit": "percent",
    "frequency": "daily",
    "status": "fresh",
-   "value": 3.0441477283,
-   "date": "2026-12-03",
-   "prev_value": 3.0889124594,
-   "prev_date": "2026-12-02",
-   "change_abs": -0.0448,
-   "change_pct": -1.4492,
-   "zscore": 0.3597,
+   "value": 3.013650838,
+   "date": "2026-12-04",
+   "prev_value": 3.0441477283,
+   "prev_date": "2026-12-03",
+   "change_abs": -0.0305,
+   "change_pct": -1.0018,
+   "zscore": -0.3062,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.2183173377,
     3.2294000719,
     3.251066966,
     3.2330297411,
@@ -749,7 +755,8 @@
     3.0245303121,
     3.0732558997,
     3.0889124594,
-    3.0441477283
+    3.0441477283,
+    3.013650838
    ],
    "high_low": {
     "high": 3.251066966,
@@ -757,11 +764,11 @@
     "low": 2.930495511,
     "low_date": "2026-11-06"
    },
-   "age_days": 4,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "change_bps": -4.5
+   "change_bps": -3.0
   },
   "aaa_10y": {
    "source_id": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y",
@@ -770,18 +777,17 @@
    "unit": "percent",
    "frequency": "daily",
    "status": "fresh",
-   "value": 3.3089393307,
-   "date": "2026-12-03",
-   "prev_value": 3.3477785347,
-   "prev_date": "2026-12-02",
-   "change_abs": -0.0388,
-   "change_pct": -1.1601,
-   "zscore": -0.9027,
+   "value": 3.2650067122,
+   "date": "2026-12-04",
+   "prev_value": 3.3089393307,
+   "prev_date": "2026-12-03",
+   "change_abs": -0.0439,
+   "change_pct": -1.3277,
+   "zscore": -1.8019,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.5236609264,
     3.5661681763,
     3.614700864,
     3.6313186552,
@@ -832,7 +838,8 @@
     3.3090142346,
     3.3454382362,
     3.3477785347,
-    3.3089393307
+    3.3089393307,
+    3.2650067122
    ],
    "high_low": {
     "high": 3.6313186552,
@@ -840,11 +847,11 @@
     "low": 3.2591807487,
     "low_date": "2026-11-25"
    },
-   "age_days": 4,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "change_bps": -3.9
+   "change_bps": -4.4
   },
   "all_10y": {
    "source_id": "YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y",
@@ -853,18 +860,17 @@
    "unit": "percent",
    "frequency": "daily",
    "status": "fresh",
-   "value": 3.8823385199,
-   "date": "2026-12-03",
-   "prev_value": 3.9112953006,
-   "prev_date": "2026-12-02",
-   "change_abs": -0.029,
-   "change_pct": -0.7403,
-   "zscore": -1.3647,
+   "value": 3.8387222075,
+   "date": "2026-12-04",
+   "prev_value": 3.8823385199,
+   "prev_date": "2026-12-03",
+   "change_abs": -0.0436,
+   "change_pct": -1.1235,
+   "zscore": -2.0549,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    4.0168958701,
     4.0646327167,
     4.1131287892,
     4.1303118882,
@@ -915,19 +921,20 @@
     3.8812577363,
     3.9177604054,
     3.9112953006,
-    3.8823385199
+    3.8823385199,
+    3.8387222075
    ],
    "high_low": {
     "high": 4.1916936407,
     "high_date": "2026-10-01",
-    "low": 3.8631955145,
-    "low_date": "2026-11-09"
+    "low": 3.8387222075,
+    "low_date": "2026-12-04"
    },
-   "age_days": 4,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
-   "change_bps": -2.9
+   "change_bps": -4.4
   },
   "de_10y_m": {
    "source_id": "IRS.M.DE.L.L40.CI.0000.EUR.N.Z",
@@ -1794,18 +1801,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 26.5,
-   "date": "2026-12-03",
-   "prev_value": 25.9,
-   "prev_date": "2026-12-02",
-   "change_abs": 0.6,
-   "change_pct": 2.3166,
-   "zscore": -1.7884,
+   "value": 25.1,
+   "date": "2026-12-04",
+   "prev_value": 26.5,
+   "prev_date": "2026-12-03",
+   "change_abs": -1.4,
+   "change_pct": -5.283,
+   "zscore": -2.1014,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    30.5,
     33.7,
     36.4,
     39.8,
@@ -1856,15 +1862,16 @@
     28.4,
     27.2,
     25.9,
-    26.5
+    26.5,
+    25.1
    ],
    "high_low": {
     "high": 54.2,
     "high_date": "2026-10-07",
-    "low": 25.9,
-    "low_date": "2026-12-02"
+    "low": 25.1,
+    "low_date": "2026-12-04"
    },
-   "age_days": 4,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1884,18 +1891,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 57.3,
-   "date": "2026-12-03",
-   "prev_value": 56.4,
-   "prev_date": "2026-12-02",
-   "change_abs": 0.9,
-   "change_pct": 1.5957,
-   "zscore": -1.204,
-   "percentile": 70.64,
+   "value": 57.4,
+   "date": "2026-12-04",
+   "prev_value": 57.3,
+   "prev_date": "2026-12-03",
+   "change_abs": 0.1,
+   "change_pct": 0.1745,
+   "zscore": -1.1821,
+   "percentile": 70.9,
    "window": "156w",
    "level": "SAFE",
    "sparkline": [
-    49.3,
     49.8,
     49.8,
     49.9,
@@ -1946,23 +1952,24 @@
     57.2,
     57.2,
     56.4,
-    57.3
+    57.3,
+    57.4
    ],
    "high_low": {
     "high": 71.9,
     "high_date": "2026-10-22",
-    "low": 49.3,
-    "low_date": "2026-09-23"
+    "low": 49.8,
+    "low_date": "2026-09-24"
    },
-   "age_days": 4,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "thresholds": {
     "method": "percentile",
     "levels": {
-     "WATCH": 62.515,
-     "STRESS": 68.1
+     "WATCH": 62.5,
+     "STRESS": 68.005
     },
     "window": "156w",
     "n": 780,
@@ -2328,18 +2335,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 0.3605,
-   "date": "2026-12-03",
-   "prev_value": 8.8598,
-   "prev_date": "2026-12-02",
-   "change_abs": -8.4993,
-   "change_pct": -95.9311,
-   "zscore": 0.2925,
+   "value": -4.0082,
+   "date": "2026-12-04",
+   "prev_value": 0.3605,
+   "prev_date": "2026-12-03",
+   "change_abs": -4.3687,
+   "change_pct": -1211.8447,
+   "zscore": -0.2847,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -0.9815,
     7.8662,
     8.4948,
     15.7473,
@@ -2390,7 +2396,8 @@
     -1.1893,
     3.3357,
     8.8598,
-    0.3605
+    0.3605,
+    -4.0082
    ],
    "high_low": {
     "high": 15.7473,
@@ -2398,7 +2405,7 @@
     "low": -15.1143,
     "low_date": "2026-11-25"
    },
-   "age_days": 4,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2411,7 +2418,7 @@
   "flags": [
    "COUNTRY_SPREAD_WATCH"
   ],
-  "detail": "€STR 2.445 (−DFR -5.5 bp, NORMAL, abundant-liquidity anchors (excess ≥ 1.5tn)) · dispersion 4.0 bp · corridor -0.138 · 10−2 26.5 (FLAT) · periphery 57.3 bp (SAFE) · BTP−Bund 126.4 (SAFE) · OAT 147.4 · Bonos 65.0 · EURIBOR−DFR 13.5 · EUR/USD 1.0801",
+  "detail": "€STR 2.445 (−DFR -5.5 bp, NORMAL, abundant-liquidity anchors (excess ≥ 1.5tn)) · dispersion 4.0 bp · corridor -0.138 · 10−2 25.1 (FLAT) · periphery 57.4 bp (SAFE) · BTP−Bund 126.4 (SAFE) · OAT 147.4 · Bonos 65.0 · EURIBOR−DFR 13.5 · EUR/USD 1.0801",
   "alerts": [
    {
     "metric": "estr_minus_dfr_bps",
@@ -2428,10 +2435,10 @@
    {
     "metric": "periphery_premium_bps",
     "level": "SAFE",
-    "value": 57.3,
+    "value": 57.4,
     "threshold": {
-     "WATCH": 62.515,
-     "STRESS": 68.1
+     "WATCH": 62.5,
+     "STRESS": 68.005
     },
     "status": "fresh",
     "action_hint": "≥ p85 / 60 bp fragmentation watch"
@@ -2451,7 +2458,7 @@
    {
     "metric": "curve_10y_2y_bps",
     "level": "SAFE",
-    "value": 26.5,
+    "value": 25.1,
     "threshold": {
      "WATCH": 0,
      "STRESS": -50
@@ -3143,7 +3150,7 @@
     3.0732558997,
     3.0889124594,
     3.0441477283,
-    null
+    3.013650838
    ],
    "aaa_10y": [
     3.5409400409,
@@ -3205,7 +3212,7 @@
     3.3454382362,
     3.3477785347,
     3.3089393307,
-    null
+    3.2650067122
    ],
    "all_10y": [
     4.0085148246,
@@ -3267,7 +3274,7 @@
     3.9177604054,
     3.9112953006,
     3.8823385199,
-    null
+    3.8387222075
    ],
    "curve_10y_2y_bps": [
     31.3,
@@ -3329,7 +3336,7 @@
     27.2,
     25.9,
     26.5,
-    null
+    25.1
    ],
    "periphery_premium_bps": [
     46.8,
@@ -3391,7 +3398,7 @@
     57.2,
     56.4,
     57.3,
-    null
+    57.4
    ],
    "eurusd": [
     1.1551,
