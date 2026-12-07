@@ -118,6 +118,31 @@ class Methodology(unittest.TestCase):
         phase = chf.balance_phase(CFG["t569u"]["phases"], data, releases, supply, {}, [], date(2026, 12, 7))
         self.assertEqual(phase["phase"], "STEADY")
         self.assertIn("2026-06-30, publicación 2026-11-30", phase["origin"])
+        self.assertEqual(phase["components"]["absorption"]["sample_n"], 1)
+
+    def test_phase_threshold_origin_period_and_n_match_source_history(self):
+        # t574u: periodo y n de la mediana citados en config/chf.json, recalculados de los CSV fuente
+        import csv, statistics
+        def read(name):
+            return [(r[0], float(r[1])) for r in list(csv.reader(open(ROOT / "history/chf" / name)))[1:] if r[1] != ""]
+        pc = CFG["t569u"]["phases"]["percentiles"]
+        fx = read("snbfxtr:T0.csv")[:-1]
+        self.assertEqual(len(fx), 25)
+        self.assertEqual((fx[0][0], fx[-1][0]), ("2020-03-31", "2026-03-31"))
+        self.assertEqual(statistics.median(abs(v) for _, v in fx), 5058.0)
+        self.assertIn("2020-03-31 a 2026-03-31", pc["fx"]["origin"])
+        self.assertIn("n = 25", pc["fx"]["origin"])
+        es, vr = dict(read("snbbipo:ES.csv")), dict(read("snbbipo:VRGSF.csv"))
+        days = sorted(set(es) & set(vr))
+        stock = [(d, es[d] + vr[d]) for d in days]
+        chg = [(d, b - a) for (p, a), (d, b) in zip(stock, stock[1:])
+               if p >= "2022-09-22" and (int(p[:4]) * 12 + int(p[5:7]) + 1) == int(d[:4]) * 12 + int(d[5:7])]
+        sample = chg[:-1]
+        self.assertEqual(len(sample), 48)
+        self.assertEqual((sample[0][0], sample[-1][0]), ("2022-10-31", "2026-09-30"))
+        self.assertAlmostEqual(statistics.median(abs(v) for _, v in sample), 9668.0641, places=3)
+        self.assertIn("2022-10-31 a 2026-09-30", pc["absorption"]["origin"])
+        self.assertIn("n = 48", pc["absorption"]["origin"])
 
     def test_refresh_clock_uses_workdays_and_six_list(self):
         generated = "2026-12-04T18:00:00+00:00"

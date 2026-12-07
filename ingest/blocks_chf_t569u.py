@@ -776,8 +776,10 @@ def balance_phase(spec, data, releases, supply, daily, notices, today):
         cutoff = spec["percentiles"][key]
         limit = S.percentile_value([abs(v) for _, v in points[:-1]], cutoff["value"]) if len(points) > 1 else None
         day, value = latest or (None, None)
+        sample = points[:-1]  # t574u: periodo y n de la mediana, de los datos fuente reales
         return {"date": day, "published": release.get("published") if day == release.get("observation") else None,
-                "value_chf_mn": value, "threshold_chf_mn": limit, "origin": cutoff["origin"]}
+                "value_chf_mn": value, "threshold_chf_mn": limit, "origin": cutoff["origin"],
+                "sample_from": sample[0][0] if sample else None, "sample_to": sample[-1][0] if sample else None, "sample_n": len(sample)}
 
     fx_latest = component(fx, "fx", drivers["fx"])
     drain = component(absorption, "absorption", drivers["bills"])
