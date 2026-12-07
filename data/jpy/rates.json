@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.2.4",
- "generated_at": "2026-12-07T19:40:48+00:00",
+ "generated_at": "2026-12-07T20:24:04+00:00",
  "as_of": "2026-12-07",
  "equivalence_quality": "high",
  "equivalence_note": "TONA daily (avg/high/low/volume), collateralized and term call daily, full JGB curve daily from the MoF. Floor system: TONA sits 2-3 bp BELOW IOER by construction.",
@@ -9890,7 +9890,7 @@
   },
   "tona_high_minus_ioer_bps": {
    "source_id": null,
-   "label": "TONA daily high − IOER (bps; late-day squeeze)",
+   "label": "TONA intraday high − CDF (context)",
    "usd_analog": null,
    "unit": "bps",
    "frequency": "daily",
@@ -10295,7 +10295,8 @@
     ]
    },
    "calendar_status": "fresh",
-   "label_en": "TONA daily high − IOER (bps; late-day squeeze)",
+   "display_only": true,
+   "label_en": "TONA intraday high − CDF (context)",
    "level_en": "NORMAL",
    "estado": "FRESCA",
    "chart": {
@@ -11136,8 +11137,8 @@
     "method": "absolute",
     "basis": "offsets over corridor width",
     "levels": {
-     "floor_leak_low": -0.10400000000000001,
-     "floor_leak_watch_low": -0.096,
+     "floor_leak_low": -0.184,
+     "floor_leak_watch_low": -0.10400000000000001,
      "watch": -0.046,
      "stress": 0.0
     },
@@ -15029,7 +15030,7 @@
    "curve_20y_10y_bps",
    "jgb_10y_5d_change_bps"
   ],
-  "detail": "TONA−IOER -2.3 bps (NORMAL) · high−IOER 2.5 · GC−IOER 0.0 (SAFE) · TRR3M−IOER 19.4 · 10Y−2Y 93.1 · 20Y−10Y 93.4 (SAFE) · 30Y−10Y 126.0 · policy−2Y -60.2",
+  "detail": "TONA−IOER -2.3 bps (NORMAL) · GC−IOER 0.0 (SAFE) · TRR3M−IOER 19.4 · 10Y−2Y 93.1 · 20Y−10Y 93.4 (SAFE) · 30Y−10Y 126.0 · policy−2Y -60.2",
   "alerts": [
    {
     "metric": "funding_stress_5d",
@@ -15042,14 +15043,6 @@
     },
     "status": "fresh",
     "action_hint": "Five-session mean, era percentiles and observed BoJ support"
-   },
-   {
-    "metric": "tona_high_minus_ioer_bps",
-    "level": "SAFE",
-    "value": 2.5,
-    "threshold": null,
-    "status": "fresh",
-    "action_hint": "daily high ≥ IOER + 5 three sessions = squeeze"
    },
    {
     "metric": "gc_minus_ioer_bps",
@@ -17092,26 +17085,6 @@
     "score": 0.0
    },
    {
-    "date": "2026-11-12",
-    "label": "FLOOR FRICTION",
-    "score": 0.0
-   },
-   {
-    "date": "2026-11-12",
-    "label": "FLOOR FRICTION",
-    "score": 0.0
-   },
-   {
-    "date": "2026-11-12",
-    "label": "FLOOR FRICTION",
-    "score": 0.0
-   },
-   {
-    "date": "2026-11-12",
-    "label": "FLOOR FRICTION",
-    "score": 0.0
-   },
-   {
     "date": "2026-11-13",
     "label": "FLOOR FRICTION",
     "score": -0.25
@@ -17635,6 +17608,26 @@
     "date": "2026-12-04",
     "label": "FLOOR FRICTION",
     "score": 0.0
+   },
+   {
+    "date": "2026-12-03",
+    "label": "CORRIDOR CALM",
+    "score": 0.75
+   },
+   {
+    "date": "2026-12-03",
+    "label": "CORRIDOR CALM",
+    "score": 0.75
+   },
+   {
+    "date": "2026-12-03",
+    "label": "CORRIDOR CALM",
+    "score": 0.75
+   },
+   {
+    "date": "2026-12-03",
+    "label": "CORRIDOR CALM",
+    "score": 0.75
    },
    {
     "date": "2026-12-03",

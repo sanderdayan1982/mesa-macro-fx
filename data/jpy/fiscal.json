@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.2.4",
- "generated_at": "2026-12-07T19:40:29+00:00",
+ "generated_at": "2026-12-07T20:23:45+00:00",
  "as_of": "2026-12-04",
  "equivalence_quality": "high",
  "equivalence_note": "Treasury and others is the observed daily effect on reserves. The fiscal vote reads net market issuance by settlement week.",
@@ -681,9 +681,10 @@
    "calendar_status": "reference",
    "display_only": true,
    "label_en": "Government account",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
    "layer_block": "B",
-   "role": "reference_monthly",
+   "role": "reference_ten_day",
    "b_confirmation": "CONTRADICE",
    "b_confirmation_en": "CONTRADICTS",
    "estado": "REFERENCIA",
@@ -1900,9 +1901,6 @@
    "note": "supply event: super-long auction within 3 days = WATCH (position for the tail / QT_STRESS read)",
    "label_en": "JGB auction calendar — next coupon auctions (MoF monthly HTML)",
    "level_en": "NORMAL",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA"
   },
   "auction_results": {
@@ -2253,6 +2251,7 @@
    },
    "calendar_status": "reference",
    "label_en": "MoF Receipts and Payments of Treasury Funds with the Private Sector (monthly Excel)",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
    "layer_block": "B",
    "role": "reference_monthly",
@@ -2399,6 +2398,7 @@
    },
    "calendar_status": "reference",
    "label_en": "Taxes monthly",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
    "layer_block": "B",
    "role": "reference_monthly",
@@ -2545,6 +2545,7 @@
    },
    "calendar_status": "reference",
    "label_en": "Pension payments monthly",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
    "layer_block": "B",
    "role": "reference_monthly",
@@ -2692,6 +2693,7 @@
    "calendar_status": "reference",
    "equivalence_note": "Monthly Foreign Exchange Fund Special Account receipts, MoF",
    "label_en": "Fefsa receipts monthly",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
    "layer_block": "B",
    "role": "reference_monthly",
@@ -2838,6 +2840,7 @@
    },
    "calendar_status": "reference",
    "label_en": "Fefsa payments monthly",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
    "layer_block": "B",
    "role": "reference_monthly",
@@ -2858,7 +2861,7 @@
    "usd_analog": null,
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "monthly",
-   "status": "fresh",
+   "status": "reference",
    "value": 137242.33,
    "date": "2026-11-30",
    "prev_value": 115550.96,
@@ -2982,10 +2985,11 @@
      137242.33
     ]
    },
-   "calendar_status": "fresh",
+   "calendar_status": "reference",
    "label_en": "Jgb issued monthly mof",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
-   "estado": "FRESCA",
+   "estado": "REFERENCIA",
    "chart": {
     "momentum": "TURNING",
     "noise_min": 5130.18,
@@ -3000,7 +3004,7 @@
    "usd_analog": null,
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "monthly",
-   "status": "fresh",
+   "status": "reference",
    "value": -50135.78,
    "date": "2026-11-30",
    "prev_value": -36238.8,
@@ -3124,10 +3128,11 @@
      -50135.78
     ]
    },
-   "calendar_status": "fresh",
+   "calendar_status": "reference",
    "label_en": "Tbills net monthly mof",
+   "published": "2026-12-02",
    "level_en": "NORMAL",
-   "estado": "FRESCA",
+   "estado": "REFERENCIA",
    "chart": {
     "momentum": "TURNING",
     "noise_min": 3072.625,
@@ -11588,6 +11593,106 @@
     "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
+  "net_issuance_private_4w": {
+   "source_id": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm",
+   "label": "Net issuance to the private sector · 4 complete weeks",
+   "usd_analog": null,
+   "unit": "JPY 100m (display: tn = 10^12)",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": 17395.098,
+   "date": "2026-12-04",
+   "prev_value": null,
+   "prev_date": null,
+   "change_abs": null,
+   "change_pct": null,
+   "zscore": null,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    17395.098
+   ],
+   "high_low": {
+    "high": 17395.098,
+    "high_date": "2026-12-04",
+    "low": 17395.098,
+    "low_date": "2026-12-04"
+   },
+   "age_days": 3,
+   "confidence": 100,
+   "latest_outlier": false,
+   "history": {
+    "dates": [
+     "2026-12-04"
+    ],
+    "values": [
+     17395.098
+    ]
+   },
+   "calendar_status": "fresh",
+   "display_only": true,
+   "label_sign": "negative_drains_reserves",
+   "label_en": "Net issuance to the private sector · 4 complete weeks",
+   "level_en": "NORMAL",
+   "estado": "FRESCA",
+   "chart": {
+    "momentum": null,
+    "noise_min": null,
+    "readings": 5,
+    "trend": null
+   }
+  },
+  "net_issuance_private_13w": {
+   "source_id": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm",
+   "label": "Net issuance to the private sector · 13 complete weeks",
+   "usd_analog": null,
+   "unit": "JPY 100m (display: tn = 10^12)",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": -33454.155,
+   "date": "2026-12-04",
+   "prev_value": null,
+   "prev_date": null,
+   "change_abs": null,
+   "change_pct": null,
+   "zscore": null,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    -33454.155
+   ],
+   "high_low": {
+    "high": -33454.155,
+    "high_date": "2026-12-04",
+    "low": -33454.155,
+    "low_date": "2026-12-04"
+   },
+   "age_days": 3,
+   "confidence": 100,
+   "latest_outlier": false,
+   "history": {
+    "dates": [
+     "2026-12-04"
+    ],
+    "values": [
+     -33454.155
+    ]
+   },
+   "calendar_status": "fresh",
+   "display_only": true,
+   "label_sign": "negative_drains_reserves",
+   "label_en": "Net issuance to the private sector · 13 complete weeks",
+   "level_en": "NORMAL",
+   "estado": "FRESCA",
+   "chart": {
+    "momentum": null,
+    "noise_min": null,
+    "readings": 5,
+    "trend": null
+   }
+  },
   "mof_fx_intervention_monthly": {
    "label": "MoF foreign exchange intervention · monthly total",
    "label_en": "MoF foreign exchange intervention · monthly total",
@@ -11833,14 +11938,14 @@
   "vote_inputs": [
    "net_issuance_private_weekly"
   ],
-  "method_tag": "mof-settlement-complete-weeks-t581u",
+  "method_tag": "mof-settlement-complete-weeks-cut025-t584u",
   "b_confirmation": "CONTRADICE",
   "b_confirmation_en": "CONTRADICTS",
   "confidence": "media",
   "b_references": {
    "government_account": {
     "date": "2026-11-30",
-    "published": null,
+    "published": "2026-12-02",
     "state": "CONTRADICE",
     "state_en": "CONTRADICTS"
    },
@@ -11876,31 +11981,31 @@
    },
    "receipts_payments_monthly": {
     "date": "2026-11-30",
-    "published": null,
+    "published": "2026-12-02",
     "state": "CONFIRMA",
     "state_en": "CONFIRMS"
    },
    "taxes_monthly": {
     "date": "2026-11-30",
-    "published": null,
+    "published": "2026-12-02",
     "state": "CONFIRMA",
     "state_en": "CONFIRMS"
    },
    "pension_payments_monthly": {
     "date": "2026-11-30",
-    "published": null,
+    "published": "2026-12-02",
     "state": "CONFIRMA",
     "state_en": "CONFIRMS"
    },
    "fefsa_receipts_monthly": {
     "date": "2026-11-30",
-    "published": null,
+    "published": "2026-12-02",
     "state": "CONTRADICE",
     "state_en": "CONTRADICTS"
    },
    "fefsa_payments_monthly": {
     "date": "2026-11-30",
-    "published": null,
+    "published": "2026-12-02",
     "state": "CONFIRMA",
     "state_en": "CONFIRMS"
    }
@@ -12995,26 +13100,6 @@
     "score": 0.53
    },
    {
-    "date": "2026-11-12",
-    "label": "INJECTION",
-    "score": 0.53
-   },
-   {
-    "date": "2026-11-12",
-    "label": "INJECTION",
-    "score": 0.53
-   },
-   {
-    "date": "2026-11-12",
-    "label": "INJECTION",
-    "score": 0.53
-   },
-   {
-    "date": "2026-11-12",
-    "label": "INJECTION",
-    "score": 0.53
-   },
-   {
     "date": "2026-11-13",
     "label": "NEUTRAL",
     "score": -0.33
@@ -13508,6 +13593,26 @@
     "date": "2026-12-03",
     "label": "DRAIN",
     "score": 0.32
+   },
+   {
+    "date": "2026-12-04",
+    "label": "DRAIN",
+    "score": -0.98
+   },
+   {
+    "date": "2026-12-04",
+    "label": "DRAIN",
+    "score": -0.98
+   },
+   {
+    "date": "2026-12-04",
+    "label": "DRAIN",
+    "score": -0.98
+   },
+   {
+    "date": "2026-12-04",
+    "label": "DRAIN",
+    "score": -0.98
    },
    {
     "date": "2026-12-04",

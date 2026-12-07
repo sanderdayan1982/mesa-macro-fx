@@ -1,6 +1,6 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-07T19:40:56+00:00",
+ "generated_at": "2026-12-07T20:24:13+00:00",
  "series": {
   "central_bank.cab_daily": {
    "freshness": "fresh",
@@ -143,7 +143,7 @@
    "latest_outlier": false
   },
   "central_bank.loan_support_program": {
-   "freshness": "fresh",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -153,7 +153,7 @@
    "latest_outlier": false
   },
   "central_bank.pooled_collateral_loans": {
-   "freshness": "fresh",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -183,7 +183,7 @@
    "latest_outlier": false
   },
   "central_bank.government_account": {
-   "freshness": "fresh",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -383,7 +383,7 @@
    "latest_outlier": false
   },
   "fiscal.jgb_issued_monthly_mof": {
-   "freshness": "fresh",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -393,7 +393,7 @@
    "latest_outlier": false
   },
   "fiscal.tbills_net_monthly_mof": {
-   "freshness": "fresh",
+   "freshness": "reference",
    "confidence": {
     "score": 85,
     "tier": "MEDIUM"
@@ -493,7 +493,7 @@
    "latest_outlier": false
   },
   "banking.loan_support_program": {
-   "freshness": "fresh",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -503,7 +503,7 @@
    "latest_outlier": false
   },
   "banking.cab_by_sector": {
-   "freshness": "fresh",
+   "freshness": "reference",
    "confidence": {
     "score": 100,
     "tier": "HIGH"
@@ -970,11 +970,6 @@
   ]
  },
  "event_calendars": {
-  "fiscal.series.auction_calendar": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
   "central_bank.derived.pooled_supplied": {
    "calendar_unknown": true,
    "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
@@ -1007,110 +1002,6 @@
    "cause": "sin dato de la fuente en esta ejecución",
    "label_en": "Complementary Lending Facility usage (penalty rate = basic loan rate)",
    "cause_en": "No admissible observation from the source."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_settled",
-   "label": "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)",
-   "source_id": "boj:ope XLSX by operation",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-11-20",
-   "next_publication": "2026-11-27",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-11-27)",
-   "label_en": "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)",
-   "cause_en": "The latest expected publication has not arrived."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_upto1y",
-   "label": "BoJ outright JGB purchases — residual maturity ≤ 1Y (face)",
-   "source_id": "boj:ope XLSX by operation",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-11-05",
-   "next_publication": "2026-12-03",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-11-05, próxima publicación esperada 2026-12-03)",
-   "label_en": "BoJ outright JGB purchases — residual maturity ≤ 1Y (face)",
-   "cause_en": "The latest expected publication has not arrived."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_1to3y",
-   "label": "BoJ outright JGB purchases — residual maturity > 1Y to 3Y [2Y sector] (face)",
-   "source_id": "boj:ope XLSX by operation",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-11-05",
-   "next_publication": "2026-11-12",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-11-05, próxima publicación esperada 2026-11-12)",
-   "label_en": "BoJ outright JGB purchases — residual maturity > 1Y to 3Y [2Y sector] (face)",
-   "cause_en": "The latest expected publication has not arrived."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_3to5y",
-   "label": "BoJ outright JGB purchases — residual maturity > 3Y to 5Y [5Y sector] (face)",
-   "source_id": "boj:ope XLSX by operation",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-11-20",
-   "next_publication": "2026-11-27",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-11-27)",
-   "label_en": "BoJ outright JGB purchases — residual maturity > 3Y to 5Y [5Y sector] (face)",
-   "cause_en": "The latest expected publication has not arrived."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_10to25y",
-   "label": "BoJ outright JGB purchases — residual maturity > 10Y to 25Y [20Y sector] (face)",
-   "source_id": "boj:ope XLSX by operation",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-10-19",
-   "next_publication": "2026-11-12",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-10-19, próxima publicación esperada 2026-11-12)",
-   "label_en": "BoJ outright JGB purchases — residual maturity > 10Y to 25Y [20Y sector] (face)",
-   "cause_en": "The latest expected publication has not arrived."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_over25y",
-   "label": "BoJ outright JGB purchases — residual maturity > 25Y [30Y/40Y sector] (face)",
-   "source_id": "boj:ope XLSX by operation",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-11-20",
-   "next_publication": "2026-12-03",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-12-03)",
-   "label_en": "BoJ outright JGB purchases — residual maturity > 25Y [30Y/40Y sector] (face)",
-   "cause_en": "The latest expected publication has not arrived."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_iib",
-   "label": "BoJ outright JGB purchases — Inflation-Indexed Bonds (face)",
-   "source_id": "boj:ope XLSX by operation",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-10-29",
-   "next_publication": "2026-11-27",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-10-29, próxima publicación esperada 2026-11-27)",
-   "label_en": "BoJ outright JGB purchases — Inflation-Indexed Bonds (face)",
-   "cause_en": "The latest expected publication has not arrived."
-  },
-  {
-   "block": "central_bank",
-   "key": "jgb_purch_face_minus_cash",
-   "label": "Reconciliation: JGB purchases FACE (ope) − CASH (daily file), same settlement date",
-   "source_id": "derived",
-   "status": "stale",
-   "calendar_status": "stale",
-   "date": "2026-11-20",
-   "next_publication": "2026-11-27",
-   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-11-27)",
-   "label_en": "Reconciliation: JGB purchases FACE (ope) − CASH (daily file), same settlement date",
-   "cause_en": "The latest expected publication has not arrived."
   },
   {
    "block": "fiscal",
@@ -1208,126 +1099,6 @@
    "serie_en": "Complementary Lending Facility usage (penalty rate = basic loan rate)",
    "capa_en": "Central bank",
    "causa_en": "No admissible observation from the source."
-  },
-  {
-   "serie": "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)",
-   "codigo": "boj:ope XLSX by operation",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_settled",
-   "ultimo_dato": "2026-11-20",
-   "debia_publicarse": "2026-11-27",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-11-27)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
-  },
-  {
-   "serie": "BoJ outright JGB purchases — residual maturity ≤ 1Y (face)",
-   "codigo": "boj:ope XLSX by operation",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_upto1y",
-   "ultimo_dato": "2026-11-05",
-   "debia_publicarse": "2026-12-03",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-11-05, próxima publicación esperada 2026-12-03)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "BoJ outright JGB purchases — residual maturity ≤ 1Y (face)",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
-  },
-  {
-   "serie": "BoJ outright JGB purchases — residual maturity > 1Y to 3Y [2Y sector] (face)",
-   "codigo": "boj:ope XLSX by operation",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_1to3y",
-   "ultimo_dato": "2026-11-05",
-   "debia_publicarse": "2026-11-12",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-11-05, próxima publicación esperada 2026-11-12)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "BoJ outright JGB purchases — residual maturity > 1Y to 3Y [2Y sector] (face)",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
-  },
-  {
-   "serie": "BoJ outright JGB purchases — residual maturity > 3Y to 5Y [5Y sector] (face)",
-   "codigo": "boj:ope XLSX by operation",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_3to5y",
-   "ultimo_dato": "2026-11-20",
-   "debia_publicarse": "2026-11-27",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-11-27)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "BoJ outright JGB purchases — residual maturity > 3Y to 5Y [5Y sector] (face)",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
-  },
-  {
-   "serie": "BoJ outright JGB purchases — residual maturity > 10Y to 25Y [20Y sector] (face)",
-   "codigo": "boj:ope XLSX by operation",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_10to25y",
-   "ultimo_dato": "2026-10-19",
-   "debia_publicarse": "2026-11-12",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-10-19, próxima publicación esperada 2026-11-12)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "BoJ outright JGB purchases — residual maturity > 10Y to 25Y [20Y sector] (face)",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
-  },
-  {
-   "serie": "BoJ outright JGB purchases — residual maturity > 25Y [30Y/40Y sector] (face)",
-   "codigo": "boj:ope XLSX by operation",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_over25y",
-   "ultimo_dato": "2026-11-20",
-   "debia_publicarse": "2026-12-03",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-12-03)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "BoJ outright JGB purchases — residual maturity > 25Y [30Y/40Y sector] (face)",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
-  },
-  {
-   "serie": "BoJ outright JGB purchases — Inflation-Indexed Bonds (face)",
-   "codigo": "boj:ope XLSX by operation",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_iib",
-   "ultimo_dato": "2026-10-29",
-   "debia_publicarse": "2026-11-27",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-10-29, próxima publicación esperada 2026-11-27)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "BoJ outright JGB purchases — Inflation-Indexed Bonds (face)",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
-  },
-  {
-   "serie": "Reconciliation: JGB purchases FACE (ope) − CASH (daily file), same settlement date",
-   "codigo": "derived",
-   "capa": "1 · Banco central",
-   "bloque": "central_bank",
-   "clave": "jgb_purch_face_minus_cash",
-   "ultimo_dato": "2026-11-20",
-   "debia_publicarse": "2026-11-27",
-   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-11-20, próxima publicación esperada 2026-11-27)",
-   "fuera_del_voto_desde": "2026-12-07",
-   "entrada_de_voto": false,
-   "serie_en": "Reconciliation: JGB purchases FACE (ope) − CASH (daily file), same settlement date",
-   "capa_en": "Central bank",
-   "causa_en": "The latest expected publication has not arrived."
   },
   {
    "serie": "BoJ projection for the next business day",

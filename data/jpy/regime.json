@@ -1,6 +1,6 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-07T19:40:56+00:00",
+ "generated_at": "2026-12-07T20:24:13+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
@@ -107,15 +107,15 @@
    "detail": "Net issuance to the private sector (completed weeks, − = drain): -13,461.535 JPY 100m (display: tn = 10^12), week ending 2026-12-04",
    "raw_regime": "DRAIN",
    "cuts": {
-    "injection_enter": 0.5,
-    "injection_exit": 0.5,
-    "drain_enter": -0.5,
-    "drain_exit": -0.5
+    "injection_enter": 0.25,
+    "injection_exit": 0.25,
+    "drain_enter": -0.25,
+    "drain_exit": -0.25
    },
    "evidence": {
-    "value": 0.5,
-    "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm · normalized sign vote −1/0/+1, between zero and each directional outcome",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+    "value": 0.25,
+    "status": "DECIDIDO",
+    "origin": "Corte de capa de la mesa ±0,25 (config/chf.json regime.dual.block_thresholds.fiscal: injection_enter 0,25 / drain_enter −0,25), el que en el CHF hizo que la media 0,272 confirmara INYECCIÓN (actas/ACTA_CHF_PROXIES_20261205.md, regla común t579u). Sustituye al 0,5 rechazado. Decisión de Sander del 7-dic-2026 (t584u)."
    },
    "state": {
     "confirmed": "DRAIN",
@@ -131,7 +131,7 @@
      ]
     ],
     "pending_days": null,
-    "method_tag": "mof-settlement-complete-weeks-t581u"
+    "method_tag": "mof-settlement-complete-weeks-cut025-t584u"
    },
    "components": {
     "mode": "sum",
@@ -172,10 +172,10 @@
      "drain_exit": 0.25
     },
     "fiscal": {
-     "injection_enter": 0.5,
-     "injection_exit": 0.5,
-     "drain_enter": -0.5,
-     "drain_exit": -0.5
+     "injection_enter": 0.25,
+     "injection_exit": 0.25,
+     "drain_enter": -0.25,
+     "drain_exit": -0.25
     }
    },
    "engine": "0.3",

@@ -3,7 +3,7 @@
  "block": "portfolio_flows",
  "schema_version": "0.3.0",
  "config_version": "0.2.4",
- "generated_at": "2026-12-07T19:40:48+00:00",
+ "generated_at": "2026-12-07T20:24:04+00:00",
  "as_of": "2026-11-28",
  "equivalence_quality": "high",
  "equivalence_note": "",
@@ -2495,10 +2495,13 @@
    "display_only": false,
    "thresholds": {
     "levels": {
-     "watch_low": -1318.45,
-     "watch": 1100.15
+     "watch_low": -2159.4,
+     "watch": 1567.9
     },
-    "method": "prior three years"
+    "method": "p20/p80 of the 156 prior four-week sums",
+    "window_weeks": 156,
+    "unit": "JPY billion",
+    "origin": "p20/p80 de las 156 sumas de 4 semanas anteriores a cada fecha (ventana móvil, sin mirar adelante) de la repatriación de residentes (− compra neta de acciones y deuda extranjera a largo plazo, MoF week.csv; signo de la mesa: + = entra yen). Regla de las capas de flujo de la mesa (p20/p80). Decisión de Sander del 7-dic-2026 (t584u)."
    },
    "level_en": "NORMAL",
    "estado": "FRESCA",
@@ -2524,7 +2527,7 @@
   "vote_inputs": [
    "portfolio_repatriation_4w"
   ],
-  "method_tag": "resident-repatriation-4w-t581u",
+  "method_tag": "resident-repatriation-4w-p20p80-156w-t584u",
   "alerts": []
  },
  "history": {},
