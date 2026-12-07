@@ -1,0 +1,56 @@
+{
+  "source": "BoJ FM01 STRDCLUCON (daily weighted mean) and STRDCLUCONH (context only); verified against tona_minus_cdf_daily.csv",
+  "source_url": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON",
+  "start": "2024-03-21",
+  "end": "2026-12-03",
+  "sessions": 660,
+  "min_bps": -2.6,
+  "max_bps": -1.4,
+  "median_bps": -2.3,
+  "intraday_high_at_or_above_cdf": 324,
+  "intraday_high_max_bps": 18.0,
+  "current_width_bps": 25,
+  "cut_counts": {
+    "stress": {
+      "offset_bps": 0,
+      "band_position": 0.0,
+      "operator": ">=",
+      "days": 0,
+      "status": "DECIDIDO",
+      "origin": "Regla común: suelo real = CDF al tipo oficial (BoJ, https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf) → +0 pb. Histórico TONA − tipo oficial de la era (660 sesiones): mínimo −2,6 pb, máximo −1,4 pb, 0 días ≥ 0. Decisión de Sander del 7-dic-2026 (t582u)."
+    },
+    "watch": {
+      "offset_bps": -1.15,
+      "band_position": -0.046,
+      "operator": ">=",
+      "days": 0,
+      "status": "DECIDIDO",
+      "origin": "Mitad del camino entre la mediana de la era (−2,3 pb) y el suelo (CDF, 0 pb). Máximo de la era −1,4 pb: 0 días. https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA media ponderada − CDF. Decisión de Sander del 7-dic-2026 (t584u)."
+    },
+    "floor_leak_watch_low": {
+      "offset_bps": -2.6,
+      "band_position": -0.10400000000000001,
+      "operator": "<",
+      "days": 0,
+      "status": "DECIDIDO",
+      "origin": "Mínimo de la era a fecha de la decisión (−2,6 pb, https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660). Constante fija: no se recalcula aunque la era crezca; solo se revisa con una orden. Decisión de Sander del 7-dic-2026 (t584u).",
+      "fixed": true
+    },
+    "floor_leak_low": {
+      "offset_bps": -4.6,
+      "band_position": -0.184,
+      "operator": "<=",
+      "days": 0,
+      "status": "DECIDIDO",
+      "origin": "2 × el diferencial normal (mediana de la era −2,3 pb, https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660). Decisión de Sander del 7-dic-2026 (t584u)."
+    }
+  },
+  "class_counts": {
+    "STRESS": 0,
+    "WATCH": 0,
+    "NORMAL": 660,
+    "FLOOR LEAK WATCH": 0,
+    "FLOOR LEAK": 0
+  },
+  "decision": "Decisión de Sander del 7-dic-2026 (t584u)"
+}

@@ -20,7 +20,7 @@ for t in ingest/tests_*.py; do
   # t557u · orden de Sander 6-dic-2026 (ORDEN_ENZO_NZD_PROXIES): el panel NZD (7 pestañas) igual, con el navegador obligatorio.
   # t562u · orden de Sander 6-dic-2026: el test de la regla general de huecos (CAD, AUD, NZD) también necesita el navegador.
   # t563u · orden de Sander 6-dic-2026: el test de la lista explícita de series de eventos (CAD, AUD, NZD) también necesita el navegador.
-  if [ "$m" = "tests_cad_t531u_panel" ] || [ "$m" = "tests_aud_t536u_panel" ] || [ "$m" = "tests_nzd_t557u_panel" ] || [ "$m" = "tests_chf_t569u_panel" ] || [ "$m" = "tests_t562u_gap_rule" ] || [ "$m" = "tests_t563u_event_series" ]; then
+  if [ "$m" = "tests_cad_t531u_panel" ] || [ "$m" = "tests_aud_t536u_panel" ] || [ "$m" = "tests_nzd_t557u_panel" ] || [ "$m" = "tests_chf_t569u_panel" ] || [ "$m" = "tests_jpy_t581u_panel" ] || [ "$m" = "tests_t562u_gap_rule" ] || [ "$m" = "tests_t563u_event_series" ]; then
     env T531U_REQUIRE_BROWSER=1 "$PY" -m "ingest.$m"
     echo "CHECK $m $?"
   else

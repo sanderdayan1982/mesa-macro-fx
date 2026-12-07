@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List, Optional, Tuple
 from . import series as S
+from . import funding_jpy as funding
 from .series import Series
 from .thresholds import classify, signal_band
 from .scoring import Comps
@@ -26,7 +27,7 @@ MAP_CB = {"cab_daily": "cab", "reserve_balances_daily": "reserve_bal", "excess_r
           "clf_loans_daily": "loans", "slf_daily": "slf", "monetary_base_daily": "mbase", "total_assets": "ac_total_assets",
           "jgb_holdings": "ac_jgb_holdings", "boj_loans": "ac_boj_loans", "loan_support_program": "ac_loan_support_program",
           "pooled_collateral_loans": "ac_pooled_collateral_loans", "foreign_currency_assets": "ac_foreign_currency_assets",
-          "banknotes": "ac_banknotes", "current_deposits": "ac_current_deposits", "government_account": "ac_government_account",
+          "banknotes": "ac_banknotes", "government_account": "ac_government_account",
           "repos_payable": "ac_repos_payable", "policy_rate": "policy_rate", "ioer": "ioer", "basic_loan_rate": "basic_loan_rate",
           "monthly_fiscal_breakdown": "MASDM@03", "cab_by_sector": "MACAB1043"}
 MAP_FI = {"treasury_funds_daily": "treasury", "treasury_funds_projection": "treasury_proj", "government_account": "ac_government_account",
@@ -36,7 +37,7 @@ MAP_FI = {"treasury_funds_daily": "treasury", "treasury_funds_projection": "trea
           "fefsa_receipts_monthly": "fefsa_receipts", "fefsa_payments_monthly": "fefsa_payments", "jgb_issued_monthly_mof": "gov_bonds_over_1y_receipts",
           "tbills_net_monthly_mof": "tbills_balance", "foreign_jgb_flow_weekly": "its_foreign_jgb_weekly"}
 MAP_BK = {"loans_total": "FAAP@01", "loans_major_regional": "FAAPOBAL1", "loans_yoy_pct": "FAAPOBAL1@", "deposits_total": "FAAPOBRDCD5",
-          "m2": "MAM1NAM2M2MO", "m3": "MAM1NAM3M3MO", "m1": "MAM1NAM3M1MO", "deposit_money": "MAM1NAM3DMMO", "monetary_base_monthly": "MABS1AN11",
+          "m2": "MAM1NAM2M2MO", "m3": "MAM1NAM3M3MO", "m1": "MAM1NAM3M1MO", "deposit_money": "MAM1NAM3DMMO",
           "loan_support_program": "ac_loan_support_program", "cab_by_sector": "MACAB1043"}
 MAP_RT = {"tona": "STRDCLUCON", "tona_high": "STRDCLUCONH", "tona_low": "STRDCLUCONL", "tona_volume": "STRDCLUCV",
           "collateralized_on": "on_col_same_avg", "call_1w": "1w_unc_fwd_avg", "call_1m": "1m_unc_fwd_avg", "call_3m": "3m_unc_same_avg",
@@ -45,7 +46,6 @@ MAP_RT = {"tona": "STRDCLUCON", "tona_high": "STRDCLUCONH", "tona_low": "STRDCLU
           "trr_on": "trr_on", "trr_on_t0": "trr_on_t0", "trr_1w": "trr_1w", "trr_1m": "trr_1m", "trr_3m": "trr_3m", "trr_1y": "trr_1y"}
 
 PENDING_IF_EMPTY = ("treasury_funds_projection",)  # lives only after the provisional lane runs
-FACILITY_ZERO = ("jgb_purchases_daily", "pooled_collateral_ops_daily", "clf_loans_daily", "slf_daily")
 
 
 def _freq(sc: dict) -> str:
@@ -105,7 +105,7 @@ def _entries(cfg: dict, block: str, data: Dict[str, Series], MAP: Dict[str, Opti
         e = entry(key, ser, sc["label"] if "label" in sc else key, fq, u, cfg, sc.get("id"), sc.get("usd_analog"), status=None if dk else "unavailable",
                   spec=_spec(th, key), prev_level=pl.get(key), z_window=30 if fq == "daily" else 12 if fq == "monthly" else 9 if fq == "ten_day" else 26,
                   lag_days=int(sc.get("lag_days", 0) or 0))
-        if key in zero_if_empty and dk and latest and (not ser or ser[-1][0] < latest):
+        if cfg.get("currency") != "JPY" and key in zero_if_empty and dk and latest and (not ser or ser[-1][0] < latest):
             e.update({"status": "fresh", "value": 0.0, "prev_value": ser[-1][1] if ser else None, "prev_date": ser[-1][0] if ser else None, "change_abs": None,
                       "change_pct": None, "level": "SAFE", "confidence": 100, "date": latest, "age_days": 0,
                       "equivalence_note": ("no usage on %s (last use %s = %s)" % (latest, ser[-1][0], ser[-1][1])) if ser else "empty cell in the daily file = no usage (0)"})
@@ -132,7 +132,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     pl = _prev_levels(prev)
     th = b.get("thresholds", {})
     cab = S.clean(data.get("cab", []))
-    E, raw = _entries(cfg, "central_bank", data, MAP_CB, unit, pl, th, zero_if_empty=FACILITY_ZERO, anchor=cab)
+    E, raw = _entries(cfg, "central_bank", data, MAP_CB, unit, pl, th)
     resb, req = raw["reserve_balances_daily"], raw["required_reserves_daily_avg"]
     ta, ga, jgb = raw["total_assets"], raw["government_account"], raw["jgb_holdings"]
     D: Dict[str, dict] = {}
@@ -219,7 +219,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
                          S.clean([(d, v) for d, v in cab if d in dict(ta)]) or cab, lambda a, c: round(a / c, 4) if c else None)
     # align ten-day loans to the CAB on the same date (Accounts dates are month-days present in the daily file most of the time)
     dep = S.merge_series(S.add_series(raw["pooled_collateral_loans"], raw["loan_support_program"]) if raw["loan_support_program"] else raw["pooled_collateral_loans"],
-                         raw["current_deposits"], lambda a, c: round(a / c, 4) if c else None)
+                         cab, lambda a, c: round(a / c, 4) if c else None)
     D["boj_credit_dependence"] = entry("boj_credit_dependence", dep, "BoJ credit share of current deposits (pooled collateral + Loan Support Program)", "ten_day", "ratio", cfg,
                                        status="fresh" if dep else "unavailable", spec=dict(_spec(th, "boj_credit_dependence") or {}, window="108w"), prev_level=pl.get("boj_credit_dependence"), z_window=9,
                                        equivalence_note=b["derived"]["boj_credit_dependence"]["note"])
@@ -231,7 +231,8 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     elif j3 and j3[-1][1] < 0:
         phase = "QT"
     D["balance_sheet_phase"] = {"label": "Balance-sheet phase", "value": None, "phase": phase, "status": "fresh", "date": jgb[-1][0] if jgb else None, "note": b["derived"]["balance_sheet_phase"]["formula"]}
-    clf = E["clf_loans_daily"]["value"] or 0.0
+    clf = E["clf_loans_daily"]["value"] if E["clf_loans_daily"].get("date") == E["cab_daily"].get("date") else None
+    clf = clf or 0.0
     flags: List[str] = []
     if clf > 0:
         flags.append("CLF_USED")
@@ -247,7 +248,6 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     C.level("excess_to_required", {"SAFE": 0.75 if above else 0.25, "WATCH": -0.5, "STRESS": -1.5, "CRISIS": -2.0}.get(lvl, 0.0))
     C.flow("cab_20d_level", {"SAFE": 0.25, "WATCH": -0.5, "STRESS": -1.0, "CRISIS": -1.5}.get(D["cab_20d_change"].get("level"), 0.0))
     C.flow("cab_dod_level", {"SAFE": 0.0, "WATCH": -0.5, "STRESS": -1.0, "CRISIS": -1.5}.get(D["cab_dod"].get("level"), 0.0))
-    C.flow("balance_sheet_band", 1.0 if sb["signal"] == "BAND_HIGH" else -1.0 if sb["signal"] == "BAND_LOW" else 0.0)
     if clf > 0:
         C.event("clf", -2.0)
     score = C.score()
@@ -267,7 +267,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
                                                         ("slf_daily", raw["slf_daily"]), ("cab_net_change_daily", nc))}
     ht = [d for d, _ in S.tail(ta, 36)]
     rows_t = {k: [dict(v).get(d) for d in ht] for k, v in (("total_assets", ta), ("jgb_holdings", jgb), ("government_account", ga), ("net_liquidity", nl),
-                                                          ("boj_loans", raw["boj_loans"]), ("current_deposits", raw["current_deposits"]), ("boj_credit_dependence", dep))}
+                                                          ("boj_loans", raw["boj_loans"]), ("boj_credit_dependence", dep))}
     history = {"dates": hd, "rows": rows, "ten_day": {"dates": ht, "rows": rows_t}, "signal_log": (prev or {}).get("history", {}).get("signal_log", [])[-120:]}
     if hd:
         history["signal_log"] = [x for x in history["signal_log"] if x.get("date") != hd[-1]] + [{"date": hd[-1], "label": label, "score": score, "note": signals["detail"]}]
@@ -300,22 +300,6 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     big = (fv is not None and abs(fv) >= 30000) or (zv is not None and abs(zv) >= 2)
     D["fiscal_big_day"] = {"label": "FISCAL_BIG_DAY (|flow| ≥ ¥3 tn or |Z| ≥ 2)", "value": bool(big), "direction": ("DRAIN" if (fv or 0) < 0 else "INJECTION") if big else None,
                            "status": "fresh" if fv is not None else "unavailable", "date": D["fiscal_flow_daily"]["date"], "note": b["derived"]["fiscal_big_day"]["note"]}
-    proj = raw["treasury_funds_projection"]
-    gap = S.merge_series(tf, proj, lambda a, p: a - p) if proj else []
-    D["fiscal_projection_gap"] = entry("fiscal_projection_gap", gap, "Final − BoJ projection (surprise)", "daily", unit, cfg, status="fresh" if gap else "unavailable", z_window=60,
-                                       equivalence_note="requires the jp (projection) lane; offline = unavailable")
-    # FX intervention suspect: daily outlier without tax/auction context (dates learned later) OR monthly FEFSA ≥ 3x prior year OR MASDM26 outlier
-    fef, fefpy = raw["fefsa_receipts_monthly"], S.clean(data.get("fefsa_receipts_py", []))
-    fx26 = raw["fx_factor_monthly"]
-    ratio = S.merge_series(fef, fefpy, lambda a, p: round(a / p, 2) if p else None)
-    monthly_hit = bool(ratio and ratio[-1][1] >= 3)
-    z26 = [(d, v) for d, v in S.rolling_zscore(fx26, 36) if v is not None]
-    fx_hit = bool(z26 and abs(z26[-1][1]) >= 3)
-    daily_hit = bool(zv is not None and zv <= -3)
-    D["fx_intervention_suspect"] = {"label": "FX_INTERVENTION_SUSPECT", "value": bool(daily_hit or monthly_hit or fx_hit), "status": "fresh" if (tf or fef) else "unavailable",
-                                    "date": max([x for x in (D["fiscal_flow_daily"]["date"], fef[-1][0] if fef else None) if x] or [None]),
-                                    "daily_outlier": daily_hit, "fefsa_receipts_vs_prior_year": ratio[-1][1] if ratio else None, "fefsa_month": fef[-1][0] if fef else None,
-                                    "masdm26_z": z26[-1][1] if z26 else None, "note": b["derived"]["fx_intervention_suspect"]["sign"]}
     btc = [S.clean(data.get(k, [])) for k in ("btc_20y", "btc_30y", "btc_40y")]
     merged: Dict[str, List[float]] = {}
     for s_ in btc:
@@ -368,19 +352,19 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     D["fiscal_regime_score"] = {"label": "Fiscal regime score (capped ±1.5)", "value": score, "range": [-1.5, 1.5], "status": "fresh", "date": D["fiscal_flow_daily"]["date"]}
     D["mmt_note"] = {"label": "MMT note", "value": None, "status": "fresh", "date": None,
                      "text": "Government payments create net financial assets; taxes destroy them; JGB/T-Bill issuance drains reserves without changing that stock. The daily BoJ factor nets all of it — the MoF monthly Excel attributes it."}
-    alerts = [_alert("fiscal_flow_zscore", D["fiscal_flow_zscore"], "|Z| ≥ 2 = extraordinary daily flow (tax day, JGB settlement, pension, FX intervention)"),
+    alerts = [_alert("fiscal_flow_zscore", D["fiscal_flow_zscore"], "|Z| ≥ 2 = extraordinary daily flow (tax day, JGB settlement, pension)"),
               {"metric": "fiscal_flow_20d_cum", "level": "WATCH" if reg == "DRAIN" else "SAFE" if reg != "NO DATA" else "NO DATA", "value": D["fiscal_flow_20d_cum"]["value"], "threshold": None,
                "status": D["fiscal_flow_20d_cum"]["status"], "action_hint": "20-session cumulative below p20 = fiscal drain"},
               _alert("bid_to_cover_superlong", D["bid_to_cover_superlong"], "weak super-long demand feeds the QT_STRESS overlay"),
               _alert("auction_tail_superlong_bp", D["auction_tail_superlong_bp"], "wide tail = dealers demanded concession; ≥ 6 bp STRESS, ≥ 12 bp CRISIS (May-2025 20Y type event)"),
               {"metric": "auction_calendar", "level": E["auction_calendar"]["level"], "value": E["auction_calendar"]["value"], "threshold": None, "status": E["auction_calendar"]["status"],
                "action_hint": ("next super-long: %s %s" % (nxt_sl["date"], nxt_sl["tenor"])) if nxt_sl else "no super-long auction in the published calendar"}]
-    flags = (["FISCAL_BIG_DAY"] if big else []) + (["FX_INTERVENTION_SUSPECT"] if D["fx_intervention_suspect"]["value"] else []) \
+    flags = (["FISCAL_BIG_DAY"] if big else []) \
         + (["SUPER_LONG_TAIL"] if D["auction_tail_superlong_bp"].get("level") in ("WATCH", "STRESS", "CRISIS") else []) + (["SUPER_LONG_SUPPLY_AHEAD"] if supply_ahead else [])
     tl = "NONE" if reg == "NO DATA" else "GREEN" if reg == "INJECTION" else "RED" if reg == "DRAIN" else "YELLOW"
     signals = {"traffic_light": tl, "score": score, "label": reg, "flags": flags, "components": CF.to_dict(),
-               "detail": "flow %s (Z %s) · 5d %s · 20d %s (%s) · FEFSA/py %s · BTC super-long %s" % (fv, zv, D["fiscal_flow_5d_cum"]["value"], D["fiscal_flow_20d_cum"]["value"], sb["signal"],
-                                                                                            D["fx_intervention_suspect"]["fefsa_receipts_vs_prior_year"], D["bid_to_cover_superlong"]["value"]), "alerts": alerts}
+               "detail": "flow %s (Z %s) · 5d %s · 20d %s (%s) · BTC super-long %s" % (fv, zv, D["fiscal_flow_5d_cum"]["value"], D["fiscal_flow_20d_cum"]["value"], sb["signal"],
+                                                                                            D["bid_to_cover_superlong"]["value"]), "alerts": alerts}
     hd = [d for d, _ in S.tail(tf, 120)]
     history = {"dates": hd, "rows": {k: [dict(v).get(d) for d in hd] for k, v in (("treasury_funds_daily", tf), ("fiscal_flow_5d_cum", c5), ("fiscal_flow_20d_cum", c20), ("fiscal_flow_zscore", z))},
                "monthly": {"dates": [d for d, _ in S.tail(raw["taxes_monthly"], 24)],
@@ -408,7 +392,7 @@ def build_banking(cfg: dict, data: Dict[str, Series], rates_block: Optional[dict
     th = b.get("thresholds", {})
     E, raw = _entries(cfg, "banking", data, MAP_BK, unit, pl, {})
     D: Dict[str, dict] = {}
-    lt, dep, m2, m1, mb = raw["loans_total"], raw["deposits_total"], raw["m2"], raw["m1"], raw["monetary_base_monthly"]
+    lt, dep, m2, m1, mb = raw["loans_total"], raw["deposits_total"], raw["m2"], raw["m1"], data.get("monetary_base_jd_monthly_mean", [])
 
     def _yoy(s: Series) -> Series:
         return S.clean([(s[i][0], round((s[i][1] / s[i - 12][1] - 1) * 100, 2)) for i in range(12, len(s)) if s[i - 12][1]])
@@ -459,7 +443,7 @@ def build_banking(cfg: dict, data: Dict[str, Series], rates_block: Optional[dict
     signals = {"traffic_light": tl, "score": score, "label": sig, "flags": flags,
                "detail": "%d series valid · %d improving / %d weak · loans y/y %s · M2 y/y %s · foreign-bank share %s" % (len(valid), improving, weak, E["loans_yoy_pct"]["value"], D["m2_yoy_pct"]["value"], D["foreign_banks_excess_share"]["value"]), "alerts": alerts}
     hd = [d for d, _ in S.tail(lt, 36)]
-    history = {"dates": hd, "rows": {k: [dict(raw[k]).get(d) for d in hd] for k in ("loans_total", "loans_yoy_pct", "deposits_total", "m2", "m1", "monetary_base_monthly")},
+    history = {"dates": hd, "rows": {k: [dict(raw[k]).get(d) for d in hd] for k in ("loans_total", "loans_yoy_pct", "deposits_total", "m2", "m1")},
                "signal_log": ((prev or {}).get("history", {}).get("signal_log", []) + ([{"date": hd[-1], "label": sig, "score": score}] if hd else []))[-36:]}
     return _base(cfg["currency"], "banking", cfg, b, E, D, signals, history)
 
@@ -470,58 +454,61 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     pl = _prev_levels(prev)
     th = b["thresholds"]
     E, raw = _entries(cfg, "rates", data, MAP_RT, "%", pl, {})
-    # fcall history used to relabel stale call rates as proxy. That improves a stale freshness (INTEGRIDAD-01): leave them stale.
-    tona, th_, tl_ = raw["tona"], raw["tona_high"], raw["tona_low"]
-    # BoJ API lags 2 business days; the fcall summary (T-1) carries the same uncollateralized O/N average/max/min → splice the newest sessions
-    spliced = 0
-    for key_, fk in (("tona", "on_unc_same_avg"), ("tona_high", "on_unc_same_max"), ("tona_low", "on_unc_same_min")):
-        base_, extra = raw[key_], S.clean(data.get(fk, []))
-        last = base_[-1][0] if base_ else "0000-00-00"
-        add = [(d, v) for d, v in extra if d > last]
-        if add:
-            raw[key_] = S.clean(base_ + add)
-            spliced = max(spliced, len(add))
-            E[key_] = entry(key_, raw[key_], E[key_]["label"], "daily", "%", cfg, E[key_].get("source_id"), E[key_].get("usd_analog"), z_window=30)
-            E[key_]["equivalence_note"] = "latest %d session(s) from the BoJ call-market summary (fcall, T-1); API value (T+2) replaces them when published" % len(add)
     tona, th_, tl_ = raw["tona"], raw["tona_high"], raw["tona_low"]
     ioer = _ffill(raw["ioer"], tona)
+    policy = _ffill(raw["policy_rate"], tona)
     blr = _ffill(raw["basic_loan_rate"], tona)
     trr = raw["trr_on"]
     D: Dict[str, dict] = {}
-    sp = S.merge_series(tona, ioer, lambda a, c: round((a - c) * 100, 2))
-    D["tona_minus_ioer_bps"] = entry("tona_minus_ioer_bps", sp, "TONA − IOER (bps; floor spread)", "daily", "bps", cfg, usd_analog="EFFR − IORB", status="fresh" if sp else "unavailable",
-                                     spec=_spec(th, "tona_minus_ioer_bps"), prev_level=pl.get("tona_minus_ioer_bps"), z_window=30, equivalence_note=b["derived"]["tona_minus_ioer_bps"]["note"])
-    absr = th["tona_minus_ioer_bps"]["secondary_absolute"]
-    pers = _persistent_level([v for _, v in sp], absr)
-    D["tona_minus_ioer_bps"]["percentile_level"] = D["tona_minus_ioer_bps"]["level"]
-    # percentile alone caps at WATCH (a hike day = p99); absolute binding for STRESS/CRISIS
-    if pers in ("STRESS", "CRISIS"):
-        D["tona_minus_ioer_bps"]["level"] = pers
-    else:
-        D["tona_minus_ioer_bps"]["level"] = "WATCH" if (pers == "WATCH" or D["tona_minus_ioer_bps"]["level"] in ("WATCH", "STRESS", "CRISIS")) else "SAFE"
-    last3 = [v for _, v in sp[-3:]]
+    sp = S.merge_series(tona, policy, lambda a, c: round((a - c) * 100, 3))
+    cdf_sp = S.merge_series(tona, ioer, lambda a, c: round((a - c) * 100, 3))
+    source = cfg["t581u"]["funding"]["window"]["origin"]
+    D["tona_minus_ioer_bps"] = entry("tona_minus_ioer_bps", cdf_sp, "TONA − CDF remuneration", "daily", "bps", cfg, source)
+    D["tona_minus_policy_bps"] = entry("tona_minus_policy_bps", sp, "TONA − policy rate", "daily", "bps", cfg, source)
+    rows_funding = funding.replay(cfg, sp, data.get("_funding_support", ()))
+    means = [(r["date"], r["mean5_bps"]) for r in rows_funding if r["mean5_bps"] is not None]
+    latest = rows_funding[-1] if rows_funding else {}
+    mean = entry("funding_stress_5d", means, "Funding conditions · TONA minus policy rate, 5 sessions", "daily", "bps", cfg, source)
+    computed = mean["status"] in ("fresh", "source_current") and latest.get("mean5_bps") is not None
+    level = latest.get("level", "NORMAL") if computed else "NO DATA"
+    mean.update(level=level, funding_method="jpy_t581u", friction_confirmed=level in ("FRICTION", "STRESS"),
+                era_thin=latest.get("era_thin", True), era_sessions=latest.get("era_sessions", 0),
+                daily_bps=latest.get("daily_bps"), support_in_window=latest.get("support_in_window"),
+                thresholds={"method": "percentile", "basis": "strictly prior expanding era",
+                            "levels": {k: latest.get(k) for k in ("p80", "p90", "p97") if latest.get(k) is not None}},
+                label_en="Funding conditions · TONA minus policy rate, 5 sessions",
+                label_es="Condiciones de financiación · TONA menos tipo oficial, 5 sesiones")
+    if data.get("_tona_final_now"):
+        from datetime import datetime as _dt
+        from .flows_jpy import holidays_in_year
+        from .ops_jpy import holidays as _jp_closed
+        now = _dt.fromisoformat(data["_tona_final_now"])
+        closed = _jp_closed(cfg) | {d.isoformat() for y in (now.year - 1, now.year) for d in holidays_in_year(y)}
+        last_day = tona[-1][0] if tona else None
+        funding.apply_final_freshness(mean, last_day, now, closed)
+        if mean.get("no_new_data"):
+            funding.apply_final_freshness(D["tona_minus_ioer_bps"], last_day, now, closed)
+    D["funding_stress_5d"] = mean
+    D["overnight_minus_deposit_bps"] = dict(D["tona_minus_ioer_bps"], label="TONA − deposit facility rate")
     hi_sp = S.merge_series(th_, ioer, lambda a, c: round((a - c) * 100, 2))
-    hi3 = [v for _, v in hi_sp[-3:]]
-    D["tona_minus_ioer_bps"]["friction_confirmed"] = bool((len(last3) == 3 and all(v >= absr["watch"] for v in last3)) or (len(hi3) == 3 and all(v >= th["tona_high_minus_ioer_bps"]["watch_above"] for v in hi3)))
-    last5 = [v for _, v in sp[-5:]]
-    D["tona_minus_ioer_bps"]["floor_leak"] = bool(len(last5) == 5 and all(v <= absr.get("low_side_excess", -15) for v in last5))
-    D["tona_minus_policy_bps"] = dict(D["tona_minus_ioer_bps"], label="alias: TONA − policy target (= IOER while the two coincide)")
-    D["overnight_minus_deposit_bps"] = dict(D["tona_minus_ioer_bps"], label="alias (regime key)")
-    D["tona_high_minus_ioer_bps"] = entry("tona_high_minus_ioer_bps", hi_sp, "TONA daily high − IOER (bps; late-day squeeze)", "daily", "bps", cfg, status="fresh" if hi_sp else "unavailable", z_window=30)
-    hv = D["tona_high_minus_ioer_bps"]["value"]
-    tth = th["tona_high_minus_ioer_bps"]
-    if hv is not None:
-        lvl_h = "STRESS" if hv >= tth["stress_above"] else "WATCH" if hv >= tth["watch_above"] else "SAFE"
-        if lvl_h != "SAFE" and not (len(hi3) == 3 and all(v >= tth["watch_above"] for v in hi3)):
-            lvl_h = "WATCH" if lvl_h == "STRESS" else "SAFE"  # one-day spikes (period end) do not escalate
-        D["tona_high_minus_ioer_bps"]["level"] = lvl_h
+    D["tona_high_minus_ioer_bps"] = entry("tona_high_minus_ioer_bps", hi_sp, "TONA intraday high − CDF (context)", "daily", "bps", cfg, status="fresh" if hi_sp else "unavailable", z_window=30)
+    D["tona_high_minus_ioer_bps"]["display_only"] = True
     rng = S.merge_series(th_, tl_, lambda a, c: round((a - c) * 100, 2))
     D["tona_range_bps"] = entry("tona_range_bps", rng, "TONA high − low (bps)", "daily", "bps", cfg, status="fresh" if rng else "unavailable", z_window=30)
-    bp = S.merge_series(S.merge_series(tona, ioer, lambda a, c: a - c), S.merge_series(blr, ioer, lambda a, c: a - c), lambda x, y: round(x / y, 3) if y else None)
-    D["band_position"] = entry("band_position", bp, "Position in the corridor (0 = IOER floor, 1 = basic loan rate ceiling; normal ≈ −0.1)", "daily", "ratio", cfg, status="fresh" if bp else "unavailable", z_window=30)
-    bv = D["band_position"]["value"]
-    if bv is not None:
-        D["band_position"]["level"] = "STRESS" if bv > th["band_position"]["stress_above"] else "WATCH" if bv > th["band_position"]["watch_above"] else "SAFE"
+    geometry = cfg["t581u"]["funding"]["band"]
+    era = cfg["t581u"]["funding"]["era_start"]["value"]
+    widths = S.merge_series(blr, ioer, lambda loan, deposit: round((loan - deposit) * 100, 3))
+    widths = [(d, width) for d, width in widths if d >= era and width > 0]
+    bp = S.merge_series(cdf_sp, widths, lambda spread, width: spread / width)
+    position = entry("band_position", bp, "TONA position relative to the CDF floor and lending ceiling", "daily", "ratio",
+                     cfg, geometry["origin"], z_window=30)
+    D["band_position"] = position
+    if bp:
+        cuts = funding.band_cuts(cfg, dict(widths)[bp[-1][0]])
+        position.update(level=funding.band_level(position["value"], cuts), band_method="two_sided",
+                        thresholds=dict(method="absolute", basis="offsets over corridor width", levels=cuts, two_sided=True,
+                                        levels_en={"floor_leak_low": "FLOOR LEAK", "floor_leak_watch_low": "FLOOR LEAK WATCH",
+                                                   "watch": "WATCH", "stress": "STRESS"}))
     gc = S.merge_series(trr, ioer, lambda a, c: round((a - c) * 100, 2))
     D["gc_minus_ioer_bps"] = entry("gc_minus_ioer_bps", gc, "Tokyo Repo Rate O/N − IOER (bps; GC vs floor)", "daily", "bps", cfg, usd_analog="SOFR − IORB", status="fresh" if gc else "unavailable", z_window=30,
                                    equivalence_note=b["derived"]["gc_minus_ioer_bps"]["note"])
@@ -538,9 +525,6 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     D["call_1m_minus_policy_bps"] = entry("call_1m_minus_policy_bps", c1, "Uncollateralized call 1M − IOER (bps; thin)", "daily", "bps", cfg, status="proxy" if c1 else "unavailable",
                                           spec=_spec(th, "call_1m_minus_policy_bps"), prev_level=pl.get("call_1m_minus_policy_bps"), z_window=30)
     _cap_watch(D["call_1m_minus_policy_bps"], th["call_1m_minus_policy_bps"]["secondary_absolute"])
-    cu = S.merge_series(raw["collateralized_on"], tona, lambda a, c: round((a - c) * 100, 2))
-    D["collateralized_minus_uncollateralized_bps"] = entry("collateralized_minus_uncollateralized_bps", cu, "BoJ collateralized call − TONA (bps; display, thin)", "daily", "bps", cfg, status="proxy" if cu else "unavailable", z_window=30)
-    D["collateralized_minus_uncollateralized_bps"]["display_only"] = True
     y2, y5, y10, y20, y30, y40 = raw["jgb_2y"], raw["jgb_5y"], raw["jgb_10y"], raw["jgb_20y"], raw["jgb_30y"], raw["jgb_40y"]
 
     def _curve(key: str, a: Series, c: Series, label: str, spec_key: Optional[str] = None, absolute: Optional[dict] = None) -> None:
@@ -567,35 +551,39 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     t5 = th["jgb_10y_5d_change_bps"]
     if cv5 is not None:
         D["jgb_10y_5d_change_bps"]["level"] = "STRESS" if cv5 >= t5["stress_above"] else "WATCH" if cv5 >= t5["watch_above"] else "SAFE"
-    D["friction_confirmed"] = {"label": "friction_confirmed", "value": D["tona_minus_ioer_bps"]["friction_confirmed"], "status": "fresh" if sp else "unavailable", "date": D["tona_minus_ioer_bps"]["date"], "note": b["derived"]["friction_confirmed"]["formula"]}
-    D["floor_leak"] = {"label": "FLOOR_LEAK", "value": D["tona_minus_ioer_bps"]["floor_leak"], "status": "fresh" if sp else "unavailable", "date": D["tona_minus_ioer_bps"]["date"], "note": b["derived"]["floor_leak"]["note"]}
-    lvl = D["tona_minus_ioer_bps"]["level"]
+    D["friction_confirmed"] = {"label": "Funding friction confirmed", "value": mean["friction_confirmed"],
+                                 "status": mean["status"], "date": mean["date"]}
+    leak = position.get("level") == "FLOOR LEAK"
+    D["floor_leak"] = {"label": "Floor leak", "value": leak, "status": position["status"], "date": position["date"]}
+    lvl = mean["level"]
     gl = D["gc_minus_ioer_bps"]["level"]
-    comps = [{"SAFE": 0.25, "WATCH": -0.5, "STRESS": -1.5, "CRISIS": -2.0}.get(lvl, 0.0),
+    comps = [{"NORMAL": 0.25, "FRICTION": -0.5, "STRESS": -1.5, "CRISIS": -2.0}.get(lvl, 0.0),
              {"SAFE": 0.25, "WATCH": -0.5, "STRESS": -1.0, "CRISIS": -1.5}.get(gl, 0.0),
              {"SAFE": 0.25, "WATCH": 0.0, "STRESS": -0.5, "CRISIS": -1.0}.get(D["curve_10y_2y_bps"].get("level"), 0.0),
              {"SAFE": 0.0, "WATCH": -0.25, "STRESS": -0.5}.get(D["curve_20y_10y_bps"].get("level"), 0.0),
              {"SAFE": 0.0, "WATCH": -0.25, "STRESS": -0.5}.get(D["jgb_10y_5d_change_bps"].get("level"), 0.0)]
     score = round(max(-2.0, min(2.0, sum(comps))), 2)
     flags: List[str] = []
-    if D["tona_minus_ioer_bps"]["floor_leak"]:
+    if leak and position["status"] in ("fresh", "source_current"):
         flags.append("FLOOR_LEAK")
     if gl in ("WATCH", "STRESS", "CRISIS"):
         flags.append("GC_ABOVE_FLOOR")
     if D["curve_30y_10y_bps"].get("level") in ("STRESS", "CRISIS"):
         flags.append("SUPER_LONG_STRESS")
-    label = "NO SIGNAL" if not sp else "FUNDING STRESS" if lvl in ("STRESS", "CRISIS") or gl in ("STRESS", "CRISIS") else "FLOOR FRICTION" if lvl == "WATCH" or gl == "WATCH" else "CORRIDOR CALM"
-    tl = "NONE" if not sp else "RED" if label == "FUNDING STRESS" else "YELLOW" if label == "FLOOR FRICTION" or D["curve_20y_10y_bps"].get("level") in ("STRESS", "CRISIS") else "GREEN"
-    alerts = [_alert("tona_minus_ioer_bps", D["tona_minus_ioer_bps"], "0 = at the floor (WATCH after 3 sessions); ≥ +5 STRESS; ≥ +15 CRISIS; ceiling +25"),
-              _alert("tona_high_minus_ioer_bps", D["tona_high_minus_ioer_bps"], "daily high ≥ IOER + 5 three sessions = squeeze"),
+    label = "NO SIGNAL" if not computed else "FUNDING STRESS" if lvl in ("STRESS", "CRISIS") else "FLOOR FRICTION" if lvl == "FRICTION" else "CORRIDOR CALM"
+    tl = "NONE" if not computed else "RED" if label == "FUNDING STRESS" else "YELLOW" if label == "FLOOR FRICTION" or D["curve_20y_10y_bps"].get("level") in ("STRESS", "CRISIS") else "GREEN"
+    alerts = [_alert("funding_stress_5d", mean, "Five-session mean, era percentiles and observed BoJ support"),
               _alert("gc_minus_ioer_bps", D["gc_minus_ioer_bps"], "GC repo ≥ IOER + 3 persistent = collateral/cash squeeze"),
               _alert("trr_3m_minus_ioer_bps", D["trr_3m_minus_ioer_bps"], "embeds hike expectations; absolute 30/45/70 binding"),
               _alert("curve_20y_10y_bps", D["curve_20y_10y_bps"], "p90/p97 = QT supply stress"),
               _alert("curve_30y_10y_bps", D["curve_30y_10y_bps"], "super-long stress (lifers, QT)"),
               _alert("jgb_10y_5d_change_bps", D["jgb_10y_5d_change_bps"], "≥ 15 bp in 5 sessions = BoJ nimble-response zone")]
+    if mean["era_thin"]:
+        flags.append("ERA_THIN")
     signals = {"traffic_light": tl, "score": score, "label": label, "flags": flags,
-               "detail": "TONA−IOER %s bps (%s) · high−IOER %s · GC−IOER %s (%s) · TRR3M−IOER %s · 10Y−2Y %s · 20Y−10Y %s (%s) · 30Y−10Y %s · policy−2Y %s" % (
-                   D["tona_minus_ioer_bps"]["value"], lvl, hv, D["gc_minus_ioer_bps"]["value"], gl, D["trr_3m_minus_ioer_bps"]["value"], D["curve_10y_2y_bps"]["value"],
+               "vote_inputs": ["funding_stress_5d", "gc_minus_ioer_bps", "curve_10y_2y_bps", "curve_20y_10y_bps", "jgb_10y_5d_change_bps"],
+               "detail": "TONA−IOER %s bps (%s) · GC−IOER %s (%s) · TRR3M−IOER %s · 10Y−2Y %s · 20Y−10Y %s (%s) · 30Y−10Y %s · policy−2Y %s" % (
+                   D["tona_minus_ioer_bps"]["value"], lvl, D["gc_minus_ioer_bps"]["value"], gl, D["trr_3m_minus_ioer_bps"]["value"], D["curve_10y_2y_bps"]["value"],
                    D["curve_20y_10y_bps"]["value"], D["curve_20y_10y_bps"].get("level"), D["curve_30y_10y_bps"]["value"], pv), "alerts": alerts}
     hd = [d for d, _ in S.tail(sp, 120)]
     rows = {k: [dict(v).get(d) for d in hd] for k, v in (("tona_minus_ioer_bps", sp), ("tona_high_minus_ioer_bps", hi_sp), ("gc_minus_ioer_bps", gc), ("gc_minus_tona_bps", gt), ("trr_3m_minus_ioer_bps", t3),

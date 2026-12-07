@@ -6,7 +6,7 @@
  "jurisdiction": "Japan",
  "central_bank": "Bank of Japan (BoJ)",
  "treasury": "Ministry of Finance (MoF) — Financial Bureau (JGB issuance, treasury funds)",
- "monetary_sovereignty": "full (JPY issuer, floating FX, domestic-currency debt; MoF FX intervention possible)",
+ "monetary_sovereignty": "Full (JPY issuer, floating FX and domestic-currency debt)",
  "framework": "Floor system with excess reserves ~28x required: Complementary Deposit Facility (IOER) at the policy rate = floor; Complementary Lending Facility (basic loan rate) = ceiling at policy + 25 bp; uncollateralized overnight call rate target 'around 1.0%' since 2026-06-17 (MPM 2026-06-16, 7-1). QT: monthly JGB purchases stepping down ~0.2 tn per quarter to ~2.0 tn from April 2027 (plan MPM 2026-06-16, no interim review). TONA normally trades 2-3 bp BELOW IOER (non-IOER institutions lend below the floor) — that is structure, not friction.",
  "timezone_source": "Asia/Tokyo",
  "timezone_operator": "Africa/Malabo",
@@ -37,16 +37,17 @@
    "url_final": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jd/{YYYY}/jd{YYYYMMDD}.xlsx",
    "url_provisional": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jx/jx{YYYYMMDD}.xlsx",
    "url_projection": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jp/jp{YYYYMMDD}.xlsx",
-   "backfill_index": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jd/{YYYY}/index.htm (2026; 2025 from Oct); older = HTML at www3.boj.or.jp/market/en/stat/jd{YYMMDD}.htm",
-   "old_page_suspended": "www3.boj.or.jp/market/en/menu.htm stopped updating 2025-10-06 — never use it for current data",
-   "format": "single-sheet XLSX; labels in columns B-E (JP/EN pairs), values F=projection, G=provisional, H=final; unit 100 million yen rounded to 10 bn; empty cell = 0 for that item that day",
+   "backfill_index": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jd/{YYYY}/index.htm",
+   "format": "single-sheet XLSX; labels in columns B-E (JP/EN pairs), values F=projection, G=provisional, H=final; unit 100 million yen; blank cells are unreported",
    "parse_rule": "match rows by English label text (items change: notices 2025-10-31, 2026-01-27, 2026-06-30); fail loudly if a required label is missing",
    "release_jst": {
-    "final_prev_day": "~10:00",
-    "provisional_same_day": "~18:00 (19:00 last business day of month)",
-    "projection_next_day": "~18:00"
+    "final_prev_day": "10:00",
+    "provisional_same_day": "18:00",
+    "projection_next_day": "18:00",
+    "last_business_day_except_december": "19:00",
+    "origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm"
    },
-   "verified": "2026-09-08 via in-app browser (jd20260907.xlsx read cell by cell)",
+   "verified": "2026-12-07 (release index and definitive jd20261203.xlsx)",
    "auth": "none",
    "hardening": [
     "label aliases EN/JP per item",
@@ -54,7 +55,7 @@
     "if jd for T-1 is missing at 02:30 UTC retry every 30 min until 06:00 UTC, publish jx as provisional meanwhile",
     "the daily file has ONE 'Treasury funds and others' row — no sub-table (verified 2026-09-08)"
    ],
-   "v04": "all three columns (予想/速報/確報) archived by business day in history/jpy/boj_daily_v04.csv; the final file keeps the projection column (verified 2026-09-10) → projection history since 2021 via Past Data"
+   "v04": "History contains only definitive jd observations dated to their reference session"
   },
   "boj_accounts": {
    "index": "https://www.boj.or.jp/en/statistics/boj/other/acmai/index.htm",
@@ -278,7 +279,6 @@
      "col": "final",
      "freq": "daily",
      "status": "verified",
-     "zero_if_empty": true,
      "unit": "JPY 100m (display: tn = 10^12)"
     },
     "pooled_collateral_ops_daily": {
@@ -287,7 +287,6 @@
      "col": "final",
      "freq": "daily",
      "status": "verified",
-     "zero_if_empty": true,
      "role": "repo-like funds supply; nimble response tool for rapid yield rises"
     },
     "clf_loans_daily": {
@@ -298,7 +297,6 @@
      "label": "Complementary Lending Facility usage (penalty rate = basic loan rate)",
      "freq": "daily",
      "status": "verified",
-     "zero_if_empty": true,
      "usd_analog": "Primary credit / BoC Advances",
      "role": "emergency gauge: > 0 = flag, sustained = stress"
     },
@@ -309,7 +307,6 @@
      "label": "Securities Lending Facility (JGB lending) net",
      "freq": "daily",
      "status": "verified",
-     "zero_if_empty": true,
      "role": "JGB collateral scarcity gauge (used operationally too → percentile, not > 0)"
     },
     "monetary_base_daily": {
@@ -373,14 +370,6 @@
      "status": "verified",
      "verified": "2026-08-31 = 1148672"
     },
-    "current_deposits": {
-     "id": "Current deposits",
-     "table": "boj_accounts",
-     "freq": "ten_day",
-     "status": "verified",
-     "verified": "2026-08-31 = 4243219",
-     "note": "cross-check of cab_daily on the same date"
-    },
     "government_account": {
      "id": "Deposits of the government",
      "table": "boj_accounts",
@@ -425,7 +414,7 @@
      "db": "MD06",
      "freq": "monthly",
      "status": "verified (metadata)",
-     "role": "attribution of monthly CAB changes; MASDM26 = FX (FEFSA settlement of MoF intervention shows here)"
+     "role": "Attribution of monthly changes in current accounts"
     },
     "cab_by_sector": {
      "id": "MACAB1013,MACAB1023,MACAB1043,MACAB1053,MACAB1183,MACAB1201",
@@ -573,17 +562,19 @@
   "fiscal": {
    "title": "2 · Treasury / fiscal equivalent — Ministry of Finance treasury funds (daily via BoJ) + JGB issuance",
    "equivalence_quality": "high",
-   "equivalence_note": "'Treasury funds and others' in the BoJ daily file IS the daily net fiscal flow (taxes/issuance in, spending/redemptions out) — a DTS at daily resolution, T+1 final with same-day provisional and next-day projection. Government deposits at the BoJ are small (MoF manages cash with T-Bills) and only ten-day.",
+   "equivalence_note": "Treasury and others is the observed daily effect on reserves. The fiscal vote reads net market issuance by settlement week.",
    "series": {
     "treasury_funds_daily": {
      "id": "label:Treasury funds and others (Minus: net receipt of funds)",
      "table": "boj_daily_cab",
      "col": "final",
-     "label": "Treasury funds and others — daily (BoJ sign: minus = net receipt = drain)",
+     "label": "Treasury and others: effect on reserves",
      "freq": "daily",
      "usd_analog": "−ΔTGA / DTS net",
      "status": "verified",
-     "verified": "2026-09-07 = 3300"
+     "verified": "2026-09-07 = 3300",
+     "label_en": "Treasury and others: effect on reserves",
+     "label_es": "Tesoro y otros: efecto en reservas"
     },
     "treasury_funds_projection": {
      "id": "label:Treasury funds and others (Minus: net receipt of funds)",
@@ -593,7 +584,8 @@
      "freq": "daily",
      "status": "verified",
      "verified": "2026-09-07 projection = 3200",
-     "role": "tomorrow's fiscal impulse — unique to JPY"
+     "role": "tomorrow's fiscal impulse — unique to JPY",
+     "display_only": true
     },
     "government_account": {
      "id": "Deposits of the government",
@@ -640,7 +632,7 @@
      "db": "MD06",
      "freq": "monthly",
      "status": "verified (metadata)",
-     "role": "MoF FX intervention settlement shows here"
+     "role": "Foreign exchange factor in the monthly BoJ accounts"
     },
     "auction_calendar": {
      "id": null,
@@ -685,7 +677,7 @@
      "freq": "monthly",
      "status": "verified",
      "verified": "2026-08 values read 2026-09-08",
-     "role": "yen-buying FX intervention footprint (receipts = MoF took in yen); Aug-2026 = 162,092 vs 5,968 a year earlier"
+     "role": "Monthly Foreign Exchange Fund Special Account receipts, MoF"
     },
     "fefsa_payments_monthly": {
      "id": "label:Special Accounts/Foreign Exchange Equalization Fund payments",
@@ -737,10 +729,6 @@
      "formula": "abs(fiscal_flow_daily) >= 30000 or abs(fiscal_flow_zscore) >= 2",
      "note": "3 tn yen; threshold to be calibrated on the backfilled 2025-2026 history"
     },
-    "fiscal_projection_gap": {
-     "formula": "treasury_funds_daily(final) - treasury_funds_projection(same date)",
-     "note": "BoJ projection error — large positive surprise with no auction/tax explanation = FX_INTERVENTION_SUSPECT candidate"
-    },
     "fiscal_regime": {
      "formula": "regime(fiscal_flow_20d_cum percentile, zscore)",
      "values": [
@@ -748,11 +736,6 @@
       "NEUTRAL",
       "DRAIN"
      ]
-    },
-    "fx_intervention_suspect": {
-     "formula": "(fiscal_flow_daily negative outlier |z| ≥ 3 on a day with no auction settlement and no tax date) OR (fefsa_receipts_monthly / fefsa_receipts_monthly_prior_year ≥ 3) OR (fx_factor_monthly MASDM26 outlier)",
-     "sign": "yen buying = MoF receives yen = negative daily factor / FEFSA receipts; yen selling = positive / FEFSA payments",
-     "note": "daily = suspect, monthly = confirmation (Gemini/CodeWord/Qwen)"
     },
     "bid_to_cover_superlong": {
      "formula": "mean bid_to_cover of latest 20Y/30Y/40Y auctions",
@@ -807,7 +790,7 @@
    }
   },
   "banking": {
-   "title": "3 · Banking transmission — loans, deposits, money stock, BoJ credit programmes",
+   "title": "3 · Price transmission",
    "equivalence_quality": "medium",
    "equivalence_note": "Monthly only (loans ~8th, money stock ~2nd week); transmission read as levels + growth, plus BoJ lending programmes every ten days.",
    "series": {
@@ -871,14 +854,6 @@
      "freq": "monthly",
      "status": "verified (metadata)"
     },
-    "monetary_base_monthly": {
-     "id": "MABS1AN11",
-     "table": "boj_api",
-     "db": "MD01",
-     "freq": "monthly",
-     "status": "verified (metadata)",
-     "display_only": true
-    },
     "loan_support_program": {
      "id": "Annex 2: Fund-Provisioning Measure to Stimulate Bank Lending",
      "table": "boj_accounts",
@@ -916,7 +891,7 @@
      "formula": "loans_total / deposits_total"
     },
     "money_multiplier": {
-     "formula": "m2 / monetary_base_monthly",
+     "formula": "m2 / monthly mean of definitive monetary base",
      "note": "rises mechanically under QT — display, not score"
     },
     "credit_impulse": {
@@ -1169,10 +1144,6 @@
      "formula": "(tona - ioer) / (basic_loan_rate - ioer)",
      "note": "negative by construction in a floor system; > 0 = trading above the floor; 1 = at the ceiling"
     },
-    "collateralized_minus_uncollateralized_bps": {
-     "formula": "(collateralized_on - tona)*100",
-     "note": "display only from v0.2 (thin BoJ collateralized call); use gc_minus_tona_bps"
-    },
     "call_1w_minus_policy_bps": {
      "formula": "(call_1w - policy_rate)*100"
     },
@@ -1197,12 +1168,12 @@
      "note": "'rapid rise' trigger for BoJ nimble purchases"
     },
     "friction_confirmed": {
-     "formula": "tona_minus_ioer_bps ≥ 0 for 3 consecutive sessions OR tona_high_minus_ioer_bps ≥ 5 for 3 consecutive sessions",
+     "formula": "Five-session mean above its strictly prior era p80 and above 0 bp",
      "note": "excludes reserve-period end (15th/16th), quarter-end, 03-31"
     },
     "tona_minus_ioer_bps": {
      "formula": "(tona − ioer)*100",
-     "note": "PRIMARY stress spread (anchored to the floor rate, not the derived policy_rate — CodeWord); structural −2/−3 bp: non-eligible institutions (investment trusts, insurers, CCPs, public FIs) lend below IOER via tanshi (BoJ b37); 2026-09-07 = −2.3"
+     "note": "Complementary Deposit Facility remuneration, equal to the policy rate in the current framework"
     },
     "gc_minus_ioer_bps": {
      "formula": "(trr_on − ioer)*100",
@@ -1225,18 +1196,15 @@
      "note": "display: ~0 on 2026-09-07 (flat = distortion, not stress — CodeWord)"
     },
     "floor_leak": {
-     "formula": "tona_minus_ioer_bps ≤ −15 for 5 consecutive sessions",
-     "note": "drift toward zero = floor failing (benign discount is −2…−8) — CodeWord/Kimi"
+     "formula": "TONA below the lower corridor cuts derived from observed era offsets",
+     "note": "Lower-side corridor classification"
+    },
+    "funding_stress_5d": {
+     "label_en": "Funding conditions · TONA minus policy rate, 5 sessions",
+     "formula": "See t581u funding configuration"
     }
    },
    "thresholds": {
-    "tona_high_minus_ioer_bps": {
-     "method": "absolute",
-     "watch_above": 5,
-     "stress_above": 12,
-     "persistence": "3 sessions",
-     "note": "one-day spikes at month/quarter end are excluded"
-    },
     "call_1m_minus_policy_bps": {
      "method": "percentile",
      "window": "750d",
@@ -1276,37 +1244,6 @@
      "stress_above": 25,
      "note": "BoJ 'rapid rise' response zone (proposal)"
     },
-    "band_position": {
-     "method": "absolute",
-     "watch_above": 0.2,
-     "stress_above": 0.6
-    },
-    "tona_minus_ioer_bps": {
-     "method": "percentile",
-     "window": "since 2024-08-01 or 750d",
-     "watch_above": "p85",
-     "stress_above": "p95",
-     "crisis_above": "p99",
-     "hysteresis": {
-      "exit_on": "p75/p85/p95"
-     },
-     "secondary_absolute": {
-      "watch": 0,
-      "stress": 5,
-      "crisis": 15,
-      "persistence": {
-       "watch_and_above": "3 consecutive sessions",
-       "exclude_dates": [
-        "quarter_end",
-        "fiscal_year_end_03_31",
-        "reserve_period_end_15th"
-       ]
-      },
-      "low_side_excess": -15,
-      "origin": "floor system: TONA −2/−3 bp vs IOER normal (non-eligible lenders); down to −8 still benign; ≤ −15 persistent = FLOOR_LEAK; 0 = at the floor; +25 = ceiling (basic loan rate)"
-     },
-     "rule": "absolute is binding for STRESS/CRISIS; percentile alone caps at WATCH"
-    },
     "gc_minus_ioer_bps": {
      "method": "absolute",
      "watch_above": 3,
@@ -1345,14 +1282,15 @@
  },
  "regime": {
   "weights": {
-   "central_bank": 0.35,
-   "rates": 0.35,
+   "central_bank": 0.3,
+   "rates": 0.3,
    "fiscal": 0.2,
-   "banking": 0.1
+   "banking": 0.1,
+   "portfolio_flows": 0.1
   },
-  "weights_note": "v0.2: rates raised to 0.35 (DeepSeek), fiscal lowered to 0.20 (Gemini/CodeWord: fiscal flows do not transmit to rates at 28x excess; Perplexity/Qwen kept 0.25) — median of the six. Recalibrate with live history.",
+  "weights_note": "t581u base order §9: central bank 30%, rates 30%, fiscal 20%, banking 10%, portfolio flows 10%.",
   "reserves_metric": "central_bank.excess_to_required_ratio",
-  "stress_spread_metric": "rates.tona_minus_ioer_bps",
+  "stress_spread_metric": "rates.funding_stress_5d",
   "values": [
    "LIQUIDITY_INJECTION",
    "LIQUIDITY_DRAIN",
@@ -1362,7 +1300,7 @@
   ],
   "rules": {
    "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: tona_minus_ioer_bps ≥ STRESS persistent AND (clf_loans_daily > 0 two sessions OR gc_minus_ioer_bps ≥ STRESS); quantity anchors are dead-man switches — kept in the enum for cross-currency comparability (CodeWord/Perplexity)",
-   "FLOOR_FRICTION": "reserves ample AND friction_confirmed (TONA at/above IOER 3 sessions, or high ≥ IOER+5 3 sessions)",
+   "FLOOR_FRICTION": "Reserves ample and funding friction confirmed",
    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
@@ -1371,12 +1309,11 @@
    "TRANSMISSION_FAILURE": "banking RED while central_bank GREEN",
    "JGB_COLLATERAL_SQUEEZE": "gc_minus_ioer_bps ≥ 3 persistent AND slf_daily ≥ p95",
    "CLF_USED": "clf_loans_daily > 0",
-   "FX_INTERVENTION_SUSPECT": "daily: fiscal_flow_daily negative outlier |z| ≥ 3 with no auction settlement/tax date; monthly confirmation: FEFSA receipts ≥ 3x prior year (MoF Excel) or MASDM26 outlier",
    "BOJ_CREDIT_DEPENDENCE_ELEVATED": "boj_credit_dependence ≥ p80 → _STRESS if tona_minus_ioer_bps ≥ WATCH else _HEALTHY",
    "SUPER_LONG_STRESS": "curve_30y_10y_bps >= p97",
    "DATA_DEGRADED": "quality < 70 or reconciliation cab_dod vs cab_net_change_daily fails",
    "JGB_PURCHASES_VS_PLAN": "jgb_purchases_vs_plan_pct > +20% (NIMBLE) or < −20% (FASTER_QT) — policy-driven, replaces QT_ACCELERATION",
-   "FLOOR_LEAK": "tona_minus_ioer_bps ≤ −15 for 5 sessions",
+   "FLOOR_LEAK": "TONA below the lower corridor leak cut",
    "FOREIGN_BANK_YEN_SHORT": "banking.foreign_banks_excess_share ≤ WATCH with price confirmation",
    "SUPER_LONG_TAIL": "fiscal.auction_tail_superlong_bp level >= WATCH (tail ≥ 3 bp or ≥ p85 of 36 auctions)",
    "SUPER_LONG_SUPPLY_AHEAD": "20Y/30Y/40Y auction within 3 days of as-of (supply event)"
@@ -1405,7 +1342,7 @@
   },
   "dual": {
    "version": "0.4",
-   "status": "calibrated by replay 2026-09-09 (engine v0.3, era 2024-07-31, 102 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+   "status": "Fiscal vote from completed MoF settlement weeks (t581u)",
    "era_start": "2024-07-31",
    "anchor_percentiles": true,
    "level_weight": 1.0,
@@ -1453,7 +1390,7 @@
    "rule": "three regimes per currency (engine v0.3): central_bank and fiscal from their block score with era-calibrated entry/exit cuts on the 7-day mean score; general = agreement only (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN, partial or conflict → NEUTRAL labelled); percentile windows anchored to era_start; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime",
    "v04": {
     "fiscal": {
-     "active": true,
+     "active": false,
      "component": {
       "name": "treasury_5d",
       "source": "treasury_realized_daily",
@@ -1485,7 +1422,7 @@
     }
    }
   },
-  "composite_note": "weights (4 blocks) now produce the desk composite score for context; the reported regime is the general regime (central bank + treasury)",
+  "composite_note": "Five-layer desk composite. The general regime continues to follow the existing central bank and fiscal agreement rule.",
   "dual_v02": {
    "status": "provisional — per-currency thresholds pending (desk rule 2026-09-09)",
    "rule": "three regimes per currency: central_bank (block score), fiscal (block score), general = agreement (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN); a conflict is resolved by the dual-weighted score against general_thresholds; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime",
@@ -1637,23 +1574,16 @@
    },
    {
     "id": "tona_at_floor",
-    "metric": "rates.tona_minus_ioer_bps",
-    "when": "level >= WATCH",
+    "metric": "rates.funding_stress_5d",
+    "when": "level >= FRICTION",
     "severity": "WARNING",
     "category": "funding"
    },
    {
     "id": "tona_stress",
-    "metric": "rates.tona_minus_ioer_bps",
+    "metric": "rates.funding_stress_5d",
     "when": "level >= STRESS",
     "severity": "CRITICAL",
-    "category": "funding"
-   },
-   {
-    "id": "tona_high_squeeze",
-    "metric": "rates.tona_high_minus_ioer_bps",
-    "when": "level >= STRESS",
-    "severity": "WARNING",
     "category": "funding"
    },
    {
@@ -1706,13 +1636,6 @@
     "category": "fiscal"
    },
    {
-    "id": "fx_intervention_suspect",
-    "metric": "fiscal.fx_intervention_suspect",
-    "when": "> 0",
-    "severity": "WARNING",
-    "category": "fx"
-   },
-   {
     "id": "jgb_purchases_vs_plan",
     "metric": "central_bank.jgb_purchases_vs_plan_pct",
     "when": "level >= WATCH",
@@ -1734,7 +1657,7 @@
     "category": "data"
    }
   ],
-  "note": "rule grammar (engine): 'level >= X' | '> n' | 'abs >= n' | '<= drain' | '<= band_low' | quality.<field>; fx_intervention_suspect boolean → value True > 0"
+  "note": "rule grammar (engine): 'level >= X' | '> n' | 'abs >= n' | '<= drain' | '<= band_low' | quality.<field>"
  },
  "scenarios": {
   "origin": "liquidity-only set",
@@ -1744,11 +1667,13 @@
     "name": "Floor Friction under QT",
     "bias": "FLOOR FRICTION",
     "min": 2,
-    "required": ["rates.tona_minus_policy_bps level >= WATCH"],
+    "required": [
+     "rates.funding_stress_5d level >= FRICTION"
+    ],
     "conditions": [
-     "rates.tona_minus_policy_bps level >= WATCH",
+     "rates.funding_stress_5d level >= FRICTION",
      "central_bank.cab_20d_change level >= WATCH",
-     "central_bank.boj_credit_dependence >= p80"
+     "regime.central_bank == DRAIN"
     ]
    },
    {
@@ -1756,7 +1681,9 @@
     "name": "JGB Collateral Squeeze",
     "bias": "COLLATERAL SQUEEZE",
     "min": 2,
-    "required": ["rates.gc_minus_ioer_bps level >= WATCH"],
+    "required": [
+     "rates.gc_minus_ioer_bps level >= WATCH"
+    ],
     "conditions": [
      "rates.gc_minus_ioer_bps level >= WATCH",
      "central_bank.slf_daily >= p95",
@@ -1768,11 +1695,12 @@
     "name": "Fiscal Drain (tax / issuance settlement)",
     "bias": "FISCAL DRAIN",
     "min": 2,
-    "required": ["regime.fiscal == DRAIN"],
+    "required": [
+     "regime.fiscal == DRAIN"
+    ],
     "conditions": [
      "regime.fiscal == DRAIN",
-     "fiscal.fiscal_flow_20d_cum <= drain",
-     "fiscal.fiscal_flow_zscore <= -1.5",
+     "fiscal.net_issuance_private_weekly < 0",
      "central_bank.cab_dod level >= WATCH"
     ]
    },
@@ -1781,21 +1709,22 @@
     "name": "Funding Stress",
     "bias": "FUNDING STRESS",
     "min": 2,
-    "required": ["rates.tona_minus_policy_bps level >= STRESS"],
+    "required": [
+     "rates.funding_stress_5d level >= STRESS"
+    ],
     "conditions": [
-     "rates.tona_minus_policy_bps level >= STRESS",
+     "rates.funding_stress_5d level >= STRESS",
      "central_bank.clf_loans_daily > 0",
-     "rates.tona_high_minus_ioer_bps level >= STRESS"
+     "rates.gc_minus_ioer_bps level >= WATCH"
     ]
    },
    {
     "id": "L5",
-    "name": "Yield Spike / Nimble BoJ",
+    "name": "JGB yield spike",
     "bias": "YIELD REPRICING",
     "min": 2,
     "conditions": [
      "rates.jgb_10y_5d_change_bps level >= WATCH",
-     "central_bank.balance_sheet_phase == NIMBLE_SUPPORT",
      "rates.curve_30y_10y_bps level >= WATCH"
     ]
    },
@@ -1804,23 +1733,14 @@
     "name": "Fiscal Injection + Ample",
     "bias": "FISCAL INJECTION",
     "min": 2,
-    "required": ["regime.fiscal == INJECTION"],
+    "required": [
+     "regime.fiscal == INJECTION"
+    ],
     "conditions": [
      "regime.fiscal == INJECTION",
-     "fiscal.fiscal_flow_20d_cum >= injection",
+     "fiscal.net_issuance_private_weekly > 0",
      "central_bank.cab_20d_change > 0",
-     "rates.tona_minus_policy_bps level == SAFE"
-    ]
-   },
-   {
-    "id": "L7",
-    "name": "FX Intervention Footprint",
-    "bias": "NEUTRAL",
-    "min": 2,
-    "conditions": [
-     "fiscal.fx_intervention_suspect == true",
-     "fiscal.fiscal_flow_zscore <= -3",
-     "central_bank.cab_dod level >= WATCH"
+     "rates.funding_stress_5d level == NORMAL"
     ]
    }
   ]
@@ -1843,7 +1763,7 @@
    "2027-12-17"
   ],
   "reserve_maintenance_period": "16th to 15th of the following month; required reserves revised on the 7th",
-  "daily_cab_release": "final for T-1 ~10:00 JST; provisional for T ~18:00 JST; projection for T+1 ~18:00 JST",
+  "daily_cab_release": "jd next business day around 10:00 JST; jx same business day and jp for the next business day around 18:00 JST (19:00 on the last business day, except December)",
   "tona_release": "final for T-1 ~10:00 JST; provisional ~17:15 JST",
   "boj_accounts_release": "10th/20th/month-end data, published 2-3 business days later",
   "mof_yields_release": "jgbcme.csv updated end of day JST",
@@ -1857,13 +1777,58 @@
    "unit": "100m yen per month",
    "source": "MPM 2026-06-16 Plan for the Outright Purchases of JGBs"
   },
-  "jp_holidays_2026": "pending verification against the BoJ business-day list — not used until verified (daily file presence defines business days)",
+  "jp_holidays_2026": [
+   "2026-01-01",
+   "2026-01-02",
+   "2026-01-03",
+   "2026-01-12",
+   "2026-02-11",
+   "2026-02-23",
+   "2026-03-20",
+   "2026-04-29",
+   "2026-05-03",
+   "2026-05-04",
+   "2026-05-05",
+   "2026-05-06",
+   "2026-07-20",
+   "2026-08-11",
+   "2026-09-21",
+   "2026-09-22",
+   "2026-09-23",
+   "2026-10-12",
+   "2026-11-03",
+   "2026-11-23",
+   "2026-12-31"
+  ],
   "fiscal_seasonality": "pending — learned from the backfilled daily treasury-funds history before any date is fixed",
   "decision_time": "12:00 Asia/Tokyo (MPM statement)",
   "tokyo_repo_rate_release": "~12:30 JST same day (JSDA)",
   "mof_receipts_payments_release": "monthly Excel, ~first week of following month (preliminary 'a' file mid-month)",
   "mof_its_release": "weekly CSV, Thursday of the following week",
-  "next_mpm_note": "2026-09-17/18: market chatter of a hike to 1.25% (Kimi) — NOT a config fact; policy_rate/ioer/basic_loan_rate are read from cdab0101.csv and the statement after each MPM"
+  "next_mpm_note": "2026-09-17/18: market chatter of a hike to 1.25% (Kimi) — NOT a config fact; policy_rate/ioer/basic_loan_rate are read from cdab0101.csv and the statement after each MPM",
+  "jp_holidays_origin": "https://www.boj.or.jp/en/about/outline/holi.htm",
+  "jp_holidays_2027": [
+   "2027-01-01",
+   "2027-01-02",
+   "2027-01-03",
+   "2027-01-11",
+   "2027-02-11",
+   "2027-02-23",
+   "2027-03-21",
+   "2027-03-22",
+   "2027-04-29",
+   "2027-05-03",
+   "2027-05-04",
+   "2027-05-05",
+   "2027-07-19",
+   "2027-08-11",
+   "2027-09-20",
+   "2027-09-23",
+   "2027-10-11",
+   "2027-11-03",
+   "2027-11-23",
+   "2027-12-31"
+  ]
  },
  "refresh_lanes": {
   "daily": {
@@ -1957,16 +1922,17 @@
  "version": "0.4.0",
  "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=treasury_5d",
  "event_freshness": {
-  "origin": "t567u · MoF JGB monthly auction calendar",
+  "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
   "margin": {
    "business_days": 1,
-   "origin": "t567u · un día hábil para publicar tras la operación"
+   "origin": "t581u §2.14 · BoJ operations and MoF auction release cadence"
   },
   "holidays": "jp_holidays",
   "series": {
    "central_bank.derived.jgb_purch_settled": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u"
+    "origin": "blocks.central_bank · t567u",
+    "schedule": "boj_purchase_all"
    },
    "fiscal.derived.auction_tail_10y_bp": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
@@ -1980,33 +1946,518 @@
    },
    "fiscal.derived.issued_jgb": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "issued_jgb"
    },
    "fiscal.derived.issued_tbill": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "issued_tbill"
    },
    "fiscal.derived.matured_jgb_gross": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "matured_jgb_gross"
    },
    "fiscal.derived.matured_jgb_net": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "matured_jgb_net"
    },
    "fiscal.derived.matured_tbill": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
-   },
-   "fiscal.series.auction_calendar": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "matured_tbill"
    },
    "fiscal.series.auction_results": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
     "origin": "blocks.fiscal · t567u",
     "schedule": "30y"
+   },
+   "central_bank.derived.jgb_purch_upto1y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_upto1y"
+   },
+   "central_bank.derived.jgb_purch_1to3y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_1to3y"
+   },
+   "central_bank.derived.jgb_purch_3to5y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_3to5y"
+   },
+   "central_bank.derived.jgb_purch_5to10y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_5to10y"
+   },
+   "central_bank.derived.jgb_purch_10to25y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_10to25y"
+   },
+   "central_bank.derived.jgb_purch_over25y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_over25y"
+   },
+   "central_bank.derived.jgb_purch_iib": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_iib"
+   },
+   "central_bank.derived.jgb_purch_face_minus_cash": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+    "schedule": "boj_purchase_all"
+   },
+   "central_bank.derived.pooled_supplied": {
+    "reason": "The standing operation series has observations on actual operations only",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf"
    }
+  }
+ },
+ "t581u": {
+  "daily_release": {
+   "origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm",
+   "timezone": "Asia/Tokyo",
+   "versions": {
+    "jd": "final",
+    "jx": "provisional",
+    "jp": "projection"
+   }
+  },
+  "pending": {},
+  "fiscal": {
+   "method_tag": "mof-settlement-complete-weeks-cut025-t584u",
+   "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm",
+   "direction": "negative drains reserves; positive adds reserves; zero is neutral",
+   "layer_cut": {
+    "value": 0.25,
+    "status": "DECIDIDO",
+    "origin": "Corte de capa de la mesa ±0,25 (config/chf.json regime.dual.block_thresholds.fiscal: injection_enter 0,25 / drain_enter −0,25), el que en el CHF hizo que la media 0,272 confirmara INYECCIÓN (actas/ACTA_CHF_PROXIES_20261205.md, regla común t579u). Sustituye al 0,5 rechazado. Decisión de Sander del 7-dic-2026 (t584u)."
+   }
+  },
+  "funding": {
+   "stress_abs_floor_bps": {
+    "value": 0,
+    "origin": "Regla común: suelo real = CDF al tipo oficial (BoJ, https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf) → +0 pb. Histórico TONA − tipo oficial de la era (660 sesiones): mínimo −2,6 pb, máximo −1,4 pb, 0 días ≥ 0. Decisión de Sander del 7-dic-2026 (t582u).",
+    "status": "DECIDIDO"
+   },
+   "era_start": {
+    "value": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm"
+   },
+   "cdf_intro": {
+    "value": 0.1,
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm"
+   },
+   "pre_era_reference": {
+    "value": -0.1,
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm"
+   },
+   "window": {
+    "value": 5,
+    "origin": "t581u §2.2 · https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON"
+   },
+   "min_sessions": {
+    "value": 120,
+    "origin": "t581u §2.2 · https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF"
+   },
+   "percentiles": {
+    "value": {
+     "p80": 80,
+     "p90": 90,
+     "p97": 97
+    },
+    "origin": "t581u §2.2 · https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF"
+   },
+   "friction_floor": {
+    "value": 0,
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo36.htm"
+   },
+   "band": {
+    "value": {
+     "floor_offset_bps": 0,
+     "ceiling_offset_bps": 25
+    },
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf"
+   },
+   "facility_origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm",
+   "operations_origin": "https://www.boj.or.jp/en/statistics/boj/fm/ope/index.htm",
+   "validation_from": {
+    "value": "2022-01-01",
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · pre-framework comparison sampled from 2022"
+   },
+   "band_offsets": {
+    "upper_watch_bps": {
+     "value": -1.15,
+     "status": "DECIDIDO",
+     "origin": "Mitad del camino entre la mediana de la era (−2,3 pb) y el suelo (CDF, 0 pb). Máximo de la era −1,4 pb: 0 días. https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA media ponderada − CDF. Decisión de Sander del 7-dic-2026 (t584u)."
+    },
+    "lower_watch_bps": {
+     "value": -2.6,
+     "status": "DECIDIDO",
+     "fixed": true,
+     "operator": "<",
+     "origin": "Mínimo de la era a fecha de la decisión (−2,6 pb, https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660). Constante fija: no se recalcula aunque la era crezca; solo se revisa con una orden. Decisión de Sander del 7-dic-2026 (t584u)."
+    },
+    "lower_leak_bps": {
+     "value": -4.6,
+     "status": "DECIDIDO",
+     "operator": "<=",
+     "origin": "2 × el diferencial normal (mediana de la era −2,3 pb, https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660). Decisión de Sander del 7-dic-2026 (t584u)."
+    }
+   }
+  },
+  "purchase_plan": {
+   "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+   "from": "2026-10-01",
+   "through": "2026-12-31",
+   "dates": {
+    "upto1y": [
+     "10-07",
+     "11-04",
+     "12-02"
+    ],
+    "1to3y": [
+     "10-07",
+     "10-21",
+     "11-04",
+     "11-11",
+     "12-09",
+     "12-16"
+    ],
+    "3to5y": [
+     "10-16",
+     "10-28",
+     "11-19",
+     "11-26",
+     "12-16",
+     "12-23"
+    ],
+    "5to10y": [
+     "10-21",
+     "10-28",
+     "11-11",
+     "11-19",
+     "12-09",
+     "12-23"
+    ],
+    "10to25y": [
+     "10-07",
+     "10-16",
+     "11-11",
+     "11-26",
+     "12-02",
+     "12-09"
+    ],
+    "over25y": [
+     "10-16",
+     "10-21",
+     "11-04",
+     "11-19",
+     "12-02",
+     "12-16"
+    ],
+    "iib": [
+     "10-28",
+     "11-26",
+     "12-23"
+    ]
+   },
+   "next_release": {
+    "date": "2026-12-25",
+    "time": "17:00 JST",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf"
+   }
+  },
+  "portfolio": {
+   "origin": "https://www.mof.go.jp/policy/international_policy/reference/itn_transactions_in_securities/week.csv",
+   "time_jst": "08:50",
+   "method_tag": "resident-repatriation-4w-p20p80-156w-t584u",
+   "release_calendar": {
+    "origin": "https://www.mof.go.jp/english/policy/international_policy/reference/itn_transactions_in_securities/schedule.htm",
+    "dates": {
+     "2026-10-10": "2026-10-16",
+     "2026-10-31": "2026-11-06",
+     "2026-11-21": "2026-11-27",
+     "2026-11-28": "2026-12-03",
+     "2026-12-05": "2026-12-10",
+     "2026-12-12": "2026-12-17",
+     "2026-12-19": "2026-12-24",
+     "2026-12-26": "2027-01-07",
+     "2027-01-02": "2027-01-07",
+     "2027-01-09": "2027-01-15",
+     "2027-01-16": "2027-01-21",
+     "2027-01-23": "2027-01-28",
+     "2027-01-30": "2027-02-04",
+     "2027-02-06": "2027-02-12",
+     "2027-02-20": "2027-02-26",
+     "2027-03-20": "2027-03-26"
+    }
+   },
+   "neutral_band": {
+    "percentiles": [
+     20,
+     80
+    ],
+    "window_weeks": 156,
+    "status": "DECIDIDO",
+    "origin": "p20/p80 de las 156 sumas de 4 semanas anteriores a cada fecha (ventana móvil, sin mirar adelante) de la repatriación de residentes (− compra neta de acciones y deuda extranjera a largo plazo, MoF week.csv; signo de la mesa: + = entra yen). Regla de las capas de flujo de la mesa (p20/p80). Decisión de Sander del 7-dic-2026 (t584u)."
+   }
+  },
+  "price_transmission": {
+   "inputs": ["funding_stress_5d", "gc_minus_ioer_bps", "curve_10y_2y_bps", "curve_20y_10y_bps"],
+   "origin": "ORDEN_ENZO_JPY_PROXIES.md §5 · https://www.boj.or.jp/en/statistics/market/short/mutan/index.htm · https://www.jsda.or.jp/en/statistics/bonds/tokyorepo.html · https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm"
+  },
+  "reference_mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "origin": "ORDEN_ENZO_JPY_PROXIES.md · 2026-12-05"
+  },
+  "layers": {
+   "central_bank": {
+    "flag": "BANCO_CENTRAL_DIVERGENTE",
+    "references": {
+     "total_assets": 1,
+     "jgb_holdings": 1,
+     "boj_loans": 1,
+     "foreign_currency_assets": 1,
+     "banknotes": -1,
+     "repos_payable": -1,
+     "monthly_fiscal_breakdown": 1,
+     "cab_by_sector": 1
+    }
+   },
+   "fiscal": {
+    "flag": "FISCAL_DIVERGENTE",
+    "references": {
+     "government_account": -1,
+     "net_fiscal_payments_monthly": 1,
+     "jgb_issued_monthly": -1,
+     "jgb_redeemed_monthly": 1,
+     "tbills_net_monthly": 1,
+     "fx_factor_monthly": 1,
+     "receipts_payments_monthly": -1,
+     "taxes_monthly": -1,
+     "pension_payments_monthly": 1,
+     "fefsa_receipts_monthly": -1,
+     "fefsa_payments_monthly": 1
+    }
+   },
+   "banking": {
+    "flag": "TRANSMISION_DIVERGENTE",
+    "references": {
+     "loans_total": 1,
+     "loans_major_regional": 1,
+     "loans_yoy_pct": 1,
+     "deposits_total": 1,
+     "m2": 1,
+     "m3": 1,
+     "m1": 1,
+     "deposit_money": 1
+    }
+   }
+  },
+  "events": {
+   "mpm": {
+    "origin": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm",
+    "dates": [
+     [
+      "2026-12-17",
+      "2026-12-18"
+     ],
+     [
+      "2027-01-21",
+      "2027-01-22"
+     ]
+    ]
+   },
+   "mof_monthly": {
+    "origin": "https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html"
+   },
+   "pension": {
+    "origin": "https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/shikyu/20140421-02.html"
+   }
+  },
+  "coins": {
+   "code": "MABS2AN117",
+   "origin": "https://www.stat-search.boj.or.jp/ssi/mtshtml/md01_m_1_en.html"
+  },
+  "transaction_stock_codes": {
+   "etf": "MA030210316S",
+   "jreit": "MA030210317S",
+   "pooled_collateral": "MA03021036S",
+   "disaster_loans": "MA03021041S",
+   "climate_loans": "MA03021042S",
+   "loan_support": "MA03021033S"
+  },
+  "transactions": {
+   "jgb_purchases": {
+    "from": "2026-10-01",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240731a.htm",
+    "revised": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260616b.pdf",
+    "next_phase": "2027-01-01"
+   },
+   "pooled_loans": {
+    "from": "2026-09-25",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr260925a.pdf"
+   },
+   "banknotes": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm"
+   },
+   "etf": {
+    "from": "2026-01-01",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/etf_s1.htm",
+    "revised": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261030a.pdf",
+    "next_phase": "2027-01-01"
+   },
+   "jreit": {
+    "from": "2025-09-19",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/etf_s1.htm"
+   },
+   "pooled_collateral": {
+    "from": "2026-09-25",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr260925a.pdf"
+   },
+   "disaster_loans": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo102.htm"
+   },
+   "climate_loans": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo105.htm"
+   },
+   "loan_support": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo81.htm"
+   }
+  },
+  "etf_sale_pace": {
+   "unit": "JPY 100m per year, book value",
+   "phases": [
+    {
+     "from": "2026-01-01",
+     "to": "2026-12-31",
+     "value": 3300,
+     "origin": "BoJ, Statement on Monetary Policy 30-oct-2026, §2: «about 330 billion yen per year (on a book value basis)» (decisión de sept-2025) · https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030a.pdf"
+    },
+    {
+     "from": "2027-01-01",
+     "to": null,
+     "value": 8600,
+     "origin": "BoJ, Statement on Monetary Policy 30-oct-2026, §2 y nota 2: «about 860 billion yen per year (on a book value basis)», «implemented in January 2027» · https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030a.pdf"
+    }
+   ],
+   "stock_series": "ac_etf",
+   "stock_origin": "BoJ Accounts (every ten days), «Index-linked exchange-traded funds», book value · https://www.boj.or.jp/en/statistics/boj/other/acmai/index.htm",
+   "reference": "JPY_08b. Contexto, no vota. Decisión de Sander del 7-dic-2026 (t584u)."
+  }
+ },
+ "charts": {
+  "history_len": {
+   "daily": 160,
+   "weekly": 104,
+   "monthly": 60,
+   "quarterly": 36,
+   "event": 104,
+   "default": 90
+  },
+  "origin": "t581u §2.12 · observed BoJ and MoF release history",
+  "event_series": {
+   "central_bank.derived.jgb_purch_upto1y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.jgb_purch_1to3y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.jgb_purch_3to5y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.jgb_purch_5to10y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.jgb_purch_10to25y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.jgb_purch_over25y": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.jgb_purch_iib": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.jgb_purch_face_minus_cash": {
+    "reason": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return",
+    "kind": "scheduled_operation",
+    "reason_en": "BoJ outright JGB purchases take place on scheduled offer dates, with settlement in the operation return"
+   },
+   "central_bank.derived.pooled_supplied": {
+    "reason": "The standing operation series has observations on actual operations only",
+    "kind": "scheduled_operation",
+    "reason_en": "The standing operation series has observations on actual operations only"
+   }
+  },
+  "momentum": {
+   "readings": 5,
+   "noise_min": {
+    "percentile": 25,
+    "min_changes": 8
+   },
+   "origin": "t581u §2.12 · standard chart rule applied to the distribution of nonzero changes in the observed series"
+  },
+  "trend": {
+   "periods": 3,
+   "origin": "t581u §2.12 · three-point illustrative extension of the last five observations"
+  }
+ },
+ "publish_rule": {
+  "allowed_states": [
+   "FRESCA",
+   "REFERENCIA"
+  ],
+  "order": "t581u §2.10",
+  "vote_inputs": {
+   "central_bank": [
+    "cab_daily",
+    "cab_20d_change",
+    "cab_dod",
+    "excess_to_required_ratio"
+   ],
+   "fiscal": [
+    "net_issuance_private_weekly"
+   ],
+   "banking": [
+    "price_transmission"
+   ],
+   "rates": [
+    "funding_stress_5d",
+    "gc_minus_ioer_bps",
+    "curve_10y_2y_bps",
+    "curve_20y_10y_bps",
+    "jgb_10y_5d_change_bps"
+   ],
+   "portfolio_flows": [
+    "portfolio_repatriation_4w"
+   ]
   }
  }
 }

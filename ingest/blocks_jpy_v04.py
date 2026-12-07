@@ -1,9 +1,4 @@
-"""JPY v0.4 enrichment (round 4 design, 2026-09-10):
-  Treasury flow of the regime = 財政等要因 REALIZED (速報 live, 確報 history) = −Δ government account; the MoF net issuance by issue date
-  (net of the BoJ's holdings by issue, `mei`) is a decomposition / reconciliation candidate, never summed with it. The projection (予想)
-  is archived by publication date and enters only as `surprise = realized − projected` (shadow / intervention detector).
-  Central bank: BoJ operations by operation (ope files: FACE, settlement = Date of Exercise) reconciled with the daily file's CASH line.
-  Denominator: 当座預金残高 total. Shadow components only (signals.components_v04); live scores untouched. Units: JPY 100 million."""
+"""JPY definitive daily flows, settlement and BoJ operations enrichment."""
 from __future__ import annotations
 from datetime import date, timedelta
 from typing import Dict, List, Optional
@@ -11,7 +6,7 @@ from . import series as S
 from .series import Series
 from .blocks import entry
 from .scoring import Comps
-from .ops_jpy import best_realized
+from .ops_jpy import adjacent_session, daily_release_at, holidays
 
 
 def _cal_card(label: str, ahead: Series, unit: str, days: int = 28, n: int = 8, note: Optional[str] = None) -> dict:
@@ -30,27 +25,112 @@ def _pct(v: Optional[float], base: Optional[float]) -> Optional[float]:
     return round(v / base * 100, 4)
 
 
+def fiscal_weeks(ni: Dict[str, Series], closed, today: str) -> List[dict]:
+    """Roll covered daily cash flows into fixed Monday–Friday settlement weeks."""
+    from collections import defaultdict
+
+    groups = defaultdict(dict)
+    for day, value in ni.get("net_issuance_private_daily", []):
+        session = date.fromisoformat(day)
+        if session.weekday() < 5 and day not in closed:
+            friday = session + timedelta(days=4 - session.weekday())
+            groups[friday][day] = value
+    legs = {
+        "JGB issuance settled": dict(ni.get("issued_jgb", [])),
+        "Treasury bills issued (discount cash)": dict(ni.get("issued_tbill", [])),
+        "JGB principal redeemed to the private sector": dict(ni.get("matured_jgb_net", [])),
+        "Treasury bill principal redeemed": dict(ni.get("matured_tbill", [])),
+    }
+    rows = []
+    for friday, observations in sorted(groups.items()):
+        days = [(friday - timedelta(days=i)).isoformat() for i in range(4, -1, -1)]
+        expected = {d for d in days if d not in closed}
+        total = round(sum(observations.values()), 3)
+        amounts = {label: round(sum(series.get(d, 0.0) for d in observations), 3)
+                   for label, series in legs.items()}
+        explained = round(sum(amounts.values()), 3)
+        rows.append({"week_ending": friday.isoformat(), "last_session": max(observations),
+                     "sessions": len(observations), "partial_week": set(observations) != expected or today < friday.isoformat(),
+                     "value": total, "reconciliation": {**amounts, "Total explained": explained,
+                                                         "Unexplained residual": round(total - explained, 3)}})
+    return rows
+
+
+def _vote_fiscal(block: dict, cfg: dict, ni: Dict[str, Series], today: str) -> None:
+    now = date.fromisoformat(today)
+    friday = now - timedelta(days=(now.weekday() - 4) % 7)
+    weeks = fiscal_weeks(ni, holidays(cfg), today)
+    complete = [w for w in weeks if not w["partial_week"] and not w["reconciliation"]["Unexplained residual"]]
+    values = [(w["week_ending"], w["value"]) for w in complete]
+    latest = values[-1] if values and values[-1][0] == friday.isoformat() else None
+    score = (1 if latest[1] > 0 else -1 if latest[1] < 0 else 0) if latest else None
+    direction = {1: "INJECTION", -1: "DRAIN", 0: "NEUTRAL", None: "NO DATA"}[score]
+    unit = cfg["units"]["balance_sheet"]
+    label = "Net issuance to the private sector (completed weeks, − = drain)"
+    source = cfg["t581u"]["fiscal"]["origin"]
+    e = entry("net_issuance_private_weekly", values, label, "weekly", unit, cfg, source,
+              status="fresh" if latest else "stale" if values else "unavailable")
+    e.update(label_en=label, label_es="Emisión neta al sector privado (semanas completas, − = drena)",
+             weekly_observations=weeks[-14:], label_sign="negative_drains_reserves")
+    if weeks:
+        e.update(partial_week=weeks[-1]["partial_week"], sessions=weeks[-1]["sessions"])
+    if complete:
+        e["reconciliation"] = complete[-1]["reconciliation"]
+    block["derived"]["net_issuance_private_weekly"] = e
+    for count in (4, 13):
+        key = f"net_issuance_private_{count}w"
+        window = values[-count:]
+        consecutive = len(window) == count and (
+            date.fromisoformat(window[-1][0]) - date.fromisoformat(window[0][0])
+        ).days == 7 * (count - 1)
+        series = [(window[-1][0], round(sum(v for _, v in window), 3))] if consecutive and latest else []
+        reading = entry(key, series, f"Net issuance to the private sector · {count} complete weeks",
+                        "weekly", unit, cfg, source)
+        reading.update(display_only=True, label_sign="negative_drains_reserves")
+        block["derived"][key] = reading
+    block["as_of"] = latest[0] if latest else e.get("date") or block.get("as_of")
+    components = Comps(cfg, "sum")
+    if score is not None:
+        components.flow("net_issuance_weekly_direction", score)
+    block["signals"].update(
+        traffic_light={1: "GREEN", -1: "RED", 0: "YELLOW", None: "NONE"}[score],
+        score=score, label=direction, vote_inputs=["net_issuance_private_weekly"],
+        method_tag=cfg["t581u"]["fiscal"]["method_tag"],
+        components=components.to_dict(),
+        detail=(f"{label}: {latest[1]:+,.3f} {unit}, week ending {latest[0]}" if latest else "No completed settlement week available"),
+        alerts=[{"metric": "net_issuance_private_weekly", "level": "WATCH" if score == -1 else "SAFE" if latest else "NO DATA",
+                 "value": latest[1] if latest else None, "threshold": None, "status": e["status"],
+                 "action_hint": "Negative net issuance drains reserves"}],
+    )
+    for key, value, description in (("fiscal_regime", None, "Fiscal settlement regime"),
+                                    ("fiscal_regime_score", score, "Fiscal settlement score")):
+        block["derived"][key] = dict(label=description, value=value, regime=direction, status=e["status"], date=e["date"])
+
+
 def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], ni: Dict[str, Series], juqp: Optional[dict], cab_level: Optional[float],
                   mei_note: Dict[str, object]) -> dict:
     unit = cfg["units"]["balance_sheet"]
     D = block["derived"]
-    fin, prov, proj = daily.get("final", {}), daily.get("prov", {}), daily.get("proj", {})
-    real = S.clean(best_realized(fin.get("treasury", []), prov.get("treasury", [])))
-    D["treasury_realized_daily"] = entry("treasury_realized_daily", real, "財政等要因 realized — Treasury funds and others (+ = net payment → reserves created; 速報 today, 確報 history)", "daily", unit, cfg,
-                                         "boj:juq jx/jd", status="fresh" if real else "unavailable",
-                                         equivalence_note="J1: = −Δ government account (spending − taxes + redemptions − issuance + FX intervention + other); the regime's Treasury flow")
+    fin = daily.get("final", {})
+    real = S.clean(fin.get("treasury", []))
+    D["treasury_realized_daily"] = entry("treasury_realized_daily", real,
+                                         "Treasury and others: effect on reserves (final)", "daily", unit, cfg, "boj:juq jd")
+    if real:
+        D["treasury_realized_daily"]["scheduled_publication"] = daily_release_at(real[-1][0], "jd", cfg)
     t5 = S.rolling_sum(real, 5)
-    D["treasury_realized_5d"] = entry("treasury_realized_5d", t5, "Treasury funds and others, 5 sessions (+ = injection)", "daily", unit, cfg, "derived", status="fresh" if t5 else "unavailable")
-    pj = S.clean(proj.get("treasury", []))
-    D["treasury_projection_daily"] = entry("treasury_projection_daily", pj, "財政等要因 projected (予想, published ~18:00 Tokyo the previous business day)", "daily", unit, cfg, "boj:juq jp",
-                                           status="fresh" if pj else "unavailable", equivalence_note="J2: expected component only; never a realized flow")
-    sp = S.merge_series(real, pj, lambda a, b: round(a - b, 1))
-    D["treasury_surprise_daily"] = entry("treasury_surprise_daily", sp, "Treasury surprise = realized − projected (intervention / tax-day detector)", "daily", unit, cfg, "derived",
-                                         status="fresh" if sp else "unavailable", z_window=60)
-    sp5 = S.rolling_sum(sp, 5)
-    D["treasury_surprise_5d"] = entry("treasury_surprise_5d", sp5, "Treasury surprise, 5 sessions", "daily", unit, cfg, "derived", status="fresh" if sp5 else "unavailable")
-    rev = S.merge_series(S.clean(fin.get("treasury", [])), S.clean(prov.get("treasury", [])), lambda a, b: round(a - b, 1))
-    D["treasury_revision_daily"] = entry("treasury_revision_daily", rev, "Revision 確報 − 速報 (restatement layer)", "daily", unit, cfg, "derived", status="fresh" if rev else "unavailable")
+    D["treasury_realized_5d"] = entry("treasury_realized_5d", t5, "Treasury and others, 5 sessions (+ = injection)", "daily", unit, cfg, "derived")
+    for kind, key, tag, version in (
+        ("jx", "treasury_provisional_daily", "prov", "provisional"),
+        ("jp", "treasury_projection_daily", "proj", "projection"),
+    ):
+        rec = daily.get("preview", {}).get(kind)
+        if rec and rec[tag].get("treasury") is not None:
+            day = rec["date"]
+            D[key] = entry(key, [(day, rec[tag]["treasury"])], f"Treasury and others ({version})", "daily", unit, cfg, f"boj:juq {kind}")
+            D[key].update(data_version=version, display_only=True, age_days=max(0, D[key].get("age_days") or 0),
+                          scheduled_publication=daily_release_at(day, kind, cfg))
+    if "treasury_projection_daily" in D:
+        block["series"]["treasury_funds_projection"] = D.pop("treasury_projection_daily")
     # MoF net issuance by issue date, net of the BoJ's holdings (mei)
     for k, label in (("net_issuance_private_daily", "MoF net issuance to the private sector by issue date (daily; − = drain): −JGB −T-Bill issued + T-Bill matured + JGB redeemed NET of BoJ holdings"),
                      ("issued_jgb", "JGBs issued (issue date; −; competitive + non-price competitive I/II)"), ("issued_tbill", "T-Bills issued (issue date; −)"),
@@ -66,26 +146,35 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
             for d, v in ser:
                 m[d] = m.get(d, 0.0) + sign * (v or 0.0)
         return [(d, round(m.get(d, 0.0), 1)) for d in days]
-    D["mof_issued_gross"] = entry("mof_issued_gross", _dense_pos((ni.get("issued_jgb", []), ni.get("issued_tbill", [])), -1.0), "MoF issuance settled — JGBs + T-Bills (daily, issue date)", "daily", unit, cfg, "derived", status="fresh" if nd else "unavailable")
+    D["mof_issued_gross"] = entry("mof_issued_gross", _dense_pos((ni.get("issued_jgb", []), ni.get("issued_tbill", [])), 1.0), "MoF issuance settled — JGBs + T-Bills (daily; − = drain)", "daily", unit, cfg, "derived", status="fresh" if nd else "unavailable")
     D["mof_redeemed_net"] = entry("mof_redeemed_net", _dense_pos((ni.get("matured_tbill", []), ni.get("matured_jgb_net", [])), 1.0), "MoF redemptions to the private sector — T-Bills gross + JGBs net of BoJ holdings (daily)", "daily", unit, cfg, "derived", status="fresh" if nd else "unavailable")
     n5 = S.rolling_sum(nd, 5)
     D["net_issuance_private_5d"] = entry("net_issuance_private_5d", n5, "MoF net issuance to the private sector, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if n5 else "unavailable",
                                          equivalence_note="J3: decomposition of the Treasury flow — never summed with 財政等要因 (identity, round 1)")
     resid = S.merge_series(real, nd, lambda a, b: round(a - b, 1))
-    D["treasury_ex_issuance_daily"] = entry("treasury_ex_issuance_daily", resid, "Treasury funds ex issuance = realized − MoF net issuance (taxes, spending, pensions, intervention, other)", "daily", unit, cfg, "derived",
-                                            status="fresh" if resid else "unavailable", equivalence_note="income channel; contaminated by その他 (foreign central banks' yen accounts) — Kimi, round 4")
+    residual_en = "Unexplained Treasury flow (residual — NOT an estimate of FX intervention)"
+    D["treasury_ex_issuance_daily"] = entry("treasury_ex_issuance_daily", resid, residual_en, "daily", unit, cfg, "derived")
+    D["treasury_ex_issuance_daily"].update(
+        label_en=residual_en, label_es="Flujo del Tesoro no explicado (residual — NO es una estimación de intervención en divisas)",
+        display_only=True, equivalence_note="Treasury and others includes flows of foreign monetary authorities")
+    fiscal_ex_debt = S.merge_series(real, nd, lambda treasury, net: round(treasury + net, 3))
+    D["fiscal_ex_debt_daily"] = entry("fiscal_ex_debt_daily", fiscal_ex_debt,
+                                      "Fiscal flow excluding debt (desk calculation)", "daily", unit, cfg, "derived")
+    D["fiscal_ex_debt_daily"].update(label_es="Fiscal sin deuda (estimación propia)", display_only=True,
+                                    formula="Treasury and others − (gross settled issuance − maturities)")
     D["jgb_redemptions_net_next_12m"] = _cal_card("JGB redemptions next 12 months — NET of BoJ holdings (mei)", ni.get("jgb_redemptions_net_ahead", []), unit, 365, 6,
                                                   note="gross %s" % round(sum(v for _, v in ni.get("jgb_redemptions_gross_ahead", [])), 0))
     D["jgb_coupons_net_next_4w"] = _cal_card("JGB coupons next 4 weeks — NET of BoJ holdings", ni.get("jgb_coupons_net_ahead", []), unit)
     D["tbill_maturities_next_4w"] = _cal_card("T-Bill maturities next 4 weeks (gross)", ni.get("tbill_maturities_ahead", []), unit)
     D["boj_share_by_maturity"] = entry("boj_share_by_maturity", ni.get("boj_share_by_maturity", []), "BoJ share of each JGB maturity (mei / Σ issued)", "event", "ratio", cfg, "boj:mei", status="fresh" if ni.get("boj_share_by_maturity") else "unavailable")
-    D["mof_data_cut"] = {"label": "MoF auction-results XLS — last issue date in the file (net issuance flows stop here)", "value": mei_note.get("mof_lag_days"), "cut_date": mei_note.get("mof_cut"),
-                         "status": "fresh" if mei_note.get("mof_cut") else "unavailable", "date": date.today().isoformat(), "note": "the XLS lags the auction calendar by weeks; maturities after the cut are in the calendars, not in the flow"}
+    D["mof_data_cut"] = {"label": "MoF settlement coverage — last issue date in XLS and HTML results", "value": mei_note.get("mof_lag_days"), "cut_date": mei_note.get("mof_cut"),
+                         "status": "fresh" if mei_note.get("mof_cut") else "unavailable", "date": mei_note.get("mof_cut"), "xls_cut": mei_note.get("xls_cut"), "coverage_gaps": mei_note.get("coverage_gaps", []), "note": "The settlement coverage combines the historical MoF workbook and complete published auction results"}
     D["mei_asof"] = {"label": "BoJ JGB holdings snapshot (mei) used for netting", "value": mei_note.get("total"), "cut_date": mei_note.get("asof"), "published": mei_note.get("published"),
                      "unit": unit, "status": "fresh" if mei_note.get("asof") else "unavailable", "date": date.today().isoformat(), "unmapped": mei_note.get("unmapped", [])}
     if juqp:
         D["monthly_projection"] = {"label": "BoJ monthly projection (見込み) %s — Treasury funds and others" % juqp.get("month"), "value": juqp.get("treasury"), "unit": unit,
-                                   "status": "fresh", "date": juqp.get("published") or date.today().isoformat(),
+                                   "status": "reference", "date": juqp.get("month") + "-01" if juqp.get("month") else None,
+                                   "published": juqp.get("published"), "data_version": "projection", "display_only": True,
                                    "breakdown": {"jgb_net": juqp.get("jgb_net"), "tbill_net": juqp.get("tbill_net"), "other": juqp.get("other"), "banknotes": juqp.get("banknotes"), "surplus": juqp.get("surplus")},
                                    "shortage_days": juqp.get("shortage_days", []), "surplus_days": juqp.get("surplus_days", []),
                                    "note": "monthly reconciliation target: MoF net issuance (net of mei) vs 国債等 + 国庫短期証券等 (BoJ-held redemptions excluded, note 4)"}
@@ -101,25 +190,24 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
     C = Comps(cfg, "sum")
     if cab_level:
         C.flow("treasury_5d_pct", _pct(t5[-1][1], cab_level) if t5 else 0.0)
-        if sp5:
-            C.flow("treasury_surprise_5d_pct", _pct(sp5[-1][1], cab_level))
         if n5:
             C.flow("net_issuance_5d_pct", _pct(n5[-1][1], cab_level))
         for k, v in ((block["signals"].get("components") or {}).get("flow", {})).items():
             C.flow(k, v)
-    block["signals"]["components_v04"] = dict(C.to_dict(), note="shadow (J1–J3): 財政等要因 realized 5 sessions in % of 当座預金残高 + surprise + MoF net issuance (decomposition); cuts by the v0.4 replay")
+    block["signals"]["components_v04"] = dict(C.to_dict(), note="Daily Treasury factor and MoF net issuance as percentages of current account balances")
+    _vote_fiscal(block, cfg, ni, date.today().isoformat())
     return block
 
 
 def enrich_central_bank(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], ops: Dict[str, Series], recon: Series, cab_level: Optional[float], ops_note: Dict[str, object]) -> dict:
     unit = cfg["units"]["balance_sheet"]
     D = block["derived"]
-    fin, prov = daily.get("final", {}), daily.get("prov", {})
+    fin = daily.get("final", {})
     for k, label in (("ops_ex_lsp", "BOJ Loans and Market Operations excl. Loan Support Program (daily file; cash)"), ("jgb_purch", "Outright purchases of JGBs settled (daily file; CASH)"),
                      ("banknotes", "Banknotes factor (− = net issuance)"), ("net_change", "Net change in current account balances"), ("cab", "Current account balances (amount outstanding)")):
-        ser = S.clean(best_realized(fin.get(k, []), prov.get(k, [])))
-        D["%s_v04" % k] = entry("%s_v04" % k, ser, label, "daily", unit, cfg, "boj:juq jx/jd", status="fresh" if ser else "unavailable")
-    for k, label in (("jgb_purch_settled", "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)"), ("ops_net_daily", "BoJ operations net by operation (face; start + / end −)"),
+        ser = S.clean(fin.get(k, []))
+        D["%s_v04" % k] = entry("%s_v04" % k, ser, label, "daily", unit, cfg, "boj:juq jd", status="fresh" if ser else "unavailable")
+    for k, label in (("jgb_purch_settled", "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)"), ("ops_net_daily", "Net of reported BoJ operations (face value)"),
                      ("slf_out", "Securities lending facility — JGSs sold under repo (− at start)"), ("pooled_supplied", "Funds-supplying against pooled collateral (+ at start)"),
                      ("jgb_purch_upto1y", "BoJ outright JGB purchases — residual maturity ≤ 1Y (face)"),
                      ("jgb_purch_1to3y", "BoJ outright JGB purchases — residual maturity > 1Y to 3Y [2Y sector] (face)"),
@@ -132,7 +220,15 @@ def enrich_central_bank(block: dict, cfg: dict, daily: Dict[str, Dict[str, Serie
         D[k] = entry(k, ser, label, "daily", unit, cfg, "boj:ope XLSX by operation", status="fresh" if ser else "unavailable")
     D["jgb_purch_face_minus_cash"] = entry("jgb_purch_face_minus_cash", recon, "Reconciliation: JGB purchases FACE (ope) − CASH (daily file), same settlement date", "daily", unit, cfg, "derived",
                                            status="fresh" if recon else "unavailable", equivalence_note="the reserve flow is the cash line; face is what the market delivered (7,659 vs 7,200 on 2026-09-10)")
-    o5 = S.rolling_sum(ops.get("ops_net_daily", []), 5)
+    closed = holidays(cfg)
+    rolling_ops = []
+    o5 = []
+    for day, value in ops.get("ops_net_daily", []):
+        if rolling_ops and adjacent_session(date.fromisoformat(day), -1, closed).isoformat() != rolling_ops[-1][0]:
+            rolling_ops = []
+        rolling_ops = (rolling_ops + [(day, value)])[-5:]
+        if len(rolling_ops) == 5:
+            o5.append((day, round(sum(v for _, v in rolling_ops), 3)))
     D["ops_net_5d"] = entry("ops_net_5d", o5, "BoJ operations net, 5 sessions (face)", "daily", unit, cfg, "derived", status="fresh" if o5 else "unavailable")
     D["ops_calendar_next_4w"] = _cal_card("Operation end dates next 4 weeks (− repayments of funds-supplying ops, + SLF repurchases)", ops.get("ops_calendar_ahead", []), unit)
     D["ops_data_cut"] = {"label": "Last operations file parsed", "value": ops_note.get("lag_days"), "cut_date": ops_note.get("last_date"), "status": "fresh" if ops_note.get("last_date") else "unavailable",
@@ -140,8 +236,9 @@ def enrich_central_bank(block: dict, cfg: dict, daily: Dict[str, Dict[str, Serie
     C = Comps(cfg, "mean2")
     if cab_level:
         j = D.get("jgb_purch_v04", {}).get("value")
-        C.flow("ops_net_5d_pct", _pct(o5[-1][1], cab_level) if o5 else 0.0)
-        cash5 = S.rolling_sum(S.clean(best_realized(fin.get("ops_ex_lsp", []), prov.get("ops_ex_lsp", []))), 5)
+        if o5:
+            C.flow("ops_net_5d_pct", _pct(o5[-1][1], cab_level))
+        cash5 = S.rolling_sum(S.clean(fin.get("ops_ex_lsp", [])), 5)
         if cash5:
             C.flow("ops_cash_5d_pct", _pct(cash5[-1][1], cab_level))
         for k, v in ((block["signals"].get("components") or {}).get("flow", {})).items():

@@ -336,7 +336,7 @@ def _decode_its(blob: bytes) -> str:
         raise FlowsDataDegraded("DATA_DEGRADED: week.csv is neither UTF-8 nor Shift-JIS")
 
 
-def parse_its_week(text: str) -> List[dict]:
+def parse_its_week(text: str, *, short_term: bool = False) -> List[dict]:
     """Parse week.csv text into signed weekly rows.
 
     Raises FlowsDataDegraded when the Net columns are not at 3, 6, 14 and 17,
@@ -347,6 +347,8 @@ def parse_its_week(text: str) -> List[dict]:
     if not rows or not _header_ok(rows):
         raise FlowsDataDegraded(
             "DATA_DEGRADED: Net columns are not at 3, 6, 14, 17 under Acquisition — file not remapped")
+    if short_term and not any(len(row) > 21 and row[10].strip() == row[21].strip() == "Net" for row in rows):
+        raise FlowsDataDegraded("The resident and non-resident short-term Net columns are missing")
     out: List[dict] = []
     seen = set()
     for row in rows:
@@ -371,11 +373,103 @@ def parse_its_week(text: str) -> List[dict]:
             num = _number(_cell(row, col), "%s col %d" % (week_end.isoformat(), col))
             raw[col] = num
             signed[name] = None if num is None else num * sign
+        if short_term:
+            for col in (10, 21):
+                raw[col] = _number(_cell(row, col), "%s col %d" % (week_end.isoformat(), col))
         out.append({"week_end": week_end, "raw": raw, "signed": signed})
     out.sort(key=lambda r: r["week_end"])
     if not out:
         raise FlowsDataDegraded("DATA_DEGRADED: week.csv has a header and no week rows")
     return out
+
+
+PORTFOLIO_COLUMNS = {
+    "portfolio_resident_equity": 3, "portfolio_resident_long_debt": 6, "portfolio_resident_short_debt": 10,
+    "portfolio_nonresident_equity": 14, "portfolio_nonresident_long_debt": 17, "portfolio_nonresident_bills": 21,
+}
+
+
+def repatriation_from_mof(resident_equity, resident_long_debt):
+    """MoF week.csv (note 3): + = residents' net acquisition, − = net disposition, JPY 100m.
+    Desk sign: + = yen comes in, so repatriation = −(equity + long-term debt), in JPY billion."""
+    if resident_equity is None or resident_long_debt is None:
+        return None
+    return round(-(resident_equity + resident_long_debt) / 10, 3)
+
+
+def portfolio_series(text: str) -> Dict[str, list]:
+    rows = parse_its_week(text, short_term=True)
+    values = {key: [(r["week_end"].isoformat(), r["raw"][col] / 10)
+                    for r in rows if r["raw"][col] is not None]
+              for key, col in PORTFOLIO_COLUMNS.items()}
+    dates = [r["week_end"] for r in rows]
+    repatriation = [repatriation_from_mof(r["raw"][3], r["raw"][6]) for r in rows]
+    values["portfolio_repatriation"] = [(d.isoformat(), v) for d, v in zip(dates, repatriation) if v is not None]
+    values["portfolio_repatriation_4w"] = [
+        (d.isoformat(), round(total, 3)) for i, d in enumerate(dates)
+        if (total := sum4_at(repatriation, dates, i)) is not None
+    ]
+    return values
+
+
+PORTFOLIO_LABELS = {
+    "portfolio_resident_equity": ("Residents · foreign equity and funds", "Residentes · acciones y fondos extranjeros"),
+    "portfolio_resident_long_debt": ("Residents · foreign long-term debt", "Residentes · deuda extranjera a largo plazo"),
+    "portfolio_resident_short_debt": ("Residents · foreign short-term debt", "Residentes · deuda extranjera a corto plazo"),
+    "portfolio_nonresident_equity": ("Non-residents · Japanese equity and funds", "No residentes · acciones y fondos japoneses"),
+    "portfolio_nonresident_long_debt": ("Non-residents · Japanese long-term debt", "No residentes · deuda japonesa a largo plazo"),
+    "portfolio_nonresident_bills": ("Non-residents · Japanese short-term debt", "No residentes · deuda japonesa a corto plazo"),
+    "portfolio_repatriation": ("Resident portfolio repatriation", "Repatriación de cartera de residentes"),
+    "portfolio_repatriation_4w": ("Resident repatriation · four weeks", "Repatriación de residentes · cuatro semanas"),
+}
+
+
+def portfolio_block(cfg, data, now):
+    from .blocks import _base, entry
+    from .series import percentile_value
+
+    spec = cfg["t581u"]["portfolio"]
+    key = "portfolio_repatriation_4w"
+    rows = data.get(key, [])
+    released_on = spec["release_calendar"]["dates"]
+    def publication_date(week):
+        return released_on.get(week.isoformat(), release_date(week).isoformat())
+    expected = now.date() - timedelta(days=(now.weekday() - 5) % 7)
+    while f"{publication_date(expected)}T{spec['time_jst']}" > now.isoformat(timespec="minutes")[:16]:
+        expected -= timedelta(days=7)
+    valid = {}
+    for name, labels in PORTFOLIO_LABELS.items():
+        series = data.get(name, [])
+        published = [(d, v) for d, v in series if d <= expected.isoformat()]
+        e = entry(name, published, labels[0], "weekly", "JPY billion", cfg, spec["origin"])
+        current = bool(published and published[-1][0] == expected.isoformat())
+        if not current:
+            e.update(status="stale" if published else "unavailable")
+        else:
+            publication = publication_date(expected)
+            upcoming = publication_date(expected + timedelta(days=7))
+            e.update(status="fresh", calendar_status="fresh", published=f"{publication}T{spec['time_jst']}:00+09:00",
+                     next_publication=upcoming)
+        e.update(label_en=labels[0], label_es=labels[1], display_only=name != key)
+        valid[name] = e
+    repat = valid[key]
+    score, direction = None, "NO DATA"
+    if repat["status"] == "fresh":
+        band = spec["neutral_band"]
+        prior = [v for d, v in rows if d < expected.isoformat()][-band["window_weeks"]:]
+        if prior:
+            lo, hi = (percentile_value(prior, p) for p in band["percentiles"])
+            value = repat["value"]
+            score = 1 if value > hi else -1 if value < lo else 0
+            direction = {1: "JPY INFLOW", -1: "JPY OUTFLOW", 0: "NEUTRAL"}[score]
+            repat["thresholds"] = {"levels": {"watch_low": lo, "watch": hi}, "method": "p20/p80 of the 156 prior four-week sums",
+                                   "window_weeks": len(prior), "unit": "JPY billion", "origin": band["origin"]}
+    flow_alerts = [{"metric": key, "level": "WATCH", "value": repat["value"], "status": "fresh",
+                   "action_hint": direction}] if score else []
+    signal = {"label": direction, "score": score, "traffic_light": {1: "GREEN", -1: "RED", 0: "YELLOW", None: "NONE"}[score],
+              "flags": [], "vote_inputs": [key], "method_tag": spec["method_tag"], "alerts": flow_alerts}
+    return _base("JPY", "portfolio_flows", cfg,
+                 {"title": "Portfolio flows", "equivalence_quality": "high", "series": valid}, valid, {}, signal, {})
 
 
 def flow_from_signed(signed: Dict[str, Optional[float]]) -> Optional[float]:

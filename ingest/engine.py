@@ -22,6 +22,12 @@ def _get(blocks: Dict[str, dict], path: str):
     return (b.get("series", {}).get(key) or b.get("derived", {}).get(key) or {})
 
 
+def _entry_rank(entry: dict, level: str) -> int:
+    if entry.get("funding_method") == "jpy_t581u":
+        level = {"NORMAL": "SAFE", "FRICTION": "WATCH"}.get(level, level)
+    return LEVEL_RANK[level]
+
+
 def effective_score(score, recent, persistence):
     """Persistence mode 'mean': the score the cuts are applied to is the mean of the block's prints over the last entry_days
     (a weekly block: this print and the previous one; a daily block: the last week of prints). Fewer than two prints = the print itself."""
@@ -91,7 +97,7 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
     in_range = res.get("in_range")
     ample = bool(in_range or res.get("above_range"))
     # friction needs price confirmation; blocks may supply a persistence-based flag (GBP), else level >= WATCH (CAD)
-    friction = spr.get("friction_confirmed") if "friction_confirmed" in spr else LEVEL_RANK[s_lvl] >= LEVEL_RANK["WATCH"]
+    friction = spr.get("friction_confirmed") if "friction_confirmed" in spr else _entry_rank(spr, s_lvl) >= LEVEL_RANK["WATCH"]
     # ── three regimes (desk rule 2026-09-09): central bank, treasury/equivalent, general ──
     # v0.2: block regime from the block score at flat ±0.5; general = agreement, conflicts resolved by dual weights.
     # v0.3 (triangulation round 2, 2026-09-09): per-block entry/exit cuts calibrated on the operating era, persistence
@@ -106,6 +112,11 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
         bt = dual.get("block_thresholds") or {}
         c = bt.get(name) if isinstance(bt.get(name), dict) else bt
         inj, drn = c.get("injection_enter", c.get("injection", 0.5)), c.get("drain_enter", c.get("drain", -0.5))
+        if cfg.get("currency") == "JPY" and name == "fiscal" and cfg.get("t581u", {}).get("fiscal"):
+            cut = cfg["t581u"]["fiscal"]["layer_cut"]
+            return dict(injection_enter=cut["value"], injection_exit=cut["value"],
+                        drain_enter=-cut["value"], drain_exit=-cut["value"],
+                        evidence=cut, rule=cfg["t581u"]["fiscal"]["direction"])
         return {"injection_enter": inj, "injection_exit": c.get("injection_exit", inj), "drain_enter": drn, "drain_exit": c.get("drain_exit", drn),
                 "evidence": c.get("evidence") or {}, "rule": c.get("rule")}
 
@@ -216,7 +227,7 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
     gate = None
     if used < rc.get("min_blocks_for_signal", 2):
         regime = "NO SIGNAL"
-    elif in_range is False and not res.get("above_range") and r_lvl in ("WATCH", "STRESS", "CRISIS") and LEVEL_RANK[s_lvl] >= LEVEL_RANK["STRESS"]:
+    elif in_range is False and not res.get("above_range") and r_lvl in ("WATCH", "STRESS", "CRISIS") and _entry_rank(spr, s_lvl) >= LEVEL_RANK["STRESS"]:
         regime, gate = "LIQUIDITY_SCARCITY", "price gate: reserves below range AND stress spread >= STRESS"
     elif ample and friction:
         regime, gate = ("FLOOR_FRICTION" if g_reg != "LIQUIDITY_DRAIN" else "LIQUIDITY_DRAIN"), "price gate: reserves ample AND friction confirmed"
@@ -239,7 +250,7 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
     if phase and phase != "NO DATA":
         flags.append("PHASE_" + phase)
     # block-supplied orthogonal flags (GBP: CTRF_ACTIVE, REPO_DEPENDENCE_*, FISCAL_BIG_MONTH, QT_ACCELERATION)
-    price_stress = LEVEL_RANK[s_lvl] >= LEVEL_RANK["STRESS"] or bool(spr.get("friction_confirmed"))
+    price_stress = _entry_rank(spr, s_lvl) >= LEVEL_RANK["STRESS"] or bool(spr.get("friction_confirmed"))
     for bname, blk in blocks.items():
         for f in (blk.get("signals") or {}).get("flags", []) or []:
             if f == "REPO_DEPENDENCE_ELEVATED":
@@ -308,7 +319,7 @@ def _resolve_condition(cond: str, blocks: Dict[str, dict], regime: Optional[dict
         op, tgt = parts[2], parts[3]
         if lvl == "NO DATA":
             return None
-        return {"==": LEVEL_RANK[lvl] == LEVEL_RANK[tgt], ">=": LEVEL_RANK[lvl] >= LEVEL_RANK[tgt], "<=": LEVEL_RANK[lvl] <= LEVEL_RANK[tgt]}[op]
+        return {"==": _entry_rank(e, lvl) == _entry_rank(e, tgt), ">=": _entry_rank(e, lvl) >= _entry_rank(e, tgt), "<=": _entry_rank(e, lvl) <= _entry_rank(e, tgt)}[op]
     if parts[1] == "mom_pct":  # banking.<k> mom_pct zscore >= 1
         e = _get(blocks, path + "_mom_pct")
         z = e.get("zscore")
@@ -346,6 +357,13 @@ def _resolve_condition(cond: str, blocks: Dict[str, dict], regime: Optional[dict
 
 
 def evaluate_scenarios(cfg: dict, blocks: Dict[str, dict], regime: Optional[dict] = None) -> List[dict]:
+    if cfg.get("currency") == "JPY":
+        from .publish_clean import classify
+
+        blocks = {name: {**block, **{section: {key: item for key, item in block.get(section, {}).items()
+                                             if classify(item) in ("fresh", "reference")}
+                                    for section in ("series", "derived")}}
+                  for name, block in blocks.items()}
     out = []
     for sc in cfg.get("scenarios", {}).get("items", []):
         det = []
@@ -378,7 +396,7 @@ def _rule_hit(rule: dict, blocks: Dict[str, dict], quality: dict) -> Optional[bo
         if lvl == "NO DATA":
             return None
         op, tgt = when.split()[1], when.split()[2]
-        return LEVEL_RANK[lvl] >= LEVEL_RANK[tgt] if op == ">=" else LEVEL_RANK[lvl] == LEVEL_RANK[tgt]
+        return _entry_rank(e, lvl) >= _entry_rank(e, tgt) if op == ">=" else _entry_rank(e, lvl) == _entry_rank(e, tgt)
     if when in ("<= risk_off", "<= band_low"):
         return None if not e.get("signal") else e["signal"] == "BAND_LOW"
     if when == "<= drain":
@@ -458,7 +476,7 @@ def build_calendar(cfg: dict, blocks: Dict[str, dict]) -> dict:
     if cfg.get("currency") == "AUD":
         return _calendar_aud(cfg, cal, now)
     if cfg.get("currency") == "JPY":
-        return _calendar_jpy(cfg, cal, now)
+        return _calendar_jpy(cfg, cal, now, blocks)
     if cfg.get("currency") == "CHF":
         return _calendar_chf(cfg, cal, now, blocks)
     if cfg.get("currency") == "NZD":
@@ -562,33 +580,12 @@ def _calendar_aud(cfg: dict, cal: dict, now: datetime) -> dict:
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 
-def _calendar_jpy(cfg: dict, cal: dict, now: datetime) -> dict:
-    items = []
-    for d in cal.get("boj_mpm_2026", []) + cal.get("boj_mpm_2027", []):
-        items.append({"date": d, "title": "BoJ Monetary Policy Meeting decision (day 2)", "type": "central_bank", "impact": "HIGH", "time_local": cal.get("decision_time", "12:00 Tokyo")})
-    nb = now.date() + timedelta(days=1)
-    while nb.weekday() >= 5:
-        nb += timedelta(days=1)
-    items.append({"date": nb.isoformat(), "title": "BoJ daily CAB / market operations (final T-1 ~10:00 JST) + TONA final + Tokyo Repo Rate", "type": "rates", "impact": "MEDIUM", "time_local": "10:00 / 12:30 Tokyo"})
-    y, m = now.year, now.month
-    import calendar as _c
-    for dd in (10, 20, _c.monthrange(y, m)[1]):
-        d = datetime(y, m, dd).date()
-        if d >= now.date():
-            items.append({"date": d.isoformat(), "title": "BoJ Accounts data date (published 2–3 business days later)", "type": "central_bank", "impact": "MEDIUM", "time_local": ""})
-    nm = datetime(y + (m == 12), m % 12 + 1, 1).date()
-    items.append({"date": (nm + timedelta(days=7)).isoformat(), "title": "BoJ loans & deposits (MD13) ~8th", "type": "banking", "impact": "LOW", "time_local": "08:50 Tokyo"})
-    items.append({"date": (nm + timedelta(days=9)).isoformat(), "title": "BoJ money stock (MD02) ~2nd week", "type": "banking", "impact": "LOW", "time_local": "08:50 Tokyo"})
-    items.append({"date": (nm + timedelta(days=4)).isoformat(), "title": "MoF Receipts & Payments of Treasury Funds (monthly Excel)", "type": "fiscal", "impact": "MEDIUM", "time_local": ""})
-    d16 = datetime(y, m, 16).date() if now.day < 16 else datetime(y + (m == 12), m % 12 + 1, 16).date()
-    items.append({"date": d16.isoformat(), "title": "Reserve maintenance period starts (16th–15th) — TONA highs common around period end", "type": "rates", "impact": "LOW", "time_local": ""})
-    items.append({"date": None, "title": "MoF JGB auctions per monthly calendar (10Y/30Y/5Y/20Y/40Y/2Y + weekly T-Bills) — settlement drains reserves", "type": "fiscal", "impact": "MEDIUM", "time_local": "12:35 Tokyo"})
-    upcoming = sorted([i for i in items if (i["date"] or "9999") >= now.date().isoformat()], key=lambda x: x["date"] or "9999")
-    for i in upcoming:
-        if i["date"]:
-            i["days_until"] = (datetime.strptime(i["date"], "%Y-%m-%d").date() - now.date()).days
+def _calendar_jpy(cfg: dict, cal: dict, now: datetime, blocks: Dict[str, dict]) -> dict:
+    from .calendar_jpy import upcoming as jpy_upcoming
+
+    upcoming = jpy_upcoming(cfg, blocks, now)
     return {"currency": cfg["currency"], "block": "calendar", "generated_at": now_iso(), "timezone_operator": cfg.get("timezone_operator"),
-            "wat_offset_note": "Tokyo = WAT + 8h all year (JST has no DST)", "upcoming": upcoming[:40], "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
+            "wat_offset_note": "Tokyo = WAT + 8h all year (JST has no DST)", "upcoming": upcoming, "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 
