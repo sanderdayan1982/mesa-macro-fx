@@ -1244,19 +1244,21 @@ def f2_portfolio(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
         parts.append(txt)
         if not spec.get("portfolio"):
             L.degraded.append("F2: monthly stock only (%s)" % key)
+    ops = []
     for b, sec, key, label, kind in spec.get("ops", []):
         e = _get(blocks, (b, sec, key))
         if not e or e.get("value") is None:
             continue
         fld = "%s.%s.%s" % (b, sec, key)
         if kind == "flow":
-            parts.append("%s: %s (%s)" % (label, _money(L, e["value"], spec, fld + ".value"), e.get("date")))
+            ops.append("%s: %s (%s)" % (label, _money(L, e["value"], spec, fld + ".value"), e.get("date")))
         else:
             d = _delta(e, WINDOWS[_freq(e)][2])
             txt = _t("%s: %s vivos", "%s: %s outstanding") % (label, _money(L, e["value"], spec, fld + ".value", signed=False))
             if d is not None:
                 txt += _t(" (%s en %s)", " (%s over %s)") % (_money(L, d, spec, fld + ".delta"), _win(_freq(e))[0])
-            parts.append(txt)
+            ops.append(txt)
+    parts = ops + parts if spec.get("jpy_settlement") else parts + ops
     if not parts:
         L.degraded.append("F2: no portfolio/operations fields")
         return _t("F2. Cartera y operaciones del BC: la fuente no publica flujo ni stock en el JSON de hoy.", "F2. CB holdings and operations: the source publishes neither flow nor stock in today's JSON.")
@@ -1267,6 +1269,12 @@ def f3_treasury(ccy: str, blocks: dict, regime: dict, streak: int, L: Ledger, sp
     fi = spec["fiscal"]
     reg = (regime.get("regimes", {}).get("fiscal") or {}).get("regime", "NO DATA")
     parts = []
+    if spec.get("jpy_settlement"):
+        source = ("fiscal", "series", "treasury_funds_daily")
+        daily = _get(blocks, source)
+        if daily and daily.get("status") == "fresh" and daily.get("value") is not None:
+            label = _t("Tesoro y otros: efecto en reservas", "Treasury and others: effect on reserves")
+            parts.append("%s %s (%s)" % (label, _money(L, daily["value"], spec, ".".join(source) + ".value"), daily["date"]))
     g = _get(blocks, spec["govt"]) if spec.get("govt") else None
     if g and g.get("value") is not None:
         fld = ".".join(spec["govt"][:3])
@@ -1583,7 +1591,7 @@ def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe
         windows = ("completed week", "4 complete weeks", "13 complete weeks") if lang == "en" else (
             "semana completa", "4 semanas completas", "13 semanas completas")
         label = "Net issuance to the private sector" if lang == "en" else "Emisión neta al sector privado"
-        spec = {**spec, "fiscal": {
+        spec = {**spec, "jpy_settlement": True, "fiscal": {
             window: ("fiscal", "derived", f"net_issuance_private_{key}", title)
             for window, key, title in zip(("week", "month", "q13"), ("weekly", "4w", "13w"), windows)
         } | {"label": label}}
