@@ -182,90 +182,107 @@ def _last_nonzero_from_csv(ccy: str, fname: str) -> Tuple[Optional[str], Optiona
     return last_d, last_v
 
 
+def _jpy_yen(v: Optional[float], signed: bool = False) -> str:
+    """t587u: JPY amounts in 100 million yen. From 1.000 miles de millones (10.000 × 100m) on, tn with 2 decimals;
+    below, bn with 1 decimal. None stays «—» (the bulletin then says «sin dato»)."""
+    if v is None:
+        return "—"
+    if abs(v) >= 10000.0:
+        return "¥%s tn" % _es_num(v / 10000.0, 2, signed)
+    return "¥%s bn" % _es_num(v / 10.0, 1, signed)
+
+
+JPY_PURCHASE_BUCKETS = (("jgb_purch_upto1y", "bonos de ≤1 año"), ("jgb_purch_1to3y", "bonos de 2 años (tramo 1–3Y)"),
+                        ("jgb_purch_3to5y", "bonos de 5 años (tramo 3–5Y)"), ("jgb_purch_5to10y", "bonos de 10 años (tramo 5–10Y)"),
+                        ("jgb_purch_10to25y", "bonos de 20 años (tramo 10–25Y)"), ("jgb_purch_over25y", "bonos de 30–40 años (tramo >25Y)"),
+                        ("jgb_purch_iib", "bonos ligados a inflación (IIB)"))
+
+
+def _jpy_purchase_buckets(cb: dict) -> list:
+    """Latest operation per bucket, each with its own date (newest first)."""
+    out = []
+    for key, name in JPY_PURCHASE_BUCKETS:
+        e = _entry(cb, "derived", key) or _entry(cb, "series", key)
+        if e.get("value") is not None and e.get("date") and float(e["value"]) > 0:
+            out.append((str(e["date"]), name, float(e["value"])))
+    return sorted(out, key=lambda r: r[0], reverse=True)
+
+
 def _build_jpy(cb: dict, fi: dict, reg: dict) -> dict:
-    # BoJ operations and JGB purchase tenors (unit: 100 million JPY; /10 = bn JPY; /10000 = tn JPY)
+    """t587u (orden de Sander 7-dic-2026): every figure carries the date of the latest observation in its JSON;
+    amounts ≥ ¥1.000 bn are written in tn with 2 decimals; the expected Treasury flow is the BoJ projection (予想)
+    of the daily file, never the provisional result (速報)."""
+    settled = _entry(cb, "series", "jgb_purchases_daily")
+    settled_v = settled.get("value")
+    buckets = _jpy_purchase_buckets(cb)
+    ops5 = _val(cb, "derived", "ops_net_5d")
+    ops5_d = _dt(cb, "derived", "ops_net_5d")
     cab_v = _val(cb, "series", "cab_daily")
     cab_d = _dt(cb, "series", "cab_daily")
     cab_chg5 = _chg(cb, "series", "cab_daily", 5)
-    jgb_settled = _entry(cb, "derived", "jgb_purch_settled")
-    jgb_v = _val(cb, "derived", "jgb_purch_settled")
-    jgb_d = _dt(cb, "derived", "jgb_purch_settled")
-    buckets = [
-        ("jgb_purch_1to3y", "bonos de 2 años (tramo 1–3Y)"),
-        ("jgb_purch_3to5y", "bonos de 5 años (tramo 3–5Y)"),
-        ("jgb_purch_5to10y", "bonos de 10 años (tramo 5–10Y)"),
-        ("jgb_purch_10to25y", "bonos de 20 años (tramo 10–25Y)"),
-        ("jgb_purch_over25y", "bonos de 30–40 años (tramo >25Y)"),
-        ("jgb_purch_upto1y", "bonos de ≤1 año"),
-        ("jgb_purch_iib", "bonos ligados a inflación (IIB)"),
-    ]
-    active_buckets = []
-    latest_op_date = jgb_d
-    for k, label in buckets:
-        v = _val(cb, "derived", k)
-        d = _dt(cb, "derived", k)
-        if v and v > 0:
-            active_buckets.append("%s por ¥%s bn" % (label, _es_num(v / 10.0, 1)))
-            latest_op_date = d
-    if not active_buckets:
-        # Check recent settled operations in history or derived sparkline
-        for k, label in buckets:
-            e = _entry(cb, "derived", k)
-            sp = e.get("sparkline") or []
-            nz = [x for x in sp[-10:] if x and x > 0]
-            if nz:
-                active_buckets.append("%s (¥%s bn en la última subasta)" % (label, _es_num(nz[-1] / 10.0, 1)))
-    ops5 = _val(cb, "derived", "ops_net_5d")
-    if active_buckets:
-        tot_txt = (" (total liquidado ¥%s bn el %s)" % (_es_num(jgb_v / 10.0, 1), latest_op_date)) if (jgb_v and jgb_v > 0) else (" (corte de operaciones %s)" % latest_op_date)
-        cb_msg = (
-            "🇯🇵 El Banco Central Japonés (BoJ) inyecta liquidez mediante compras de %s%s; "
-            "el flujo neto de operaciones en 5 sesiones es de ¥%s bn y los saldos en cuenta corriente (CAB) se sitúan en ¥%s tn (%s, %s ¥%s bn en 5 sesiones)."
-            % (
-                ", ".join(active_buckets),
-                tot_txt,
-                _es_num(_div(ops5, 10.0), 1, signed=True),
-                _es_num(_div(cab_v, 10000.0), 2),
-                cab_d,
-                _ge_word(cab_chg5, "inyección de", "drenaje de", "variación no publicada de"),
-                _es_num(_div(cab_chg5, 10.0, absolute=True), 1),
-            )
-        )
+    parts = []
+    if settled_v is not None and settled.get("date"):
+        verb = "inyecta liquidez mediante" if settled_v > 0 else ("drena liquidez en" if settled_v < 0 else "registra")
+        parts.append("%s compras de JGB: última liquidación %s el %s (fichero diario del BoJ)"
+                     % (verb, _jpy_yen(settled_v, signed=True), settled["date"]))
+    if buckets:
+        parts.append("últimas compras por tramo (nominal): " + ", ".join(
+            "%s %s (%s)" % (name, _jpy_yen(v), d) for d, name, v in buckets))
+    if ops5 is not None:
+        parts.append("el flujo neto de operaciones en 5 sesiones es de %s (%s)" % (_jpy_yen(ops5, signed=True), ops5_d))
+    if cab_v is not None:
+        tail = ""
+        if cab_chg5 is not None:
+            tail = ", %s de %s en 5 sesiones" % ("drenaje" if cab_chg5 < 0 else "aumento", _jpy_yen(abs(cab_chg5)))
+        parts.append("los saldos en cuenta corriente (CAB) se sitúan en %s (%s%s)" % (_jpy_yen(cab_v), cab_d, tail))
+    if parts:
+        head = parts[0] if parts[0].startswith(("inyecta", "drena", "registra")) else "registra " + parts[0]
+        body = "; ".join([head] + parts[1:])
+        cb_msg = "🇯🇵 El Banco Central Japonés (BoJ) %s." % body
     else:
-        cb_msg = (
-            "🇯🇵 El Banco Central Japonés (BoJ) registra un flujo neto de operaciones de ¥%s bn en 5 sesiones, "
-            "con los saldos en cuenta corriente (CAB) en ¥%s tn (%s)."
-            % (_es_num(_div(ops5, 10.0), 1, signed=True), _es_num(_div(cab_v, 10000.0), 2), cab_d)
-        )
-
-    # Treasury (MoF)
-    tf_d_v = _val(fi, "derived", "treasury_realized_daily")
+        cb_msg = "🇯🇵 El Banco Central Japonés (BoJ): sin dato de operaciones ni de saldos en cuenta corriente."
+    tf = _entry(fi, "derived", "treasury_realized_daily")
+    tf_d_v = tf.get("value")
     tf_d_dt = _dt(fi, "derived", "treasury_realized_daily")
-    tf_5d_v = _val(fi, "derived", "treasury_realized_5d")
-    ni_5d_v = _val(fi, "derived", "net_issuance_private_5d")
-    gov_v = _val(fi, "series", "government_account")
+    tf5 = _entry(fi, "derived", "treasury_realized_5d")
+    ni5 = _entry(fi, "derived", "net_issuance_private_5d")
+    gov = _entry(fi, "series", "government_account")
+    proj = _entry(fi, "series", "treasury_funds_projection")
+    bits = []
     if tf_d_v is not None:
         if tf_d_v < 0:
-            action = "tuvo un depósito neto en su cuenta del BoJ de ¥%s bn (drenaje de reservas" % _es_num(abs(tf_d_v) / 10.0, 1)
+            lead = "tuvo un depósito neto en su cuenta del BoJ de %s (drenaje de reservas el %s, dato definitivo)" % (_jpy_yen(abs(tf_d_v)), tf_d_dt)
         elif tf_d_v > 0:
-            action = "realizó pagos netos desde su cuenta del BoJ por ¥%s bn (inyección de reservas" % _es_num(tf_d_v / 10.0, 1)
+            lead = "realizó pagos netos desde su cuenta del BoJ por %s (inyección de reservas el %s, dato definitivo)" % (_jpy_yen(tf_d_v), tf_d_dt)
         else:
-            action = "mantuvo un flujo neto nulo en su cuenta del BoJ (¥0,0 bn"
-        fi_msg = (
-            "🇯🇵 El Tesoro de Japón (MoF) %s el %s; acumulado de 5 sesiones: %s de ¥%s tn; emisión neta al sector privado 5 sesiones: ¥%s tn; cuenta del gobierno: ¥%s tn)."
-            % (
-                action,
-                tf_d_dt,
-                _ge_word(tf_5d_v, "inyección", "drenaje", "sin dato"),
-                _es_num(_div(tf_5d_v, 10000.0, absolute=True), 2),
-                _es_num(_div(ni_5d_v, 10000.0), 2, signed=True),
-                _es_num(_div(gov_v, 10000.0), 2),
-            )
-        )
+            lead = "no movió su cuenta del BoJ (flujo neutro el %s, dato definitivo)" % tf_d_dt
     else:
-        fi_msg = "🇯🇵 El Tesoro de Japón (MoF): sin flujo diario publicado hoy."
+        lead = None
+    if tf5.get("value") is not None:
+        bits.append("acumulado de 5 sesiones: %s de %s (%s)" % ("drenaje" if tf5["value"] < 0 else "inyección",
+                                                           _jpy_yen(abs(tf5["value"])), tf5.get("date") or tf_d_dt))
+    if ni5.get("value") is not None:
+        bits.append("emisión neta al sector privado 5 sesiones: %s (%s)" % (_jpy_yen(ni5["value"], signed=True), ni5.get("date") or "sin fecha"))
+    if gov.get("value") is not None:
+        bits.append("cuenta del gobierno: %s (%s)" % (_jpy_yen(gov["value"]), gov.get("date") or "sin fecha"))
+    if lead is None:
+        fi_msg = "🇯🇵 El Tesoro de Japón (MoF): sin dato del flujo diario de su cuenta del BoJ" + ("; %s" % "; ".join(bits) if bits else "")
+    else:
+        fi_msg = "🇯🇵 El Tesoro de Japón (MoF) %s" % lead + (" (%s)" % "; ".join(bits) if bits else "")
+    flow = lambda v: "inyección" if v > 0 else ("drenaje" if v < 0 else "flujo neutro")
+    prov = _entry(fi, "derived", "treasury_provisional_daily")
+    if prov.get("value") is not None and prov.get("date") and prov["date"] != tf_d_dt:
+        fi_msg += "; provisional del %s: %s de %s" % (prov["date"], flow(prov["value"]), _jpy_yen(abs(prov["value"])))
+    sur = _entry(fi, "derived", "treasury_surprise_daily")
+    if sur.get("value") is not None and sur.get("date"):
+        fi_msg += ("; Treasury surprise del %s (provisional − BoJ projection, contexto sin voto): %s"
+                   % (sur["date"], _jpy_yen(sur["value"], signed=True)))
+    if proj.get("value") is not None and proj.get("date") and proj.get("status") in ("fresh", "reference"):
+        pv = proj["value"]
+        fi_msg += ("; BoJ projection para el %s: %s de %s (columna «Projections» del fichero diario del BoJ)"
+                   % (proj["date"], flow(pv), _jpy_yen(abs(pv))))
+    fi_msg += "."
     return _bulletin(reg, cb_msg, fi_msg, cab_d, tf_d_dt, _direction(ops5), _direction(tf_d_v))
-
 
 def _build_nzd(cb: dict, fi: dict, reg: dict) -> dict:
     sc_v = _val(cb, "series", "settlement_cash_daily")

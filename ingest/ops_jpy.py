@@ -119,6 +119,20 @@ def daily_release_at(day: str, kind: str, cfg: dict) -> str:
     return datetime.combine(release_day, time.fromisoformat(hour), tz).isoformat()
 
 
+def preview_days(now_jst: datetime, cfg: dict) -> Tuple[date, date]:
+    """t587u: (reference, upcoming) for the jx/jp previews. jx(reference) and jp(upcoming) are both released at
+    18:00 Tokyo on the reference day (release_jst in config), so before that hour on a business day the latest
+    published pair is the previous session's: jx of that session and jp of today."""
+    closed = holidays(cfg)
+    today = now_jst.date()
+    if today.weekday() < 5 and today.isoformat() not in closed:
+        released = datetime.fromisoformat(daily_release_at(today.isoformat(), "jx", cfg))
+        reference = today if now_jst >= released else adjacent_session(today, -1, closed)
+    else:
+        reference = adjacent_session(today, -1, closed)
+    return reference, adjacent_session(reference, 1, closed)
+
+
 def final_observations(recs: List[dict]) -> List[dict]:
     """The old flat archive could carry reference-only encaje rows from jx/jp."""
     rows = []

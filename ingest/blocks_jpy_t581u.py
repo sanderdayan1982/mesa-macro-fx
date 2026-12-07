@@ -359,6 +359,9 @@ def finalize(cfg, blocks, data):
     # The banking vote uses verified price readings. Thin call quotes and raw curves
     # remain visible at their own observation dates, alongside the classified inputs.
     bank["derived"].pop("transmission_signal", None)
+    # t587u: only the published loans y/y (FAAPOBAL1@, major + regional banks) is shown; the calculated y/y of
+    # FAAP@01 (major + regional + shinkin) left the panel and the bulletin (acta t587u explains the gap).
+    bank["derived"].pop("loans_yoy_pct_calc", None)
     specs = cfg["t581u"]["price_transmission"]
     readings = {key: rates["derived"][key] for key in specs["inputs"]}
     current = {key: e for key, e in readings.items()

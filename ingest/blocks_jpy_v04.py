@@ -123,12 +123,26 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
         ("jx", "treasury_provisional_daily", "prov", "provisional"),
         ("jp", "treasury_projection_daily", "proj", "projection"),
     ):
+        # t588u: the label says what the figure is: «provisional» or «BoJ projection»
+        shown = "BoJ projection" if version == "projection" else version
         rec = daily.get("preview", {}).get(kind)
         if rec and rec[tag].get("treasury") is not None:
             day = rec["date"]
-            D[key] = entry(key, [(day, rec[tag]["treasury"])], f"Treasury and others ({version})", "daily", unit, cfg, f"boj:juq {kind}")
+            D[key] = entry(key, [(day, rec[tag]["treasury"])], f"Treasury and others ({shown})", "daily", unit, cfg, f"boj:juq {kind}")
             D[key].update(data_version=version, display_only=True, age_days=max(0, D[key].get("age_days") or 0),
                           scheduled_publication=daily_release_at(day, kind, cfg))
+    # t588u: when the jx file of a day carries both the BoJ projection (予想, column F) and the provisional result (速報,
+    # column G), Treasury surprise = provisional − BoJ projection. Context only: display_only, never votes.
+    jx = daily.get("preview", {}).get("jx")
+    if jx and jx["prov"].get("treasury") is not None and jx["proj"].get("treasury") is not None:
+        day = jx["date"]
+        surprise = jx["prov"]["treasury"] - jx["proj"]["treasury"]
+        D["treasury_surprise_daily"] = entry("treasury_surprise_daily", [(day, surprise)],
+                                             "Treasury surprise (provisional − BoJ projection; context, no vote)", "daily", unit, cfg, "boj:juq jx")
+        D["treasury_surprise_daily"].update(data_version="provisional", display_only=True, context_only=True,
+                                            provisional=jx["prov"]["treasury"], boj_projection=jx["proj"]["treasury"],
+                                            age_days=max(0, D["treasury_surprise_daily"].get("age_days") or 0),
+                                            scheduled_publication=daily_release_at(day, "jx", cfg))
     if "treasury_projection_daily" in D:
         block["series"]["treasury_funds_projection"] = D.pop("treasury_projection_daily")
     # MoF net issuance by issue date, net of the BoJ's holdings (mei)
