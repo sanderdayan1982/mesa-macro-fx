@@ -169,7 +169,7 @@ REAL_CALENDARS = {
     # t569u / t570u (CHF, orden de Sander 05/07-dic-2026, punto 0.1–0.2): reloj real de publicación del SNB. Verificado el 2026-12-07 con la
     # fila «PublishingDate» de cada cubo (snbgwdzid 2026-11-30 10:00 → 2026-12-07 10:00 con datos al viernes 27-nov → 4-dic; zirepo
     # 2026-11-23 09:00 con datos al 13-nov) y con interestRates.xlsx (fila de cabecera del 4-dic con los tipos del 4-dic y el SARON del 3-dic).
-    # Festivos: config calendar.ch_holidays_<año> (lista); mientras no haya lista verificada se cuentan solo los fines de semana.
+    # Festivos: config calendar.ch_holidays_<año> = días laborables sin compensación SIC (SIX, servicio PCR_P), fuente en calendar.ch_holidays_source.
     "snb_weekly_mon": {"kind": "weekly_pkg_mon", "holidays": "ch_holidays",
                        "label_en": "SNB portal weekly edition on Monday at 10:00 CET, with observations through Friday",
                        "url": "https://data.snb.ch/api/cube/snbgwdzid/data/csv/en",

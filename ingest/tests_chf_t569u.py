@@ -81,6 +81,21 @@ class Methodology(unittest.TestCase):
         self.assertEqual(chf.refresh_business_days(generated, monday + timedelta(hours=1), cfg, "ch_holidays"), 0)
 
 
+    def test_six_sic_holiday_list(self):
+        cal = CFG["calendar"]
+        # SIX SIC (PCR_P) weekday non-clearing days, 2026-2027 (config ch_holidays_source, verified 2026-12-07).
+        self.assertEqual(cal["ch_holidays_2026"], ["2026-01-01", "2026-01-02", "2026-04-03", "2026-04-06",
+                                                   "2026-05-01", "2026-05-14", "2026-05-25", "2026-12-25"])
+        self.assertEqual(cal["ch_holidays_2027"], ["2027-01-01", "2027-03-26", "2027-03-29", "2027-05-06", "2027-05-17"])
+        self.assertTrue(all(date.fromisoformat(d).weekday() < 5 for d in cal["ch_holidays_2026"] + cal["ch_holidays_2027"]))
+        self.assertIn("api.six-group.com", cal["ch_holidays_source"]["primary"])
+        # 24-dec and 31-dec are SIC clearing days.
+        self.assertNotIn("2026-12-24", cal["ch_holidays_2026"])
+        self.assertNotIn("2026-12-31", cal["ch_holidays_2026"])
+        # Friday 25-dec-2026 holiday: the next refresh after Thursday 24-dec is Monday 28-dec.
+        generated = "2026-12-24T11:00:00+00:00"
+        self.assertEqual(chf.refresh_business_days(generated, datetime(2026, 12, 28, 9, 0, tzinfo=timezone.utc), CFG, "ch_holidays"), 0)
+
     def test_sight_deposits_identity_and_holiday_horizon(self):
         observed = "2026-11-27"
         entries = {key: {"history": {"dates": [observed], "values": [value]}}
@@ -89,8 +104,9 @@ class Methodology(unittest.TestCase):
                                       ("other_sight_deposits_weekly", 21568))}
         blocks = {"central_bank": {"series": entries}, "rates": {"derived": {}}}
         today = date(2026, 12, 7)
-        cfg = {**CFG, "calendar": {**CFG["calendar"], "ch_holidays_2026": ["2026-12-25"]}}
+        cfg = {**CFG, "calendar": {**CFG["calendar"], "ch_holidays_2026": ["2026-12-25"], "ch_holidays_2027": []}}
         self.assertEqual([c["code"] for c in chf.quality_checks(cfg, blocks, today)], ["CHF_HOLIDAYS_EXPIRING"])
+        self.assertEqual([c["code"] for c in chf.quality_checks(CFG, blocks, today)], [])
         entries["sight_deposits_total_weekly"]["history"]["values"] = [449190]
         self.assertIn("CHF_SIGHT_DEPOSITS_IDENTITY", [c["code"] for c in chf.quality_checks(cfg, blocks, today)])
 
