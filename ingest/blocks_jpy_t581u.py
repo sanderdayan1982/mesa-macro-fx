@@ -144,17 +144,19 @@ def transaction_phase(cfg, blocks, data):
             if (date.fromisoformat(begin) + timedelta(days=1)).strftime("%Y-%m") == end[:7]
         ]
     for name, spec in phases.items():
-        series = [(day, value) for day, value in series_by_name.get(name, []) if spec["from"] <= day <= date.today().isoformat()]
+        today = date.today().isoformat()
+        next_phase = spec.get("next_phase")
+        start = next_phase if next_phase and next_phase <= today else spec["from"]
+        series = [(day, value) for day, value in series_by_name.get(name, []) if start <= day <= today]
+        phase = dict(origin=spec["origin"], phase_start=start, revision=spec.get("revised"), next_phase=next_phase)
         if not series:
-            result[name] = dict(origin=spec["origin"], phase_start=spec["from"], state="No observed transactions",
-                                revision=spec.get("revised"))
+            result[name] = dict(phase, state="No observed transactions")
             continue
         sample = [abs(v) for _, v in series[:-1]]
         day, value = series[-1]
         cut = S.percentile_value(sample, 50)
         state = "Within period median" if cut is not None and abs(value) <= cut else "Above period median" if cut is not None else "Insufficient history"
-        result[name] = dict(origin=spec["origin"], phase_start=spec["from"], date=day, value=value,
-                            median_abs=cut, state=state, revision=spec.get("revised"), prior_observations=len(sample))
+        result[name] = dict(phase, date=day, value=value, median_abs=cut, state=state, prior_observations=len(sample))
         if name in stock_codes:
             result[name].update(method="Monthly change in the BoJ's published stock (MD09 flow convention)",
                                 data_source=f"https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=MD09&code={stock_codes[name]}")
