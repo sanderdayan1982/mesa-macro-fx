@@ -1537,6 +1537,9 @@ def _build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jef
     text = expand_acronyms("\n".join([head] + F), gl, L)
     lines = text.split("\n")
     upcoming = [{"date": x.get("date"), "type": x.get("type"), "title": x.get("title")} for x in (calendar or {}).get("upcoming", [])[:5]]
+    for item, event in zip(upcoming, (calendar or {}).get("upcoming", [])):
+        if event.get("title_en"):
+            item["title_en"] = event["title_en"]
     active = [{"rule_id": a.get("rule_id"), "severity": a.get("severity"), "metric": a.get("metric")} for a in (alerts or {}).get("alerts", []) if a.get("status") == "active"][:10]
     out = {"currency": ccy.upper(), "template": "1.0 (ronda 3, 2026-09-09)", "generated_at": regime.get("generated_at"), "as_of": regime.get("as_of"),
            "regime": glabel, "regime_enum": sorted(GEN_ENUM), "block_regime_enum": sorted(BLOCK_ENUM),

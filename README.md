@@ -122,6 +122,7 @@ and change `CCY`. The engine, thresholds, quality, alerts and schema are shared.
   - t562u: China history without gaps (28 months; the XLSX link is read from each Stats NZ release page), next release date taken from the Stats NZ release calendar (18-Dec-2026, not an end-of-month rule), and a general chart rule for CAD, AUD and NZD: a gap in history cuts the line (`tools/panel_src/t562u_gap_rule.py`, `ingest/tests_t562u_gap_rule.py`).
   - t563u: English labels for L1/S40/B21 fixed at the source; static label_en test for the 8 currencies; publish gate in every refresh workflow (0 missing label_en, 0 undefined, 0 Spanish in _en; on failure the last good data stays); event series are an explicit list in config charts.event_series (cad, aud, nzd) instead of the t562u automatic threshold.
   - t564u: COMMAND threshold descriptions render as text in CAD, AUD and NZD, and all three panel tests reject visible NaN. On a publish gate failure, all eight refresh workflows restore data and history and commit only `logs/<ccy>/refresh_gate.json`.
+  - t565u: NZD implied fiscal flow subtracts settled RBNZ repurchases and uses completed NZ settlement weeks for the fiscal vote. The OMO reliance flag follows the share over 20 sessions. All eight liquidity bulletins use confirmed layer regimes when available.
 
 ## CHF Command Center (config/chf.json v0.2)
 

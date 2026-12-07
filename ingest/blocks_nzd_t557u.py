@@ -334,15 +334,36 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
     E["treasury_residual_cash"]["source_url"] = O.TREASURY_FSG_PAGE
     # 3.1 flujo fiscal implícito · semanal
     rw = [(d, v) for d, v in L["residual_weekly"] if d >= "2024-01-01"]
-    e = _mk("govt_cash_influence_residual", rw, "Flujo fiscal implícito semanal (+ inyecta / − drena)", "weekly", unit, cfg, "D12 + D3 + NZDM", "rbnz_daily_t1")
-    D["govt_cash_influence_residual"] = _approx(e, "ΔESAS − Δlibro OMO − (− emisión de bonos + vencimientos de bonos de mercado − emisión de letras + vencimientos de letras) − ventas LGFA del RBNZ, por fecha de liquidación; las ventas LSAP a la NZDM no entran",
-                                                val.get("3.1", ""))
-    D["govt_cash_influence_residual"]["etiqueta"] = "flujo fiscal implícito · aproximación"
-    D["govt_cash_influence_residual"]["week_partial"] = bool(rw) and rw[-1][0] != O.week_end(rw[-1][0])
+    voting = [(d, v) for d, v in L["residual_voting_weeks"] if d >= "2024-01-01"]
+    formula = ("ΔESAS − Δlibro OMO − (− emisión de bonos y letras + vencimientos de bonos de mercado y letras) "
+               "− efecto de ventas LGFA del RBNZ − recompras del RBNZ, por fecha de liquidación")
+    formula_en = ("ΔESAS − ΔOMO book − (− bond and bill issuance + market bond and bill maturities) "
+                  "− RBNZ LGFA sales cash effect − RBNZ repurchases, by settlement date")
+    e = _mk("govt_cash_influence_residual", rw, "Flujo fiscal implícito semanal (+ inyecta / − drena)",
+            "weekly", unit, cfg, "D12 + D3 + NZDM",
+            "rbnz_daily_t1" if rw and L["residual_weeks"][-1]["partial_week"] else "nzd_fiscal_week", formula_en=formula_en)
+    D["govt_cash_influence_residual"] = _approx(e, formula, val.get("3.1", ""))
+    e["label_en"] = "Weekly implied fiscal flow (+ injects / − drains) · approximation"
+    e["etiqueta"] = "flujo fiscal implícito · aproximación"
+    if rw:
+        week = L["residual_weeks"][-1]
+        e.update({key: week[key] for key in ("partial_week", "sessions", "sessions_expected", "votes")})
+        e["week_partial"] = e["partial_week"]
+        if e["partial_week"]:
+            n, total = e["sessions"], e["sessions_expected"]
+            e["week_label"] = f"semana incompleta · {n} de {total} sesiones · no vota"
+            e["week_label_en"] = f"partial week · {n} of {total} sessions · does not vote"
+        else:
+            e["week_label"] = f"semana completa · {e['sessions']} sesiones"
+            e["week_label_en"] = f"complete week · {e['sessions']} sessions"
     for n in (4, 13):
-        s = S.rolling_sum(rw, n)
-        D["govt_cash_influence_residual_%dw" % n] = _approx(_mk("govt_cash_influence_residual_%dw" % n, s, "Flujo fiscal implícito, suma %d semanas" % n, "weekly", unit, cfg,
-                                                                "weekly 3.1 sum", "rbnz_daily_t1"), "suma de %d semanas de la serie semanal 3.1" % n, val.get("3.1", ""))
+        key = f"govt_cash_influence_residual_{n}w"
+        roll = S.rolling_sum(voting, n)
+        e = _mk(key, roll, f"Flujo fiscal implícito, suma de {n} semanas completas", "weekly", unit, cfg,
+                "weekly 3.1 sum", "nzd_fiscal_week",
+                label_en=f"Implied fiscal flow, {n} complete weeks · approximation",
+                formula_en=f"Sum of {n} complete weeks of series 3.1")
+        D[key] = _approx(e, f"suma de {n} semanas completas de la serie 3.1", val.get("3.1", ""))
     # 3.2 emisión de bonos semanal
     bi = O.weekly_sum({d: v for d, v in L["bonds_issued_daily"] if d >= "2024-01-01"}, last)
     e = _mk("bonds_issued_weekly", bi, "Emisión de bonos semanal (subastas + sindicaciones, por liquidación)", "weekly", unit, cfg, "NZDM tender history + syndication", "rbnz_daily_t1",
@@ -390,7 +411,7 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], L: dict, unit: str, upc
                                            "último fin de mes del fichero on-issue (nominales) + emisión 3.2 − vencimientos − recompras", val.get("3.6", ""))
     D["nzgb_outstanding_weekly"]["origin"] = cfg["t557u"]["decisiones_t561u"]["nzgb_outstanding_weekly_active"]["origin"]
     # A + B
-    th = fiscal_threshold(cfg, L["residual_weekly"])  # t561u: ±0,5 σ expansiva (config a_direction_cuts.fiscal)
+    th = fiscal_threshold(cfg, L["residual_voting_weeks"])  # t561u: ±0,5 σ expansiva (config a_direction_cuts.fiscal)
     s4 = D["govt_cash_influence_residual_4w"]
     v4 = s4.get("value")
     a_dir = None if (v4 is None or th is None or not _cur(s4)) else ("INYECTA" if v4 > th else "DRENA" if v4 < -th else "ESTABLE")
@@ -609,7 +630,7 @@ def finalize(cfg: dict, blocks: Dict[str, dict], data: Dict[str, Series], hist_d
         return {"skipped": True}
     dec = cfg["t557u"]["decisions_t559u"]
     L = O.live(raw_dir, hist_dir, tender_rows, {"bond_maturities_subtract_lsap": dec["bond_maturities_subtract_lsap"]["value"],
-                                                "bonds_issued_include_non_market": dec["bonds_issued_include_non_market"]["value"]})
+                                                "bonds_issued_include_non_market": dec["bonds_issued_include_non_market"]["value"]}, cfg)
     unit = cfg["units"]["balance_sheet"]
     gone = retire(cfg, blocks)
     for bname, keys in DROP_DERIVED.items():

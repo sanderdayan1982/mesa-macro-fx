@@ -332,6 +332,11 @@ PATTERNS_EN += [
      lambda m: "t561u: threshold ±%s m = 0.5 σ expanding of the 4-week sum (n = %s)" % (m["t"], m["n"])),
 ]
 
+TEXT_EN.update({
+    "Cambio del peso de la OMO": "Change in OMO reliance share",
+    "NZD · flujo fiscal semanal completo (D12, D3, NZDM)": "NZD · completed weekly fiscal flow (D12, D3, NZDM)",
+})
+
 # t563u (orden de Sander, 6-dic-2026): etiquetas de series que el código puede emitir y que no tenían inglés (prueba estática
 # ingest/tests_t563u_labels_en_static.py). Las que ya están en inglés se registran tal cual para que el panel no pinte «label_en missing».
 TEXT_EN.update({

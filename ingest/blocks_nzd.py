@@ -97,6 +97,10 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     data = dict(data)
     data["D3:lsap_sales_month"] = S.clean([(last_d[k], round(v, 1)) for k, v in mon.items()])
     E, raw = _entries(cfg, "central_bank", data, MAP_CB, unit, pl, {}, zero_if_empty=ZERO_IF_EMPTY_CB, anchor=sc)
+    for key in ("bond_repurchases", "bmls_holdings"):
+        E[key]["label_en"] = b["series"][key]["label_en"]
+    if E["blf_usage_daily"]["date"] == E["settlement_cash_daily"]["date"]:
+        E["blf_usage_daily"]["age_days"] = E["settlement_cash_daily"]["age_days"]
     E["omo_spread_to_ocr_bps"]["unit"] = "bps"
     for k in ("omo_allocated_weekly", "omo_spread_to_ocr_bps", "lsap_sales_month", "bond_repurchases", "bmls_holdings"):
         if raw[k]:
@@ -199,6 +203,13 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     D["reconciliation_settlement_cash"] = entry("reconciliation_settlement_cash", rec, "D12 month-end vs R3 settlement institutions' balances (%)", "monthly", "%", cfg, z_window=12)
     if rec:
         D["reconciliation_settlement_cash"]["level"] = "SAFE" if abs(rec[-1][1]) <= 2 else "WATCH"
+    reliance = cfg["t565u"]["omo_reliance_rising"]
+    window = reliance["sessions"]
+    change = entry("omo_reliance_share_change_20d", S.diff_series(share, window),
+                   "Cambio del peso de la OMO", "daily", "ratio", cfg)
+    change.update(label_en="Change in OMO reliance share", window=f"{window}d", origin=reliance["origin"],
+                  origin_en=reliance["origin_en"])
+    D["omo_reliance_share_change_20d"] = change
     # phase (N2)
     o4 = D["omo_outstanding_4w_change"]["value"]
     o4p = D["omo_outstanding_4w_change"]["sparkline"]
@@ -227,7 +238,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
         flags.append("FX_SWAP_ACTIVE")
     if D["omo_takeup_wow"]["level"] in ("WATCH", "STRESS", "CRISIS"):
         flags.append("OMO_TAKEUP_SURGE")
-    if rising and D["omo_reliance_share"]["level"] != "SAFE":
+    if (change["value"] or 0) > 0 and lvl_s != "SAFE":
         flags.append("OMO_RELIANCE_RISING")
     if big:
         flags.append("FISCAL_BIG_DAY")

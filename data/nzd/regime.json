@@ -1,13 +1,13 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-07T06:01:26+00:00",
+ "generated_at": "2026-12-07T06:44:34+00:00",
  "as_of": "2026-12-07",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": -0.08,
+ "weighted_score": 0.09,
  "block_scores": {
-  "central_bank": 0.0625,
+  "central_bank": 0.4875,
   "rates": 0.25,
   "fiscal": 0.075,
   "banking": -1.275
@@ -24,11 +24,11 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0625,
-   "label": "NEUTRAL",
-   "traffic_light": "YELLOW",
+   "score": 0.4875,
+   "label": "INJECTION",
+   "traffic_light": "GREEN",
    "as_of": "2026-12-07",
-   "detail": "settlement cash 29867.0 (5d -544.0, 20d 220.0, SAFE) · OMO stock 6725.0 (22.5%) · ORRF 0.0 · phase LSAP_UNWIND",
+   "detail": "settlement cash 30278.0 (5d 1640.0, 20d 343.0, SAFE) · OMO stock 6725.0 (22.2%) · ORRF 0.0 · phase LSAP_UNWIND",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.375,
@@ -45,7 +45,7 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.075,
+    "effective_score": 0.01,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-07",
@@ -68,7 +68,7 @@
      ],
      [
       "2026-12-07",
-      0.0625
+      0.4875
      ]
     ],
     "pending_days": null,
@@ -81,7 +81,7 @@
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "settlement_cash_wow": 0.0,
+     "settlement_cash_wow": 0.5,
      "settlement_cash_20d": 0.5,
      "orrf_used": 0.0
     },
@@ -94,19 +94,19 @@
      -1.5,
      1.5
     ],
-    "score_v02": 0.25,
-    "score_flows_only": 0.5,
+    "score_v02": 0.75,
+    "score_flows_only": 1.0,
     "mode_en": "sum"
    },
    "regime_es": "NEUTRAL",
    "confirmed_es": "NEUTRAL",
    "raw_regime_es": "NEUTRAL",
-   "label_es": "NEUTRAL",
+   "label_es": "INYECCIÓN",
    "regime_en": "NEUTRAL",
    "confirmed_en": "NEUTRAL",
    "raw_regime_en": "NEUTRAL",
-   "label_en": "NEUTRAL",
-   "detail_en": "settlement cash 29867.0 (5d -544.0, 20d 220.0, NORMAL) · OMO stock 6725.0 (22.5%) · ORRF 0.0 · phase LSAP_UNWIND"
+   "label_en": "INJECTION",
+   "detail_en": "settlement cash 30278.0 (5d 1640.0, 20d 343.0, NORMAL) · OMO stock 6725.0 (22.2%) · ORRF 0.0 · phase LSAP_UNWIND"
   },
   "fiscal": {
    "regime": "NEUTRAL",
@@ -116,7 +116,7 @@
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-07",
-   "detail": "flujo fiscal implícito 4 semanas 1114.774 m (umbral ±2117.2) · semana 2256.541 m",
+   "detail": "flujo fiscal implícito 4 semanas 575.774 m (umbral ±2117.1) · semana 2212.541 m",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.25,
@@ -193,14 +193,14 @@
    "confirmed_en": "NEUTRAL",
    "raw_regime_en": "NEUTRAL",
    "label_en": "NEUTRAL",
-   "detail_en": "implied fiscal flow 4 weeks 1114.774 m (threshold ±2117.2) · week 2256.541 m"
+   "detail_en": "implied fiscal flow 4 weeks 575.774 m (threshold ±2117.1) · week 2212.541 m"
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.068,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.07 shown for context",
+   "score": 0.323,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.32 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -241,7 +241,7 @@
    "confirmed_es": "NEUTRAL",
    "regime_en": "NEUTRAL",
    "confirmed_en": "NEUTRAL",
-   "rule_en": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.07 shown for context",
+   "rule_en": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.32 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)"
   }
  },
@@ -249,7 +249,6 @@
  "flags": [
   "TRANSMISSION_FAILURE",
   "PHASE_REPOSICION",
-  "OMO_RELIANCE_RISING",
   "BANCO_CENTRAL_DIVERGENTE",
   "ERA_THIN",
   "OMO_DEPENDENCE"
@@ -263,7 +262,7 @@
   "reserves_in_range": false,
   "reserves_above_range": true,
   "spread_level": "WATCH",
-  "spread_bps": 34.0,
+  "spread_bps": 35.0,
   "friction_confirmed": false,
   "spread_level_es": "FRICCIÓN",
   "reserves_level_es": "NORMAL",
@@ -485,7 +484,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "all",
   "backfill": false,
   "errors": []
  },
@@ -500,7 +499,6 @@
  "flags_es": [
   "TRANSMISSION_FAILURE",
   "fase REPOSICIÓN",
-  "OMO_RELIANCE_RISING",
   "BANCO_CENTRAL_DIVERGENTE",
   "ERA_THIN",
   "OMO_DEPENDENCE"
@@ -516,7 +514,6 @@
  "flags_en": [
   "TRANSMISSION_FAILURE",
   "phase REPLENISHMENT",
-  "OMO_RELIANCE_RISING",
   "CENTRAL_BANK_DIVERGENT",
   "ERA_THIN",
   "OMO_DEPENDENCE"

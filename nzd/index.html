@@ -384,10 +384,11 @@ function render(){
     ${firstCards('central_bank',[['lsap_sales_nzdm','RBNZ LSAP sales to NZDM — QT to NZDM: does not drain ESAS reserves',fM],['lsap_sales_lgfa','RBNZ LGFA bond sales — drain ESAS (separate series)',fM]])}
     ${blockCards('central_bank',['settlement_cash_daily','omo_outstanding','monetary_base_approx','lsap_sales_nzdm','lsap_sales_lgfa'])}</div>`; }
   // 2 · FISCAL
-  L+=layerHdr(2,'Treasury / fiscal — implied Crown cash flow (residual) · NZDM issuance','Weekly residual (Sat→Fri, by settlement): ΔESAS − ΔOMO − net NZDM issuance − RBNZ LGFA sales · approximation (the NZ Treasury publishes no daily/weekly account) · monthly references D10/R3/D30/Treasury = B (0.15)',fi&&fi.signals,canon('fiscal'));
+  const fiscalWeek=e('fiscal','govt_cash_influence_residual');
+  L+=layerHdr(2,'Treasury / fiscal — implied Crown cash flow (residual) · NZDM issuance','Weekly residual (Sat→Fri, by settlement): ΔESAS − ΔOMO − net NZDM issuance − RBNZ LGFA sales cash effect − RBNZ repurchases · approximation (the NZ Treasury publishes no daily/weekly account) · monthly references D10/R3/D30/Treasury = B (0.15)',fi&&fi.signals,canon('fiscal'));
   L+=`<div class="grid">${textCard('Seasonal warning',`<div class="note" data-mark="seasonal"><b>Seasonality:</b> the implied fiscal flow is not seasonally adjusted. Provisional and terminal tax dates (28 Aug, 15 Jan, 7 May, 7 Apr) and GST months produce large weekly drains that reverse; read the 4-week and 13-week sums, not a single week.</div>`,'g12')}
     ${bConf('fiscal','monthly fiscal references, D10/R3/D30/Treasury')}
-    ${firstCards('fiscal',[['govt_cash_influence_residual','Implied fiscal flow — weekly (approximation)',fM,{big:true,zero:true}],['govt_cash_influence_residual_4w','Implied fiscal flow — 4-week sum (approximation)',fM,{zero:true}],['govt_cash_influence_residual_13w','Implied fiscal flow — 13-week sum (approximation)',fM,{zero:true}]])}
+    ${firstCards('fiscal',[['govt_cash_influence_residual','Implied fiscal flow — weekly (approximation)',fM,{big:true,zero:true,sub:fiscalWeek?.week_label_en||''}],['govt_cash_influence_residual_4w','Implied fiscal flow — 4-week sum (approximation)',fM,{zero:true}],['govt_cash_influence_residual_13w','Implied fiscal flow — 13-week sum (approximation)',fM,{zero:true}]])}
     ${blockCards('fiscal',['govt_cash_influence_residual','govt_cash_influence_residual_4w','govt_cash_influence_residual_13w'])}
     ${shadowCard('fiscal')}
     ${textCard('Layer 2 alerts',alertsTable(fi&&fi.signals.alerts),'g12')}</div>`;

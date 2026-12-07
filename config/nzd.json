@@ -334,7 +334,8 @@
     "bond_repurchases": {
      "id": "D3:govt_bond_repurchases",
      "table": "rbnz_d3",
-     "label": "Early government-bond repurchases (smoothing maturities)",
+     "label": "Recompras anticipadas de bonos del Gobierno por el RBNZ (fecha de liquidación)",
+     "label_en": "Early government bond repurchases by the RBNZ (settlement date)",
      "freq": "event",
      "status": "verified",
      "verified": "2026-02 = 57m (Apr-2026 line)"
@@ -342,7 +343,8 @@
     "bmls_holdings": {
      "id": "D3:bmls_nzgb",
      "table": "rbnz_d3",
-     "label": "Bond Market Liquidity Support holdings (NZGB face)",
+     "label": "Tenencias del programa de apoyo a la liquidez del mercado de bonos (solo NZGB)",
+     "label_en": "Bond Market Liquidity Support holdings (NZGB only)",
      "freq": "daily",
      "status": "verified",
      "verified": "2026-09-07 = 20m NZGB / 70m LGFA"
@@ -1893,7 +1895,10 @@
    "2027-09-15",
    "2027-12-08"
   ],
-  "decision_time": "14:00 Pacific/Auckland",
+  "decision_time": "14:00 NZT",
+  "bond_tender_time": "14:00–14:30 NZT",
+  "bond_tender_results": "~14:35",
+  "bond_tender_time_origin": "t565u · orden de Sander 7-dic-2026 · horario de subasta y publicación aproximada de resultados indicado en la orden.",
   "daily_release": "B2, D3, D12, B1 after 15:00 NZT (T-1 data)",
   "omo": "Thursday 11:30–11:45 NZT, 7d + 28d reverse repo, full allotment at OCR + 10 bp (result in D3 the same day)",
   "tbill_tender": "Tuesday 14:00–14:30 NZT (NZDM), settlement T+1 business day? — confirm; results on the NZDM site and in the tender-history file the same afternoon",
@@ -2430,6 +2435,29 @@
     "reason": "zero_if_empty: la hoja «Bond Lending Facility» de D12 solo trae filas los días con préstamo; la tarjeta pinta 0 el día sin uso y el archivo solo guarda los días con uso: se queda con la sparkline",
     "order": "t557u"
    }
+  }
+ },
+ "t565u": {
+  "fiscal_week": {
+   "start_weekday": 5,
+   "end_weekday": 4,
+   "session_weekdays": [0, 1, 2, 3, 4],
+   "holidays_key": "nz_public_holidays",
+   "partial_votes": false,
+   "origin": "t565u · orden de Sander 7-dic-2026 · (elección de ENZO) semana fija de sábado a viernes con sesiones hábiles ESAS; el calendario NZ excluye festivos y para años sin calendario configurado se usa D12 histórico. La semana parcial no vota porque el umbral ±0,5σ se calibra con semanas completas."
+  },
+  "bmls": {
+   "subtract_from_fiscal": false,
+   "origin": "t565u · orden de Sander 7-dic-2026 · (elección de ENZO) rotular solo NZGB: la hoja BMLS de D3 publica tenencias nominales NZGB y LGFA, sin flujos liquidados; BMLS liquida T+2 y BLF es otra facilidad. No se imputan flujos a partir de tenencias. https://www.rbnz.govt.nz/financial-markets/domestic-markets/our-monetary-policy-implementation-framework/facilities-at-a-glance"
+  },
+  "omo_reliance_rising": {
+   "sessions": 20,
+   "origin": "t565u · orden de Sander 7-dic-2026 · (elección de ENZO) cambio del peso OMO en 20 sesiones para medir aproximadamente cuatro semanas y conservar el horizonte del indicador anterior.",
+   "origin_en": "t565u · Sander’s 7 Dec 2026 order · (ENZO’s choice) 20 sessions measure approximately four weeks and retain the prior indicator’s horizon."
+  },
+  "reconciliation": {
+   "tolerance_m": 1,
+   "origin": "t565u · orden de Sander 7-dic-2026 · tolerancia máxima de NZ$1 m para conciliar series redondeadas."
   }
  },
  "zero_if_empty": {
