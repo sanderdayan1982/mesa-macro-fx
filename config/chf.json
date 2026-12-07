@@ -1991,14 +1991,18 @@
    "fiscal": {
     "flag": "FISCAL_DIVERGENTE",
     "vote_inputs": [
-     "mmdrc_bid_to_cover",
-     "mmdrc_3m_auction_yield"
+     "net_issuance_private_weekly"
     ],
     "reference": {
      "amounts_due_to_confederation": -1,
      "bonds_outstanding": -1
     },
-    "summary_en": "Treasury bill auction results lead the layer. Market settlements are dated separately. Confederation balances and bonds outstanding are monthly references."
+    "summary_en": "Completed-week net issuance to the private sector (− = drain) leads the layer. Treasury bill auction cover is demand context and does not vote. Confederation balances at the SNB and bonds outstanding are monthly references.",
+    "context": {
+     "mmdrc_bid_to_cover": "demanda/precio de la subasta, no es un flujo: tarjeta de contexto, no vota (t578u)"
+    },
+    "origin_t578u": "Parte A = flujo Tesoro ↔ sector privado (net_issuance_private_weekly, semanas completas, − = drena), como en NZD y AUD; sustituye a la cobertura de letras (t572u) porque no es un flujo; t578u",
+    "method_tag": "t578u_net_issuance_private_weekly"
    },
    "banking": {
     "flag": "TRANSMISION_DIVERGENTE",
@@ -2228,7 +2232,7 @@
      20,
      80
     ],
-    "origin": "distribución de la era desde 20-jun-2025 (variación con signo invertido de la cobertura EFV de 80–100 días), aprobado por Sander 7-dic-2026 (t572u)"
+    "origin": "Distribución de la era desde el 20-jun-2025 de la emisión neta al sector privado de semanas completas (net_issuance_private_weekly, − = drena), p20/p80 sin la observación corriente, mismo método aprobado en t572u; sustituye a la cobertura de letras (t572u) porque no es un flujo; t578u"
    },
    "banking_direction": {
     "value": [
@@ -2266,6 +2270,49 @@
    ],
    "read_on": "2026-12-07",
    "origin": "https://data.snb.ch/en/calendar · feeds oficiales iCalendar 2026 y 2027"
+  },
+  "efv_optional_dates": {
+   "announcement_time_zurich": {
+    "value": "08:00",
+    "origin": "Kalender-Anleihen 2026/2027 (EFV): «Bonds to be issued and date of settlement will be announced the day before auction at 8 o'clock»; footnote 1) «optional date (the treasury will announce in good time, whether or not the auction will take place)»"
+   },
+   "rule": "t578u: fecha opcional de la EFV → «optional» hasta el anuncio de la víspera; con anuncio → «confirmed» con los bonos y la fecha de liquidación; sin anuncio pasada la hora del anuncio de la víspera → «retired» (sale del calendario). Regla general para todas las fechas opcionales de la EFV.",
+   "titles_en": {
+    "value": {
+     "firm": "Confederation bond auction",
+     "optional": "Confederation bond auction — optional date, EFV confirms the day before",
+     "confirmed": "Confederation bond auction — confirmed by the EFV",
+     "retired": "Confederation bond auction — optional date retired (no EFV announcement)"
+    },
+    "origin": "orden t578u (Sander, 7-dic-2026)"
+   }
+  },
+  "calendar_times": {
+   "mmdrc_auction": {
+    "value": "10:30–11:00 Zurich",
+    "origin": "orden t578u (Sander, calendarios oficiales EFV CHF_13b/13c): subastas de letras de la Confederación"
+   },
+   "snb_bills_auction": {
+    "value": "11:00–11:30 Zurich",
+    "origin": "orden t578u (Sander): subasta de SNB Bills"
+   },
+   "bond_auction": {
+    "value": "11:00 Zurich",
+    "origin": "Kalender-Anleihen 2026/2027 (EFV): Zeichnungsschluss / closing time for subscription 11:00"
+   }
+  },
+  "calendar_horizon": {
+   "value": "end_of_next_month",
+   "origin": "t578u: los calendarios EFV 2026 y 2027 (publicados el 16-nov-2026) se muestran hasta fin del mes siguiente para que enero no quede vacío; antes el calendario cortaba en las 4 próximas fechas de cada tipo"
+  },
+  "calendar_sources": {
+   "snb_bills_auction": {
+    "value": {
+     "page": "https://marketoperations.snb.ch/en/snb-bills",
+     "feed": "https://marketoperations.snb.ch/public/marketoperation/v1/snb-bills-calendar/en.atom.xml"
+    },
+    "origin": "Calendario oficial de subastas de SNB Bills (marketoperations.snb.ch, documento CAL-202600006-1 publicado el 3-dic-2026 16:00 CET; el feed Atom apunta siempre al documento vigente). En el panel solo aparece lo que esa fuente programa: ninguna fecha se deriva de la regla «todos los jueves» (t579u). Si el SNB no lista una fecha, no se publica."
+   }
   }
  },
  "publish_rule": {

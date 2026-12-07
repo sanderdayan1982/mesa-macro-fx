@@ -124,7 +124,14 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
                     "state": prev_state, "cuts": {k: cuts[k] for k in CUT_KEYS},
                     "last_confirmed": prev_state.get("confirmed"), "last_as_of": (prev_regs.get(name) or {}).get("as_of")}
         sc = b["signals"]["score"]
+        tag = b["signals"].get("method_tag")
+        if tag and (prev_state or {}).get("method_tag") != tag:
+            # t578u: the block's vote changed method (CHF fiscal: net issuance instead of auction cover); prints of the old method
+            # do not enter the smoothing mean — the confirmed regime is kept and the clock restarts on the new series
+            prev_state = {"confirmed": (prev_state or {}).get("confirmed")}
         st = block_regime_step(sc, cuts, prev_state, b.get("as_of"), dual.get("persistence"))
+        if tag:
+            st["method_tag"] = tag
         out = {"regime": st["confirmed"], "confirmed": st["confirmed"], "canonical": "confirmed", "score": sc, "label": b["signals"]["label"], "traffic_light": b["signals"]["traffic_light"], "as_of": b.get("as_of"),
                "detail": b["signals"].get("detail", ""), "raw_regime": st["raw"], "cuts": {k: cuts[k] for k in CUT_KEYS},
                "evidence": cuts["evidence"], "state": st, "components": b["signals"].get("components")}
@@ -619,13 +626,32 @@ def _calendar_chf(cfg: dict, cal: dict, now: datetime, blocks=None) -> dict:
     if cfg.get("t569u") and blocks:
         items = [item for item in items if item["date"] and "auction" not in item["title"]]
         layers = blocks.get("central_bank", {}), blocks.get("fiscal", {})
-        for layer, key, title, kind in (
-            (layers[0], "scheduled_bills_auctions", "SNB Bills auction", "central_bank"),
-            (layers[1], "scheduled_bond_settlements", "Confederation bond settlement", "fiscal"),
-            (layers[1], "scheduled_mmdrc_auctions", "Confederation Treasury bill auction", "fiscal"),
+        t5 = cfg["t569u"]
+        times = {k: v["value"] for k, v in (t5.get("calendar_times") or {}).items()}
+        # t578u: EFV/SNB calendars shown up to the end of the next month (2026 + 2027 calendars), not cut at four dates per kind
+        nm2 = datetime(now.year + (now.month >= 11), (now.month + 1) % 12 + 1, 1).date()
+        horizon = (nm2 - timedelta(days=1)).isoformat() if t5.get("calendar_horizon", {}).get("value") == "end_of_next_month" else None
+        for layer, key, title, kind, tkey in (
+            (layers[0], "scheduled_bills_auctions", "SNB Bills auction", "central_bank", "snb_bills_auction"),
+            (layers[1], "scheduled_bond_settlements", "Confederation bond settlement", "fiscal", None),
+            (layers[1], "scheduled_mmdrc_auctions", "Confederation Treasury bill auction", "fiscal", "mmdrc_auction"),
         ):
-            for day in sorted({row["date"] for row in layer.get(key, [])})[:4]:
-                items.append({"date": day, "title": title, "type": kind, "impact": "MEDIUM", "time_local": ""})
+            days = sorted({row["date"] for row in layer.get(key, [])})
+            days = [d for d in days if d <= horizon] if horizon else days[:4]
+            for day in days:
+                item = {"date": day, "title": title, "type": kind, "impact": "MEDIUM", "time_local": times.get(tkey, "") if tkey else ""}
+                src = (t5.get("calendar_sources") or {}).get(tkey) if tkey else None
+                if src:  # t579u: official source of the date (only what an official calendar schedules is shown)
+                    item["source"] = src["value"]["page"]
+                items.append(item)
+        for row in layers[1].get("scheduled_bond_auctions", []):
+            if row["status"] == "retired" or (horizon and row["date"] > horizon):
+                continue
+            item = {"date": row["date"], "title": row["title_en"], "type": "fiscal", "impact": "MEDIUM", "time_local": row.get("time_local", ""),
+                    "status": row["status"], "optional": row["optional"]}
+            if row["status"] == "confirmed":
+                item.update(isins=row.get("isins"), settlement_date=row.get("settlement_date"))
+            items.append(item)
     upcoming = sorted([i for i in items if (i["date"] or "9999") >= now.date().isoformat()], key=lambda x: x["date"] or "9999")
     for i in upcoming:
         if i["date"]:

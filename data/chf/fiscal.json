@@ -3,10 +3,10 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-07T15:46:51+00:00",
- "as_of": "2026-12-01",
+ "generated_at": "2026-12-07T16:51:57+00:00",
+ "as_of": "2026-12-04",
  "equivalence_quality": "medium-low",
- "equivalence_note": "Treasury bill auction results lead the layer. Market settlements are dated separately. Confederation balances and bonds outstanding are monthly references.",
+ "equivalence_note": "Completed-week net issuance to the private sector (− = drain) leads the layer. Treasury bill auction cover is demand context and does not vote. Confederation balances at the SNB and bonds outstanding are monthly references.",
  "source_health": {
   "status": "fresh",
   "series_loaded": 5,
@@ -230,8 +230,8 @@
    "published": "2026-11-30",
    "layer_block": "B",
    "role": "reference_monthly",
-   "b_confirmation": "CONFIRMA",
-   "b_confirmation_en": "CONFIRMS",
+   "b_confirmation": "SIN CONTRADICCIÓN",
+   "b_confirmation_en": "NO CONTRADICTION",
    "estado": "REFERENCIA",
    "chart": {
     "momentum": null,
@@ -1206,6 +1206,10 @@
    "label_es": "Demanda de letras del Tesoro",
    "next_event": "2026-12-08",
    "calendar_url": "https://www.efv.admin.ch/en/data-publications",
+   "role": "context_demand",
+   "regime_vote": false,
+   "context_note_en": "Auction cover is demand/price, not a reserve flow: context card, does not vote (t578u)",
+   "context_note_es": "La cobertura de la subasta es demanda o precio, no un flujo de reservas: tarjeta de contexto, no vota (t578u)",
    "published": "2026-12-01",
    "estado": "FRESCA",
    "chart": {
@@ -5837,7 +5841,7 @@
   },
   "net_issuance_private_weekly": {
    "source_id": "EFV auction and outstanding workbooks",
-   "label": "Net issuance to the private sector (completed weeks)",
+   "label": "Net issuance to the private sector (completed weeks; − = drain)",
    "usd_analog": null,
    "unit": "CHF mn",
    "frequency": "weekly",
@@ -6135,8 +6139,8 @@
    "calendar_url": "https://data.snb.ch/api/cube/snbgwdzid/data/csv/en",
    "calendar_label": "SNB portal · cubo con filas diarias publicado en paquete semanal el lunes a las 10:00 CET con los datos hasta el viernes anterior (snbgwdzid; PublishingDate 2026-11-30 10:00 y 2026-12-07 10:00)",
    "published": "2026-12-07",
-   "label_en": "Net issuance to the private sector (completed weeks)",
-   "label_es": "Emisión neta al sector privado (semanas completas)",
+   "label_en": "Net issuance to the private sector (completed weeks; − = drain)",
+   "label_es": "Emisión neta al sector privado (semanas completas; − = drena)",
    "weekly_observations": [
     {
      "date": "2026-09-11",
@@ -6239,6 +6243,44 @@
    ],
    "partial_week": true,
    "sessions": 1,
+   "reconciliation": {
+    "week_ending": "2026-12-04",
+    "sessions": [
+     "2026-11-30",
+     "2026-12-01",
+     "2026-12-02",
+     "2026-12-03",
+     "2026-12-04"
+    ],
+    "rows": [
+     {
+      "item_en": "Gross issuance settled (MMDRC + bonds, market amounts)",
+      "item_es": "Emisión bruta liquidada (GMBF + bonos, importes de mercado)",
+      "chf_mn": -447.15
+     },
+     {
+      "item_en": "Maturities + market coupons",
+      "item_es": "Vencimientos + cupones de mercado",
+      "chf_mn": 335.4
+     },
+     {
+      "item_en": "Total explained",
+      "item_es": "Total explicado",
+      "chf_mn": -111.75
+     },
+     {
+      "item_en": "Net issuance to the private sector (− = drain)",
+      "item_es": "Emisión neta al sector privado (− = drena)",
+      "chf_mn": -111.75
+     },
+     {
+      "item_en": "Unexplained residual",
+      "item_es": "Residuo no explicado",
+      "chf_mn": 0.0
+     }
+    ],
+    "unexplained_chf_mn": 0.0
+   },
    "estado": "FRESCA",
    "chart": {
     "momentum": "TURNING",
@@ -6878,9 +6920,9 @@
    "label": "Layer direction",
    "label_en": "Layer direction",
    "label_es": "Dirección de la capa",
-   "date": "2026-12-01",
-   "value": 1,
-   "level": "WATCH",
+   "date": "2026-12-04",
+   "value": 0,
+   "level": "SAFE",
    "status": "fresh",
    "display_only": true,
    "estado": "FRESCA"
@@ -6891,24 +6933,24 @@
    "label_es": "Confirmación de referencia",
    "value": null,
    "status": "reference",
-   "state": "CONFIRMA",
+   "state": "SIN CONTRADICCIÓN",
    "date": "2026-10-31",
    "regime_vote": true,
    "estado": "REFERENCIA"
   }
  },
  "signals": {
-  "score": 1.0,
-  "label": "INYECTA",
-  "traffic_light": "GREEN",
+  "score": 0.15,
+  "label": "ESTABLE",
+  "traffic_light": "YELLOW",
   "confidence": "alta",
   "flags": [],
-  "b_confirmation": "CONFIRMA",
-  "b_confirmation_en": "CONFIRMS",
+  "b_confirmation": "SIN CONTRADICCIÓN",
+  "b_confirmation_en": "NO CONTRADICTION",
   "b_references": {
    "amounts_due_to_confederation": {
-    "state": "CONFIRMA",
-    "state_en": "CONFIRMS",
+    "state": "SIN CONTRADICCIÓN",
+    "state_en": "NO CONTRADICTION",
     "date": "2026-10-31",
     "direction": "INYECTA",
     "published": "2026-11-30"
@@ -6924,211 +6966,458 @@
   "mix": {
    "A": 0.85,
    "B": 0.15,
-   "a_direction": "INYECTA",
+   "a_direction": "ESTABLE",
    "b_direction": "INYECTA"
   },
   "components": {
    "direction": {
-    "date": "2026-12-01",
-    "value": 0.997,
-    "p_low": -0.9902,
-    "p_high": 0.9812
+    "date": "2026-12-04",
+    "value": -111.75,
+    "p_low": -245.63,
+    "p_high": 123.15
    }
-  }
+  },
+  "method_tag": "t578u_net_issuance_private_weekly"
  },
  "history": {},
  "methodology": "t569u",
  "scheduled_mmdrc_auctions": [
   {
    "date": "2026-12-08",
-   "settlement_date": "2026-12-10"
+   "settlement_date": "2026-12-10",
+   "term_days": 91,
+   "isin": "CH1307181656"
   },
   {
    "date": "2026-12-15",
-   "settlement_date": "2026-12-17"
+   "settlement_date": "2026-12-17",
+   "term_days": 91,
+   "isin": "CH1307181664"
+  },
+  {
+   "date": "2026-12-22",
+   "settlement_date": "2026-12-24",
+   "term_days": 364,
+   "isin": "CH1307181672"
   },
   {
    "date": "2026-12-29",
-   "settlement_date": "2026-12-31"
+   "settlement_date": "2026-12-31",
+   "term_days": 91,
+   "isin": "CH1307181680"
   },
   {
    "date": "2027-01-05",
-   "settlement_date": "2027-01-07"
+   "settlement_date": "2027-01-07",
+   "term_days": 91,
+   "isin": "CH1307181698"
   },
   {
    "date": "2027-01-12",
-   "settlement_date": "2027-01-14"
+   "settlement_date": "2027-01-14",
+   "term_days": 91,
+   "isin": "CH1307181706"
   },
   {
    "date": "2027-01-19",
-   "settlement_date": "2027-01-21"
+   "settlement_date": "2027-01-21",
+   "term_days": 91,
+   "isin": "CH1307181714"
   },
   {
    "date": "2027-01-26",
-   "settlement_date": "2027-01-28"
+   "settlement_date": "2027-01-28",
+   "term_days": 91,
+   "isin": "CH1307181722"
+  },
+  {
+   "date": "2027-02-02",
+   "settlement_date": "2027-02-04",
+   "term_days": 182,
+   "isin": "CH1307181730"
   },
   {
    "date": "2027-02-09",
-   "settlement_date": "2027-02-11"
+   "settlement_date": "2027-02-11",
+   "term_days": 91,
+   "isin": "CH1307181748"
   },
   {
    "date": "2027-02-16",
-   "settlement_date": "2027-02-18"
+   "settlement_date": "2027-02-18",
+   "term_days": 91,
+   "isin": "CH1307181755"
   },
   {
    "date": "2027-02-23",
-   "settlement_date": "2027-02-25"
+   "settlement_date": "2027-02-25",
+   "term_days": 91,
+   "isin": "CH1307181763"
   },
   {
    "date": "2027-03-02",
-   "settlement_date": "2027-03-04"
+   "settlement_date": "2027-03-04",
+   "term_days": 91,
+   "isin": "CH1307181771"
   },
   {
    "date": "2027-03-09",
-   "settlement_date": "2027-03-11"
+   "settlement_date": "2027-03-11",
+   "term_days": 91,
+   "isin": "CH1307181789"
   },
   {
    "date": "2027-03-16",
-   "settlement_date": "2027-03-18"
+   "settlement_date": "2027-03-18",
+   "term_days": 91,
+   "isin": "CH1307181797"
+  },
+  {
+   "date": "2027-03-23",
+   "settlement_date": "2027-03-25",
+   "term_days": 182,
+   "isin": "CH1307181805"
   },
   {
    "date": "2027-03-30",
-   "settlement_date": "2027-04-01"
+   "settlement_date": "2027-04-01",
+   "term_days": 91,
+   "isin": "CH1307181813"
   },
   {
    "date": "2027-04-06",
-   "settlement_date": "2027-04-08"
+   "settlement_date": "2027-04-08",
+   "term_days": 91,
+   "isin": "CH1307181821"
   },
   {
    "date": "2027-04-13",
-   "settlement_date": "2027-04-15"
+   "settlement_date": "2027-04-15",
+   "term_days": 91,
+   "isin": "CH1307181839"
   },
   {
    "date": "2027-04-20",
-   "settlement_date": "2027-04-22"
+   "settlement_date": "2027-04-22",
+   "term_days": 91,
+   "isin": "CH1307181847"
   },
   {
    "date": "2027-04-27",
-   "settlement_date": "2027-04-29"
+   "settlement_date": "2027-04-29",
+   "term_days": 91,
+   "isin": "CH1307181854"
+  },
+  {
+   "date": "2027-05-04",
+   "settlement_date": "2027-05-07",
+   "term_days": 181,
+   "isin": "CH1307181862"
   },
   {
    "date": "2027-05-11",
-   "settlement_date": "2027-05-13"
+   "settlement_date": "2027-05-13",
+   "term_days": 91,
+   "isin": "CH1307181870"
   },
   {
    "date": "2027-05-18",
-   "settlement_date": "2027-05-20"
+   "settlement_date": "2027-05-20",
+   "term_days": 91,
+   "isin": "CH1307181888"
   },
   {
    "date": "2027-05-25",
-   "settlement_date": "2027-05-27"
+   "settlement_date": "2027-05-27",
+   "term_days": 91,
+   "isin": "CH1307181896"
   },
   {
    "date": "2027-06-01",
-   "settlement_date": "2027-06-03"
+   "settlement_date": "2027-06-03",
+   "term_days": 91,
+   "isin": "CH1307181904"
   },
   {
    "date": "2027-06-08",
-   "settlement_date": "2027-06-10"
+   "settlement_date": "2027-06-10",
+   "term_days": 91,
+   "isin": "CH1307181912"
   },
   {
    "date": "2027-06-15",
-   "settlement_date": "2027-06-17"
+   "settlement_date": "2027-06-17",
+   "term_days": 91,
+   "isin": "CH1307181920"
+  },
+  {
+   "date": "2027-06-22",
+   "settlement_date": "2027-06-24",
+   "term_days": 364,
+   "isin": "CH1307181938"
   },
   {
    "date": "2027-06-29",
-   "settlement_date": "2027-07-01"
+   "settlement_date": "2027-07-01",
+   "term_days": 91,
+   "isin": "CH1307181946"
   },
   {
    "date": "2027-07-06",
-   "settlement_date": "2027-07-08"
+   "settlement_date": "2027-07-08",
+   "term_days": 91,
+   "isin": "CH1307181953"
   },
   {
    "date": "2027-07-13",
-   "settlement_date": "2027-07-15"
+   "settlement_date": "2027-07-15",
+   "term_days": 91,
+   "isin": "CH1307181961"
   },
   {
    "date": "2027-07-20",
-   "settlement_date": "2027-07-22"
+   "settlement_date": "2027-07-22",
+   "term_days": 91,
+   "isin": "CH1307181979"
   },
   {
    "date": "2027-07-27",
-   "settlement_date": "2027-07-29"
+   "settlement_date": "2027-07-29",
+   "term_days": 91,
+   "isin": "CH1307181987"
+  },
+  {
+   "date": "2027-08-03",
+   "settlement_date": "2027-08-05",
+   "term_days": 182,
+   "isin": "CH1307181995"
   },
   {
    "date": "2027-08-10",
-   "settlement_date": "2027-08-12"
+   "settlement_date": "2027-08-12",
+   "term_days": 91,
+   "isin": "CH1307182001"
   },
   {
    "date": "2027-08-17",
-   "settlement_date": "2027-08-19"
+   "settlement_date": "2027-08-19",
+   "term_days": 91,
+   "isin": "CH1307182019"
   },
   {
    "date": "2027-08-24",
-   "settlement_date": "2027-08-26"
+   "settlement_date": "2027-08-26",
+   "term_days": 91,
+   "isin": "CH1307182027"
   },
   {
    "date": "2027-08-31",
-   "settlement_date": "2027-09-02"
+   "settlement_date": "2027-09-02",
+   "term_days": 91,
+   "isin": "CH1307182035"
   },
   {
    "date": "2027-09-07",
-   "settlement_date": "2027-09-09"
+   "settlement_date": "2027-09-09",
+   "term_days": 91,
+   "isin": "CH1307182043"
   },
   {
    "date": "2027-09-14",
-   "settlement_date": "2027-09-16"
+   "settlement_date": "2027-09-16",
+   "term_days": 91,
+   "isin": "CH1307182050"
+  },
+  {
+   "date": "2027-09-21",
+   "settlement_date": "2027-09-23",
+   "term_days": 182,
+   "isin": "CH1307182068"
   },
   {
    "date": "2027-09-28",
-   "settlement_date": "2027-09-30"
+   "settlement_date": "2027-09-30",
+   "term_days": 91,
+   "isin": "CH1307182076"
   },
   {
    "date": "2027-10-05",
-   "settlement_date": "2027-10-07"
+   "settlement_date": "2027-10-07",
+   "term_days": 91,
+   "isin": "CH1307182084"
   },
   {
    "date": "2027-10-12",
-   "settlement_date": "2027-10-14"
+   "settlement_date": "2027-10-14",
+   "term_days": 91,
+   "isin": "CH1307182092"
   },
   {
    "date": "2027-10-19",
-   "settlement_date": "2027-10-21"
+   "settlement_date": "2027-10-21",
+   "term_days": 91,
+   "isin": "CH1307182100"
   },
   {
    "date": "2027-10-26",
-   "settlement_date": "2027-10-28"
+   "settlement_date": "2027-10-28",
+   "term_days": 91,
+   "isin": "CH1307182118"
+  },
+  {
+   "date": "2027-11-02",
+   "settlement_date": "2027-11-04",
+   "term_days": 182,
+   "isin": "CH1307182126"
   },
   {
    "date": "2027-11-09",
-   "settlement_date": "2027-11-11"
+   "settlement_date": "2027-11-11",
+   "term_days": 91,
+   "isin": "CH1307182134"
   },
   {
    "date": "2027-11-16",
-   "settlement_date": "2027-11-18"
+   "settlement_date": "2027-11-18",
+   "term_days": 91,
+   "isin": "CH1307182142"
   },
   {
    "date": "2027-11-23",
-   "settlement_date": "2027-11-25"
+   "settlement_date": "2027-11-25",
+   "term_days": 91,
+   "isin": "CH1307182159"
   },
   {
    "date": "2027-11-30",
-   "settlement_date": "2027-12-02"
+   "settlement_date": "2027-12-02",
+   "term_days": 91,
+   "isin": "CH1307182167"
   },
   {
    "date": "2027-12-07",
-   "settlement_date": "2027-12-09"
+   "settlement_date": "2027-12-09",
+   "term_days": 91,
+   "isin": "CH1307182175"
   },
   {
    "date": "2027-12-14",
-   "settlement_date": "2027-12-16"
+   "settlement_date": "2027-12-16",
+   "term_days": 91,
+   "isin": "CH1307182183"
+  },
+  {
+   "date": "2027-12-21",
+   "settlement_date": "2027-12-23",
+   "term_days": 364,
+   "isin": "CH1307182191"
   },
   {
    "date": "2027-12-28",
-   "settlement_date": "2027-12-30"
+   "settlement_date": "2027-12-30",
+   "term_days": 91,
+   "isin": "CH1307182209"
   }
  ],
  "scheduled_bond_settlements": [],
+ "scheduled_bond_auctions": [
+  {
+   "date": "2026-12-09",
+   "optional": true,
+   "eve": "2026-12-08",
+   "status": "optional",
+   "title_en": "Confederation bond auction — optional date, EFV confirms the day before",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-01-13",
+   "optional": false,
+   "eve": "2027-01-12",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-02-10",
+   "optional": false,
+   "eve": "2027-02-09",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-03-10",
+   "optional": false,
+   "eve": "2027-03-09",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-04-14",
+   "optional": false,
+   "eve": "2027-04-13",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-05-12",
+   "optional": false,
+   "eve": "2027-05-11",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-06-09",
+   "optional": false,
+   "eve": "2027-06-08",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-07-14",
+   "optional": false,
+   "eve": "2027-07-13",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-09-08",
+   "optional": false,
+   "eve": "2027-09-07",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-10-13",
+   "optional": true,
+   "eve": "2027-10-12",
+   "status": "optional",
+   "title_en": "Confederation bond auction — optional date, EFV confirms the day before",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-11-10",
+   "optional": false,
+   "eve": "2027-11-09",
+   "status": "firm",
+   "title_en": "Confederation bond auction",
+   "time_local": "11:00 Zurich"
+  },
+  {
+   "date": "2027-12-08",
+   "optional": true,
+   "eve": "2027-12-07",
+   "status": "optional",
+   "title_en": "Confederation bond auction — optional date, EFV confirms the day before",
+   "time_local": "11:00 Zurich"
+  }
+ ],
  "layer": {
   "order": 2,
   "name": "Tesoro"

@@ -354,15 +354,21 @@ def finalize(cfg, blocks, data, merged, efv, markets, today, hist_dir=None, rele
         block["methodology"] = "t569u"
         block["equivalence_note"] = cfg["t569u"]["layers"][name]["summary_en"]
     _calendars_and_phases(cfg, blocks, efv, markets, today)
-    _weekly_issuance(cfg, fiscal, today)
+    weekly = _weekly_issuance(cfg, fiscal, today) or []
     apply_calendars(cfg, blocks, today, releases)
+    # t578u: the fiscal layer votes with a flow (completed-week net issuance to the private sector, − = drain), not with auction cover
+    fiscal["derived"]["mmdrc_bid_to_cover"].update(role="context_demand", regime_vote=False,
+        context_note_en="Auction cover is demand/price, not a reserve flow: context card, does not vote (t578u)",
+        context_note_es="La cobertura de la subasta es demanda o precio, no un flujo de reservas: tarjeta de contexto, no vota (t578u)")
     for name, changes in (
         ("central_bank", S.diff_series(S.clean(data.get("snbgwdchfsgw:GI", [])))),
-        ("fiscal", S.diff_series(values["mmdrc_btc"], 1, -1)),
+        ("fiscal", weekly),
         ("banking", S.diff_series(mortgage, 5, -1)),
         ("rates", [(row["date"], -row["mean5_bps"]) for row in funding_rows if row["mean5_bps"] is not None]),
     ):
         _layer(cfg, name, blocks[name], cfg["t569u"]["layers"][name], changes, today)
+        if cfg["t569u"]["layers"][name].get("method_tag"):
+            blocks[name]["signals"]["method_tag"] = cfg["t569u"]["layers"][name]["method_tag"]
     cb = blocks["central_bank"]
     cb["derived"]["balance_sheet_phase"] = balance_phase(
         cfg["t569u"]["phases"], data, releases, cb["series"]["mm_operations_supplied_month"],
@@ -706,6 +712,45 @@ def _last_business_day(month, holidays):
     return day
 
 
+def bond_auction_schedule(cfg, calendar, announced, today, now_zurich=None):
+    """t578u · EFV bond auction dates. Firm dates stay; an optional date (PDF footnote 1) is shown as optional until the EFV
+    announcement of the eve (bonds and settlement date, 08:00 Zurich) arrives: then it is confirmed with the bonds and the settlement
+    date. With no announcement once the eve's announcement time has passed, it is retired. Same rule for every optional EFV date."""
+    from zoneinfo import ZoneInfo
+    from .providers_chf import _serial_to_iso
+
+    spec = cfg["t569u"]["efv_optional_dates"]
+    hh, mm = (int(x) for x in spec["announcement_time_zurich"]["value"].split(":"))
+    now_zurich = now_zurich or datetime.now(ZoneInfo("Europe/Zurich"))
+    holidays = Q._holidays(cfg, "ch_holidays")
+    out = {}
+    for r in calendar:
+        d = r.get("_date")
+        if not d or d < today.isoformat():
+            continue
+        row = out.setdefault(d, {"date": d, "optional": False})
+        row["optional"] = row["optional"] or bool(r.get("optional"))
+    for d, row in out.items():
+        day = date.fromisoformat(d)
+        eve = day - timedelta(days=1)
+        while eve.weekday() > 4 or eve.isoformat() in holidays:
+            eve -= timedelta(days=1)
+        row["eve"] = eve.isoformat()
+        ann = [a for a in announced if a.get("_date") == d]
+        if ann:
+            settle = sorted({_serial_to_iso(a["settlement"]) for a in ann if isinstance(a.get("settlement"), (int, float))})
+            row.update(status="confirmed", isins=sorted({a.get("isin") for a in ann if a.get("isin")}),
+                       settlement_date=settle[0] if settle else None)
+        elif row["optional"]:
+            passed = now_zurich.date() > eve or (now_zurich.date() == eve and (now_zurich.hour, now_zurich.minute) >= (hh, mm))
+            row["status"] = "retired" if passed else "optional"
+        else:
+            row["status"] = "firm"
+        row["title_en"] = spec["titles_en"]["value"][row["status"]]
+        row["time_local"] = cfg["t569u"]["calendar_times"]["bond_auction"]["value"]
+    return [out[d] for d in sorted(out)]
+
+
 def _calendars_and_phases(cfg, blocks, efv, market, today):
     from . import event_freshness as EF
     from .providers_chf import _serial_to_iso
@@ -725,8 +770,10 @@ def _calendars_and_phases(cfg, blocks, efv, market, today):
         if kind == "mmdrc":
             low, high = t["mmdrc_tenor_days"]["value"]
             auction = [r for r in calendar if low <= r["term_days"] <= high]
-            fiscal["scheduled_mmdrc_auctions"] = [{"date": r["_date"], "settlement_date": r["settlement_date"]}
-                                                   for r in auction if r["_date"] >= today.isoformat()]
+            # t578u: the calendar lists every GMBF auction whatever its tenor; the 80–100-day filter stays only in mmdrc_3m_auction_yield
+            fiscal["scheduled_mmdrc_auctions"] = sorted(({"date": r["_date"], "settlement_date": r["settlement_date"], "term_days": r["term_days"],
+                                                           "isin": r.get("isin")} for r in calendar if r["_date"] >= today.isoformat()),
+                                                         key=lambda r: r["date"])
             if auction:
                 schedules["mmdrc_3m"] = EF.schedule(auction, "_date")
             for key, field in (("mmdrc_settlement", "settlement_date"), ("mmdrc_maturity", "maturity_date")):
@@ -734,12 +781,15 @@ def _calendars_and_phases(cfg, blocks, efv, market, today):
                 prev = schedules.get(key, {}).get("dates", [])
                 schedules[key] = {"verified": bool(planned["dates"] or prev), "dates": sorted(set(planned["dates"] + prev))}
         else:
-            schedules["bond_auction"] = EF.schedule(calendar + announced, "_date", verified=bool(calendar or announced))
+            # t578u: an optional EFV date only enters the result schedule once the EFV confirms it (announcement of the eve)
+            firm = [r for r in calendar if not r.get("optional")]
+            schedules["bond_auction"] = EF.schedule(firm + announced, "_date", verified=bool(calendar or announced))
         if kind == "bonds":
             pending = [{"date": _serial_to_iso(r["settlement"]), "auction_date": r["_date"], "isin": r.get("isin")}
                        for r in announced if isinstance(r.get("settlement"), (int, float))
                        and _serial_to_iso(r["settlement"]) and _serial_to_iso(r["settlement"]) > today.isoformat()]
             fiscal["scheduled_bond_settlements"] = sorted(pending, key=lambda r: r["date"])
+            fiscal["scheduled_bond_auctions"] = bond_auction_schedule(cfg, calendar, announced, today)
     dates = [r for r in bill_calendar if r["date"] >= today.isoformat()]
     cb["scheduled_bills_auctions"] = dates
     available = {r["_date"]: _serial_to_iso(r["settlement"]) for r in efv.get("bonds", [])
@@ -908,6 +958,28 @@ def annotate_agent(out, blocks, regime, calendar):
                             for event in (calendar or {}).get("upcoming", [])[:12] if event.get("date")]
 
 
+def weekly_reconciliation(fiscal, friday, net, holidays):
+    """t578u · item-by-item reconciliation of the voting week: − gross issuance settled + maturities and market coupons
+    = net issuance to the private sector (− = drain); the unexplained residual must be 0."""
+    end = date.fromisoformat(friday)
+    days = [d for d in ((end - timedelta(days=k)).isoformat() for k in range(4, -1, -1)) if d not in holidays]
+
+    def total(key):
+        h = (fiscal["derived"].get(key) or {}).get("history") or {}
+        values = dict(zip(h.get("dates", []), h.get("values", [])))
+        return round(sum(values.get(d) or 0.0 for d in days), 4)
+
+    gross, red = total("confed_issued_gross"), total("confed_redeemed_gross")
+    explained = round(red - gross, 4)
+    residual = round(net - explained, 4)
+    rows = [{"item_en": "Gross issuance settled (MMDRC + bonds, market amounts)", "item_es": "Emisión bruta liquidada (GMBF + bonos, importes de mercado)", "chf_mn": round(-gross, 4)},
+            {"item_en": "Maturities + market coupons", "item_es": "Vencimientos + cupones de mercado", "chf_mn": red},
+            {"item_en": "Total explained", "item_es": "Total explicado", "chf_mn": explained},
+            {"item_en": "Net issuance to the private sector (− = drain)", "item_es": "Emisión neta al sector privado (− = drena)", "chf_mn": net},
+            {"item_en": "Unexplained residual", "item_es": "Residuo no explicado", "chf_mn": residual}]
+    return {"week_ending": friday, "sessions": days, "rows": rows, "unexplained_chf_mn": residual}
+
+
 def _weekly_issuance(cfg, fiscal, today):
     from collections import defaultdict
 
@@ -933,15 +1005,18 @@ def _weekly_issuance(cfg, fiscal, today):
         if closed:
             complete.append((friday.isoformat(), value))
     fiscal["derived"]["net_issuance_private_weekly"] = _entry(
-        cfg, "net_issuance_private_weekly", complete, "Net issuance to the private sector (completed weeks)",
-        "Emisión neta al sector privado (semanas completas)", "weekly", "CHF mn", "EFV auction and outstanding workbooks",
+        cfg, "net_issuance_private_weekly", complete, "Net issuance to the private sector (completed weeks; − = drain)",
+        "Emisión neta al sector privado (semanas completas; − = drena)", "weekly", "CHF mn", "EFV auction and outstanding workbooks",
         CAL_CUBE, weekly_observations=history[-14:], **({k: history[-1][k] for k in ("partial_week", "sessions")} if history else {}))
+    if complete:
+        fiscal["derived"]["net_issuance_private_weekly"]["reconciliation"] = weekly_reconciliation(fiscal, complete[-1][0], complete[-1][1], holidays)
     for n, label in ((4, "four"), (13, "thirteen")):
         if len(complete) >= n:
             key = f"net_issuance_private_{n}w"
             roll = S.rolling_sum(complete, n)
             fiscal["derived"][key] = _entry(cfg, key, roll, f"Net issuance to the private sector ({label} weeks)",
               f"Emisión neta al sector privado ({n} semanas)", "weekly", "CHF mn", "EFV auction and outstanding workbooks", CAL_CUBE)
+    return complete
 
 
 def _check_band(cfg, blocks, data):

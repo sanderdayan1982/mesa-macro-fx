@@ -665,6 +665,9 @@ class SnbDailyOperationsProvider:
                              "maturity_date": cls._date(maturity).isoformat(), "term_days": int(tenor)})
             elif kind == "bonds" and len(cells) == 2 and re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", cells[0]) and cells[1] == "11:00":
                 rows.append({"_date": cls._date(cells[0]).isoformat()})
+            elif kind == "bonds" and len(cells) == 3 and re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", cells[0]) and cells[1] == "1)" and cells[2] == "11:00":
+                # t578u: footnote 1) = «optional date (the treasury will announce in good time, whether or not the auction will take place)»
+                rows.append({"_date": cls._date(cells[0]).isoformat(), "optional": True})
         if not rows:
             raise ProviderError("EFV issuance calendar: no firm auction dates parsed")
         return rows

@@ -29,6 +29,13 @@ def build():
         ("(t557u)", "(t569u)"),
         ('title="Model confidence indicates each leg’s engine version (v0.3/v0.4) and basis (accounting data, proxy, or one-sided data), from data/mesa/jefe.json.completeness."', 'title="Eligible layers and publication cadence"'),
         ("lv.range_low!=null&&lv.range_high!=null", "Number.isFinite(lv.range_low)&&Number.isFinite(lv.range_high)"),
+        # t578u: two-sided band_position draws the low side (floor leak) with the same band standard, derived cuts from the data
+        ("const {bands,dir}=chBands(ent);", "const {bands,dir}=chBands(ent); const lowB=chLowBands(ent);"),
+        ("const all=fin.concat(tr,bands.map(b=>b.v));", "const all=fin.concat(tr,bands.map(b=>b.v),lowB.map(b=>b.v));"),
+        ("const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(Number.isFinite(lv.range_low)", """lowB.forEach((b,i)=>{ const nx=lowB[i+1]; const y1=y(b.v), y2=nx?y(nx.v):bot; const a=Math.min(y1,y2), z=Math.max(y1,y2); const ln=CH_FILL[b.tier].replace(/[.0-9]+\\)$/,'.8)');
+    s+=`<rect class="band band-low" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${ln}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+    leg.push(`<span class="bandlabel hc-t" style="color:var(--text2)"><span style="display:inline-block;width:10px;height:8px;background:${ln};margin-right:3px"></span>${b.label} ${Number(b.v).toFixed(2).replace('-','−')}</span>`); });
+  const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(Number.isFinite(lv.range_low)"""),
         ("const mid=Math.floor", """for(const marker of (ent.markers||[])){
     if(marker.date<dates[0]||marker.date>dates[n-1]) continue;
     const i=dates.findIndex(d=>d>=marker.date);
