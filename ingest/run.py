@@ -1381,14 +1381,12 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     # ── monthly ──
     if "monthly" in lanes or (a.backfill and "daily" in lanes):
         m_since = "2019-01-01" if a.backfill else _since(0, 120)
-        _cube("snbbipo", "snbbipo", "D0(GFG,D,FRGSF,GSGSF,GD,T0,N,GB,VB,GBI,US,VRGSF,ES,UT,T1)", m_since)
-        _cube("snbmoba", "snbmoba", src["snb_monetary_base"]["dimSel"], m_since)
+        _cube("snbbipo", "snbbipo", "D0(GFG,D,FRGSF,GSGSF,GD,T0,N,VB,GBI,US,VRGSF,ES,UT,T1)", m_since)
         _cube("bamire", "bamire", src["snb_min_reserves"]["dimSel"], m_since)
         _cube("bakredinausbm", "bakredinausbm", src["snb_banks_credit"]["dimSel"], m_since)
         _cube("babilpobm", "babilpobm", src["snb_banks_balance_sheet"]["dimSel"], m_since)
         _cube("snbmonagg", "snbmonagg", src["snb_monetary_aggregates"]["dimSel"], m_since)
         _cube("zikrepro", "zikrepro", src["snb_published_rates"]["dimSel"], m_since)
-        _cube("zimoma", "zimoma", "D0(EG3M)", m_since)
         try:
             got, ops = PC.SnbOpsProvider(src["snb_money_market_operations"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
@@ -1446,11 +1444,15 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         except Exception as e:  # noqa
             _err("chf_v04", e)
     if cfg.get("t569u") and not fx:
-        try:
-            from . import blocks_chf_t569u as T9
-            E.log_event(oplog, "CHF_T569U_P0", "system", T9.point0(cfg, blocks, t569_merged))
-        except Exception as e:  # noqa
-            _err("chf_t569u_point0", e)
+        from . import blocks_chf_t569u as T9
+        markets = T9.fetch_markets(cfg, raw_dir, _err)
+        if not efv_records.get("mmdrc"):
+            saved = os.path.join(raw_dir, "efv_mmdrc.xlsx")
+            if os.path.isfile(saved):
+                with open(saved, "rb") as stream:
+                    efv_records["mmdrc"] = T9.efv_records(stream.read())
+        E.log_event(oplog, "CHF_T569U", "system",
+                    T9.finalize(cfg, blocks, data, t569_merged, efv_records, markets, today))
     return blocks
 
 

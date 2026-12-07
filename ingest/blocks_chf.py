@@ -108,7 +108,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
         v1 = _ladder(rows, gi[-1][0], 7, es[-1][1])
         data["bills_maturing_4w"] = [(gi[-1][0], v4)] if v4 is not None else []
         data["bills_maturing_week"] = [(gi[-1][0], v1)] if v1 is not None else []
-    E, raw = _entries(cfg, "central_bank", data, MAP_CB, unit, pl, {}, zero_if_empty=ZERO_IF_EMPTY_CB, anchor=S.clean(data.get("snbbipo:ES", [])))
+    E, raw = _entries(cfg, "central_bank", data, MAP_CB, unit, pl, {}, zero_if_empty=() if cfg.get("t569u") else ZERO_IF_EMPTY_CB, anchor=S.clean(data.get("snbbipo:ES", [])))
     for k in ("threshold_factor",):
         E[k]["unit"] = "x"
         E[k]["frequency"] = "event"  # set at policy decisions (SNB), not a daily print: dated by the last cube row, never stale by age
