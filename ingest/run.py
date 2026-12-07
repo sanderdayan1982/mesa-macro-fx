@@ -10,6 +10,7 @@ import json
 import os
 import sys
 from typing import Dict, List, Optional
+from datetime import datetime, timezone
 from . import blocks as B
 from . import engine as E
 from .providers import ValetProvider, StatCanProvider, ReceiverGeneralProvider, IadbProvider, OnsProvider, RbaProvider, ProviderError, fetch_rss
@@ -26,7 +27,7 @@ from . import providers_usd as PU
 from . import blocks_eur as BE
 from . import providers_eur as PE
 from . import event_freshness as EF
-from .quality import evaluate_series, system_summary
+from .quality import evaluate_series, system_summary, _holidays
 from .series import Series, clean
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1521,6 +1522,14 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
     if not cfg.get("t569u") or fx:
         V4.enrich_central_bank(blocks["central_bank"], cfg, rf, bf, cal_b, absorption, recon_es, recon_vr, px, ops_cut)
     V4.enrich_fiscal(blocks["fiscal"], cfg, mm, bfl, cal, ni, asof, own_avail, gi_level)
+    if cfg.get("t569u") and not fx and outstanding and asof:
+        outstanding_total = round(sum(row.get("placed_market") or 0 for row in outstanding), 4)
+        total_key = "efv_bonds_placed_market"
+        total = _merge_hist(hist_dir, {total_key: [(asof, outstanding_total)]}, [total_key])[total_key]
+        append_history_csv(os.path.join(hist_dir, total_key + ".csv"), total_key, total)
+        blocks["fiscal"]["series"]["bonds_outstanding"] = B.entry(
+            "bonds_outstanding", total, "Confederation bonds outstanding (placed with the market)", "monthly",
+            cfg["units"]["balance_sheet"], cfg, source_id="EFV:ausstehende-anleihen.xlsx")
     blocks["fiscal"]["_operation_schedules"] = EF.swiss_operations(efv_records, ops)
     for k, ser in (("ops_net_daily", ops_net), ("absorption_stock_daily", absorption), ("net_issuance_private_daily", ni), ("fx_intervention_proxy_v04", px.get("proxy_weekly", []))):
         if ser:
@@ -2617,6 +2626,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    if ccy == "chf" and cfg.get("t569u") and not a.fixtures:
+        from . import blocks_chf_t569u as T9
+        quality["checks"] = T9.quality_checks(cfg, blocks, schedules, today)
+        quality["refresh_business_days"] = T9.refresh_business_days(quality["generated_at"], datetime.now(timezone.utc), cfg, "ch_holidays")
+        quality["refresh_calendar"] = {"daily_utc": cfg["calendar"]["daily_refresh_utc"], "holidays": _holidays(cfg, "ch_holidays")}
     if unknown_calendars:
         quality["event_calendars"] = unknown_calendars
         for path, notice in unknown_calendars.items():
@@ -2646,6 +2660,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     scenarios = E.evaluate_scenarios(cfg, blocks, regime)  # confirmed regimes available to «regime.<block> == X» conditions
     alerts_path = os.path.join(log_dir, "alerts.json")
     existing = (load_json(alerts_path) or {}).get("alerts", [])
+    if ccy == "chf" and cfg.get("t569u"):
+        allowed = {r["id"] for r in cfg["alerts"]["rules"]}
+        existing = [entry for entry in existing if entry.get("rule_id") in allowed]
     alerts = E.evaluate_alerts(cfg, blocks, quality, existing)
     revs: List[dict] = []
     keep = cfg.get("revisions", {}).get("series", [])
@@ -2725,6 +2742,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
+    if ccy == "chf" and cfg.get("t569u") and not a.fixtures:
+        from . import charts as CH
+        CH.annotate_data_dir(data_dir, cfg)
     if ccy in ("cad", "aud", "nzd"):  # t557u: el NZD también (panel en inglés t548u + gráficas t550u). t536u: el AUD escribe sus *_es con el mismo anotador (GEN_ES de narrative.py)
         from . import narrative as _Nlab
         _miss = _Nlab.annotate_cad_data_dir(data_dir) if ccy == "cad" else _Nlab.annotate_data_dir(data_dir)

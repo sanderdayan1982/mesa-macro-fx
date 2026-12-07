@@ -1396,7 +1396,37 @@
   "note": "portal revisions tracked per date"
  },
  "alerts": {
-  "items": []
+  "keep_last": 80,
+  "rules": [
+   {
+    "id": "sight_deposit_change",
+    "metric": "central_bank.sight_deposits_wow",
+    "when": "level >= WATCH",
+    "severity": "WATCH",
+    "category": "Central bank"
+   },
+   {
+    "id": "treasury_reading",
+    "metric": "fiscal.direction_a",
+    "when": "level >= WATCH",
+    "severity": "WATCH",
+    "category": "Treasury"
+   },
+   {
+    "id": "mortgage_reading",
+    "metric": "banking.direction_a",
+    "when": "level >= WATCH",
+    "severity": "WATCH",
+    "category": "Bank transmission"
+   },
+   {
+    "id": "funding_reading",
+    "metric": "rates.funding_stress",
+    "when": "level >= WATCH",
+    "severity": "WATCH",
+    "category": "Funding"
+   }
+  ]
  },
  "scenarios": {
   "origin": "liquidity-only set",
@@ -1483,7 +1513,7 @@
    "2027-09-23",
    "2027-12-16"
   ],
-  "decision_time": "09:30 Europe/Zurich (press release), 10:00 news conference",
+  "decision_time": "09:30 CET",
   "sight_deposits_release": "Monday 10:00 CET for the week ending Friday (cube snbgwdchfsgw)",
   "policy_rates_release": "interestRates.xlsx same day (SARON T-1); cube snbgwdzid weekly package Monday 10:00 CET (t569u 0.1)",
   "confed_curve_release": "daily 11:00 CET, T-1 (warehouse NSS)",
@@ -1497,8 +1527,11 @@
   "fx_transactions_release": "quarterly, with the Quarterly Bulletin / interim results (snbfxtr)",
   "mmdrc_auctions": "Tuesday auction, Thursday settlement (EFV calendar 2026 PDF — parser Phase 3)",
   "bond_auctions": "monthly, Wednesday (EFV calendar 2026 PDF)",
-  "ch_holidays_2026": "pending — business days defined by SARON series presence",
-  "next_mpa_note": "2026-09-24: watch threshold factor (next cut would be the 9th), FX language, absorption stance"
+  "ch_holidays_2026": [],
+  "next_mpa_note": "2026-09-24: watch threshold factor (next cut would be the 9th), FX language, absorption stance",
+  "ch_holidays_2027": [],
+  "daily_refresh_utc": "10:00",
+  "policy_conference_time": "10:00 CET"
  },
  "refresh_lanes": {
   "daily": {
@@ -1604,61 +1637,80 @@
   },
   "holidays": "ch_holidays",
   "series": {
-   "central_bank.derived.bills_maturing_week": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u"
+   "central_bank.derived.snb_bills_28d_yield": {
+    "schedule": "snb_bills_28",
+    "reason": "28-day Bills auctions",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
-   "central_bank.derived.repo_ct_matured": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u",
-    "schedule": "repo_maturity"
+   "central_bank.derived.snb_bills_long_yield": {
+    "schedule": "snb_bills_long",
+    "reason": "Longer Bills auctions",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
-   "central_bank.derived.repo_ct_settled": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u",
-    "schedule": "repo_settlement"
+   "central_bank.derived.bills_yield_minus_saron_bps": {
+    "schedule": "snb_bills_28",
+    "reason": "28-day Bills auctions matched with same-day SARON",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
    "central_bank.series.bills_maturity_ladder": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u"
+    "schedule": "snb_bills_maturity",
+    "reason": "SNB Bills redemptions by ISIN",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
    },
-   "central_bank.series.snb_bills_auction_month": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.central_bank · t567u"
+   "fiscal.series.mmdrc_3m_auction_yield": {
+    "schedule": "mmdrc_3m",
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
-   "fiscal.derived.bond_own_retained": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "bond_settlement"
+   "rates.series.mmdrc_3m_yield": {
+    "schedule": "mmdrc_3m",
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
-   "fiscal.derived.bond_settled": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "bond_settlement"
-   },
-   "fiscal.derived.mmdrc_matured": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "mmdrc_maturity"
-   },
-   "fiscal.derived.mmdrc_settled": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "mmdrc_settlement"
-   },
-   "fiscal.series.auction_calendar": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u"
+   "fiscal.derived.mmdrc_bid_to_cover": {
+    "schedule": "mmdrc_3m",
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
    "fiscal.series.bond_auction_results": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "bond_auction"
+    "schedule": "bond_auction",
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    },
-   "fiscal.series.mmdrc_auction_results": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "mmdrc_auction"
+   "fiscal.derived.bond_bid_to_cover": {
+    "schedule": "bond_auction",
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_own_holdings_share": {
+    "schedule": "bond_auction",
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_settled": {
+    "schedule": "bond_settlement",
+    "reason": "Confederation bond settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_own_retained": {
+    "schedule": "bond_settlement",
+    "reason": "Confederation bond settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.mmdrc_matured": {
+    "schedule": "mmdrc_maturity",
+    "reason": "Treasury bill maturities",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.mmdrc_settled": {
+    "schedule": "mmdrc_settlement",
+    "reason": "Treasury bill settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.coupons_market_paid": {
+    "schedule": "bond_coupons",
+    "reason": "Expected coupon dates from EFV outstanding list",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
    }
   }
  },
@@ -1711,7 +1763,7 @@
   "funding": {
    "era_start": {
     "value": "2025-06-20",
-    "origin": "SNB decision of 19 June 2025 and validation/chf_t571u_comparacion_subera.json (Δp90 0.0 bp, Δp97 0.2 bp) https://www.snb.ch/en/publications/communication/press-releases/2025/pre_20250619"
+    "origin": "SNB decision of 19 June 2025 and validation/chf_t571u_comparacion_subera.json (Δp90 0.0 bp, Δp97 0.2 bp) https://www.snb.ch/public/publication/en/www-snb-ch/publications/quarterly-bulletin/2025/quartbul_2025_2_komplett/0_en/quartbul_2025_2_komplett.en.pdf#page=39"
    },
    "min_sessions": {
     "value": 120,
@@ -1950,7 +2002,10 @@
      "mmdrc_maturities_next_4w",
      "mmdrc_settlements_announced",
      "coupons_next_4w",
-     "redemptions_next_4w"
+     "redemptions_next_4w",
+     "bonds_outstanding_asof",
+     "bond_redemptions_market_next_12m",
+     "coupons_market_next_4w"
     ]
    },
    "banking": {
@@ -1980,6 +2035,80 @@
      "score",
      "mmdrc_3m_minus_saron_bps"
     ]
+   }
+  },
+  "holiday_review_days": {
+   "value": 60,
+   "origin": "t571u, warn before the end of verified SIX holidays"
+  },
+  "sight_deposits_tolerance": {
+   "value": 0.001,
+   "origin": "SNB snbgwdchfsgw CHF millions reported to CHF 1,000 precision"
+  },
+  "phases": {
+   "driver_series": {
+    "foreign_currency_investments": "snbbipo:D",
+    "banknotes_liability": "snbbipo:N",
+    "bills_absorption_liability": "snbbipo:ES",
+    "ct_repo_absorption_liability": "snbbipo:VRGSF"
+   },
+   "periods": [
+    {
+     "label_en": "Net foreign currency sales",
+     "from": "2022",
+     "through": "2023",
+     "origin": "Annual net sales, SNB Annual Report 2023",
+     "url": "https://www.snb.ch/dam/jcr:1771c369-2e5f-4ce0-8de6-9b61cdfcef70/annrep_2023_rechenschaft.en.pdf#page=48"
+    },
+    {
+     "label_en": "Drain via SNB Bills and CT repos",
+     "from": "2022-09-22",
+     "url": "https://www.snb.ch/public/publication/en/www-snb-ch/publications/communication/speeches/2022/ref_20220922_amr/0_en/ref_20220922_amr.en.pdf#page=2"
+    },
+    {
+     "label_en": "Banknotes in circulation",
+     "from": null,
+     "status": "PENDIENTE DE DECISIÓN DE SANDER",
+     "origin": "Balance-sheet liability, no verified policy phase start",
+     "url": "https://www.snb.ch/en/services-events/digital-services/faq-overview/qas_bilanz"
+    }
+   ]
+  },
+  "efv_calendars": {
+   "mmdrc_2026": "https://www.efv.admin.ch/dam/en/sd-web/962GRmuHDjrK/GMBF-Kalender-2026.pdf",
+   "bonds_2026": "https://www.efv.admin.ch/dam/en/sd-web/kb0UBOFNnfjG/Kalender-Anleihen-2026.pdf",
+   "mmdrc_2027": "https://cms.news.admin.ch/fileservice/sdweb-docs-prod-nsbcch-files/files/2026/11/16/2dfd439a-2db1-4d55-9eb7-cd038b977cf7.pdf",
+   "bonds_2027": "https://cms.news.admin.ch/fileservice/sdweb-docs-prod-nsbcch-files/files/2026/11/16/76095514-e719-4c82-93ae-652b127cc9a7.pdf"
+  },
+  "labels_es": {
+   "saron": "SARON",
+   "policy_rate": "Tipo oficial del SNB",
+   "rate_up_to_threshold": "Remuneración hasta el umbral",
+   "rate_above_threshold": "Remuneración por encima del umbral",
+   "threshold_factor": "Factor del umbral",
+   "special_rate": "Tipo especial de la facilidad de escasez",
+   "fx_investments": "Inversiones en divisas",
+   "total_assets": "Activos totales",
+   "banknotes": "Billetes en circulación",
+   "sight_deposits_total_weekly": "Depósitos a la vista totales",
+   "sight_deposits_foreign": "Depósitos a la vista extranjeros",
+   "min_reserve_requirement": "Reservas mínimas exigidas",
+   "min_reserve_sight_deposits": "Depósitos computables para reservas mínimas",
+   "amounts_due_to_confederation": "Saldos de la Confederación en el SNB",
+   "bonds_outstanding": "Bonos de la Confederación en circulación"
+  },
+  "zero_if_empty": {
+   "supplying_repos": {
+    "value": false,
+    "origin": "snbbipo FRGSF absence has no verified zero convention"
+   },
+   "mm_operations_supplied_month": {
+    "value": false,
+    "origin": "gmges CHF CP rows record actual dated allocations. Workbook has no explicit zero in a month without a row."
+   },
+   "swap_balances_chf": {
+    "value": false,
+    "origin": "SNB snbbipo GSGSF contains explicit zero observations since 2019; retain reported zeros."
    }
   }
  },
@@ -2011,6 +2140,93 @@
    "event": 104,
    "default": 90
   },
-  "event_series": {}
- }
+  "event_series": {
+   "central_bank.derived.snb_bills_28d_yield": {
+    "reason": "28-day Bills auctions",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+   },
+   "central_bank.derived.snb_bills_long_yield": {
+    "reason": "Longer Bills auctions",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+   },
+   "central_bank.derived.bills_yield_minus_saron_bps": {
+    "reason": "28-day Bills auctions matched with same-day SARON",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+   },
+   "central_bank.series.bills_maturity_ladder": {
+    "reason": "SNB Bills redemptions by ISIN",
+    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+   },
+   "fiscal.series.mmdrc_3m_auction_yield": {
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "rates.series.mmdrc_3m_yield": {
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.mmdrc_bid_to_cover": {
+    "reason": "80–100 day Treasury bill auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.series.bond_auction_results": {
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_bid_to_cover": {
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_own_holdings_share": {
+    "reason": "Confederation bond auctions",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_settled": {
+    "reason": "Confederation bond settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.bond_own_retained": {
+    "reason": "Confederation bond settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.mmdrc_matured": {
+    "reason": "Treasury bill maturities",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.mmdrc_settled": {
+    "reason": "Treasury bill settlements",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   },
+   "fiscal.derived.coupons_market_paid": {
+    "reason": "Expected coupon dates from EFV outstanding list",
+    "origin": "https://www.efv.admin.ch/en/data-publications"
+   }
+  }
+ },
+ "layers": [
+  {
+   "order": 1,
+   "block": "central_bank",
+   "name": "Banco central",
+   "name_en": "Central bank"
+  },
+  {
+   "order": 2,
+   "block": "fiscal",
+   "name": "Tesoro",
+   "name_en": "Treasury"
+  },
+  {
+   "order": 3,
+   "block": "banking",
+   "name": "Transmisión bancaria",
+   "name_en": "Bank transmission"
+  },
+  {
+   "order": 4,
+   "block": "rates",
+   "name": "Tipos",
+   "name_en": "Rates and money market"
+  }
+ ]
 }

@@ -254,6 +254,15 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
     quality["retenidas"] = retenidas(withheld, gated, prev_q.get("retenidas"), (quality.get("generated_at") or "")[:10])
     quality["vote_gate"] = gated
     annotate_withholding_en(quality, cfg)
+    if ccy == "chf" and cfg.get("t569u"):
+        for w, r in zip(withheld, quality["retenidas"]):
+            if (w["block"], w["key"]) != (r["bloque"], r["clave"]):
+                continue
+            w["cause_es"] = w["cause"]
+            w["cause_en"] = ("The latest expected publication has not arrived."
+                             if w["status"] == "stale" else "No admissible observation from the source.")
+            r.update(causa_es=r["causa"], causa_en=w["cause_en"])
+
     if pr:
         quality["publish_rule"] = {"allowed": pr.get("allowed_states"), "order": pr.get("order")}
     quality["series"] = {k: v for k, v in (quality.get("series") or {}).items() if k not in gone}

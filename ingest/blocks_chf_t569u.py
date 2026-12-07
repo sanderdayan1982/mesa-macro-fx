@@ -51,7 +51,7 @@ def _apply(e: dict, cal: str, cfg: dict) -> None:
     if not isinstance(e, dict) or not e.get("date") or e.get("status") in ("unavailable", "incoherent", "reference"):
         return
     r = Q.real_calendar_freshness(date.fromisoformat(str(e["date"])[:10]), _today(), cal, cfg)
-    e["status"] = r["status"] if e.get("status") != "degraded" else "degraded"
+    e["status"] = r["status"] if e.get("status") not in ("degraded", "incoherent") else e["status"]
     e["calendar_status"] = r["status"]
     for k in ("next_publication", "calendar", "calendar_url", "calendar_label", "published"):
         e.pop(k, None)
@@ -108,11 +108,15 @@ def fetch_markets(cfg, raw_dir, source_error):
         "bills": lambda: Provider.fetch_pdf(sources["bills"], Provider.bills),
         "bills_calendar": lambda: Provider.bills_calendar(_http(sources["bills_calendar"], timeout=45)),
     }
+    for key, url in cfg["t569u"]["efv_calendars"].items():
+        kind, year = key.rsplit("_", 1)
+        if int(year) >= _today().year:
+            loaders[key] = lambda url=url, kind=kind: Provider.fetch_pdf(url, lambda layout: Provider.efv_calendar(layout, kind))
     out = {}
     for key, load in loaders.items():
         path = Path(raw_dir) / ("t569u_" + key + ".json")
         try:
-            out[key] = load()
+            out[key] = json.loads(path.read_text(encoding="utf-8")) if key in cfg["t569u"]["efv_calendars"] and path.exists() else load()
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(".tmp")
             tmp.write_text(json.dumps(out[key]), encoding="utf-8")
@@ -310,6 +314,7 @@ def finalize(cfg, blocks, data, merged, efv, markets, today, hist_dir=None):
     _, funding_rows = _rates_entries(cfg, blocks, data, support, hist_dir)
     mortgage = _banking_entries(cfg, blocks["banking"], data)
     retire(cfg, blocks)
+    _calendars_and_phases(cfg, blocks, efv, markets, data, today)
     apply_calendars(cfg, blocks, today)
     for name, changes in (
         ("central_bank", S.diff_series(S.clean(data.get("snbgwdchfsgw:GI", [])))),
@@ -445,7 +450,7 @@ def retire(cfg, blocks):
     for block, groups in cfg["t569u"]["retired"].items():
         for container, keys in groups.items():
             for key in keys:
-                blocks[block][container].pop(key, None)
+                (blocks[block].get(container) or {}).pop(key, None)
     for block in blocks.values():
         block["history"] = {}
         block.pop("history_daily", None)
@@ -522,6 +527,11 @@ def _layer(cfg, name, block, spec, changes, today):
         "components": {"direction": calc}}
     if a and calc:
         block["as_of"] = calc["date"]
+        block["derived"]["direction_a"] = {
+            "label": "Layer direction", "label_en": "Layer direction", "label_es": "Dirección de la capa",
+            "date": calc["date"], "value": signs[a], "level": "SAFE" if a == "ESTABLE" else "WATCH",
+            "status": "fresh", "display_only": True,
+        }
     block["derived"]["b_confirmation"] = {
         "label": "Reference confirmation", "label_en": "Reference confirmation", "label_es": "Confirmación de referencia",
         "value": None, "status": "reference", "state": state, "date": latest_b, "regime_vote": bool(b_weight)}
@@ -572,3 +582,147 @@ def apply_calendars(cfg, blocks, today):
     ladder = blocks["central_bank"]["series"]["bills_maturity_ladder"]
     if ladder.get("scheduled"):
         ladder.update(status="reference", calendar_status="reference")
+
+
+def _calendars_and_phases(cfg, blocks, efv, market, data, today):
+    from . import event_freshness as EF
+    from .providers_chf import _serial_to_iso
+
+    cb, fiscal = blocks["central_bank"], blocks["fiscal"]
+    t = cfg["t569u"]
+    schedules = fiscal.setdefault("_operation_schedules", {})
+    bill_calendar = market.get("bills_calendar", [])
+    bills = market.get("bills", [])
+    for key, rows in (("snb_bills_28", [r for r in bill_calendar + bills if r["term_days"] == 28]),
+                      ("snb_bills_long", [r for r in bill_calendar + bills if r["term_days"] != 28])):
+        schedules[key] = EF.schedule(rows, "date", verified=bool(bill_calendar))
+    schedules["snb_bills_maturity"] = EF.schedule(bill_calendar + bills, "maturity_date", verified=bool(bill_calendar))
+    coupon = fiscal["derived"].get("coupons_market_next_4w") or {}
+    schedules["bond_coupons"] = EF.schedule([{"date": d} for d, _ in coupon.get("calendar", [])], "date")
+    for kind in ("mmdrc", "bonds"):
+        calendar = [r for key, rows in market.items() if key.startswith(kind + "_") for r in rows]
+        announced = [r for r in efv.get(kind, []) if r.get("_date")]
+        if kind == "mmdrc":
+            low, high = t["mmdrc_tenor_days"]["value"]
+            auction = [r for r in calendar if low <= r["term_days"] <= high]
+            fiscal["scheduled_mmdrc_auctions"] = [{"date": r["_date"], "settlement_date": r["settlement_date"]}
+                                                   for r in auction if r["_date"] >= today.isoformat()]
+            if auction:
+                schedules["mmdrc_3m"] = EF.schedule(auction, "_date")
+            for key, field in (("mmdrc_settlement", "settlement_date"), ("mmdrc_maturity", "maturity_date")):
+                planned = EF.schedule(calendar, field)
+                prev = schedules.get(key, {}).get("dates", [])
+                schedules[key] = {"verified": bool(planned["dates"] or prev), "dates": sorted(set(planned["dates"] + prev))}
+        else:
+            schedules["bond_auction"] = EF.schedule(calendar + announced, "_date", verified=bool(calendar or announced))
+        if kind == "bonds":
+            pending = [{"date": _serial_to_iso(r["settlement"]), "auction_date": r["_date"], "isin": r.get("isin")}
+                       for r in announced if isinstance(r.get("settlement"), (int, float))
+                       and _serial_to_iso(r["settlement"]) and _serial_to_iso(r["settlement"]) > today.isoformat()]
+            fiscal["scheduled_bond_settlements"] = sorted(pending, key=lambda r: r["date"])
+    dates = [r for r in bill_calendar if r["date"] >= today.isoformat()]
+    cb["scheduled_bills_auctions"] = dates
+    cb["derived"]["balance_sheet_phase"] = balance_phase(t["phases"], data)
+    status = cb["series"]["fx_transactions_quarterly"]
+    status.update(label_en="Official quarterly FX transactions", label_es="Operaciones oficiales en divisas · referencia trimestral")
+    for b, entries in blocks.items():
+        for key, e in {**entries["series"], **entries["derived"]}.items():
+            if "label" in e:
+                e.setdefault("label_en", e["label"])
+                spec = cfg["blocks"][b]["series"].get(key, {})
+                e.setdefault("label_es", t["labels_es"].get(key) or spec.get("label_es") or e["label"])
+
+
+def balance_phase(phases, data):
+    changes = {}
+    for key, sid in phases["driver_series"].items():
+        points = S.clean(data.get(sid, []))
+        if len(points) > 1:
+            changes[key] = {"date": points[-1][0], "change_chf_mn": round(points[-1][1] - points[-2][1], 4)}
+    asset = changes.get("foreign_currency_investments") or {}
+    delta = asset.get("change_chf_mn")
+    phase = ("FX assets expanding" if delta > 0 else "FX assets contracting" if delta < 0 else "FX assets steady") if delta is not None else None
+    return {"label": "Balance-sheet phase", "label_en": "Balance-sheet phase", "label_es": "Fase del balance",
+            "status": "reference" if phase else "unavailable", "date": asset.get("date"), "value": None,
+            "phase": phase, "components": changes, "periods": phases["periods"], "display_only": True}
+
+
+def quality_checks(cfg, blocks, schedules, today):
+    cb = blocks["central_bank"]["series"]
+    out = []
+    holidays = Q._holidays(cfg, "ch_holidays")
+    days = cfg["t569u"]["holiday_review_days"]["value"]
+    if holidays and (date.fromisoformat(max(holidays)) - today).days < days:
+        out.append({"code": "CHF_HOLIDAYS_EXPIRING", "date": max(holidays),
+                    "cause_en": "The verified Swiss holiday list ends within 60 days.",
+                    "cause_es": "La lista verificada de festivos suizos termina en menos de 60 días."})
+    elif not holidays:
+        out.append({"code": "CHF_HOLIDAYS_MISSING", "date": today.isoformat(),
+                    "cause_en": "Swiss holiday list pending. Business-day calculations use weekends.",
+                    "cause_es": "Lista de festivos suizos pendiente. El cálculo hábil usa fines de semana."})
+    lookup = {k: dict(zip(cb[k].get("history", {}).get("dates", []), cb[k].get("history", {}).get("values", [])))
+              for k in ("sight_deposits_total_weekly", "sight_deposits_domestic_weekly", "other_sight_deposits_weekly")}
+    total, domestic, other = lookup.values()
+    if total and domestic and other:
+        latest = max(total.keys() & domestic.keys() & other.keys(), default=None)
+        if latest:
+            difference = round(total[latest] - domestic[latest] - other[latest], 6)
+            if abs(difference) > cfg["t569u"]["sight_deposits_tolerance"]["value"]:
+                out.append({"code": "CHF_SIGHT_DEPOSITS_IDENTITY", "date": latest, "difference_chf_mn": difference,
+                            "cause_en": "Total sight deposits differ from domestic plus other sight deposits.",
+                            "cause_es": "Los depósitos totales no cuadran con la suma de nacionales y otros."})
+    since = cfg["t569u"]["review_due"]["from"]
+    funding = blocks["rates"]["derived"].get("funding_stress", {})
+    dates = funding.get("history", {}).get("dates", [])
+    n = sum(d >= since for d in dates)
+    if n >= cfg["t569u"]["review_due"]["min_sessions"]:
+        out.append({"code": "CHF_FUNDING_ERA_REVIEW_DUE", "date": dates[-1], "sessions": n,
+                    "cause_en": "The August funding sub-era has reached 120 sessions.",
+                    "cause_es": "La sub-era de financiación de agosto ha alcanzado 120 sesiones."})
+    return out
+
+
+def refresh_business_days(generated_at, now, cfg, prefix):
+    """Count scheduled weekday refreshes since generation, using the currency's holidays."""
+    from datetime import time
+
+    hhmm = cfg["calendar"]["daily_refresh_utc"]
+    cutoff = time.fromisoformat(hhmm)
+    holidays = Q._holidays(cfg, prefix)
+    now = now.astimezone(timezone.utc)
+    generated = datetime.fromisoformat(generated_at).astimezone(timezone.utc)
+    day, count = Q._next_bd(generated.date(), holidays), 0
+    while datetime.combine(day, cutoff, tzinfo=timezone.utc) <= now:
+        count += 1
+        day = Q._next_bd(day, holidays)
+    return count
+
+
+def annotate_agent(out, blocks, regime, calendar):
+    from .narrative import GEN_EN, GEN_ES
+
+    direction = regime.get("regimes", {}).get("general", {}).get("confirmed") or regime.get("regime")
+    latest, references = {}, {}
+    for name, block in blocks.items():
+        entries = {**block.get("series", {}), **block.get("derived", {})}
+        candidates = [(key, e) for key, e in entries.items() if e.get("status") == "fresh"
+                      and e.get("frequency") in ("daily", "weekly", "event") and e.get("value") is not None and e.get("date")]
+        if candidates:
+            key, e = max(candidates, key=lambda item: (item[1]["frequency"] == "daily", item[1]["date"]))
+            history = e.get("history") or {}
+            values = history.get("values", [])
+            latest[name] = {k: e.get(k) for k in ("date", "value", "unit", "label_en", "label_es", "frequency")}
+            latest[name]["series"] = key
+            if e["frequency"] == "daily":
+                for sessions in (5, 20):
+                    if len(values) > sessions and values[-sessions - 1] is not None:
+                        latest[name][f"change_{sessions}_sessions"] = round(e["value"] - values[-sessions - 1], 6)
+        references[name] = (block.get("signals") or {}).get("b_references", {})
+    missing = list(dict.fromkeys(name for name in blocks if name not in latest))
+    out["liquidity_bulletin"] = {"direction": direction, "direction_es": GEN_ES.get(direction), "latest": latest,
+                                "missing_layers": missing, "missing_es": "sin dato" if missing else None}
+    out["liquidity_bulletin_en"] = {"direction": direction, "direction_en": GEN_EN.get(direction), "latest": latest,
+                                   "missing_layers": missing, "missing_en": "no data" if missing else None}
+    out["reference_confirmations"] = references
+    out["calendar_next"] = [{**event, "title_en": event.get("title_en") or event["title"]}
+                            for event in (calendar or {}).get("upcoming", [])[:12] if event.get("date")]

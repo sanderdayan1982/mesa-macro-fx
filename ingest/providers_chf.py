@@ -593,3 +593,20 @@ class SnbDailyOperationsProvider:
         if not out:
             raise ProviderError("SNB Bills calendar: no auction dates parsed")
         return out
+
+
+    @classmethod
+    def efv_calendar(cls, layout, kind):
+        rows = []
+        for line in layout.splitlines():
+            cells = line.split()
+            if kind == "mmdrc" and len(cells) == 5 and re.fullmatch(r"CH[0-9A-Z]{10}", cells[0]):
+                isin, auction, settlement, maturity, tenor = cells
+                rows.append({"isin": isin, "_date": cls._date(auction).isoformat(),
+                             "settlement_date": cls._date(settlement).isoformat(),
+                             "maturity_date": cls._date(maturity).isoformat(), "term_days": int(tenor)})
+            elif kind == "bonds" and len(cells) == 2 and re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", cells[0]) and cells[1] == "11:00":
+                rows.append({"_date": cls._date(cells[0]).isoformat()})
+        if not rows:
+            raise ProviderError("EFV issuance calendar: no firm auction dates parsed")
+        return rows
