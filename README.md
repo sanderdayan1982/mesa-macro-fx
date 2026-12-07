@@ -154,9 +154,9 @@ and change `CCY`. The engine, thresholds, quality, alerts and schema are shared.
 - Offline test: `python -m ingest.run --ccy eur --lane all --backfill --fixtures fixtures/eur --no-rss && python -m ingest.validate --ccy eur` (fixtures captured 2026-09-09 from the primary origins).
 - Pending (Phase 3): AFT / MEF / Tesoro ES / EU issuance parsers, Bundesbank BBSSY daily Bund yields, ECB daily money-market statistics, 2027 maintenance-period calendar.
 
-## JPY Command Center · t581u
+## JPY Command Center · t581u / t583u
 
 - Definitive BoJ jd observations supply the daily history. Live jx provisional observations and jp projections carry their release labels. The MoF cash settlement ledger combines the historical XLS with the latest official auction results and keeps Treasury bills by issue number.
-- The fiscal layer votes on reconciled completed weeks. Negative net issuance drains reserves. Weighted-average TONA funding uses the CDF framework introduced on 21 March 2024. The portfolio layer reads the four-week sum of residents’ repatriation and the MoF release calendar.
+- The fiscal layer votes on reconciled completed weeks. Negative net issuance drains reserves. Weighted-average TONA funding uses the CDF framework introduced on 21 March 2024 and the approved absolute STRESS floor of 0 bp above the CDF. The portfolio layer reads the four-week sum of residents’ repatriation and the MoF release calendar.
 - Layer weights are 30% central bank, 30% rates, 20% Treasury, 10% price transmission and 10% portfolio flows. The [acta](actas/ACTA_JPY_PROXIES_20261205.md) and [calibration](CALIBRACION_JPY.md) give sources and proposed settings.
 - Refresh with `python -m ingest.run --ccy jpy --lane all` and build the English panel with `python -m tools.panel_src.build_jpy_panel`. The [JPY workflow](.github/workflows/refresh-jpy.yml) defines the daily, provisional, ten-day, weekly, monthly and backfill schedules.

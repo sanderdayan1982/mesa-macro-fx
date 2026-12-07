@@ -1,0 +1,54 @@
+{
+  "source": "BoJ FM01 STRDCLUCON (daily weighted mean) and STRDCLUCONH (context only); verified against tona_minus_cdf_daily.csv",
+  "source_url": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON",
+  "start": "2024-03-21",
+  "end": "2026-12-03",
+  "sessions": 660,
+  "min_bps": -2.6,
+  "max_bps": -1.4,
+  "median_bps": -2.3,
+  "intraday_high_at_or_above_cdf": 324,
+  "intraday_high_max_bps": 18.0,
+  "current_width_bps": 25,
+  "cut_counts": {
+    "stress": {
+      "offset_bps": 0,
+      "band_position": 0.0,
+      "operator": ">=",
+      "days": 0,
+      "status": "DECIDIDO",
+      "origin": "Regla común: suelo real = CDF al tipo oficial (BoJ, https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf) → +0 pb. Histórico TONA − tipo oficial de la era (660 sesiones): mínimo −2,6 pb, máximo −1,4 pb, 0 días ≥ 0. Decisión de Sander del 7-dic-2026 (t582u)."
+    },
+    "watch": {
+      "offset_bps": -1.15,
+      "band_position": -0.046,
+      "operator": ">=",
+      "days": 0,
+      "status": "PENDIENTE DE DECISIÓN DE SANDER",
+      "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · midpoint between median −2.3 bp and CDF at 0 bp"
+    },
+    "floor_leak_watch_low": {
+      "offset_bps": -2.6,
+      "band_position": -0.10400000000000001,
+      "operator": "<",
+      "days": 0,
+      "status": "PENDIENTE DE DECISIÓN DE SANDER",
+      "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA menos CDF · estrictamente por debajo del mínimo de la era"
+    },
+    "floor_leak_low": {
+      "offset_bps": -4.6,
+      "band_position": -0.184,
+      "operator": "<=",
+      "days": 0,
+      "status": "PENDIENTE DE DECISIÓN DE SANDER",
+      "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA menos CDF · el doble de la mediana de −2,3 pb bajo la CDF"
+    }
+  },
+  "class_counts": {
+    "STRESS": 0,
+    "WATCH": 0,
+    "NORMAL": 660,
+    "FLOOR LEAK WATCH": 0,
+    "FLOOR LEAK": 0
+  }
+}

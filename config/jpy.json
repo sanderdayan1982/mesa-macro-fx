@@ -1205,13 +1205,6 @@
     }
    },
    "thresholds": {
-    "tona_high_minus_ioer_bps": {
-     "method": "absolute",
-     "watch_above": 5,
-     "stress_above": 12,
-     "persistence": "3 sessions",
-     "note": "one-day spikes at month/quarter end are excluded"
-    },
     "call_1m_minus_policy_bps": {
      "method": "percentile",
      "window": "750d",
@@ -1591,13 +1584,6 @@
     "metric": "rates.funding_stress_5d",
     "when": "level >= STRESS",
     "severity": "CRITICAL",
-    "category": "funding"
-   },
-   {
-    "id": "tona_high_squeeze",
-    "metric": "rates.tona_high_minus_ioer_bps",
-    "when": "level >= STRESS",
-    "severity": "WARNING",
     "category": "funding"
    },
    {
@@ -2054,24 +2040,14 @@
     "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm · normalized sign vote −1/0/+1, between zero and each directional outcome",
     "status": "PENDIENTE DE DECISIÓN DE SANDER"
    },
-   "funding_stress_absolute_floor_bps": {
-    "value": 0,
-    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf · CDF at the policy rate, symmetric distance 0 bp",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "funding_stress_alternative_bps": {
-    "value": 2.3,
-    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · symmetric distance to observed median",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
    "funding_band_lower_watch_offset_bps": {
-    "value": -2.4,
-    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · fifth percentile",
+    "value": -2.6,
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA menos CDF · estrictamente por debajo del mínimo de la era",
     "status": "PENDIENTE DE DECISIÓN DE SANDER"
    },
    "funding_band_lower_leak_offset_bps": {
-    "value": -2.6,
-    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · minimum daily mean",
+    "value": -4.6,
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA menos CDF · el doble de la mediana de −2,3 pb bajo la CDF",
     "status": "PENDIENTE DE DECISIÓN DE SANDER"
    },
    "funding_band_upper_watch_offset_bps": {
@@ -2094,6 +2070,11 @@
    "direction": "negative drains reserves; positive adds reserves; zero is neutral"
   },
   "funding": {
+   "stress_abs_floor_bps": {
+    "value": 0,
+    "origin": "Regla común: suelo real = CDF al tipo oficial (BoJ, https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf) → +0 pb. Histórico TONA − tipo oficial de la era (660 sesiones): mínimo −2,6 pb, máximo −1,4 pb, 0 días ≥ 0. Decisión de Sander del 7-dic-2026 (t582u).",
+    "status": "DECIDIDO"
+   },
    "era_start": {
     "value": "2024-03-21",
     "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm"

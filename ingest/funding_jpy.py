@@ -28,7 +28,7 @@ def support_days(cfg: dict, final: dict, ops: list) -> set:
 
 def replay(cfg: dict, spread, support=()) -> list:
     spec = cfg["t581u"]["funding"]
-    floor = cfg["t581u"]["pending"]["funding_stress_absolute_floor_bps"]["value"]
+    floor = spec["stress_abs_floor_bps"]["value"]
     n = spec["window"]["value"]
     minimum = spec["min_sessions"]["value"]
     closed = holidays(cfg)
@@ -74,7 +74,7 @@ def band_cuts(cfg: dict, width_bps: float) -> dict:
         "floor_leak_low": pending["funding_band_lower_leak_offset_bps"]["value"],
         "floor_leak_watch_low": pending["funding_band_lower_watch_offset_bps"]["value"],
         "watch": pending["funding_band_upper_watch_offset_bps"]["value"],
-        "stress": pending["funding_stress_absolute_floor_bps"]["value"],
+        "stress": cfg["t581u"]["funding"]["stress_abs_floor_bps"]["value"],
     }
     return {key: offset / width_bps for key, offset in offsets.items()}
 
@@ -82,7 +82,7 @@ def band_cuts(cfg: dict, width_bps: float) -> dict:
 def band_level(value: float, cuts: dict) -> str:
     if value <= cuts["floor_leak_low"]:
         return "FLOOR LEAK"
-    if value <= cuts["floor_leak_watch_low"]:
+    if value < cuts["floor_leak_watch_low"]:
         return "FLOOR LEAK WATCH"
     if value >= cuts["stress"]:
         return "STRESS"

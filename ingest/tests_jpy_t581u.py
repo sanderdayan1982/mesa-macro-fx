@@ -1,7 +1,9 @@
 """JPY t581u checks against saved primary-source inputs."""
 from __future__ import annotations
 
+from copy import deepcopy
 import json
+from math import inf, nextafter
 from datetime import date, datetime, timedelta, timezone
 import tempfile
 import unittest
@@ -145,14 +147,34 @@ class FundingTests(unittest.TestCase):
         cuts = funding.band_cuts(CONFIG, width)
         self.assertNotIn("band_position", CONFIG["blocks"]["rates"]["thresholds"])
         self.assertEqual(funding.band_level(cuts["floor_leak_low"], cuts), "FLOOR LEAK")
-        self.assertEqual(funding.band_level(cuts["floor_leak_watch_low"], cuts), "FLOOR LEAK WATCH")
+        self.assertEqual(funding.band_level(nextafter(cuts["floor_leak_low"], inf), cuts), "FLOOR LEAK WATCH")
+        self.assertEqual(funding.band_level(nextafter(cuts["floor_leak_watch_low"], -inf), cuts), "FLOOR LEAK WATCH")
+        self.assertEqual(funding.band_level(cuts["floor_leak_watch_low"], cuts), "NORMAL")
+        self.assertEqual(funding.band_level(nextafter(cuts["watch"], -inf), cuts), "NORMAL")
+        self.assertEqual(funding.band_level(nextafter(cuts["stress"], -inf), cuts), "WATCH")
         self.assertEqual(funding.band_level(-2.3 / width, cuts), "NORMAL")
         self.assertEqual(funding.band_level(cuts["watch"], cuts), "WATCH")
         self.assertEqual(funding.band_level(cuts["stress"], cuts), "STRESS")
-        for key in ("funding_stress_absolute_floor_bps", "funding_band_upper_watch_offset_bps",
+        self.assertEqual(t["funding"]["stress_abs_floor_bps"]["status"], "DECIDIDO")
+        self.assertIn("https://", t["funding"]["stress_abs_floor_bps"]["origin"])
+        for key in ("funding_band_upper_watch_offset_bps",
                     "funding_band_lower_watch_offset_bps", "funding_band_lower_leak_offset_bps"):
             self.assertIn("https://", t["pending"][key]["origin"])
             self.assertEqual(t["pending"][key]["status"], "PENDIENTE DE DECISIÓN DE SANDER")
+
+    def test_band_cuts_follow_every_config_offset_and_the_effective_width(self):
+        config = deepcopy(CONFIG)
+        t = config["t581u"]
+        t["funding"]["stress_abs_floor_bps"]["value"] = 4
+        for direction, part, offset in (("upper", "watch", 2), ("lower", "watch", -5), ("lower", "leak", -7)):
+            t["pending"][f"funding_band_{direction}_{part}_offset_bps"]["value"] = offset
+        for width in (20, 40):
+            with self.subTest(width=width):
+                cuts = funding.band_cuts(config, width)
+                self.assertEqual(cuts, dict(floor_leak_low=-7/width, floor_leak_watch_low=-5/width,
+                                            watch=2/width, stress=4/width))
+                for name, level in (("floor_leak_low", "FLOOR LEAK"), ("watch", "WATCH"), ("stress", "STRESS")):
+                    self.assertEqual(funding.band_level(cuts[name], cuts), level)
 
     def test_only_confirmed_non_scheduled_operations_or_clf_count(self):
         ops = [
@@ -207,14 +229,23 @@ class CalendarAndPublicationTests(unittest.TestCase):
         daily = fiscal["derived"]["net_issuance_private_daily"]
         calendar = json.loads((ROOT / "history" / "jpy" / "_auction_calendar.json").read_text())
         today = date.fromisoformat(fiscal["generated_at"][:10])
-        settled = [date.fromisoformat(r["settlement_date"]) for r in calendar
-                   if r.get("settlements") and r.get("settlement_date")
-                   and r["settlement_date"] <= today.isoformat()]
+        settled = [r["settlement_date"] for r in calendar
+                   if r.get("settlement_date") and r["settlement_date"] <= today.isoformat()]
         self.assertTrue(settled)
-        missing = max(settled) - date.fromisoformat(daily["date"])
-        if missing.days > 0:
-            later = J.business_days((date.fromisoformat(daily["date"])+timedelta(days=1)).isoformat(), max(settled).isoformat())
-            self.assertLessEqual(len(set(later)-J.holidays(CONFIG)), 5)
+        self.assertIsNotNone(daily["date"])
+        last = daily["date"]
+        if any(last < day for day in settled):
+            self.assertLessEqual(self._uncovered_sessions(last, today.isoformat()), 5,
+                                 f"JPY net issuance ends {last}; the MoF schedule has settlements through {max(settled)}")
+
+    @staticmethod
+    def _uncovered_sessions(last_data, last_settlement):
+        start = date.fromisoformat(last_data) + timedelta(days=1)
+        return len(set(J.business_days(start.isoformat(), last_settlement)) - J.holidays(CONFIG))
+
+    def test_settlement_gap_excludes_weekend_and_holiday_and_detects_sixth_session(self):
+        self.assertEqual(self._uncovered_sessions("2026-11-02", "2026-11-10"), 5)
+        self.assertEqual(self._uncovered_sessions("2026-11-02", "2026-11-11"), 6)
 
 
 class PortfolioTests(unittest.TestCase):

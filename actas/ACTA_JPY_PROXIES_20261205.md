@@ -2,6 +2,8 @@
 
 Rama `t581u-jpy-apertura`. Fuentes verificadas el 7-dic-2026.
 
+La orden t580u de Sander corresponde a t581u de ENZO. «t582u» de Sander, que decide el suelo absoluto, corresponde a t583u de ENZO. [Orden literal](ORDEN_ENZO_JPY_t583u.md).
+
 ## 0 · Fichero diario del Banco de Japón
 
 El histórico de balances y factores conserva exclusivamente la columna definitiva de los ficheros jd, fechada por sesión de referencia. Las vistas preliminares toman la columna provisional del fichero jx y la de proyección del jp, con su etiqueta y su horario de difusión. El jd del 3-dic se publicó el 4-dic y corresponde a la sesión del 3-dic. Solo el jd aporta la base monetaria. El definitivo se publica alrededor de las 10:00 JST del siguiente día hábil. La proyección y el provisional se publican alrededor de las 18:00 JST, o de las 19:00 JST el último día hábil del mes salvo diciembre. Tokio lleva ocho horas de adelanto sobre Malabo. [BoJ, calendario y ficheros diarios](https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm), [BoJ, calendario de festivos](https://www.boj.or.jp/en/about/outline/holi.htm).
@@ -33,7 +35,7 @@ El marco vigente empieza el 21-mar-2024 con la remuneración del 0,10 % en la Co
 
 La mediana de −2,3 pb se mantuvo en cada tramo de tipos posterior al cambio de marco. La era contiene 660 sesiones y el mínimo es 120. La serie diaria y su media de cinco sesiones registran cero días de FRICTION y cero de STRESS con el suelo propuesto de +0 pb. También hubo cero días con diferencial diario ≥ +2,3 pb. El registro de eventos positivos disponible se usa para confirmar STRESS. La falta de cobertura de eventos en parte del histórico no cambia este recuento por el filtro de suelo. [BoJ FM01, TONA media ponderada](https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON), [BoJ, resultados de operaciones](https://www.boj.or.jp/en/statistics/boj/fm/ope/index.htm).
 
-La geometría fija 0 en la CDF y 1 en el basic loan rate. Para el ancho actual de 25 pb, la propuesta deja WATCH alto en −0,046 (offset −1,15 pb) y STRESS alto en 0,000 (offset 0 pb). Los cortes bajos son −0,096 para FLOOR LEAK WATCH (−2,4 pb) y −0,104 para FLOOR LEAK (−2,6 pb). Controles de la muestra con el ancho actual: 600 NORMAL, 58 FLOOR LEAK WATCH, 2 FLOOR LEAK, 0 WATCH y 0 STRESS. Los offsets propuestos y el suelo absoluto siguen pendientes en la configuración del encargo. [Fuente del ancho actual](https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf).
+La banda es (TONA − CDF) / (basic loan rate − CDF). El suelo absoluto de STRESS queda **DECIDIDO** en +0 pb y el corte alto de la banda queda en 0,000. Con 25 pb de ancho, WATCH alto empieza en −0,046 (≥ −1,15 pb), FLOOR LEAK WATCH exige < −0,104 (< −2,6 pb) y FLOOR LEAK empieza en ≤ −0,184 (≤ −4,6 pb). Los tres cortes propuestos están **PENDIENTE DE DECISIÓN DE SANDER**. Las 660 sesiones de 21-mar-2024 a 3-dic-2026 fueron NORMAL (mediana −2,3 pb, banda −0,092 con el ancho actual), con cero sesiones en cada corte. El máximo intradía alcanzó la CDF en 324 sesiones y llegó a +18 pb. Se presenta como contexto sin voto. [Comprobación por corte](../validation/jpy_t583u_band_counts.json), [BoJ](https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf).
 
 ## 6 · Flujos de cartera y publicaciones programadas
 
@@ -75,3 +77,7 @@ Refresco JPY `all` desde fuentes primarias, generado a las 19:40:56 UTC. Régime
 | Flujos de cartera | NEUTRAL | 0 | 2026-11-28 |
 
 El refresco registra 15 entradas retenidas con fecha y causa en `quality.json`. Los dos avisos de calendario son `pooled_supplied`, sin calendario de usos verificado, y `auction_calendar`, ficha de anuncios sin cadencia de observación propia. Las cinco series fiscales de liquidaciones y vencimientos tienen sus fechas de operación. La evidencia de pruebas y los pendientes operativos están en el registro de Codex.
+
+El CP por sector de JASDEC se publica en un PDF semanal. Queda excluido de la integración por falta de una licencia de reutilización clara. [JASDEC, CP semanal](https://www.jasdec.com/assets/en/download/statistics/e_cp_hw.pdf).
+
+El corte fiscal direccional de 0,5 sobre el voto −1/0/+1 queda **PENDIENTE DE DECISIÓN DE SANDER**. El corte propuesto se sitúa a mitad de camino entre el voto neutral y cada extremo. [MoF, calendario y resultados](https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm).

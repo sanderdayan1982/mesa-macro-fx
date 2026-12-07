@@ -481,23 +481,15 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     D["funding_stress_5d"] = mean
     D["overnight_minus_deposit_bps"] = dict(D["tona_minus_ioer_bps"], label="TONA − deposit facility rate")
     hi_sp = S.merge_series(th_, ioer, lambda a, c: round((a - c) * 100, 2))
-    hi3 = [v for _, v in hi_sp[-3:]]
-    D["tona_high_minus_ioer_bps"] = entry("tona_high_minus_ioer_bps", hi_sp, "TONA daily high − IOER (bps; late-day squeeze)", "daily", "bps", cfg, status="fresh" if hi_sp else "unavailable", z_window=30)
-    hv = D["tona_high_minus_ioer_bps"]["value"]
-    tth = th["tona_high_minus_ioer_bps"]
-    if hv is not None:
-        lvl_h = "STRESS" if hv >= tth["stress_above"] else "WATCH" if hv >= tth["watch_above"] else "SAFE"
-        if lvl_h != "SAFE" and not (len(hi3) == 3 and all(v >= tth["watch_above"] for v in hi3)):
-            lvl_h = "WATCH" if lvl_h == "STRESS" else "SAFE"  # one-day spikes (period end) do not escalate
-        D["tona_high_minus_ioer_bps"]["level"] = lvl_h
+    D["tona_high_minus_ioer_bps"] = entry("tona_high_minus_ioer_bps", hi_sp, "TONA intraday high − CDF (context)", "daily", "bps", cfg, status="fresh" if hi_sp else "unavailable", z_window=30)
+    D["tona_high_minus_ioer_bps"]["display_only"] = True
     rng = S.merge_series(th_, tl_, lambda a, c: round((a - c) * 100, 2))
     D["tona_range_bps"] = entry("tona_range_bps", rng, "TONA high − low (bps)", "daily", "bps", cfg, status="fresh" if rng else "unavailable", z_window=30)
     geometry = cfg["t581u"]["funding"]["band"]
-    offset = geometry["value"]["floor_offset_bps"]
     era = cfg["t581u"]["funding"]["era_start"]["value"]
-    widths = S.merge_series(blr, ioer, lambda loan, deposit: round((loan - deposit) * 100 - offset, 3))
+    widths = S.merge_series(blr, ioer, lambda loan, deposit: round((loan - deposit) * 100, 3))
     widths = [(d, width) for d, width in widths if d >= era and width > 0]
-    bp = S.merge_series(cdf_sp, widths, lambda spread, width: (spread - offset) / width)
+    bp = S.merge_series(cdf_sp, widths, lambda spread, width: spread / width)
     position = entry("band_position", bp, "TONA position relative to the CDF floor and lending ceiling", "daily", "ratio",
                      cfg, geometry["origin"], z_window=30)
     D["band_position"] = position
@@ -571,7 +563,6 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     label = "NO SIGNAL" if not computed else "FUNDING STRESS" if lvl in ("STRESS", "CRISIS") else "FLOOR FRICTION" if lvl == "FRICTION" else "CORRIDOR CALM"
     tl = "NONE" if not computed else "RED" if label == "FUNDING STRESS" else "YELLOW" if label == "FLOOR FRICTION" or D["curve_20y_10y_bps"].get("level") in ("STRESS", "CRISIS") else "GREEN"
     alerts = [_alert("funding_stress_5d", mean, "Five-session mean, era percentiles and observed BoJ support"),
-              _alert("tona_high_minus_ioer_bps", D["tona_high_minus_ioer_bps"], "daily high ≥ IOER + 5 three sessions = squeeze"),
               _alert("gc_minus_ioer_bps", D["gc_minus_ioer_bps"], "GC repo ≥ IOER + 3 persistent = collateral/cash squeeze"),
               _alert("trr_3m_minus_ioer_bps", D["trr_3m_minus_ioer_bps"], "embeds hike expectations; absolute 30/45/70 binding"),
               _alert("curve_20y_10y_bps", D["curve_20y_10y_bps"], "p90/p97 = QT supply stress"),
@@ -581,8 +572,8 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         flags.append("ERA_THIN")
     signals = {"traffic_light": tl, "score": score, "label": label, "flags": flags,
                "vote_inputs": ["funding_stress_5d", "gc_minus_ioer_bps", "curve_10y_2y_bps", "curve_20y_10y_bps", "jgb_10y_5d_change_bps"],
-               "detail": "TONA−IOER %s bps (%s) · high−IOER %s · GC−IOER %s (%s) · TRR3M−IOER %s · 10Y−2Y %s · 20Y−10Y %s (%s) · 30Y−10Y %s · policy−2Y %s" % (
-                   D["tona_minus_ioer_bps"]["value"], lvl, hv, D["gc_minus_ioer_bps"]["value"], gl, D["trr_3m_minus_ioer_bps"]["value"], D["curve_10y_2y_bps"]["value"],
+               "detail": "TONA−IOER %s bps (%s) · GC−IOER %s (%s) · TRR3M−IOER %s · 10Y−2Y %s · 20Y−10Y %s (%s) · 30Y−10Y %s · policy−2Y %s" % (
+                   D["tona_minus_ioer_bps"]["value"], lvl, D["gc_minus_ioer_bps"]["value"], gl, D["trr_3m_minus_ioer_bps"]["value"], D["curve_10y_2y_bps"]["value"],
                    D["curve_20y_10y_bps"]["value"], D["curve_20y_10y_bps"].get("level"), D["curve_30y_10y_bps"]["value"], pv), "alerts": alerts}
     hd = [d for d, _ in S.tail(sp, 120)]
     rows = {k: [dict(v).get(d) for d in hd] for k, v in (("tona_minus_ioer_bps", sp), ("tona_high_minus_ioer_bps", hi_sp), ("gc_minus_ioer_bps", gc), ("gc_minus_tona_bps", gt), ("trr_3m_minus_ioer_bps", t3),

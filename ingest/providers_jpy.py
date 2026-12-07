@@ -962,6 +962,12 @@ class MofAuctionHtmlProvider:
                 res_url = urljoin(url, href)
                 try:
                     result = get(res_url)
+                    result_rows = self._cells(result)
+                    if len(result_rows) >= 2:
+                        fields = dict(zip((k.lower() for k, _ in result_rows[0]),
+                                          (v for v, _ in result_rows[1])))
+                        if "issue date" in fields:
+                            r["settlement_date"] = self._date_field(fields["issue date"])
                     supplement = r.get("reopening_href") or r.get("npc2_href")
                     extra = get(urljoin(url, supplement)) if supplement else None
                     r["settlements"] = self.parse_settlement(result, r, extra)
