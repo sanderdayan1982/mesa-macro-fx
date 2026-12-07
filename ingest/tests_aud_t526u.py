@@ -128,9 +128,16 @@ def main() -> int:
             fails.append("F6 AUD con nivel %s no usa la etiqueta española: %s" % (lv, out6))
     # ── 2 · ESTRÉS ──
     out, rows, full = RP.build()
-    st = [r for r in rows if r["level"] in ("STRESS", "CRISIS")]
-    if st or len(rows) != 421:
-        fails.append("era AUD: %d filas, %d días ESTRÉS/CRISIS (se esperaban 421 y 0)" % (len(rows), len(st)))
+    # t566u · ventana fija del calibrado archivado; las sesiones nuevas se agregan al final.
+    start, end = "2025-04-09", "2026-12-03"
+    with open(os.path.join(ROOT, "validation", "aud_funding_t526u.csv"), newline="") as f:
+        calibrated = [r["fecha"] for r in csv.DictReader(f) if start <= r["fecha"] <= end]
+    dates = [r["date"] for r in rows]
+    st = [r for r in rows if start <= r["date"] <= end and r["level"] in ("STRESS", "CRISIS")]
+    if len(calibrated) != 421 or len(rows) < 421 or dates[:421] != calibrated or dates != sorted(set(dates)):
+        fails.append("era AUD: las primeras 421 fechas deben coincidir con el calibrado y el resto ir al final en orden creciente")
+    if st:
+        fails.append("era AUD calibrada: %d días ESTRÉS/CRISIS (se esperaban 0)" % len(st))
     if any(r.get("era_thin") and r["level"] in ("STRESS", "CRISIS") for r in rows):
         fails.append("ESTRÉS/CRISIS con era_thin")
     fs = CFG["blocks"]["rates"]["funding_stress"]
