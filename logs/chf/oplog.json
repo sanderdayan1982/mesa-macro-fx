@@ -1,6 +1,150 @@
 {
  "entries": [
   {
+   "timestamp": "2026-12-07T16:58:13+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "none",
+    "chunks": 0,
+    "ok": 0,
+    "errors": [],
+    "messages": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-07T16:58:13+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "85804d253b0f75b3",
+    "degraded": [
+     "F2: monthly stock only (fx_investments)"
+    ],
+    "streaks": {
+     "central_bank": 1,
+     "fiscal": 50,
+     "general": 14
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-07T16:58:13+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "all",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [],
+    "regime": "NEUTRAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-07T16:58:13+00:00",
+   "type": "CHF_T569U",
+   "category": "system",
+   "details": {
+    "calendars_applied": [
+     "central_bank.policy_rate",
+     "central_bank.rate_up_to_threshold",
+     "central_bank.rate_above_threshold",
+     "central_bank.threshold_factor",
+     "central_bank.special_rate",
+     "rates.saron",
+     "rates.policy_rate",
+     "rates.rate_above_threshold",
+     "rates.special_rate",
+     "rates.sar1w",
+     "rates.sar1m",
+     "rates.sar3m",
+     "rates.saron_1m_compound",
+     "rates.saron_3m_compound"
+    ],
+    "monetary_base_duplicate_removed": true,
+    "merged": {
+     "snbgwdzid:LZ": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ENG": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ZIGBL": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ZIG": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ZIABP": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:FREI": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:SARON": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-04",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [
+       [
+        "2026-03-27",
+        -0.04,
+        -0.05
+       ]
+      ],
+      "overlap_mismatch_count": 1
+     }
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-07T16:57:57+00:00",
+   "type": "CHF_V04",
+   "category": "system",
+   "details": {
+    "ops_rows": 1697,
+    "ops_cut": "2026-10-30",
+    "mmdrc_records": 415,
+    "bond_records": 170,
+    "bonds_outstanding": 23,
+    "outstanding_asof": "2026-11-30",
+    "es_recon_months": 35,
+    "proxy_weeks": 0
+   }
+  },
+  {
    "timestamp": "2026-12-07T16:52:20+00:00",
    "type": "AGENT_DAILY_LOG",
    "category": "system",
@@ -9082,51 +9226,6 @@
    "details": {
     "source": "zimoma",
     "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/zimoma/data/json/en?dimSel=D0(EG3M)&fromDate=2026-06-20&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:48:19+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "zikrepro",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/zikrepro/data/json/en?dimSel=D0(05Q),D1(MV,50,10)&fromDate=2026-06-20&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:48:01+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "snbmonagg",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/snbmonagg/data/json/en?dimSel=D0(B),D1(GM1,GM2,GM3,S0)&fromDate=2026-06-20&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:47:43+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "babilpobm",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/babilpobm/data/json/en?dimSel=BANKENGRUPPE(A40),INLANDAUSLAND(T),WAEHRUNG(T),AKT(FMI,FKU,HYP,TOT),PAS(VBA,VKE,APF)&fromDate=2026-06-20&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:47:25+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "bakredinausbm",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/bakredinausbm/data/json/en?dimSel=D0(AV1),D1(I),D2(T1,H,T2),D3(F)&fromDate=2026-06-20&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:47:07+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "bamire",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/bamire/data/json/en?dimSel=D0(TB),D1(GA,T,GN,NM,EP,EGP,ZNP,AI)&fromDate=2026-06-20&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
    }
   }
  ]
