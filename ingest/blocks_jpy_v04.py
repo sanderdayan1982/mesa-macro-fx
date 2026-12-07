@@ -166,11 +166,15 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
     D["net_issuance_private_5d"] = entry("net_issuance_private_5d", n5, "MoF net issuance to the private sector, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if n5 else "unavailable",
                                          equivalence_note="J3: decomposition of the Treasury flow — never summed with 財政等要因 (identity, round 1)")
     resid = S.merge_series(real, nd, lambda a, b: round(a - b, 1))
-    residual_en = "Unexplained Treasury flow (residual — NOT an estimate of FX intervention)"
+    # t593u · decisión de Sander 8-dic-2026: mismo nombre que en el AUD (#42). Valor sin cambios (factor Tesoro − emisión neta del MoF
+    # al sector privado); el id interno se mantiene. Contexto, sin voto (votes: false). La advertencia de intervención retirada en t581u
+    # pasa a la nota (equivalence_note), para que ningún JSON del JPY publicado contenga «intervention» fuera de la serie oficial del MoF.
+    residual_en = "Fiscal flow ex financing (receipts − payments, excl. debt issuance and redemptions)"
     D["treasury_ex_issuance_daily"] = entry("treasury_ex_issuance_daily", resid, residual_en, "daily", unit, cfg, "derived")
     D["treasury_ex_issuance_daily"].update(
-        label_en=residual_en, label_es="Flujo del Tesoro no explicado (residual — NO es una estimación de intervención en divisas)",
-        display_only=True, equivalence_note="Treasury and others includes flows of foreign monetary authorities")
+        label_en=residual_en, label_es="Flujo fiscal sin financiación (ingresos − pagos, sin emisión ni amortizaciones de deuda)",
+        display_only=True, context_only=True, votes=False, role="contexto (no vota)",
+        equivalence_note="Treasury and others includes flows of foreign monetary authorities")
     fiscal_ex_debt = S.merge_series(real, nd, lambda treasury, net: round(treasury + net, 3))
     D["fiscal_ex_debt_daily"] = entry("fiscal_ex_debt_daily", fiscal_ex_debt,
                                       "Fiscal flow excluding debt (desk calculation)", "daily", unit, cfg, "derived")
