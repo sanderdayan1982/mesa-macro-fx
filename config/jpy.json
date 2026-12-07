@@ -1777,6 +1777,9 @@
    "unit": "100m yen per month",
    "source": "MPM 2026-06-16 Plan for the Outright Purchases of JGBs"
   },
+  "jp_holidays_2024": ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-08", "2024-02-11", "2024-02-12", "2024-02-23", "2024-03-20", "2024-04-29", "2024-05-03", "2024-05-04", "2024-05-05", "2024-05-06", "2024-07-15", "2024-08-11", "2024-08-12", "2024-09-16", "2024-09-22", "2024-09-23", "2024-10-14", "2024-11-03", "2024-11-04", "2024-11-23", "2024-12-31"],
+  "jp_holidays_2025": ["2025-01-01", "2025-01-02", "2025-01-03", "2025-01-13", "2025-02-11", "2025-02-23", "2025-02-24", "2025-03-20", "2025-04-29", "2025-05-03", "2025-05-04", "2025-05-05", "2025-05-06", "2025-07-21", "2025-08-11", "2025-09-15", "2025-09-23", "2025-10-13", "2025-11-03", "2025-11-23", "2025-11-24", "2025-12-31"],
+  "jp_holidays_official_origin": "Cabinet Office (内閣府), national holidays CSV https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv (copy 2024–2027 in fixtures/jpy_hist/cao_syukujitsu_2024_2027.csv) + BoJ closures 2–3 Jan and 31 Dec (https://www.boj.or.jp/en/about/outline/holi.htm). 2024 and 2025 added by Sander's decision of 7-dec-2026 (t590u).",
   "jp_holidays_2026": [
    "2026-01-01",
    "2026-01-02",
@@ -2458,6 +2461,27 @@
    "portfolio_flows": [
     "portfolio_repatriation_4w"
    ]
+  }
+ },
+ "t590u": {
+  "qt_context": {
+   "note": "t590u · decisión de Sander 7-dic-2026: dos series de contexto, sin voto (boj_jgb_runoff_daily, treasury_ex_boj_redemptions_daily). El voto fiscal no cambia.",
+   "iib_indexation": {
+    "2026-03-10": {
+     "issue": "JGBi No. 21",
+     "coefficient": 1.14577,
+     "origin": "MoF indexation coefficient at maturity (reference index 112.200 / base 103.3), https://www.mof.go.jp/english/policy/jgbs/topics/bond/10year_inflation/index.htm"
+    }
+   },
+   "fy_reference": {
+    "fy": "FY2025",
+    "start": "2025-04-01",
+    "end": "2026-03-31",
+    "boj_gross_tn": -89.7,
+    "boj_ex_tn": -8.5,
+    "origin": "BoJ, Market Operations in Fiscal 2025 (JPY_10): Treasury funds and others −89.7 tn gross and −8.5 tn excluding the redemption adjustment",
+    "residual_cause": "rounding of the two BoJ annual figures to one decimal (±0.1 tn); not imputed"
+   }
   }
  }
 }

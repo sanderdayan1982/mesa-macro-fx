@@ -351,6 +351,9 @@ def finalize(cfg, blocks, data):
             "source_id": cfg["sources"]["boj_jgb_holdings_xlsx"]["index"],
         }
     reconcile_accounts(cfg, cb, data)
+    # t590u · decisión de Sander 7-dic-2026: QT del BoJ como dos series de contexto, sin voto (ingest/qt_jpy.py)
+    from . import qt_jpy
+    qt_jpy.attach(cfg, blocks, entry)
 
     for key in ("tona", "tona_volume", "call_1w", "call_1m", "call_3m", "trr_on", "jgb_2y", "jgb_10y", "jgb_30y"):
         item = rates["series"].get(key)

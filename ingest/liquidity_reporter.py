@@ -230,6 +230,14 @@ def _build_jpy(cb: dict, fi: dict, reg: dict) -> dict:
             "%s %s (%s)" % (name, _jpy_yen(v), d) for d, name, v in buckets))
     if ops5 is not None:
         parts.append("el flujo neto de operaciones en 5 sesiones es de %s (%s)" % (_jpy_yen(ops5, signed=True), ops5_d))
+    runoff = _entry(cb, "derived", "boj_jgb_runoff_daily").get("sum_5d") or {}
+    if runoff.get("value") is not None:
+        rv = runoff["value"]
+        parts.append("runoff de JGB del BoJ en 5 sesiones: %s de %s (vencimientos en poder del BoJ %s%s, compras %s; %s)"
+                     % ("drenaje" if rv < 0 else ("inyección" if rv > 0 else "flujo neutro"), _jpy_yen(abs(rv)),
+                        _jpy_yen(runoff.get("boj_held_redemptions")),
+                        (" el " + ", ".join(runoff["redemption_dates"])) if runoff.get("redemption_dates") else "",
+                        _jpy_yen(runoff.get("jgb_purchases")), runoff.get("to")))
     if cab_v is not None:
         tail = ""
         if cab_chg5 is not None:
@@ -258,9 +266,13 @@ def _build_jpy(cb: dict, fi: dict, reg: dict) -> dict:
             lead = "no movió su cuenta del BoJ (flujo neutro el %s, dato definitivo)" % tf_d_dt
     else:
         lead = None
+    ex5 = _entry(fi, "derived", "treasury_ex_boj_redemptions_daily").get("sum_5d") or {}
     if tf5.get("value") is not None:
-        bits.append("acumulado de 5 sesiones: %s de %s (%s)" % ("drenaje" if tf5["value"] < 0 else "inyección",
-                                                           _jpy_yen(abs(tf5["value"])), tf5.get("date") or tf_d_dt))
+        txt = "acumulado de 5 sesiones: %s de %s" % ("drenaje" if tf5["value"] < 0 else "inyección", _jpy_yen(abs(tf5["value"])))
+        if ex5.get("value") is not None and ex5.get("to") == (tf5.get("date") or tf_d_dt):
+            # t590u: gross and ex BoJ JGB redemptions, both figures (context; the fiscal vote does not change)
+            txt += " en bruto y %s de %s sin los vencimientos de JGB del BoJ" % ("drenaje" if ex5["value"] < 0 else "inyección", _jpy_yen(abs(ex5["value"])))
+        bits.append("%s (%s)" % (txt, tf5.get("date") or tf_d_dt))
     if ni5.get("value") is not None:
         bits.append("emisión neta al sector privado 5 sesiones: %s (%s)" % (_jpy_yen(ni5["value"], signed=True), ni5.get("date") or "sin fecha"))
     if gov.get("value") is not None:
