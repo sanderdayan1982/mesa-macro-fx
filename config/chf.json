@@ -512,7 +512,7 @@
      "note": "liquidity returning if not rolled"
     },
     "balance_sheet_phase": {
-     "formula": "ABSORBING if absorption_stock rising 3 months; RELEASING if falling 3 months; FX_EXPANSION if fx_transactions_quarterly > 0 and sight deposits 13w up; STEADY otherwise"
+     "formula": "t572u: transacciones trimestrales snbfxtr, cambios mensuales ES + VRGSF y repos CP."
     },
     "score": {
      "formula": "weighted: sight_deposits_13w_change_pct band (±1), absorption_share level (−0.5 WATCH, −1 STRESS), supplying ops > 0 (−1), fx_intervention_proxy_weekly ≥ WATCH (+0.5)",
@@ -1738,7 +1738,7 @@
   }
  },
  "t569u": {
-  "order": "t570u (ORDEN_ENZO_CHF_PROXIES, 05-dic-2026) + t569u (07-dic-2026) + t571u (respuestas de Sander, 07-dic-2026)",
+  "order": "t570u (ORDEN_ENZO_CHF_PROXIES, 05-dic-2026) + t569u (07-dic-2026) + t571u (respuestas de Sander, 07-dic-2026) + t572u (decisiones de Sander, 07-dic-2026)",
   "point0": {
    "0.1": "interestRates.xlsx = fuente del día; snbgwdzid = histórico (paquete semanal del lunes 10:00 CET); un reloj por fuente (snb_rates_daily_t1 / snb_weekly_mon)",
    "0.2": "zirepo = edición mensual con filas diarias (snb_zirepo_edition); referencia B (t571u punto 4)",
@@ -1759,32 +1759,111 @@
    "bamire": {
     "value": {
      "lag": 2,
-     "release_day": 23
+     "historical_rule": "first_working_day_after_20",
+     "dates": [
+      "2026-01-21",
+      "2026-02-23",
+      "2026-03-23",
+      "2026-04-21",
+      "2026-05-21",
+      "2026-06-22",
+      "2026-07-21",
+      "2026-08-21",
+      "2026-09-21",
+      "2026-10-21",
+      "2026-11-23",
+      "2026-12-21",
+      "2027-01-21",
+      "2027-02-22",
+      "2027-03-22",
+      "2027-04-21",
+      "2027-05-21",
+      "2027-06-21",
+      "2027-07-21",
+      "2027-08-23",
+      "2027-09-21",
+      "2027-10-21",
+      "2027-11-22",
+      "2027-12-21"
+     ]
     },
-    "origin": "SNB bamire November 2026 edition (September observations), 23 November 2026",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+    "publication_set": "Monthly banking statistics",
+    "origin": "SNB Monthly banking statistics · feeds iCalendar 2026–2027 leídos el 7-dic-2026 (t569u.release_calendar); para fechas anteriores, cadencia oficial de https://data.snb.ch/en/calendar aplicada a lunes–viernes como aproximación; lag: edición contrastada con PublishingDate en https://data.snb.ch/api/cube/bamire/data/csv/en"
    },
    "snbbipo": {
     "value": {
      "lag": 1,
-     "release_day": 28
+     "historical_rule": "last_working_day",
+     "dates": [
+      "2026-01-30",
+      "2026-02-27",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-29",
+      "2026-06-30",
+      "2026-07-31",
+      "2026-08-31",
+      "2026-09-30",
+      "2026-10-30",
+      "2026-11-30",
+      "2026-12-31",
+      "2027-01-29",
+      "2027-02-26",
+      "2027-03-31",
+      "2027-04-30",
+      "2027-05-31",
+      "2027-06-30",
+      "2027-07-30",
+      "2027-08-31",
+      "2027-09-30",
+      "2027-10-29",
+      "2027-11-30",
+      "2027-12-31"
+     ]
     },
-    "origin": "SNB snbbipo October 2026 edition published 30 November; fallback uses day 28 until historical release dates are available.",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+    "publication_set": "SNB balance sheet items",
+    "origin": "SNB SNB balance sheet items · feeds iCalendar 2026–2027 leídos el 7-dic-2026 (t569u.release_calendar); para fechas anteriores, cadencia oficial de https://data.snb.ch/en/calendar aplicada a lunes–viernes como aproximación; lag: edición contrastada con PublishingDate en https://data.snb.ch/api/cube/snbbipo/data/csv/en"
    },
    "zikrepro": {
     "value": {
-     "lag": 1,
-     "release_day": 28
+     "lag": 2,
+     "historical_rule": "first_working_day",
+     "dates": [
+      "2026-01-05",
+      "2026-02-02",
+      "2026-03-02",
+      "2026-04-01",
+      "2026-05-04",
+      "2026-06-01",
+      "2026-07-01",
+      "2026-08-03",
+      "2026-09-01",
+      "2026-10-01",
+      "2026-11-02",
+      "2026-12-01",
+      "2027-01-04",
+      "2027-02-01",
+      "2027-03-01",
+      "2027-04-01",
+      "2027-05-03",
+      "2027-06-01",
+      "2027-07-01",
+      "2027-08-02",
+      "2027-09-01",
+      "2027-10-01",
+      "2027-11-01",
+      "2027-12-01"
+     ]
     },
-    "origin": "SNB zikrepro October edition published 1 December at 14:30; fallback uses day 28 until historical release dates are available.",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+    "publication_set": "Interest rates and exchange rates",
+    "origin": "SNB Interest rates and exchange rates · feeds iCalendar 2026–2027 leídos el 7-dic-2026 (t569u.release_calendar); para fechas anteriores, cadencia oficial de https://data.snb.ch/en/calendar aplicada a lunes–viernes como aproximación; lag: edición contrastada con PublishingDate en https://data.snb.ch/api/cube/zikrepro/data/csv/en"
    }
   },
   "market_sources": {
    "repos": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/financial-markets/repo_conducted_operations/publications0_en/repo_conducted_operations.n.pdf",
    "bills": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/financial-markets/snb_bills_res/publications0_en/snb_bills_res.n.pdf",
-   "bills_calendar": "https://marketoperations.snb.ch/en/snb-bills"
+   "bills_calendar": "https://marketoperations.snb.ch/en/snb-bills",
+   "notices": "https://marketoperations.snb.ch/public/marketoperation/v1/ad-hoc-communication/en.atom.xml"
   },
   "funding": {
    "era_start": {
@@ -1817,60 +1896,6 @@
      "ceiling_offset_bps": 25
     },
     "origin": "SNBGIRO2 and Sondersatz https://www.snb.ch/public/rates/interestRates.xlsx"
-   }
-  },
-  "pending": {
-   "stress_floor_bps": {
-    "value": 25,
-    "origin": "Same geometry as config/cad.json and config/aud.json: the positive spread must be at least the target-to-floor distance. SNBGIRO2 = policy − 25 bp, https://www.snb.ch/public/rates/interestRates.xlsx",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "central_bank_direction": {
-    "value": [
-     20,
-     80
-    ],
-    "origin": "Empirical p20/p80 of prior chart observations since 2025-06-20: weekly SNB GI change (CHF mn)",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "fiscal_direction": {
-    "value": [
-     20,
-     80
-    ],
-    "origin": "Empirical p20/p80 of prior chart observations since 2025-06-20: negative change in EFV 80–100 day bid-to-cover (x)",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "banking_direction": {
-    "value": [
-     20,
-     80
-    ],
-    "origin": "Empirical p20/p80 of prior chart observations since 2025-06-20: negative five-session change in the mean of both mortgage approximations (pp)",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "rates_direction": {
-    "value": [
-     20,
-     80
-    ],
-    "origin": "Empirical p20/p80 of prior chart observations since 2025-06-20: negative five-session mean SARON spread to policy (bp)",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "lsff_usage": {
-    "value": null,
-    "origin": "SNB LSFF instruction sheet establishes the price and terms; a separate daily series identifying use was not verified. https://www.snb.ch/en/the-snb/mandates-goals/monetary-policy/implementation",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "crisis_trigger": {
-    "value": null,
-    "origin": "t571u specifies funding entry and exit through STRESS; no separate CRISIS trigger supplied.",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "banknotes_phase_start": {
-    "value": null,
-    "origin": "SNB balance-sheet FAQ classifies banknotes as liabilities; no start date for a distinct policy phase verified.",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
    }
   },
   "sub_eras": [
@@ -2081,11 +2106,15 @@
    "origin": "SNB snbgwdchfsgw CHF millions reported to CHF 1,000 precision"
   },
   "phases": {
+   "absorption_start": {
+    "value": "2022-09-22",
+    "origin": "SNB, anuncio del drenaje con SNB Bills y repos CT de 22-sep-2022 enlazado en t569u.phases.periods"
+   },
    "driver_series": {
-    "foreign_currency_investments": "snbbipo:D",
-    "banknotes_liability": "snbbipo:N",
-    "bills_absorption_liability": "snbbipo:ES",
-    "ct_repo_absorption_liability": "snbbipo:VRGSF"
+    "fx": "snbfxtr:T0",
+    "bills": "snbbipo:ES",
+    "ct": "snbbipo:VRGSF",
+    "cp": "ops_supplied_month"
    },
    "periods": [
     {
@@ -2099,15 +2128,25 @@
      "label_en": "Drain via SNB Bills and CT repos",
      "from": "2022-09-22",
      "url": "https://www.snb.ch/public/publication/en/www-snb-ch/publications/communication/speeches/2022/ref_20220922_amr/0_en/ref_20220922_amr.en.pdf#page=2"
-    },
-    {
-     "label_en": "Banknotes in circulation",
-     "from": null,
-     "status": "PENDIENTE DE DECISIÓN DE SANDER",
-     "origin": "Balance-sheet liability, no verified policy phase start",
-     "url": "https://www.snb.ch/en/services-events/digital-services/faq-overview/qas_bilanz"
     }
-   ]
+   ],
+   "sources": {
+    "fx": "https://data.snb.ch/en/topics/snb/cube/snbfxtr",
+    "absorption": "https://data.snb.ch/en/topics/snb/cube/snbbipo",
+    "supply": "https://www.snb.ch/dam/jcr:dd367aa2-9c2f-41c1-be62-9c50d61c52c1/gmges.en.xlsx",
+    "daily_repos": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/financial-markets/repo_conducted_operations/publications0_en/repo_conducted_operations.n.pdf",
+    "notices": "https://marketoperations.snb.ch/en/adhoc"
+   },
+   "percentiles": {
+    "fx": {
+     "value": 50,
+     "origin": "Mediana de |compras netas trimestrales| de snbfxtr:T0 en el histórico anterior al trimestre evaluado. t572u §2.2."
+    },
+    "absorption": {
+     "value": 50,
+     "origin": "Mediana de |variación mensual de ES + VRGSF| de snbbipo desde el inicio operativo del drenaje del 22-sep-2022, con pares de cierres consecutivos y anteriores al mes evaluado. t572u §2.2."
+    }
+   }
   },
   "efv_calendars": {
    "mmdrc_2026": "https://www.efv.admin.ch/dam/en/sd-web/962GRmuHDjrK/GMBF-Kalender-2026.pdf",
@@ -2138,8 +2177,8 @@
     "origin": "snbbipo FRGSF absence has no verified zero convention"
    },
    "mm_operations_supplied_month": {
-    "value": false,
-    "origin": "gmges CHF CP rows record actual dated allocations. Workbook has no explicit zero in a month without a row."
+    "value": true,
+    "origin": "t572u §2.1: gmges es la lista completa del mes publicado. Cero solo si el mes tiene filas y ninguna es CP."
    },
    "swap_balances_chf": {
     "value": false,
@@ -2155,7 +2194,63 @@
    "zikrepro",
    "snbfxtr",
    "zirepo"
-  ]
+  ],
+  "decided": {
+   "stress_floor_bps": {
+    "value": 12.5,
+    "origin": "Geometría de la banda del SNB: tipo oficial 0 % y techo = tipo especial = tipo + 25 pb (desde el 1-jul-2026). Se aplica la regla del CAD y el AUD («el overnight se aleja por arriba al menos lo que…»), pero el suelo de los saldos por encima del umbral (tipo − 25 pb) es simétrico al techo: con 25 pb, ESTRÉS solo saltaría con el SARON en el tipo de emergencia, que ya es crisis. Sander fija el punto medio entre el tipo oficial y el tipo especial: FRICCIÓN de 0 a +12,5 pb; ESTRÉS desde +12,5 pb con las demás condiciones (p97, dato del día > p80, intervención discrecional del SNB). Decisión de Sander del 7-dic-2026."
+   },
+   "central_bank_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (variación semanal de GI del SNB (millones de CHF)), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "fiscal_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (variación con signo invertido de la cobertura EFV de 80–100 días), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "banking_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (variación de cinco sesiones con signo invertido de la media de ambas aproximaciones hipotecarias), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "rates_direction": {
+    "value": [
+     20,
+     80
+    ],
+    "origin": "distribución de la era desde 20-jun-2025 (media de cinco sesiones con signo invertido del diferencial SARON − tipo oficial), aprobado por Sander 7-dic-2026 (t572u)"
+   },
+   "lsff_usage": {
+    "value": null,
+    "origin": "el SNB no publica el uso diario; la intervención discrecional del día se detecta con los repos CP del bloque diario de operaciones (evento sin importe) y con los avisos del SNB (t572u)"
+   },
+   "crisis_trigger": {
+    "value": {
+     "consecutive_days": 3
+    },
+    "origin": "CAD: ingest/funding_cad.py y config/cad.json, band_position ≥ 0,5 (objetivo +10 pb) durante tres sesiones consecutivas, con rama SLF pendiente. AUD: ingest/funding_aud.py delega en ingest/funding_cad.py y config/aud.json fija band_position ≥ 0,5714 (precio OMO, objetivo +10 pb) durante tres sesiones consecutivas. NZD: ingest/funding_nzd.py y config/nzd.json llegan hasta STRESS, con OMO ad hoc u ORRF como confirmación. CHF: SARON − SNBLZ ≥ Sondersatz − SNBLZ durante tres sesiones hábiles consecutivas según interestRates.xlsx (https://www.snb.ch/public/rates/interestRates.xlsx). El SNB no publica el uso diario de LSFF; la rama queda sin dato, como SLF en CAD (t572u)."
+   },
+   "banknotes_phase_start": {
+    "value": null,
+    "origin": "los billetes no definen fase; las fases se definen con transacciones (t572u 2.2)"
+   }
+  },
+  "release_calendar": {
+   "value": [
+    "https://data.snb.ch/calendar/data_snb_ch_calendar_2026.en.ics",
+    "https://data.snb.ch/calendar/data_snb_ch_calendar_2027.en.ics"
+   ],
+   "read_on": "2026-12-07",
+   "origin": "https://data.snb.ch/en/calendar · feeds oficiales iCalendar 2026 y 2027"
+  }
  },
  "publish_rule": {
   "origin": "t570u §7.8, t569u §2.3",

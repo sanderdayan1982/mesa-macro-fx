@@ -1448,7 +1448,8 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 ev = data[k]
                 data[k] = clean(ev + [x for x in BJ._ffill(ev, sar) if x[0] > ev[-1][0]])
     blocks["rates"] = BC.build_rates(cfg, data, prev.get("rates"))
-    blocks["central_bank"] = BC.build_central_bank(cfg, data, prev.get("central_bank"))
+    blocks["central_bank"] = BC.build_central_bank(cfg, data, prev.get("central_bank"),
+                                                phase_in_finalize=bool(cfg.get("t569u") and not fx))
     blocks["fiscal"] = BC.build_fiscal(cfg, data, prev.get("fiscal"))
     blocks["banking"] = BC.build_banking(cfg, data, blocks.get("rates"), prev.get("banking"))
     if str(cfg.get("config_version", "")).startswith("0.4"):

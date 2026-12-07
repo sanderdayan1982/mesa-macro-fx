@@ -93,7 +93,7 @@ def _ladder(rows: List[dict], asof: str, days: int, stock: Optional[float]) -> O
 
 
 # ═══════════════════════ 1 · CENTRAL BANK ═══════════════════════
-def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
+def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None, *, phase_in_finalize: bool = False) -> dict:
     b = cfg["blocks"]["central_bank"]
     unit = cfg["units"]["balance_sheet"]
     pl = _prev_levels(prev)
@@ -204,18 +204,19 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
         D["bills_yield_minus_saron_bps"]["status"] = clamp_status(D["bills_yield_minus_saron_bps"]["status"], "fresh")
         D["bills_yield_minus_saron_bps"]["level"] = "WATCH" if abs(byms[-1][1]) > 3 else "SAFE"
     bb = S.clean(data.get("bills_btc", []))
-    # ── phase ──
-    phase = "STEADY"
-    if stock and len(stock) >= 4:
-        s3 = [v for _, v in stock[-4:]]
-        if s3[-1] > s3[-2] > s3[-3]:
-            phase = "ABSORBING"
-        elif s3[-1] < s3[-2] < s3[-3]:
-            phase = "RELEASING"
-    if fxq and fxq[-1][1] > 1000 and p13 and p13[-1][1] > 0:
-        phase = "FX_EXPANSION"
-    D["balance_sheet_phase"] = {"label": "Balance-sheet phase", "value": None, "phase": phase, "status": "fresh" if stock else "unavailable", "date": stock[-1][0] if stock else None,
-                                "note": b["derived"]["balance_sheet_phase"]["formula"]}
+    phase = None
+    if not phase_in_finalize:
+        phase = "STEADY"
+        if stock and len(stock) >= 4:
+            s3 = [v for _, v in stock[-4:]]
+            if s3[-1] > s3[-2] > s3[-3]:
+                phase = "ABSORBING"
+            elif s3[-1] < s3[-2] < s3[-3]:
+                phase = "RELEASING"
+        if fxq and fxq[-1][1] > 1000 and p13 and p13[-1][1] > 0:
+            phase = "FX_EXPANSION"
+        D["balance_sheet_phase"] = {"label": "Balance-sheet phase", "value": None, "phase": phase, "status": "fresh" if stock else "unavailable", "date": stock[-1][0] if stock else None,
+                                    "note": b["derived"]["balance_sheet_phase"]["formula"]}
     # ── flags & score ──
     flags: List[str] = []
     if fx_suspect:

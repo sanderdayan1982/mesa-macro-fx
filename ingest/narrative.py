@@ -33,6 +33,8 @@ LEVEL_ES_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICCIÓN", "STRESS": "ESTRÉS",
 LEVEL_ES_SERIES = {"SAFE": "NORMAL", "WATCH": "VIGILANCIA", "STRESS": "ESTRÉS", "CRISIS": "CRISIS", "NO DATA": "SIN DATO", "NODATA": "SIN DATO"}
 # t531u/t532u · fases del balance en español (QE, QT, REPOSICIÓN, ESTABLE, NORMALIZACIÓN; STEADY → ESTABLE); un código que no esté aquí sale tal cual y un test falla.
 PHASE_ES = {"QE": "QE", "QT": "QT", "REPOSICION": "REPOSICIÓN", "ESTABLE": "ESTABLE", "NORMALIZATION": "NORMALIZACIÓN", "STEADY": "ESTABLE"}
+CHF_PHASE_ES = {"FX_EXPANSION": "EXPANSIÓN POR COMPRAS", "FX_CONTRACTION": "CONTRACCIÓN POR VENTAS",
+            "ABSORBING": "DRENAJE POR ABSORCIÓN", "SUPPLYING": "APORTACIÓN DE LIQUIDEZ"}
 # t536u · orden de Sander 6-dic-2026 (AUD = opción B del CAD): las traducciones que necesita el AUD viven aquí, junto a GEN_ES,
 # en tablas aparte para no ampliar GEN_ENUM (enumeración del régimen general que leen gate.py y agent.json del CAD).
 TRANSMISSION_ES = {"GREEN": "RELAJA", "RED": "ENDURECE", "YELLOW": "ESTABLE", "NO SIGNAL": "SIN SEÑAL"}
@@ -52,6 +54,8 @@ FRESH_EN = {"fresh": "fresh", "reference": "reference", "source_current": "CURRE
 LEVEL_EN_FUNDING = {"SAFE": "NORMAL", "WATCH": "FRICTION", "STRESS": "STRESS", "CRISIS": "CRISIS", "NO DATA": "NO DATA", "NODATA": "NO DATA"}
 LEVEL_EN_SERIES = {"SAFE": "NORMAL", "WATCH": "WATCH", "STRESS": "STRESS", "CRISIS": "CRISIS", "NO DATA": "NO DATA", "NODATA": "NO DATA"}
 PHASE_EN = {"QE": "QE", "QT": "QT", "REPOSICION": "REPLENISHMENT", "ESTABLE": "STEADY", "NORMALIZATION": "NORMALIZATION", "STEADY": "STEADY"}
+CHF_PHASE_EN = {"FX_EXPANSION": "EXPANSION THROUGH PURCHASES", "FX_CONTRACTION": "CONTRACTION THROUGH SALES",
+            "ABSORBING": "DRAIN THROUGH ABSORPTION", "SUPPLYING": "LIQUIDITY PROVISION"}
 TRANSMISSION_EN = {"GREEN": "EASING", "RED": "TIGHTENING", "YELLOW": "STABLE", "NO SIGNAL": "NO SIGNAL"}
 ROLE_EN = {"context": "CONTEXT", "vote": "VOTES"}
 SIGNAL_EN = {"BAND_LOW": "LOW BAND", "BAND_HIGH": "HIGH BAND", "BAND_MID": "MID BAND", **TRANSMISSION_EN}
@@ -396,7 +400,8 @@ def _annotate_obj_en(obj, path, missing, funding):
 
 
 def translate_phase(code, lang="es"):
-    return _lookup(code, PHASE_EN if lang == "en" else PHASE_ES)
+    phase, missing = _lookup(code, PHASE_EN if lang == "en" else PHASE_ES)
+    return _lookup(code, CHF_PHASE_EN if lang == "en" else CHF_PHASE_ES) if missing else (phase, missing)
 
 
 _NOTE_PHASE = re.compile(r"phase (\S+)")
@@ -1382,6 +1387,8 @@ def f6_price(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
     lvl = e.get("nivel") or e.get("level") or "—"  # t521u: la medida CAD funding_stress_5d publica su nivel en español
     if _LANG[0] == "en":  # t547u: el nivel sale con su nombre inglés desde el código (financiación: NORMAL / FRICTION / STRESS / CRISIS)
         lvl = (LEVEL_EN_FUNDING if spec["spread"][2] in _FUNDING_KEYS else LEVEL_EN_SERIES).get(e.get("level"), e.get("level") or "—")
+    elif lvl == "SAFE":  # t572u (Sander, 7-dic-2026): el texto español dice NORMAL; el código interno del JSON sigue siendo SAFE
+        lvl = "NORMAL"
     fr = None
     if spec.get("friction"):
         p = spec["friction"]

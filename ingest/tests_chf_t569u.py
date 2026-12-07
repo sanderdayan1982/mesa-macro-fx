@@ -6,7 +6,7 @@ import unittest
 
 from . import blocks_chf_t569u as chf
 from . import funding_chf
-from .providers_chf import EfvAuctionsProvider, SnbDailyOperationsProvider
+from .providers_chf import EfvAuctionsProvider, SnbDailyOperationsProvider, SnbOpsProvider
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config/chf.json").read_text(encoding="utf-8"))
@@ -58,19 +58,66 @@ class Methodology(unittest.TestCase):
                 days.append(d.isoformat())
             d += timedelta(days=1)
         spec = CFG["t569u"]["funding"]
+        floor = CFG["t569u"]["decided"]["stress_floor_bps"]["value"]
         spread = list(zip(days, [-4] * 125 + [160, 160, 2, 2, -4]))
-        no_support = funding_chf.replay(spec, spread, set(), 25)
+        no_support = funding_chf.replay(spec, spread, set(), floor)
         self.assertEqual(no_support[-5]["level"], "FRICTION")
         self.assertNotIn("STRESS", {row["level"] for row in no_support})
-        with_support = funding_chf.replay(spec, spread, {days[125]}, 25)
+        with_support = funding_chf.replay(spec, spread, {days[125]}, floor)
         self.assertEqual(with_support[-5]["level"], "STRESS")
         self.assertEqual(with_support[-1]["level"], "FRICTION")
         self.assertEqual(with_support[-5]["p97"], -4)
-        short = funding_chf.replay(spec, spread[:5] + list(zip(days[5:9], [160] * 4)), {days[5]}, 25)
+        short = funding_chf.replay(spec, spread[:5] + list(zip(days[5:9], [160] * 4)), {days[5]}, floor)
         self.assertTrue(short[-1]["era_thin"])
         self.assertNotIn("STRESS", {row["level"] for row in short})
-        below_floor = funding_chf.replay(spec, list(zip(days, [-4] * 125 + [3] * 5)), {days[125]}, 25)
-        self.assertEqual(below_floor[-1]["level"], "FRICTION")
+        for mean, level in ((12, "FRICTION"), (13, "STRESS")):
+            near_floor = list(zip(days, [-4] * 125 + [mean] * 5))
+            self.assertEqual(funding_chf.replay(spec, near_floor, {days[125]}, floor)[-1]["level"], level)
+        falls_below_floor = list(zip(days, [-4] * 124 + [13] * 5 + [8]))
+        result = funding_chf.replay(spec, falls_below_floor, {days[125]}, floor)
+        self.assertEqual([r["level"] for r in result[-2:]], ["STRESS", "FRICTION"])
+
+    def test_crisis_needs_three_consecutive_sessions_at_the_special_rate(self):
+        t = CFG["t569u"]
+        days = ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]
+        spread = list(zip(days, [0, 0, 0, 0, 25, 26, 25, 24]))
+        ceiling = dict.fromkeys(days, 25)
+        kwargs = {"ceiling_spread": ceiling, "crisis_days": t["decided"]["crisis_trigger"]["value"]["consecutive_days"]}
+        floor = t["decided"]["stress_floor_bps"]["value"]
+        levels = funding_chf.replay(t["funding"], spread, set(), floor, **kwargs)
+        self.assertEqual([r["crisis_3d"] for r in levels], [False, False, True, False])
+        higher_ceiling = {**ceiling, days[-2]: 50}
+        self.assertFalse(any(r["crisis_3d"] for r in funding_chf.replay(
+            t["funding"], spread, set(), floor, **{**kwargs, "ceiling_spread": higher_ceiling})))
+        gap = spread[:5] + spread[6:]
+        self.assertFalse(any(r["crisis_3d"] for r in funding_chf.replay(t["funding"], gap, set(), floor, **kwargs)))
+
+    def test_complete_month_without_cp_is_zero_and_uncovered_month_is_retained(self):
+        rows = [{"date": "2026-10-20", "side": "CT", "allocation": 7, "type": "Repo", "term": "7T"}]
+        data = SnbOpsProvider.series(rows)
+        self.assertEqual(data["ops_supplied_month"], [("2026-10-31", 0)])
+        cb = {"mm_operations_supplied_month": {"date": "2026-10-31", "value": 0},
+              "mm_operations_absorbed_month": {"date": "2026-10-31", "value": 7},
+              "snb_bills_auction_month": {"date": None, "value": None}}
+        chf._monthly_operations_freshness(cb, date(2026, 12, 7), ())
+        cp = cb["mm_operations_supplied_month"]
+        self.assertEqual((cp["status"], cp["note"]), ("fresh", "no liquidity-providing operations in the month"))
+        chf._monthly_operations_freshness(cb, date(2027, 1, 4), ())
+        self.assertEqual((cp["date"], cp["status"]), ("2026-10-31", "stale"))
+        self.assertIsNone(cb["snb_bills_auction_month"]["value"])
+        self.assertEqual(SnbOpsProvider.series([{**rows[0], "side": "CP"}])["ops_absorbed_month"], [("2026-10-31", 0)])
+
+    def test_phase_ignores_revaluation_without_sales(self):
+        months = ["2026-08-31", "2026-09-30", "2026-10-31"]
+        data = {"snbfxtr:T0": [("2026-03-31", 2000), ("2026-06-30", 0)],
+                "snbbipo:D": list(zip(months, [10000, 10000, 8500])),
+                "snbbipo:ES": list(zip(months, [100, 110, 111])),
+                "snbbipo:VRGSF": list(zip(months, [10, 10, 10]))}
+        releases = {"snbfxtr:T0": {"observation": "2026-06-30", "published": "2026-11-30"}}
+        supply = {"date": months[-1], "value": 0, "status": "fresh"}
+        phase = chf.balance_phase(CFG["t569u"]["phases"], data, releases, supply, {}, [], date(2026, 12, 7))
+        self.assertEqual(phase["phase"], "STEADY")
+        self.assertIn("2026-06-30, publicación 2026-11-30", phase["origin"])
 
     def test_refresh_clock_uses_workdays_and_six_list(self):
         generated = "2026-12-04T18:00:00+00:00"
@@ -115,6 +162,14 @@ class Publication(unittest.TestCase):
     def block(self, name):
         return json.loads((ROOT / "data/chf" / (name + ".json")).read_text(encoding="utf-8"))
 
+    def test_complete_cp_month_is_published_fresh(self):
+        cb = self.block("central_bank")
+        cp = cb["series"]["mm_operations_supplied_month"]
+        if cp["date"] == "2026-10-31":
+            self.assertEqual((cp["value"], cp["status"], cp["estado"]), (0, "fresh", "FRESCA"))
+            self.assertEqual(cp["note_es"], "sin operaciones de aportación de liquidez en el mes")
+        self.assertTrue(cb["derived"]["balance_sheet_phase"]["origin"])
+
     def test_shared_filtered_auction_series(self):
         self.assertEqual(self.block("fiscal")["series"]["mmdrc_3m_auction_yield"], self.block("rates")["series"]["mmdrc_3m_yield"])
 
@@ -148,9 +203,9 @@ class Publication(unittest.TestCase):
         self.assertEqual(weights, {"central_bank": 0.45, "rates": 0.30, "fiscal": 0.10, "banking": 0.15})
         t = CFG["t569u"]
         self.assertEqual(t["layer_mix"]["A"] + t["layer_mix"]["B"], 1)
-        for item in t["pending"].values():
+        self.assertNotIn("pending", t)
+        for item in t["decided"].values():
             self.assertTrue(item["origin"])
-            self.assertEqual(item["status"], "PENDIENTE DE DECISIÓN DE SANDER")
         for spec in CFG["charts"]["event_series"].values():
             self.assertTrue(spec["reason_en"] and spec["origin"])
         next_events = self.block("agent")["calendar_next"]

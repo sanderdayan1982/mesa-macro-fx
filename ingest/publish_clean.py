@@ -259,9 +259,7 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
             if (w["block"], w["key"]) != (r["bloque"], r["clave"]):
                 continue
             w["cause_es"] = w["cause"]
-            if w["key"] == "mm_operations_supplied_month":
-                w["cause_en"] = "The published gmges edition contains no CP row for the reported month."
-            elif w["status"] == "stale":
+            if w["status"] == "stale":
                 w["cause_en"] = "The latest expected publication has not arrived."
             elif w["status"] == "incoherent":
                 w["cause_en"] = "The published rate spread differs from the SNB operating band."

@@ -107,7 +107,11 @@ def fetch_markets(cfg, raw_dir, source_error):
         "repos": lambda: Provider.fetch_pdf(sources["repos"], Provider.repos),
         "bills": lambda: Provider.fetch_pdf(sources["bills"], Provider.bills),
         "bills_calendar": lambda: Provider.bills_calendar(_http(sources["bills_calendar"], timeout=45)),
+        "notices": lambda: Provider.support_notices(_http(sources["notices"], timeout=20, retries=1)),
     }
+    for url in cfg["t569u"]["release_calendar"]["value"]:
+        year = url.rsplit("_", 1)[-1].split(".")[0]
+        loaders["snb_calendar_" + year] = lambda url=url: Provider.publication_calendar(_http(url, timeout=20, retries=1))
     for key, url in cfg["t569u"]["efv_calendars"].items():
         kind, year = key.rsplit("_", 1)
         if int(year) >= _today().year:
@@ -146,11 +150,26 @@ def period_start(day):
     return first if day >= first else Q._shift_month(first, -1)
 
 
-def _published_monthly(rows, lag, release_day, release=None):
+def _edition_date(day, lag, dates=(), release_day=None, historical_rule=None):
+    month = Q._shift_month(day.replace(day=1), lag)
+    if release_day is not None:  # legacy synthetic clocks
+        return month.replace(day=release_day).isoformat()
+    if dates and month.isoformat()[:7] < dates[0][:7]:
+        # The 2026–2027 feeds do not attest individual earlier releases.
+        if historical_rule == "last_working_day":
+            return _last_business_day(month, ()).isoformat()
+        if historical_rule == "first_working_day_after_20":
+            return Q._next_bd(month.replace(day=20), ()).isoformat()
+        if historical_rule == "first_working_day":
+            return Q._next_bd(month - timedelta(days=1), ()).isoformat()
+    return next((d for d in dates if d[:7] == month.isoformat()[:7]), None)
+
+
+def _published_monthly(rows, release=None, **timing):
     actual = release or {}
-    return sorted((actual["published"] if actual.get("observation") == d else
-                   Q._shift_month(date.fromisoformat(d).replace(day=release_day), lag).isoformat(), v)
-                  for d, v in rows)
+    dated = [(actual["published"] if actual.get("observation") == d else
+              _edition_date(date.fromisoformat(d), **timing), v) for d, v in rows]
+    return sorted((d, v) for d, v in dated if d)
 
 
 def reserve_compliance(gu, requirement, timing):
@@ -294,9 +313,18 @@ def _market_entries(cfg, cb, data, markets, today):
 
 def finalize(cfg, blocks, data, merged, efv, markets, today, hist_dir=None, releases=None):
     releases = releases or {}
+    timing = {}
+    for key, spec in cfg["t569u"]["release_timing"].items():
+        dates = {d[:7]: d for d in spec["value"]["dates"]}
+        for name, calendar in markets.items():
+            if name.startswith("snb_calendar_"):
+                dates.update((d[:7], d) for d in calendar[spec["publication_set"]])
+        timing[key] = {**spec, "value": {**spec["value"], "dates": sorted(dates.values())}}
+    cfg = {**cfg, "t569u": {**cfg["t569u"], "release_timing": timing}}
     result = point0(cfg, blocks, merged)
     _central_bank_approximations(cfg, blocks["central_bank"], data, today, releases)
     support = _market_entries(cfg, blocks["central_bank"], data, markets, today)
+    support.update(d for d in markets.get("notices", []) if d <= today.isoformat())
     fiscal = blocks["fiscal"]
     fiscal["series"].pop("mmdrc_3m_yield_monthly", None)
     from .providers_chf import EfvAuctionsProvider as Provider, _serial_to_iso
@@ -325,16 +353,23 @@ def finalize(cfg, blocks, data, merged, efv, markets, today, hist_dir=None, rele
     for name, block in blocks.items():
         block["methodology"] = "t569u"
         block["equivalence_note"] = cfg["t569u"]["layers"][name]["summary_en"]
-    _calendars_and_phases(cfg, blocks, efv, markets, data, today)
+    _calendars_and_phases(cfg, blocks, efv, markets, today)
     _weekly_issuance(cfg, fiscal, today)
     apply_calendars(cfg, blocks, today, releases)
     for name, changes in (
         ("central_bank", S.diff_series(S.clean(data.get("snbgwdchfsgw:GI", [])))),
         ("fiscal", S.diff_series(values["mmdrc_btc"], 1, -1)),
         ("banking", S.diff_series(mortgage, 5, -1)),
-        ("rates", [(row["date"], -row["mean5_bps"]) for row in funding_rows]),
+        ("rates", [(row["date"], -row["mean5_bps"]) for row in funding_rows if row["mean5_bps"] is not None]),
     ):
         _layer(cfg, name, blocks[name], cfg["t569u"]["layers"][name], changes, today)
+    cb = blocks["central_bank"]
+    cb["derived"]["balance_sheet_phase"] = balance_phase(
+        cfg["t569u"]["phases"], data, releases, cb["series"]["mm_operations_supplied_month"],
+        cb["derived"]["snb_operations"], markets.get("notices", []), today)
+    phase = cb["derived"]["balance_sheet_phase"]["phase"]
+    if phase:
+        cb["signals"]["flags"].append("PHASE_" + phase)
     fiscal["derived"]["mmdrc_bid_to_cover"]["published"] = mmdrc.get("published")
     return result
 
@@ -397,7 +432,7 @@ def _rates_entries(cfg, blocks, data, support_days, hist_dir):
     saron = S.clean(data.get("snbgwdzid:SARON", []))
     policy = S.clean(data.get("snbgwdzid:LZ", []))
     rates_calendar = entries["saron"].get("calendar") or CAL_DAILY
-    spread = S.merge_series(saron, policy, lambda a, b: 100 * (a - b))
+    spread = S.merge_series(saron, policy, lambda a, b: round(100 * (a - b), 6))
     derived["saron_minus_policy_bps"] = _entry(cfg, "saron_minus_policy_bps", spread,
         "SARON − SNB policy rate", "SARON − tipo oficial del SNB", "daily", "bps", "SNB SARON + SNBLZ", rates_calendar)
     for term, code in (("sar1w", "H2"), ("sar1m", "H4"), ("sar3m", "H5"),
@@ -412,8 +447,13 @@ def _rates_entries(cfg, blocks, data, support_days, hist_dir):
             derived[key] = _entry(cfg, key, values, term.upper() + " − SARON", term.upper() + " − SARON",
                                   "daily", "bps", "zirepo:" + code + " + SARON", CAL_ZIREPO)
     funding_spec = t["funding"]
-    rows = funding_chf.replay(funding_spec, spread, support_days, t["pending"]["stress_floor_bps"]["value"],
-                             Q._holidays(cfg, "ch_holidays"))
+    decided = t["decided"]
+    crisis = decided["crisis_trigger"]
+    floor = decided["stress_floor_bps"]
+    ceiling = dict(S.merge_series(S.clean(data.get("snbrates:Sondersatz", [])),
+                                  S.clean(data.get("snbrates:SNBLZ", [])), lambda a, b: round(100 * (a - b), 6)))
+    rows = funding_chf.replay(funding_spec, spread, support_days, floor["value"], Q._holidays(cfg, "ch_holidays"),
+                             ceiling_spread=ceiling, crisis_days=crisis["value"]["consecutive_days"])
     if hist_dir:
         funding_chf.validation_csv(Path(hist_dir).parents[1] / "validation" / "chf_funding_stress.csv", rows)
     funding = _entry(cfg, "funding_stress", [(r["date"], r["mean5_bps"]) for r in rows],
@@ -425,11 +465,16 @@ def _rates_entries(cfg, blocks, data, support_days, hist_dir):
         means = {r["date"]: r["mean5_bps"] for r in rows}
         chart_dates = [d for d, _ in spread if rows[0]["date"] <= d <= last["date"]]
         funding["history"] = {"dates": chart_dates, "values": [means.get(d) for d in chart_dates]}
+        if last["mean5_bps"] is None:
+            funding.update(date=last["date"], value=None, status="fresh" if level == "CRISIS" else "unavailable")
         funding.update(level={"NORMAL": "SAFE", "FRICTION": "WATCH"}.get(level, level), level_en=level,
                        era_thin=last["era_thin"], era_sessions=last["era_sessions"],
                        friction_confirmed=level != "NORMAL", support_in_window=last["support_in_window"],
                        thresholds={"levels": {"FRICTION": last.get("p80"), "STRESS": last.get("p97")},
-                                   "stress_gates_en": "STRESS requires the band-based floor, the daily spread above p80, and an SNB support operation within five sessions."})
+                                   "stress_floor_bps": floor,
+                                   "stress_gates_en": "STRESS requires the absolute floor, the daily spread above p80, and an SNB support operation within five sessions.",
+                                   "crisis_trigger": crisis},
+                       crisis_3d=last["crisis_3d"], ceiling_spread_bps=last["ceiling_spread_bps"])
     funding["band"] = {
         "floor_pct": entries["rate_above_threshold"].get("value") if _current(entries["rate_above_threshold"]) else None,
         "ceiling_pct": entries["special_rate"].get("value") if _current(entries["special_rate"]) else None,
@@ -502,7 +547,7 @@ def _layer(cfg, name, block, spec, changes, today):
     t = cfg["t569u"]
     signs = {"INYECTA": 1, "DRENA": -1, "ESTABLE": 0}
     start = t["funding"]["era_start"]["value"]
-    a, calc = _direction(changes, start, t["pending"][name + "_direction"]["value"])
+    a, calc = _direction(changes, start, t["decided"][name + "_direction"]["value"])
     if not all(_current(get(key)) for key in spec["vote_inputs"]):
         a = None
     scored, present = [], []
@@ -512,7 +557,9 @@ def _layer(cfg, name, block, spec, changes, today):
         e = get(key)
         if not e:
             continue
-        e.update(role="reference_quarterly" if e["frequency"] == "quarterly" else "reference_monthly", layer_block="B")
+        e["layer_block"] = "B"
+        if key not in MONTHLY_OPERATIONS:
+            e["role"] = "reference_quarterly" if e["frequency"] == "quarterly" else "reference_monthly"
         change = e.get("change_abs")
         d = e.get("date")
         current = _current(e) and d is not None and change is not None
@@ -530,7 +577,7 @@ def _layer(cfg, name, block, spec, changes, today):
                 if a_date >= published or Q._next_bd(date.fromisoformat(a_date), Q._holidays(cfg, "ch_holidays")).isoformat() >= published:
                     scored.append(signs[b])
         confirmations[key] = {"state": state, "state_en": CHF_REFERENCE_EN[state], "date": d, "direction": b, "published": e.get("published")}
-        if current:
+        if current and key not in MONTHLY_OPERATIONS:
             e["status"] = "reference"
     total = sum(scored)
     b = "INYECTA" if total > 0 else "DRENA" if total < 0 else "ESTABLE" if scored else None
@@ -559,6 +606,27 @@ def _layer(cfg, name, block, spec, changes, today):
     block["derived"]["b_confirmation"] = {
         "label": "Reference confirmation", "label_en": "Reference confirmation", "label_es": "Confirmación de referencia",
         "value": None, "status": "reference", "state": state, "date": latest_b, "regime_vote": bool(b_weight)}
+
+
+MONTHLY_OPERATIONS = ("mm_operations_absorbed_month", "mm_operations_supplied_month")
+
+
+def _monthly_operations_freshness(cb, today, holidays):
+    for key in (*MONTHLY_OPERATIONS, "snb_bills_auction_month"):
+        e = cb[key]
+        e["frequency"] = "monthly"
+        if e.get("date") and e.get("value") is not None:
+            month = date.fromisoformat(e["date"]).replace(day=1)
+            published = _last_business_day(Q._shift_month(month, 1), holidays)
+            next_pub = _last_business_day(Q._shift_month(month, 2), holidays)
+            state = "fresh" if today <= next_pub else "stale"
+            e.update(published=published.isoformat(), next_publication=next_pub.isoformat(), status=state, calendar_status=state)
+            if key in MONTHLY_OPERATIONS and e["value"] == 0 and state == "fresh":
+                if key == "mm_operations_supplied_month":
+                    note, note_es = "no liquidity-providing operations in the month", "sin operaciones de aportación de liquidez en el mes"
+                else:
+                    note, note_es = "no liquidity-absorbing operations in the month", "sin operaciones de absorción de liquidez en el mes"
+                e.update(note=note, note_en=note, note_es=note_es)
 
 
 def apply_calendars(cfg, blocks, today, releases):
@@ -597,14 +665,18 @@ def apply_calendars(cfg, blocks, today, releases):
                     next_pub = Q._shift_month(published, 3 if e.get("frequency") == "quarterly" else 1)
                     expected = t["release_timing"].get(sid.split(":")[0], {}).get("value")
                     if expected:
-                        published = Q._shift_month(day.replace(day=expected["release_day"]), expected["lag"])
-                        next_pub = Q._shift_month(published, 1)
-                    e["expected_publication"] = published.isoformat()
+                        published = _edition_date(day, **expected)
+                        next_pub = _edition_date(Q._shift_month(day.replace(day=1), 1), **expected)
+                        e["expected_publication"] = published
+                        e["next_publication"] = next_pub
+                    else:
+                        e["expected_publication"] = published.isoformat()
+                        next_pub = next_pub.isoformat()
+                        e["next_publication"] = next_pub
                     observed = releases.get(sid.replace(",", "|")) or {}
                     if observed.get("observation") == d:
                         e["published"] = observed["published"]
-                    e["next_publication"] = next_pub.isoformat()
-                    if today <= next_pub and e.get("value") is not None:
+                    if next_pub and today.isoformat() <= next_pub and e.get("value") is not None:
                         e.update(status="fresh", calendar_status="fresh")
                     elif e.get("value") is not None:
                         e.update(status="stale", calendar_status="stale")
@@ -621,22 +693,7 @@ def apply_calendars(cfg, blocks, today, releases):
                 e["calendar_url"] = spec["origin"]
     cb = blocks["central_bank"]["series"]
     holidays = Q._holidays(cfg, "ch_holidays")
-    for key in ("mm_operations_absorbed_month", "mm_operations_supplied_month", "snb_bills_auction_month"):
-        e = cb[key]
-        e["frequency"] = "monthly"
-        if e.get("date") and e.get("value") is not None:
-            month = date.fromisoformat(e["date"]).replace(day=1)
-            published = _last_business_day(Q._shift_month(month, 1), holidays)
-            next_pub = _last_business_day(Q._shift_month(month, 2), holidays)
-            is_current = today <= next_pub
-            if key == "mm_operations_supplied_month":
-                reported = cb["mm_operations_absorbed_month"].get("date")
-                if reported and e["date"] < reported:
-                    is_current = False
-                    next_pub = _last_business_day(Q._shift_month(date.fromisoformat(reported).replace(day=1), 1), holidays)
-                    e["withheld_cause"] = "La edición mensual de gmges no contiene una fila CP para el mes publicado."
-            state = "fresh" if is_current else "stale"
-            e.update(published=published.isoformat(), next_publication=next_pub.isoformat(), status=state, calendar_status=state)
+    _monthly_operations_freshness(cb, today, holidays)
     ladder = blocks["central_bank"]["series"]["bills_maturity_ladder"]
     if ladder.get("scheduled"):
         ladder.update(status="reference", calendar_status="reference")
@@ -649,7 +706,7 @@ def _last_business_day(month, holidays):
     return day
 
 
-def _calendars_and_phases(cfg, blocks, efv, market, data, today):
+def _calendars_and_phases(cfg, blocks, efv, market, today):
     from . import event_freshness as EF
     from .providers_chf import _serial_to_iso
 
@@ -685,7 +742,6 @@ def _calendars_and_phases(cfg, blocks, efv, market, data, today):
             fiscal["scheduled_bond_settlements"] = sorted(pending, key=lambda r: r["date"])
     dates = [r for r in bill_calendar if r["date"] >= today.isoformat()]
     cb["scheduled_bills_auctions"] = dates
-    cb["derived"]["balance_sheet_phase"] = balance_phase(t["phases"], data)
     available = {r["_date"]: _serial_to_iso(r["settlement"]) for r in efv.get("bonds", [])
                  if isinstance(r.get("settlement"), (int, float))}
     for key in ("bond_auction_results", "bond_bid_to_cover", "bond_own_holdings_share"):
@@ -702,21 +758,57 @@ def _calendars_and_phases(cfg, blocks, efv, market, data, today):
                 e.setdefault("label_es", t["labels_es"].get(key) or spec.get("label_es") or e["label"])
 
 
-def balance_phase(phases, data):
-    changes = {}
-    for key, sid in phases["driver_series"].items():
-        points = S.clean(data.get(sid, []))
-        if len(points) > 1:
-            changes[key] = {"date": points[-1][0], "change_chf_mn": round(points[-1][1] - points[-2][1], 4)}
-    asset = changes.get("foreign_currency_investments") or {}
-    delta = asset.get("change_chf_mn")
-    phase = ("FX_ASSETS_EXPANDING" if delta > 0 else "FX_ASSETS_CONTRACTING" if delta < 0 else "FX_ASSETS_STEADY") if delta is not None else None
-    en = {"FX_ASSETS_EXPANDING": "FX assets expanding", "FX_ASSETS_CONTRACTING": "FX assets contracting", "FX_ASSETS_STEADY": "FX assets steady"}
-    es = {"FX_ASSETS_EXPANDING": "Activos en divisas en expansión", "FX_ASSETS_CONTRACTING": "Activos en divisas en contracción", "FX_ASSETS_STEADY": "Activos en divisas estables"}
+def balance_phase(spec, data, releases, supply, daily, notices, today):
+    from .narrative import translate_phase
+
+    drivers = spec["driver_series"]
+    fx = S.clean(data.get(drivers["fx"], []))
+    month_stock = S.merge_series(S.clean(data.get(drivers["bills"], [])), S.clean(data.get(drivers["ct"], [])), lambda a, b: a + b)
+    drain_start = spec["absorption_start"]["value"]
+    absorption = [(d, round(stock - previous, 4)) for (prior_day, previous), (d, stock) in zip(month_stock, month_stock[1:])
+                  if prior_day >= drain_start and Q._shift_month(date.fromisoformat(prior_day).replace(day=1), 1).isoformat()[:7] == d[:7]]
+    if not month_stock or not absorption or absorption[-1][0] != month_stock[-1][0]:
+        absorption = []
+
+    def component(points, key, release_key):
+        latest = S.last(points)
+        release = releases.get(release_key, {})
+        cutoff = spec["percentiles"][key]
+        limit = S.percentile_value([abs(v) for _, v in points[:-1]], cutoff["value"]) if len(points) > 1 else None
+        day, value = latest or (None, None)
+        return {"date": day, "published": release.get("published") if day == release.get("observation") else None,
+                "value_chf_mn": value, "threshold_chf_mn": limit, "origin": cutoff["origin"]}
+
+    fx_latest = component(fx, "fx", drivers["fx"])
+    drain = component(absorption, "absorption", drivers["bills"])
+    cp_observed = supply.get("date")
+    cp_expired = supply.get("status") != "fresh"
+    cp_day = max((r["date"] for r in daily.get("observations", [])
+                  if _current(daily) and r["cp"] and (not cp_observed or r["date"] > cp_observed)), default=None)
+    notice = max((d for d in notices if d <= today.isoformat()), default=None)
+    phase, observed = None, None
+    fx_value, fx_limit = fx_latest["value_chf_mn"], fx_latest["threshold_chf_mn"]
+    drain_value, drain_limit = drain["value_chf_mn"], drain["threshold_chf_mn"]
+    if fx_limit is not None and abs(fx_value) > fx_limit:
+        phase, observed = ("FX_EXPANSION" if fx_value > 0 else "FX_CONTRACTION"), fx_latest
+    elif drain_limit is not None and drain_value > drain_limit:
+        phase, observed = "ABSORBING", drain
+    elif cp_day or (not cp_expired and (supply.get("value") or 0) > 0):
+        phase, observed = "SUPPLYING", {"date": cp_day or cp_observed}
+    elif fx_limit is not None and drain_limit is not None and abs(drain_value) <= drain_limit and not cp_expired:
+        phase, observed = "STEADY", drain
+    source = spec["sources"]
+    components = {"fx": fx_latest, "absorption": drain, "supply": {"date": cp_observed, "value_chf_mn": supply.get("value"),
+                  "published": supply.get("published"), "daily_cp_date": cp_day, "daily_published": daily.get("published"), "notice_date": notice}}
+    origin = (f'SNB snbfxtr {fx_latest["date"] or "—"}, publicación {fx_latest["published"] or "—"} {source["fx"]} · '
+              f'SNB snbbipo ES + VRGSF {drain["date"] or "—"}, publicación {drain["published"] or "—"} {source["absorption"]} · '
+              f'gmges CP {cp_observed or "—"}, publicación {supply.get("published") or "—"} {source["supply"]} · '
+              f'repos diarios, edición {daily.get("published") or "—"} {source["daily_repos"]} · '
+              f'avisos del SNB, último aviso de aportación {notice or "—"} {source["notices"]}')
     return {"label": "Balance-sheet phase", "label_en": "Balance-sheet phase", "label_es": "Fase del balance",
-            "status": "reference" if phase else "unavailable", "date": asset.get("date"), "value": None,
-            "phase": phase, "phase_en": en.get(phase), "phase_es": es.get(phase),
-            "components": changes, "periods": phases["periods"], "display_only": True}
+            "status": "reference" if phase else "unavailable", "date": (observed or {}).get("date"), "value": None,
+            "phase": phase, "phase_en": translate_phase(phase, "en")[0], "phase_es": translate_phase(phase)[0],
+            "origin": origin, "components": components, "periods": spec["periods"], "display_only": True}
 
 
 def quality_checks(cfg, blocks, today):
@@ -724,7 +816,10 @@ def quality_checks(cfg, blocks, today):
     out = []
     holidays = Q._holidays(cfg, "ch_holidays")
     days = cfg["t569u"]["holiday_review_days"]["value"]
-    if holidays and (date.fromisoformat(max(holidays)) - today).days < days:
+    def expiring(end):
+        return (date.fromisoformat(end) - today).days < days
+
+    if holidays and expiring(max(holidays)):
         out.append({"code": "CHF_HOLIDAYS_EXPIRING", "date": max(holidays),
                     "cause_en": "The verified Swiss holiday list ends within 60 days.",
                     "cause_es": "La lista verificada de festivos suizos termina en menos de 60 días."})
@@ -732,6 +827,12 @@ def quality_checks(cfg, blocks, today):
         out.append({"code": "CHF_HOLIDAYS_MISSING", "date": today.isoformat(),
                     "cause_en": "Swiss holiday list pending. Business-day calculations use weekends.",
                     "cause_es": "Lista de festivos suizos pendiente. El cálculo hábil usa fines de semana."})
+    for cube, spec in cfg["t569u"]["release_timing"].items():
+        last_date = max(spec["value"]["dates"])
+        if expiring(last_date):
+            out.append({"code": "CHF_PUBLICATION_CALENDAR_EXPIRING", "date": last_date, "series": cube,
+                        "cause_en": "The verified SNB publication calendar ends within 60 days.",
+                        "cause_es": "El calendario verificado de publicaciones del SNB termina en menos de 60 días."})
     lookup = {k: dict(zip(cb[k].get("history", {}).get("dates", []), cb[k].get("history", {}).get("values", [])))
               for k in ("sight_deposits_total_weekly", "sight_deposits_domestic_weekly", "other_sight_deposits_weekly")}
     total, domestic, other = lookup.values()

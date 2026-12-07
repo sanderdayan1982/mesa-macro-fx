@@ -19,7 +19,7 @@ import re
 import time
 import zipfile
 from typing import Dict, List, Optional, Tuple
-from datetime import date
+from datetime import date, datetime
 import subprocess
 from xml.etree import ElementTree as ET
 from .series import Series, clean
@@ -351,17 +351,24 @@ class SnbOpsProvider:
         from collections import defaultdict
         absorbed, supplied, swaps = defaultdict(float), defaultdict(float), defaultdict(float)
         bills_btc, bills_yield, repo_daily = {}, {}, defaultdict(float)
+        missing_absorbed, missing_supplied = set(), set()
         for o in ops:
             mo = o["date"][:7]
             me = _norm_date(mo)
+            absorbed.setdefault(me, 0.0)
+            supplied.setdefault(me, 0.0)
             alloc = o["allocation"] or 0.0
             if o["type"].lower().startswith("swap"):
                 swaps[me] += alloc
                 continue
             if o["side"] == "CT":
                 absorbed[me] += alloc
+                if o["allocation"] is None:
+                    missing_absorbed.add(me)
             elif o["side"] == "CP":
                 supplied[me] += alloc
+                if o["allocation"] is None:
+                    missing_supplied.add(me)
             tdays = int(re.sub(r"\D", "", o["term"]) or 0) if re.search(r"\d", o["term"]) else 0
             if o["type"].lower().startswith("snb bills") and 20 <= tdays <= 35:  # the weekly ~28-day bill (27T/28T/29T)
                 if o["bids"] and alloc:
@@ -370,7 +377,11 @@ class SnbOpsProvider:
                     bills_yield[o["date"]] = o["yield"]
             if o["type"].lower().startswith("repo") and o["side"] == "CT":
                 repo_daily[o["date"]] += alloc
-        # unreported months = 0 only inside the covered range
+        for month in missing_absorbed:
+            del absorbed[month]
+        for month in missing_supplied:
+            del supplied[month]
+        # A month is covered only when the workbook contains dated rows for it.
         mk = lambda d: clean([(k, round(v, 1)) for k, v in d.items()])
         return {"ops_absorbed_month": mk(absorbed), "ops_supplied_month": mk(supplied), "ops_swaps_month": mk(swaps),
                 "bills_btc": clean(list(bills_btc.items())), "bills_yield_28d": clean(list(bills_yield.items())), "repo_absorb_daily": mk(repo_daily)}
@@ -518,6 +529,44 @@ class SnbDailyOperationsProvider:
         pdf = _http(url, binary=True, timeout=45)
         layout = subprocess.run(["pdftotext", "-layout", "-", "-"], input=pdf, capture_output=True, check=True)
         return parser(layout.stdout.decode("utf-8"))
+
+    @staticmethod
+    def support_notices(atom):
+        """Dated SNB ad hoc notices that explicitly announce CHF liquidity provision."""
+        from zoneinfo import ZoneInfo
+
+        try:
+            root = ET.fromstring(atom)
+        except ET.ParseError as exc:
+            raise ProviderError("SNB ad hoc Atom feed unreadable") from exc
+        ns = {"atom": "http://www.w3.org/2005/Atom"}
+        if root.tag != "{http://www.w3.org/2005/Atom}feed":
+            raise ProviderError("SNB ad hoc Atom feed unreadable")
+        days = set()
+        for item in root.findall("atom:entry", ns):
+            content = " ".join(item.findtext("atom:" + field, "", ns) for field in ("title", "summary", "content"))
+            content = re.sub(r"<[^>]+>", " ", content).lower()
+            if re.search(r"\b(chf|swiss francs?)\b", content) and re.search(r"liquidity[- ]providing|provi(?:de|des|ding) liquidity", content):
+                stamp = item.findtext("atom:published", "", ns) or item.findtext("atom:updated", "", ns)
+                if stamp:
+                    days.add(datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Zurich")).date().isoformat())
+        return sorted(days)
+
+    @staticmethod
+    def publication_calendar(ics):
+        """Group the SNB's announced dates by English publication set."""
+        grouped = {"Monthly banking statistics": [], "SNB balance sheet items": [],
+                   "Interest rates and exchange rates": []}
+        for event in re.sub(r"\r?\n[ \t]", "", ics).split("BEGIN:VEVENT")[1:]:
+            summary = re.search(r"(?m)^SUMMARY:(.*)", event)
+            stamp = re.search(r"(?m)^DTSTART[^:]*:(\d{8})", event)
+            if summary and stamp:
+                for title in grouped:
+                    if summary.group(1).startswith(title):
+                        grouped[title].append(datetime.strptime(stamp.group(1), "%Y%m%d").date().isoformat())
+        if not all(grouped.values()):
+            raise ProviderError("SNB iCalendar missing publication sets")
+        return {title: sorted(set(dates)) for title, dates in grouped.items()}
 
     @staticmethod
     def _date(value):
