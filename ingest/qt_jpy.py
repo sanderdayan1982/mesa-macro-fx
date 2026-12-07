@@ -135,7 +135,7 @@ def attach(cfg: dict, blocks: dict, entry_fn, root: str = ROOT) -> None:
     unit = cfg["units"]["balance_sheet"]
     try:
         rows = build_rows(cfg, root)
-    except Exception as exc:  # the context series never block the refresh
+    except (OSError, ValueError, KeyError) as exc:  # the context series never block the refresh
         rows, err = [], "%s: %s" % (type(exc).__name__, exc)
     else:
         err = None

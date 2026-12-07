@@ -175,11 +175,8 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
         label_en=residual_en, label_es="Flujo fiscal sin financiación (ingresos − pagos, sin emisión ni amortizaciones de deuda)",
         display_only=True, context_only=True, votes=False, role="contexto (no vota)",
         equivalence_note="Treasury and others includes flows of foreign monetary authorities")
-    fiscal_ex_debt = S.merge_series(real, nd, lambda treasury, net: round(treasury + net, 3))
-    D["fiscal_ex_debt_daily"] = entry("fiscal_ex_debt_daily", fiscal_ex_debt,
-                                      "Fiscal flow excluding debt (desk calculation)", "daily", unit, cfg, "derived")
-    D["fiscal_ex_debt_daily"].update(label_es="Fiscal sin deuda (estimación propia)", display_only=True,
-                                    formula="Treasury and others − (gross settled issuance − maturities)")
+    # t594u · orden de Sander 8-dic-2026: fiscal_ex_debt_daily (= factor Tesoro + emisión neta) sumaba la emisión en vez de restarla y la
+    # contaba dos veces; queda retirada. El saldo fiscal puro es treasury_ex_issuance_daily = factor Tesoro − emisión neta (signo de la mesa).
     D["jgb_redemptions_net_next_12m"] = _cal_card("JGB redemptions next 12 months — NET of BoJ holdings (mei)", ni.get("jgb_redemptions_net_ahead", []), unit, 365, 6,
                                                   note="gross %s" % round(sum(v for _, v in ni.get("jgb_redemptions_gross_ahead", [])), 0))
     D["jgb_coupons_net_next_4w"] = _cal_card("JGB coupons next 4 weeks — NET of BoJ holdings", ni.get("jgb_coupons_net_ahead", []), unit)
