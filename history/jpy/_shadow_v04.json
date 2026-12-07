@@ -1,0 +1,43 @@
+{
+ "note": "t514u: componentes v0.4 en sombra (no están en el régimen vivo); fuera de los JSON de los bots",
+ "generated_at": "2026-12-07T19:40:56+00:00",
+ "components_v04": {
+  "central_bank": {
+   "mode": "mean2",
+   "level_weight": 1.0,
+   "flow": {
+    "ops_net_5d_pct": -0.0048,
+    "ops_cash_5d_pct": 0.0358,
+    "cab_20d_level": 0.25,
+    "cab_dod_level": 0.0
+   },
+   "level": {},
+   "weights": {},
+   "range": [
+    -2.0,
+    2.0
+   ],
+   "score_v02": 0.14,
+   "score_flows_only": 0.14,
+   "note": "shadow (J4): operations by operation (face) + 金融調節 cash line, 5 sessions in % of 当座預金残高; cuts by the v0.4 replay"
+  },
+  "fiscal": {
+   "mode": "sum",
+   "level_weight": 1.0,
+   "flow": {
+    "treasury_5d_pct": -4.3628,
+    "net_issuance_5d_pct": -0.2808,
+    "fiscal_flow_z": -0.98
+   },
+   "level": {},
+   "weights": {},
+   "range": [
+    -2.0,
+    2.0
+   ],
+   "score_v02": -2.0,
+   "score_flows_only": -2.0,
+   "note": "Daily Treasury factor and MoF net issuance as percentages of current account balances"
+  }
+ }
+}

@@ -1,30 +1,32 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-07T14:05:23+00:00",
+ "generated_at": "2026-12-07T19:40:56+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": -0.021,
+ "weighted_score": 0.226,
  "block_scores": {
-  "central_bank": 0.5,
-  "rates": 0.0,
-  "fiscal": -0.98,
-  "banking": 0.0
+  "central_bank": 0.67,
+  "rates": 0.75,
+  "fiscal": -1,
+  "banking": 0,
+  "portfolio_flows": 0
  },
  "weights": {
-  "central_bank": 0.35,
-  "rates": 0.35,
+  "central_bank": 0.3,
+  "rates": 0.3,
   "fiscal": 0.2,
-  "banking": 0.1
+  "banking": 0.1,
+  "portfolio_flows": 0.1
  },
- "blocks_used": 4,
+ "blocks_used": 5,
  "regimes": {
   "central_bank": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.5,
+   "score": 0.67,
    "label": "INJECTION",
    "traffic_light": "GREEN",
    "as_of": "2026-12-04",
@@ -43,7 +45,7 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.5,
+    "effective_score": 0.528,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-04",
@@ -70,7 +72,7 @@
      ],
      [
       "2026-12-04",
-      0.5
+      0.67
      ]
     ],
     "pending_days": null
@@ -80,8 +82,7 @@
     "level_weight": 1.0,
     "flow": {
      "cab_20d_level": 0.25,
-     "cab_dod_level": 0.0,
-     "balance_sheet_band": 0.0
+     "cab_dod_level": 0.0
     },
     "level": {
      "excess_to_required": 0.75
@@ -91,151 +92,69 @@
      -2.0,
      2.0
     ],
-    "score_v02": 0.5,
-    "score_flows_only": 0.12
+    "score_v02": 0.67,
+    "score_flows_only": 0.17
    }
   },
   "fiscal": {
    "regime": "DRAIN",
    "confirmed": "DRAIN",
    "canonical": "confirmed",
-   "score": -4.2657,
+   "score": -1,
    "label": "DRAIN",
    "traffic_light": "RED",
-   "as_of": "2026-12-07",
-   "detail": "flow -37400.0 (Z -1.3065) · 5d -170600.0 · 20d -261500.0 (BAND_LOW) · FEFSA/py 0.95 · BTC super-long 2.625",
+   "as_of": "2026-12-04",
+   "detail": "Net issuance to the private sector (completed weeks, − = drain): -13,461.535 JPY 100m (display: tn = 10^12), week ending 2026-12-04",
    "raw_regime": "DRAIN",
    "cuts": {
-    "injection_enter": 0.6459,
-    "injection_exit": 0.1934,
-    "drain_enter": -1.0505,
-    "drain_exit": -0.7651
+    "injection_enter": 0.5,
+    "injection_exit": 0.5,
+    "drain_enter": -0.5,
+    "drain_exit": -0.5
    },
    "evidence": {
-    "injection": "frecuencia_de_era",
-    "drain": "frecuencia_de_era",
-    "stability": "estable",
-    "B12_rho": 0.098,
-    "B12_p_bootstrap": 0.3953,
-    "coverage_era": 1.0,
-    "sign_warning": false,
-    "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)"
+    "value": 0.5,
+    "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm · normalized sign vote −1/0/+1, between zero and each directional outcome",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
    },
    "state": {
     "confirmed": "DRAIN",
     "raw": "DRAIN",
-    "effective_score": -3.165,
+    "effective_score": -1,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-07",
+    "as_of": "2026-12-04",
     "recent": [
      [
-      "2026-11-30",
-      -0.5047
-     ],
-     [
-      "2026-12-01",
-      -2.2592
-     ],
-     [
-      "2026-12-02",
-      -3.9308
-     ],
-     [
-      "2026-12-03",
-      -3.6697
-     ],
-     [
       "2026-12-04",
-      -4.3628
-     ],
-     [
-      "2026-12-07",
-      -4.2657
+      -1.0
      ]
     ],
     "pending_days": null,
-    "engine": "0.4"
+    "method_tag": "mof-settlement-complete-weeks-t581u"
    },
    "components": {
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "fiscal_flow_z": -0.98
+     "net_issuance_weekly_direction": -1.0
     },
     "level": {},
     "weights": {},
     "range": [
-     -1.5,
-     1.5
+     -2.0,
+     2.0
     ],
-    "score_v02": -0.98,
-    "score_flows_only": -0.98
-   },
-   "engine": "0.4",
-   "component": {
-    "name": "treasury_5d",
-    "source": "treasury_realized_daily",
-    "kind": "daily5",
-    "lag": 0,
-    "sign": 1,
-    "denominator": "central_bank.cab_daily",
-    "reconciliation": "財政等要因 realizado (速報/確報) = −Δ cuenta del gobierno"
-   },
-   "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
-   "print": {
-    "raw": -166800.0,
-    "denominator": 3910300.0,
-    "denominator_date": "2026-12-04",
-    "today": "2026-12-07",
-    "note": null
-   },
-   "v03_shadow": {
-    "regime": "DRAIN",
-    "score": -0.98,
-    "raw_regime": "DRAIN",
-    "cuts": {
-     "injection_enter": 0.24,
-     "injection_exit": 0.13,
-     "drain_enter": -0.32,
-     "drain_exit": -0.14
-    },
-    "as_of": "2026-12-04",
-    "state": {
-     "confirmed": "DRAIN",
-     "raw": "DRAIN",
-     "effective_score": -0.963,
-     "candidate": null,
-     "candidate_since": null,
-     "as_of": "2026-12-04",
-     "recent": [
-      [
-       "2026-11-30",
-       0.13
-      ],
-      [
-       "2026-12-01",
-       -1.5
-      ],
-      [
-       "2026-12-02",
-       -1.5
-      ],
-      [
-       "2026-12-04",
-       -0.98
-      ]
-     ],
-     "pending_days": null
-    }
+    "score_v02": -1.0,
+    "score_flows_only": -1.0
    }
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.092,
-   "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 122 weeks < 150); dual score -0.09 shown for context",
+   "score": 0.002,
+   "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 122 weeks < 150); dual score +0.00 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -253,16 +172,14 @@
      "drain_exit": 0.25
     },
     "fiscal": {
-     "injection_enter": 0.6459,
-     "injection_exit": 0.1934,
-     "drain_enter": -1.0505,
-     "drain_exit": -0.7651
+     "injection_enter": 0.5,
+     "injection_exit": 0.5,
+     "drain_enter": -0.5,
+     "drain_exit": -0.5
     }
    },
    "engine": "0.3",
-   "v04_blocks": [
-    "fiscal"
-   ],
+   "v04_blocks": [],
    "agreement_only": true,
    "era_start": "2024-07-31",
    "era_weeks": 122,
@@ -272,13 +189,14 @@
     "mode": "mean"
    },
    "level_weight": 1.0,
-   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2024-07-31, 102 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
+   "calibration": "Fiscal vote from completed MoF settlement weeks (t581u)"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_QT",
-  "FISCAL_BIG_DAY"
+  "BANCO_CENTRAL_DIVERGENTE",
+  "FISCAL_BIG_DAY",
+  "FISCAL_DIVERGENTE"
  ],
  "overlays": {
   "QT_STRESS": "QT_STRESS_LOW",
@@ -288,13 +206,13 @@
   "reserves_level": "SAFE",
   "reserves_in_range": false,
   "reserves_above_range": true,
-  "spread_level": "WATCH",
+  "spread_level": "NORMAL",
   "spread_bps": -2.3,
   "friction_confirmed": false
  },
  "rules": {
   "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: tona_minus_ioer_bps ≥ STRESS persistent AND (clf_loans_daily > 0 two sessions OR gc_minus_ioer_bps ≥ STRESS); quantity anchors are dead-man switches — kept in the enum for cross-currency comparability (CodeWord/Perplexity)",
-  "FLOOR_FRICTION": "reserves ample AND friction_confirmed (TONA at/above IOER 3 sessions, or high ≥ IOER+5 3 sessions)",
+  "FLOOR_FRICTION": "Reserves ample and funding friction confirmed",
   "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
   "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
   "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
@@ -305,24 +223,24 @@
    "name": "Floor Friction under QT",
    "bias": "FLOOR FRICTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 3,
    "unknown": 0,
    "required": [
-    "rates.tona_minus_policy_bps level >= WATCH"
+    "rates.funding_stress_5d level >= FRICTION"
    ],
-   "required_met": true,
+   "required_met": false,
    "details": [
     {
-     "condition": "rates.tona_minus_policy_bps level >= WATCH",
-     "met": true
+     "condition": "rates.funding_stress_5d level >= FRICTION",
+     "met": false
     },
     {
      "condition": "central_bank.cab_20d_change level >= WATCH",
      "met": false
     },
     {
-     "condition": "central_bank.boj_credit_dependence >= p80",
+     "condition": "regime.central_bank == DRAIN",
      "met": false
     }
    ]
@@ -360,7 +278,7 @@
    "bias": "FISCAL DRAIN",
    "active": true,
    "conditions_met": 2,
-   "total": 4,
+   "total": 3,
    "unknown": 0,
    "required": [
     "regime.fiscal == DRAIN"
@@ -372,12 +290,8 @@
      "met": true
     },
     {
-     "condition": "fiscal.fiscal_flow_20d_cum <= drain",
+     "condition": "fiscal.net_issuance_private_weekly < 0",
      "met": true
-    },
-    {
-     "condition": "fiscal.fiscal_flow_zscore <= -1.5",
-     "met": false
     },
     {
      "condition": "central_bank.cab_dod level >= WATCH",
@@ -392,44 +306,40 @@
    "active": false,
    "conditions_met": 0,
    "total": 3,
-   "unknown": 0,
+   "unknown": 1,
    "required": [
-    "rates.tona_minus_policy_bps level >= STRESS"
+    "rates.funding_stress_5d level >= STRESS"
    ],
    "required_met": false,
    "details": [
     {
-     "condition": "rates.tona_minus_policy_bps level >= STRESS",
+     "condition": "rates.funding_stress_5d level >= STRESS",
      "met": false
     },
     {
      "condition": "central_bank.clf_loans_daily > 0",
-     "met": false
+     "met": null
     },
     {
-     "condition": "rates.tona_high_minus_ioer_bps level >= STRESS",
+     "condition": "rates.gc_minus_ioer_bps level >= WATCH",
      "met": false
     }
    ]
   },
   {
    "id": "L5",
-   "name": "Yield Spike / Nimble BoJ",
+   "name": "JGB yield spike",
    "bias": "YIELD REPRICING",
    "active": false,
    "conditions_met": 0,
-   "total": 3,
-   "unknown": 1,
+   "total": 2,
+   "unknown": 0,
    "required": [],
    "required_met": true,
    "details": [
     {
      "condition": "rates.jgb_10y_5d_change_bps level >= WATCH",
      "met": false
-    },
-    {
-     "condition": "central_bank.balance_sheet_phase == NIMBLE_SUPPORT",
-     "met": null
     },
     {
      "condition": "rates.curve_30y_10y_bps level >= WATCH",
@@ -442,7 +352,7 @@
    "name": "Fiscal Injection + Ample",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 4,
    "unknown": 0,
    "required": [
@@ -455,7 +365,7 @@
      "met": false
     },
     {
-     "condition": "fiscal.fiscal_flow_20d_cum >= injection",
+     "condition": "fiscal.net_issuance_private_weekly > 0",
      "met": false
     },
     {
@@ -463,39 +373,14 @@
      "met": false
     },
     {
-     "condition": "rates.tona_minus_policy_bps level == SAFE",
-     "met": false
-    }
-   ]
-  },
-  {
-   "id": "L7",
-   "name": "FX Intervention Footprint",
-   "bias": "NEUTRAL",
-   "active": false,
-   "conditions_met": 0,
-   "total": 3,
-   "unknown": 1,
-   "required": [],
-   "required_met": true,
-   "details": [
-    {
-     "condition": "fiscal.fx_intervention_suspect == true",
-     "met": null
-    },
-    {
-     "condition": "fiscal.fiscal_flow_zscore <= -3",
-     "met": false
-    },
-    {
-     "condition": "central_bank.cab_dod level >= WATCH",
-     "met": false
+     "condition": "rates.funding_stress_5d level == NORMAL",
+     "met": true
     }
    ]
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "all",
   "backfill": false,
   "errors": []
  }
