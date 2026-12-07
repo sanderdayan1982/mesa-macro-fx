@@ -203,8 +203,39 @@ def a31_split(cfg: dict, cb: dict, data: Dict[str, Series]) -> None:
         lev = S.clean(_ser(data, sid))
         ch = [(d, round(v - pv, 1)) for (_, pv), (d, v) in zip(lev, lev[1:])]
         e = entry(key, ch, c["label"], "monthly", unit, cfg, source_id="Δ" + sid, status="fresh" if ch else "unavailable", equivalence_note=c["note"])
-        e.update({"role": "context", "badge": "contexto", "etiqueta": sp["etiqueta"], "vota": False, "weight": 0.0, "origin": sp["origin"]})
+        e.update({"role": "context", "badge": "contexto", "etiqueta": sp["etiqueta"], "vota": False, "votes": False, "weight": 0.0, "origin": sp["origin"]})
         cb["derived"][key] = e
+
+
+A31_ENTRIES = (("central_bank", "series", "apf_holdings_a31"), ("central_bank", "series", "a31_total"), ("central_bank", "series", "a31_ags"),
+               ("central_bank", "series", "a31_semis"), ("central_bank", "derived", "a31_context"), ("central_bank", "derived", "rba_maturity_calendar"),
+               ("central_bank", "derived", "rba_ags_holdings_change_month"), ("central_bank", "derived", "rba_semis_holdings_change_month"),
+               ("fiscal", "derived", "tb_rba_share"), ("fiscal", "derived", "tb_rba_total"))
+
+
+def a31_source_publication(hist_dir: str) -> Optional[str]:
+    """t592u (orden de Sander, 7-dic-2026): fecha de publicación que el propio RBA escribe en la fila «Publication date» de la A3.1
+    (history/aud/rba_a3.1_ags_bonds.csv). No sale de ninguna regla de días."""
+    p = os.path.join(hist_dir, "rba_a3.1_ags_bonds.csv")
+    if not os.path.exists(p):
+        return None
+    from . import ops_aud_holdings as H
+    pds = sorted({r["publication_date"] for r in H.parse_a31_csv(open(p, encoding="utf-8").read()) if r.get("publication_date")})
+    return pds[-1] if pds else None
+
+
+def a31_publication(cfg: dict, blocks: Dict[str, dict], hist_dir: str) -> None:
+    """Sustituye el «published» de fin de mes de rba_monthly_m1 por la fecha real de publicación de la A3.1, solo en las series de la A3.1."""
+    spec = cfg.get("a31_publication_t592u") or {}
+    pub = a31_source_publication(hist_dir)
+    if not pub:
+        return
+    for bname, sec, key in A31_ENTRIES:
+        e = (((blocks.get(bname) or {}).get(sec) or {}).get(key))
+        if not isinstance(e, dict) or not e.get("date") or e.get("calendar") != "rba_monthly_m1":
+            continue
+        e["published"] = pub
+        e["published_source"] = spec.get("source", "RBA A3.1 · fila «Publication date»")
 
 def _mix_layer(cfg, bcfg, blk, a_dir, b_dir, b_cur, b_entry, flag, b_text, extra=None) -> None:
     sg = blk["signals"]
@@ -257,14 +288,29 @@ def fiscal(cfg: dict, fi: dict, data: Dict[str, Series], hist_dir: str) -> None:
     if ff and ni:
         wk = [d for d, _ in ff if d >= ni[0][0]]
         nis = dict(_weekly_sum(ni, wk))
-        fa = [(d, round(v + nis[d], 1)) for d, v in ff if d in nis]
+        # t592u (decisión de Sander, 7-dic-2026): flujo fiscal sin financiación = −Δcaja − emisión neta de la semana (antes era la suma).
+        fa = [(d, round(v - nis[d], 1)) for d, v in ff if d in nis]
+        niw = [(d, nis[d]) for d, _ in fa]
         note = b["derived"]["fiscal_flow_net_approx"]
-        D["fiscal_flow_net_approx"] = entry("fiscal_flow_net_approx", fa, note["label"], "weekly", unit, cfg, source_id="−ΔARBALDOGIAGW + AOFM neta", status="fresh" if fa else "unavailable",
+        D["fiscal_flow_net_approx"] = entry("fiscal_flow_net_approx", fa, note["label"], "weekly", unit, cfg, source_id="−ΔARBALDOGIAGW − AOFM neta v2", status="fresh" if fa else "unavailable",
                                             equivalence_note=note["formula"] + " · " + note["anti_doble_conteo"])
-        D["fiscal_flow_net_approx"]["role"] = "contexto (no vota: anti doble conteo)"
+        D["fiscal_flow_net_approx"]["role"] = "contexto (no vota)"
+        D["fiscal_flow_net_approx"]["votes"] = False
+        D["fiscal_flow_net_approx"]["label_es"] = note["label"]  # t592u: *_es pedido por Sander (label ya es el español)
+        # desglose semanal para el boletín: −Δcaja = saldo fiscal puro + gestión de deuda (emisión neta v2 de la semana)
+        ffd = dict(ff)
+        D["fiscal_flow_net_approx"]["components_weekly"] = {
+            "label": "Desglose semanal: −Δcaja = saldo fiscal puro + gestión de deuda",
+            "label_en": "Weekly breakdown: −Δcash = pure fiscal balance + debt management",
+            "dates": [d for d, _ in fa[-52:]],
+            "minus_delta_cash": [round(ffd[d], 1) for d, _ in fa[-52:]],
+            "pure_fiscal_balance": [v for _, v in fa[-52:]],
+            "debt_management_net_issuance": [v for _, v in niw[-52:]],
+        }
         for n in (4, 13):
             s = S.rolling_sum(fa, n)
-            D["fiscal_flow_net_approx_%dw" % n] = entry("fiscal_flow_net_approx_%dw" % n, s, "Flujo fiscal neto aproximado, suma %d semanas" % n, "weekly", unit, cfg, status="fresh" if s else "unavailable")
+            D["fiscal_flow_net_approx_%dw" % n] = entry("fiscal_flow_net_approx_%dw" % n, s, "Flujo fiscal sin financiación, suma %d semanas" % n, "weekly", unit, cfg, status="fresh" if s else "unavailable")
+            D["fiscal_flow_net_approx_%dw" % n].update({"votes": False, "role": "contexto (no vota)"})
     D.pop("net_issuance_event", None)
     if isinstance(D.get("fiscal_flow_weekly"), dict):
         D["fiscal_flow_weekly"]["label"] = "Caja del Commonwealth en el RBA: −Δ semanal (flujo fiscal)"
@@ -466,6 +512,7 @@ def finalize(cfg: dict, blocks: Dict[str, dict], data: Dict[str, Series], hist_d
         fiscal(cfg, blocks["fiscal"], data, hist_dir)
     drop_pending(blocks)
     apply_calendars(cfg, blocks)
+    a31_publication(cfg, blocks, hist_dir)
     if "central_bank" in blocks and "rates" in blocks:
         omo_share_gate(cfg, blocks)
     if blocks.get("rates"):

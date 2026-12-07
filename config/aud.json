@@ -695,9 +695,9 @@
      "note": "seasonally annotated: 21st monthly PAYG/GST, 28th after quarter-end BAS, company tax instalments, super guarantee 28 Jul/Oct/Jan/Apr, EOFY 30-Jun (cash rebuild Jul–Oct), AOFM cash-buffer management — none of these is scarcity"
     },
     "fiscal_flow_net_approx": {
-     "label": "Flujo fiscal neto aproximado (semanal)", "label_en": "Approximate net fiscal flow (weekly)",
-     "formula": "−ΔARBALDOGIAGW + emisión neta AOFM por fecha de liquidación de la semana (TB, TN, indexados; cupones y amortizaciones netos de tb_coupons_net_daily / tb_redemptions_net_daily)",
-     "anti_doble_conteo": "contexto, no vota. Esta suma no es el flujo fiscal neto: cuenta la emisión dos veces, porque la caja del Commonwealth en el RBA (ARBALDOGIAGW) ya recoge el efectivo de las licitaciones y de los vencimientos. El voto fiscal (fiscal_flow_z) sale solo de −ΔARBALDOGIAGW (z de 52 semanas) y cuenta cada movimiento de caja una sola vez. Conciliación en el acta t591u (semana al 2-dic-2026)."
+     "label": "Flujo fiscal sin financiación (ingresos − pagos, sin emisión ni amortizaciones de deuda)", "label_en": "Fiscal flow ex financing (receipts − payments, excl. debt issuance and redemptions)",
+     "formula": "−ΔARBALDOGIAGW − emisión neta AOFM v2 por fecha de liquidación de la semana (TB, TN, indexados; cupones y amortizaciones netos de la cartera del RBA)",
+     "anti_doble_conteo": "contexto, sin voto (votes: false); el voto fiscal (fiscal_flow_z) sigue con −ΔARBALDOGIAGW (decisión de Sander, t592u). Es el saldo fiscal puro: −Δcaja = saldo fiscal puro + gestión de deuda (emisión neta), y cada pieza cuenta una sola vez. Antes de t592u esta serie sumaba la emisión neta y la contaba dos veces. Conciliación de la semana al 2-dic-2026 en el acta t592u."
     }
    },
    "thresholds": {
@@ -1752,6 +1752,13 @@
    "name": "Tipos y mercado monetario", "name_en": "Rates and money market"
   }
  ],
+ "a31_publication_t592u": {
+  "order": "t592u",
+  "source": "RBA A3.1 · fila «Publication date» de a3.1-ags---bonds.csv (archivado en history/aud/rba_a3.1_ags_bonds.csv)",
+  "source_en": "RBA A3.1 · «Publication date» row of a3.1-ags---bonds.csv (archived in history/aud/rba_a3.1_ags_bonds.csv)",
+  "origin": "t592u (orden de Sander, 7-dic-2026): la fecha de publicación de la A3.1 es la que escribe el RBA en su fichero, nunca una regla de fin de mes ni de día hábil. Ediciones vistas en el archivo: fin de mes 31-ago-2026 → publicada 01-sep-2026; 30-sep → 01-oct; 30-oct → 02-nov; 30-nov → 01-dic-2026.",
+  "applies_to": ["central_bank.apf_holdings_a31", "central_bank.a31_total", "central_bank.a31_ags", "central_bank.a31_semis", "central_bank.a31_context", "central_bank.rba_maturity_calendar", "central_bank.rba_ags_holdings_change_month", "central_bank.rba_semis_holdings_change_month", "fiscal.tb_rba_share", "fiscal.tb_rba_total"]
+ },
  "publish_rule": {
   "order": "t514u/t526u",
   "allowed_states": {
