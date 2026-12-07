@@ -1,13 +1,13 @@
 {
  "currency": "CHF",
- "generated_at": "2026-12-04T18:44:20+00:00",
- "as_of": "2026-11-27",
+ "generated_at": "2026-12-07T09:45:40+00:00",
+ "as_of": "2026-12-04",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.375,
+ "weighted_score": 1.05,
  "block_scores": {
-  "central_bank": 0.0,
+  "central_bank": 1.5,
   "rates": 0.75,
   "fiscal": 0.0,
   "banking": 1.0
@@ -21,15 +21,15 @@
  "blocks_used": 4,
  "regimes": {
   "central_bank": {
-   "regime": "DRAIN",
-   "confirmed": "DRAIN",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
-   "label": "NEUTRAL",
-   "traffic_light": "YELLOW",
-   "as_of": "2026-11-27",
-   "detail": "GI 427618.0 (wow 3542.0, 13w -0.8514%, NEUTRAL) · absorption 156302.2038 (26.8%) · ratio 8.7x · factor 13.5 · phase STEADY",
-   "raw_regime": "DRAIN",
+   "score": 1.5,
+   "label": "INJECTION",
+   "traffic_light": "GREEN",
+   "as_of": "2026-12-04",
+   "detail": "GI 433961.0 (wow 6343.0, 13w 2.114%, BAND_HIGH) · absorption 156302.2038 (26.8%) · ratio 8.83x · factor 13.5 · phase FX_EXPANSION",
+   "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 1.0,
     "injection_exit": 0.5,
@@ -41,20 +41,20 @@
     "drain": "frecuencia_de_era"
    },
    "state": {
-    "confirmed": "DRAIN",
-    "raw": "DRAIN",
-    "effective_score": -0.5,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": 0.75,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-11-27",
+    "as_of": "2026-12-04",
     "recent": [
-     [
-      "2026-11-20",
-      -1.0
-     ],
      [
       "2026-11-27",
       0.0
+     ],
+     [
+      "2026-12-04",
+      1.5
      ]
     ],
     "pending_days": null
@@ -63,7 +63,8 @@
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "sight_deposits_13w_band": 0.0
+     "sight_deposits_13w_band": 1.0,
+     "fx_intervention_suspect": 0.5
     },
     "level": {
      "absorption_share_level": 0.0
@@ -73,18 +74,18 @@
      -1.5,
      1.5
     ],
-    "score_v02": 0.0,
-    "score_flows_only": 0.0
+    "score_v02": 1.5,
+    "score_flows_only": 1.5
    }
   },
   "fiscal": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0118,
+   "score": -0.0258,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-02",
+   "as_of": "2026-12-04",
    "detail": "Confederation 13983.427630200002 (mom -3578.235) · MMDRC 5.517x at -0.0237% (1.6 bp vs SARON) · bonds 1.189x",
    "raw_regime": "NEUTRAL",
    "cuts": {
@@ -106,15 +107,11 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.024,
+    "effective_score": -0.022,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-02",
+    "as_of": "2026-12-04",
     "recent": [
-     [
-      "2026-11-25",
-      -0.036
-     ],
      [
       "2026-11-27",
       -0.0315
@@ -130,6 +127,10 @@
      [
       "2026-12-02",
       0.0118
+     ],
+     [
+      "2026-12-04",
+      -0.0258
      ]
     ],
     "pending_days": null,
@@ -162,10 +163,10 @@
    },
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
-    "raw": 50.5,
-    "denominator": 427618.0,
-    "denominator_date": "2026-11-27",
-    "today": "2026-12-04",
+    "raw": -111.75,
+    "denominator": 433961.0,
+    "denominator_date": "2026-12-04",
+    "today": "2026-12-07",
     "note": null
    },
    "v03_shadow": {
@@ -204,8 +205,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.0,
-   "rule": "partial (DRAIN vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.00 shown for context",
+   "score": 0.9,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.90 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -235,7 +236,7 @@
    ],
    "agreement_only": true,
    "era_start": "2022-09-22",
-   "era_weeks": 218,
+   "era_weeks": 219,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
@@ -247,11 +248,13 @@
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_STEADY"
+  "PHASE_FX_EXPANSION",
+  "FX_INTERVENTION_SUSPECT",
+  "FOREIGN_SIGHT_DEPOSITS_JUMP"
  ],
  "overlays": {
-  "STERILISATION_STRESS": null,
-  "STERILISATION_STRESS_conditions_met": 0
+  "STERILISATION_STRESS": "STERILISATION_STRESS_LOW",
+  "STERILISATION_STRESS_conditions_met": 1
  },
  "inputs": {
   "reserves_level": "SAFE",
@@ -274,7 +277,7 @@
    "name": "FX Intervention / Reserve Creation",
    "bias": "RESERVE CREATION",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 3,
    "unknown": 2,
    "required": [],
@@ -282,7 +285,7 @@
    "details": [
     {
      "condition": "central_bank.sight_deposits_wow level >= WATCH",
-     "met": false
+     "met": true
     },
     {
      "condition": "central_bank.fx_investments_change_pct >= p80",
@@ -431,7 +434,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "weekly",
   "backfill": false,
   "errors": []
  }
