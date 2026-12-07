@@ -2030,40 +2030,16 @@
     "jp": "projection"
    }
   },
-  "pending": {
-   "fiscal_direction_cut": {
-    "value": 0.5,
-    "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm · normalized sign vote −1/0/+1, between zero and each directional outcome",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "funding_band_lower_watch_offset_bps": {
-    "value": -2.6,
-    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA menos CDF · estrictamente por debajo del mínimo de la era",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "funding_band_lower_leak_offset_bps": {
-    "value": -4.6,
-    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA menos CDF · el doble de la mediana de −2,3 pb bajo la CDF",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "funding_band_upper_watch_offset_bps": {
-    "value": -1.15,
-    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · midpoint between median −2.3 bp and CDF at 0 bp",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   },
-   "portfolio_neutral_percentiles": {
-    "value": [
-     30,
-     70
-    ],
-    "origin": "https://www.mof.go.jp/policy/international_policy/reference/itn_transactions_in_securities/week.csv · four-week resident long-bond and equity repatriation; 2023-11-28 to 2026-11-21, 156 complete sums. Middle 40% suppresses ordinary weekly noise.",
-    "status": "PENDIENTE DE DECISIÓN DE SANDER"
-   }
-  },
+  "pending": {},
   "fiscal": {
-   "method_tag": "mof-settlement-complete-weeks-t581u",
+   "method_tag": "mof-settlement-complete-weeks-cut025-t584u",
    "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm",
-   "direction": "negative drains reserves; positive adds reserves; zero is neutral"
+   "direction": "negative drains reserves; positive adds reserves; zero is neutral",
+   "layer_cut": {
+    "value": 0.25,
+    "status": "DECIDIDO",
+    "origin": "Corte de capa de la mesa ±0,25 (config/chf.json regime.dual.block_thresholds.fiscal: injection_enter 0,25 / drain_enter −0,25), el que en el CHF hizo que la media 0,272 confirmara INYECCIÓN (actas/ACTA_CHF_PROXIES_20261205.md, regla común t579u). Sustituye al 0,5 rechazado. Decisión de Sander del 7-dic-2026 (t584u)."
+   }
   },
   "funding": {
    "stress_abs_floor_bps": {
@@ -2115,6 +2091,26 @@
    "validation_from": {
     "value": "2022-01-01",
     "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · pre-framework comparison sampled from 2022"
+   },
+   "band_offsets": {
+    "upper_watch_bps": {
+     "value": -1.15,
+     "status": "DECIDIDO",
+     "origin": "Mitad del camino entre la mediana de la era (−2,3 pb) y el suelo (CDF, 0 pb). Máximo de la era −1,4 pb: 0 días. https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA media ponderada − CDF. Decisión de Sander del 7-dic-2026 (t584u)."
+    },
+    "lower_watch_bps": {
+     "value": -2.6,
+     "status": "DECIDIDO",
+     "fixed": true,
+     "operator": "<",
+     "origin": "Mínimo de la era a fecha de la decisión (−2,6 pb, https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660). Constante fija: no se recalcula aunque la era crezca; solo se revisa con una orden. Decisión de Sander del 7-dic-2026 (t584u)."
+    },
+    "lower_leak_bps": {
+     "value": -4.6,
+     "status": "DECIDIDO",
+     "operator": "<=",
+     "origin": "2 × el diferencial normal (mediana de la era −2,3 pb, https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660). Decisión de Sander del 7-dic-2026 (t584u)."
+    }
    }
   },
   "purchase_plan": {
@@ -2182,8 +2178,7 @@
   "portfolio": {
    "origin": "https://www.mof.go.jp/policy/international_policy/reference/itn_transactions_in_securities/week.csv",
    "time_jst": "08:50",
-   "lookback_years": 3,
-   "method_tag": "resident-repatriation-4w-t581u",
+   "method_tag": "resident-repatriation-4w-p20p80-156w-t584u",
    "release_calendar": {
     "origin": "https://www.mof.go.jp/english/policy/international_policy/reference/itn_transactions_in_securities/schedule.htm",
     "dates": {
@@ -2204,6 +2199,15 @@
      "2027-02-20": "2027-02-26",
      "2027-03-20": "2027-03-26"
     }
+   },
+   "neutral_band": {
+    "percentiles": [
+     20,
+     80
+    ],
+    "window_weeks": 156,
+    "status": "DECIDIDO",
+    "origin": "p20/p80 de las 156 sumas de 4 semanas anteriores a cada fecha (ventana móvil, sin mirar adelante) de la repatriación de residentes (− compra neta de acciones y deuda extranjera a largo plazo, MoF week.csv; signo de la mesa: + = entra yen). Regla de las capas de flujo de la mesa (p20/p80). Decisión de Sander del 7-dic-2026 (t584u)."
    }
   },
   "price_transmission": {
@@ -2333,6 +2337,26 @@
     "from": "2024-03-21",
     "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo81.htm"
    }
+  },
+  "etf_sale_pace": {
+   "unit": "JPY 100m per year, book value",
+   "phases": [
+    {
+     "from": "2026-01-01",
+     "to": "2026-12-31",
+     "value": 3300,
+     "origin": "BoJ, Statement on Monetary Policy 30-oct-2026, §2: «about 330 billion yen per year (on a book value basis)» (decisión de sept-2025) · https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030a.pdf"
+    },
+    {
+     "from": "2027-01-01",
+     "to": null,
+     "value": 8600,
+     "origin": "BoJ, Statement on Monetary Policy 30-oct-2026, §2 y nota 2: «about 860 billion yen per year (on a book value basis)», «implemented in January 2027» · https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030a.pdf"
+    }
+   ],
+   "stock_series": "ac_etf",
+   "stock_origin": "BoJ Accounts (every ten days), «Index-linked exchange-traded funds», book value · https://www.boj.or.jp/en/statistics/boj/other/acmai/index.htm",
+   "reference": "JPY_08b. Contexto, no vota. Decisión de Sander del 7-dic-2026 (t584u)."
   }
  },
  "charts": {

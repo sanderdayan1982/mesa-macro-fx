@@ -389,14 +389,21 @@ PORTFOLIO_COLUMNS = {
 }
 
 
+def repatriation_from_mof(resident_equity, resident_long_debt):
+    """MoF week.csv (note 3): + = residents' net acquisition, − = net disposition, JPY 100m.
+    Desk sign: + = yen comes in, so repatriation = −(equity + long-term debt), in JPY billion."""
+    if resident_equity is None or resident_long_debt is None:
+        return None
+    return round(-(resident_equity + resident_long_debt) / 10, 3)
+
+
 def portfolio_series(text: str) -> Dict[str, list]:
     rows = parse_its_week(text, short_term=True)
     values = {key: [(r["week_end"].isoformat(), r["raw"][col] / 10)
                     for r in rows if r["raw"][col] is not None]
               for key, col in PORTFOLIO_COLUMNS.items()}
     dates = [r["week_end"] for r in rows]
-    repatriation = [None if r["raw"][3] is None or r["raw"][6] is None else
-                    round(-(r["raw"][3] + r["raw"][6]) / 10, 3) for r in rows]
+    repatriation = [repatriation_from_mof(r["raw"][3], r["raw"][6]) for r in rows]
     values["portfolio_repatriation"] = [(d.isoformat(), v) for d, v in zip(dates, repatriation) if v is not None]
     values["portfolio_repatriation_4w"] = [
         (d.isoformat(), round(total, 3)) for i, d in enumerate(dates)
@@ -448,19 +455,15 @@ def portfolio_block(cfg, data, now):
     repat = valid[key]
     score, direction = None, "NO DATA"
     if repat["status"] == "fresh":
-        offset = spec["lookback_years"]
-        try:
-            start = expected.replace(year=expected.year - offset)
-        except ValueError:
-            start = expected.replace(year=expected.year - offset, day=28)
-        prior = [v for d, v in rows if start.isoformat() <= d < expected.isoformat()]
+        band = spec["neutral_band"]
+        prior = [v for d, v in rows if d < expected.isoformat()][-band["window_weeks"]:]
         if prior:
-            percentiles = cfg["t581u"]["pending"]["portfolio_neutral_percentiles"]["value"]
-            lo, hi = (percentile_value(prior, p) for p in percentiles)
+            lo, hi = (percentile_value(prior, p) for p in band["percentiles"])
             value = repat["value"]
             score = 1 if value > hi else -1 if value < lo else 0
             direction = {1: "JPY INFLOW", -1: "JPY OUTFLOW", 0: "NEUTRAL"}[score]
-            repat["thresholds"] = {"levels": {"watch_low": lo, "watch": hi}, "method": "prior three years"}
+            repat["thresholds"] = {"levels": {"watch_low": lo, "watch": hi}, "method": "p20/p80 of the 156 prior four-week sums",
+                                   "window_weeks": len(prior), "unit": "JPY billion", "origin": band["origin"]}
     flow_alerts = [{"metric": key, "level": "WATCH", "value": repat["value"], "status": "fresh",
                    "action_hint": direction}] if score else []
     signal = {"label": direction, "score": score, "traffic_light": {1: "GREEN", -1: "RED", 0: "YELLOW", None: "NONE"}[score],

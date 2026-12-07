@@ -1,5 +1,6 @@
 """JPY release context, daily price transmission and slow-reference comparisons."""
 from __future__ import annotations
+from pathlib import Path
 
 from collections import defaultdict
 from datetime import date, timedelta
@@ -130,6 +131,42 @@ def apply_reference(cfg, name, block, today):
         "status": "reference", "value": None, "date": latest, "state": state, "state_en": STATE_EN[state]}
 
 
+def etf_pace_for(cfg, day):
+    for phase in cfg["t581u"]["etf_sale_pace"]["phases"]:
+        if phase["from"] <= day and (phase["to"] is None or day <= phase["to"]):
+            return phase
+    return None
+
+
+def etf_pace_check(cfg, data, stocks=None):
+    """Ten-day ETF sale = difference of the BoJ book-value stock (Accounts every ten days), against the
+    BoJ's announced annual pace pro-rated to the days of the interval. Context only; it never votes."""
+    spec = cfg["t581u"].get("etf_sale_pace")
+    if not spec:
+        return None
+    if stocks is None:
+        stocks = S.clean(data.get(spec["stock_series"], []))
+        if not stocks:
+            path = Path(__file__).resolve().parents[1] / "history" / "jpy" / (spec["stock_series"] + ".csv")
+            if path.exists():
+                import csv as _csv
+                with path.open() as stream:
+                    stocks = [(r["date"], float(r[spec["stock_series"]])) for r in _csv.DictReader(stream) if r.get(spec["stock_series"])]
+    if len(stocks) < 2:
+        return None
+    (begin, previous), (end, current) = stocks[-2], stocks[-1]
+    phase = etf_pace_for(cfg, end)
+    if phase is None:
+        return None
+    days = (date.fromisoformat(end) - date.fromisoformat(begin)).days
+    expected = -phase["value"] * days / 365
+    sale = round(current - previous, 1)
+    return dict(period_start=begin, period_end=end, days=days, sale=sale, expected_at_pace=round(expected, 1),
+                ratio=round(sale / expected, 3) if expected else None, unit="JPY 100m, book value",
+                pace_per_year=phase["value"], pace_origin=phase["origin"], stock_origin=spec["stock_origin"],
+                display_only=True)
+
+
 def transaction_phase(cfg, blocks, data):
     cb = blocks["central_bank"]
     phases = cfg["t581u"].get("transactions", {})
@@ -164,6 +201,9 @@ def transaction_phase(cfg, blocks, data):
             result[name].update(method="Observed transaction flow",
                                 data_source=cfg["t581u"]["funding"]["operations_origin"]
                                 if name != "banknotes" else cfg["t581u"]["daily_release"]["origin"])
+    pace = etf_pace_check(cfg, data)
+    if pace and "etf" in result:
+        result["etf"]["ten_day_sale_vs_pace"] = pace
     cb["derived"]["balance_sheet_phase"] = dict(
         label="Balance-sheet transactions by instrument", label_es="Transacciones del balance por instrumento",
         value=None, date=cb.get("as_of"), status="fresh", transaction_phases=result, display_only=True)

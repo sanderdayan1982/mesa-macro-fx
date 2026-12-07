@@ -69,11 +69,11 @@ def replay(cfg: dict, spread, support=()) -> list:
 
 
 def band_cuts(cfg: dict, width_bps: float) -> dict:
-    pending = cfg["t581u"]["pending"]
+    band = cfg["t581u"]["funding"]["band_offsets"]
     offsets = {
-        "floor_leak_low": pending["funding_band_lower_leak_offset_bps"]["value"],
-        "floor_leak_watch_low": pending["funding_band_lower_watch_offset_bps"]["value"],
-        "watch": pending["funding_band_upper_watch_offset_bps"]["value"],
+        "floor_leak_low": band["lower_leak_bps"]["value"],
+        "floor_leak_watch_low": band["lower_watch_bps"]["value"],
+        "watch": band["upper_watch_bps"]["value"],
         "stress": cfg["t581u"]["funding"]["stress_abs_floor_bps"]["value"],
     }
     return {key: offset / width_bps for key, offset in offsets.items()}

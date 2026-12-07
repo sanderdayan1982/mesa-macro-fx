@@ -14,9 +14,9 @@ from pathlib import Path
 from . import ops_jpy as J
 from . import funding_jpy as funding
 from .calendar_jpy import purchase_schedules, upcoming
-from .flows_jpy import portfolio_block
+from .flows_jpy import portfolio_block, repatriation_from_mof
 from .providers_jpy import BojDailyCabProvider, MofAuctionHtmlProvider, MofReceiptsProvider, xlsx_cells
-from .blocks_jpy_t581u import reconcile_accounts
+from .blocks_jpy_t581u import etf_pace_check, reconcile_accounts
 from .blocks_jpy_v04 import fiscal_weeks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,17 +160,17 @@ class FundingTests(unittest.TestCase):
         self.assertEqual(funding.band_level(cuts["stress"], cuts), "STRESS")
         self.assertEqual(t["funding"]["stress_abs_floor_bps"]["status"], "DECIDIDO")
         self.assertIn("https://", t["funding"]["stress_abs_floor_bps"]["origin"])
-        for key in ("funding_band_upper_watch_offset_bps",
-                    "funding_band_lower_watch_offset_bps", "funding_band_lower_leak_offset_bps"):
-            self.assertIn("https://", t["pending"][key]["origin"])
-            self.assertEqual(t["pending"][key]["status"], "PENDIENTE DE DECISIÓN DE SANDER")
+        for key in ("upper_watch_bps", "lower_watch_bps", "lower_leak_bps"):
+            self.assertIn("https://", t["funding"]["band_offsets"][key]["origin"])
+            self.assertIn("Decisión de Sander del 7-dic-2026 (t584u)", t["funding"]["band_offsets"][key]["origin"])
+            self.assertEqual(t["funding"]["band_offsets"][key]["status"], "DECIDIDO")
 
     def test_band_cuts_follow_every_config_offset_and_the_effective_width(self):
         config = deepcopy(CONFIG)
         t = config["t581u"]
         t["funding"]["stress_abs_floor_bps"]["value"] = 4
-        for direction, part, offset in (("upper", "watch", 2), ("lower", "watch", -5), ("lower", "leak", -7)):
-            t["pending"][f"funding_band_{direction}_{part}_offset_bps"]["value"] = offset
+        for key, offset in (("upper_watch_bps", 2), ("lower_watch_bps", -5), ("lower_leak_bps", -7)):
+            t["funding"]["band_offsets"][key]["value"] = offset
         for width in (20, 40):
             with self.subTest(width=width):
                 cuts = funding.band_cuts(config, width)
@@ -318,6 +318,102 @@ class PortfolioTests(unittest.TestCase):
         self.assertIsNone(due["signals"]["score"])
         self.assertEqual(CONFIG["regime"]["weights"], {"central_bank": .30, "rates": .30, "fiscal": .20,
                                                         "banking": .10, "portfolio_flows": .10})
+
+
+class T584uDecisionTests(unittest.TestCase):
+    """Decisión de Sander del 7-dic-2026 (t584u)."""
+
+    def test_decided_band_cuts_are_converted_from_offsets_over_the_25bp_band(self):
+        width = CONFIG["t581u"]["funding"]["band"]["value"]["ceiling_offset_bps"] - \
+            CONFIG["t581u"]["funding"]["band"]["value"]["floor_offset_bps"]
+        self.assertEqual(width, 25)
+        offsets = CONFIG["t581u"]["funding"]["band_offsets"]
+        self.assertEqual((offsets["upper_watch_bps"]["value"], offsets["lower_watch_bps"]["value"],
+                          offsets["lower_leak_bps"]["value"]), (-1.15, -2.6, -4.6))
+        self.assertTrue(offsets["lower_watch_bps"]["fixed"])
+        cuts = funding.band_cuts(CONFIG, width)
+        self.assertAlmostEqual(cuts["watch"], -1.15 / 25)
+        self.assertAlmostEqual(cuts["floor_leak_watch_low"], -2.6 / 25)
+        self.assertAlmostEqual(cuts["floor_leak_low"], -4.6 / 25)
+        self.assertEqual(cuts["stress"], 0.0)
+        for bps, level in ((-4.6, "FLOOR LEAK"), (-4.59, "FLOOR LEAK WATCH"), (-2.61, "FLOOR LEAK WATCH"),
+                           (-2.6, "NORMAL"), (-2.3, "NORMAL"), (-1.16, "NORMAL"), (-1.15, "WATCH"),
+                           (-0.01, "WATCH"), (0.0, "STRESS")):
+            with self.subTest(bps=bps):
+                self.assertEqual(funding.band_level(bps / width, cuts), level)
+
+    def test_fixed_lower_watch_does_not_follow_a_new_era_minimum(self):
+        source = (ROOT / "ingest" / "funding_jpy.py").read_text()
+        self.assertNotIn("min(", source.split("def band_cuts")[1].split("def band_level")[0])
+        config = deepcopy(CONFIG)
+        before = funding.band_cuts(config, 25)["floor_leak_watch_low"]
+        config["t581u"]["funding"]["era_start"]["value"] = "2025-01-01"
+        self.assertEqual(funding.band_cuts(config, 25)["floor_leak_watch_low"], before)
+
+    def test_control_counts_in_the_era_are_zero_for_every_decided_cut(self):
+        report = json.loads((ROOT / "validation/jpy_t583u_band_counts.json").read_text())
+        for key in ("stress", "watch", "floor_leak_watch_low", "floor_leak_low"):
+            self.assertEqual(report["cut_counts"][key]["days"], 0)
+            self.assertEqual(report["cut_counts"][key]["status"], "DECIDIDO")
+        self.assertEqual(report["class_counts"]["NORMAL"], report["sessions"])
+
+    def test_mof_sign_week_of_the_3_december_release(self):
+        # MoF week.csv, «Final Update December 3, 2026», week 22–28 Nov 2026, JPY 100m:
+        # residents' foreign equity +3,055 (net acquisition) and foreign long-term debt −371 (net disposition).
+        self.assertEqual(repatriation_from_mof(3055.0, -371.0), -268.4)
+        self.assertGreater(repatriation_from_mof(-100.0, 0.0), 0)   # net sale abroad = yen comes in
+        self.assertLess(repatriation_from_mof(100.0, 0.0), 0)       # net purchase abroad = yen goes out
+        self.assertIsNone(repatriation_from_mof(None, 1.0))
+
+    def test_portfolio_band_is_rolling_156_prior_weeks_without_lookahead(self):
+        from zoneinfo import ZoneInfo
+        band = CONFIG["t581u"]["portfolio"]["neutral_band"]
+        self.assertEqual((band["percentiles"], band["window_weeks"], band["status"]), ([20, 80], 156, "DECIDIDO"))
+        self.assertIn("t584u", band["origin"])
+        start = date(2023, 1, 7)
+        rows = [((start + timedelta(weeks=i)).isoformat(), float(i)) for i in range(200)]
+        old_extreme = [(rows[0][0], 10_000.0)] + rows[1:]
+        tz = ZoneInfo("Asia/Tokyo")
+        last = date.fromisoformat(rows[-1][0])
+        now = datetime.combine(last + timedelta(days=5), datetime.min.time(), tz).replace(hour=9)
+        block = portfolio_block(CONFIG, {"portfolio_repatriation_4w": old_extreme}, now)
+        th = block["series"]["portfolio_repatriation_4w"]["thresholds"]
+        self.assertEqual(th["window_weeks"], 156)
+        current = block["series"]["portfolio_repatriation_4w"]["date"]
+        prior = [v for d, v in old_extreme if d < current][-156:]
+        self.assertEqual(len(prior), 156)
+        self.assertNotIn(10_000.0, prior)
+        from .series import percentile_value
+        self.assertEqual(th["levels"]["watch_low"], percentile_value(prior, 20))
+        self.assertEqual(th["levels"]["watch"], percentile_value(prior, 80))
+        self.assertEqual(block["signals"]["score"], 1)
+        future = old_extreme + [((last + timedelta(weeks=1)).isoformat(), -1e9)]
+        again = portfolio_block(CONFIG, {"portfolio_repatriation_4w": future}, now)
+        self.assertEqual(again["series"]["portfolio_repatriation_4w"]["thresholds"], th)
+
+    def test_fiscal_layer_uses_the_desk_cut_025(self):
+        from .engine import block_regime_step
+        cut = CONFIG["t581u"]["fiscal"]["layer_cut"]
+        self.assertEqual((cut["value"], cut["status"]), (0.25, "DECIDIDO"))
+        self.assertIn("config/chf.json", cut["origin"])
+        self.assertIn("t584u", cut["origin"])
+        chf = json.loads((ROOT / "config" / "chf.json").read_text())["regime"]["dual"]["block_thresholds"]["fiscal"]
+        self.assertEqual((chf["injection_enter"], chf["drain_enter"]), (cut["value"], -cut["value"]))
+        self.assertNotIn("fiscal_direction_cut", CONFIG["t581u"]["pending"])
+        cuts = dict(injection_enter=cut["value"], injection_exit=cut["value"],
+                    drain_enter=-cut["value"], drain_exit=-cut["value"])
+        self.assertEqual(block_regime_step(0.272, cuts, None, "2026-12-04", {})["confirmed"], "INJECTION")
+        self.assertEqual(block_regime_step(0.15, cuts, None, "2026-12-04", {})["confirmed"], "NEUTRAL")
+        self.assertEqual(block_regime_step(-0.25, cuts, None, "2026-12-04", {})["confirmed"], "DRAIN")
+
+    def test_etf_ten_day_sale_against_the_boj_pace(self):
+        stocks = [("2026-11-20", 369105.0), ("2026-11-30", 369034.9)]
+        check = etf_pace_check(CONFIG, {}, stocks)
+        self.assertEqual((check["sale"], check["days"], check["pace_per_year"]), (-70.1, 10, 3300))
+        self.assertAlmostEqual(check["expected_at_pace"], round(-3300 * 10 / 365, 1))
+        self.assertTrue(check["display_only"])
+        january = etf_pace_check(CONFIG, {}, [("2026-12-31", 100.0), ("2027-01-10", 0.0)])
+        self.assertEqual(january["pace_per_year"], 8600)
 
 
 if __name__ == "__main__":
