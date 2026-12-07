@@ -1,6 +1,150 @@
 {
  "entries": [
   {
+   "timestamp": "2026-12-07T15:47:11+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "none",
+    "chunks": 0,
+    "ok": 0,
+    "errors": [],
+    "messages": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-07T15:47:11+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "99e88bec97619d2f",
+    "degraded": [
+     "F2: monthly stock only (fx_investments)"
+    ],
+    "streaks": {
+     "central_bank": 1,
+     "fiscal": 49,
+     "general": 14
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-07T15:47:10+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "all",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [],
+    "regime": "NEUTRAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-07T15:47:10+00:00",
+   "type": "CHF_T569U",
+   "category": "system",
+   "details": {
+    "calendars_applied": [
+     "central_bank.policy_rate",
+     "central_bank.rate_up_to_threshold",
+     "central_bank.rate_above_threshold",
+     "central_bank.threshold_factor",
+     "central_bank.special_rate",
+     "rates.saron",
+     "rates.policy_rate",
+     "rates.rate_above_threshold",
+     "rates.special_rate",
+     "rates.sar1w",
+     "rates.sar1m",
+     "rates.sar3m",
+     "rates.saron_1m_compound",
+     "rates.saron_3m_compound"
+    ],
+    "monetary_base_duplicate_removed": true,
+    "merged": {
+     "snbgwdzid:LZ": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ENG": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ZIGBL": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ZIG": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:ZIABP": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:FREI": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-07",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [],
+      "overlap_mismatch_count": 0
+     },
+     "snbgwdzid:SARON": {
+      "cube_last": "2026-12-04",
+      "file_last": "2026-12-04",
+      "last_from": "interestRates.xlsx",
+      "overlap_mismatches": [
+       [
+        "2026-03-27",
+        -0.04,
+        -0.05
+       ]
+      ],
+      "overlap_mismatch_count": 1
+     }
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-07T15:46:52+00:00",
+   "type": "CHF_V04",
+   "category": "system",
+   "details": {
+    "ops_rows": 1697,
+    "ops_cut": "2026-10-30",
+    "mmdrc_records": 415,
+    "bond_records": 170,
+    "bonds_outstanding": 23,
+    "outstanding_asof": "2026-11-30",
+    "es_recon_months": 35,
+    "proxy_weeks": 0
+   }
+  },
+  {
    "timestamp": "2026-12-07T15:36:47+00:00",
    "type": "AGENT_DAILY_LOG",
    "category": "system",
@@ -8791,75 +8935,6 @@
    "details": {
     "source": "nss_curve",
     "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/warehouse/cube/SNB1A.SNB.NSS.KZS.EID/data/json/en?dimSel=LAUFZEIT(J01M0,J02M0,J03M0,J05M0,J07M0,J10M0,J20M0,J30M0),ZEITPUNKT(A1100),frequency(P1D_L),AGGREGATIONSMETHODE(ZZ)&fromDate=2026-09-03&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:44:25+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "snbgwdzid[saron]",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/snbgwdzid/data/json/en?dimSel=D0(SARON)&fromDate=2026-09-03&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-18T10:44:07+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "snbgwdzid[policy]",
-    "error": "failed after 3 tries: HTTPSConnectionPool(host='data.snb.ch', port=443): Max retries exceeded with url: /api/cube/snbgwdzid/data/json/en?dimSel=D0(LZ,ENG,ZIGBL,ZIG,ZIABP,FREI)&fromDate=2026-09-03&toDate=2026-10-18 (Caused by NameResolutionError(\"HTTPSConnection(host='data.snb.ch', port=443): Failed to resolve 'data.snb.ch' ([Errno 8] nodename nor servname provided, or not known)\"))"
-   }
-  },
-  {
-   "timestamp": "2026-10-16T14:32:23+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-10-16T14:32:23+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "8b03775f0db3e48a",
-    "degraded": [
-     "F2: monthly stock only (fx_investments)",
-     "F2: monthly stock only (snb_bills)",
-     "F2: monthly stock only (absorbing_repos)",
-     "F3: monthly fiscal series only"
-    ],
-    "streaks": {
-     "central_bank": 2,
-     "fiscal": 22,
-     "general": 6
-    }
-   }
-  },
-  {
-   "timestamp": "2026-10-16T14:32:22+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
    }
   }
  ]
