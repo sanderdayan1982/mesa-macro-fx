@@ -5,7 +5,10 @@
 · Boletín del AUD (ES y EN): la línea del Tesoro lleva el desglose con las cifras del JSON.
 · A3.1 AGS / semis: votes: false.
 · Calendario: «published» de las series de la A3.1 = fila «Publication date» del fichero A3.1 del RBA (no una regla de fin de mes).
-Nota: ingest/tests_aud_t591u.py fija la fórmula anterior (+ emisión neta, −4.626). No se modifica sin orden de Sander."""
+t593u (orden de Sander, 8-dic-2026): ingest/tests_aud_t591u.py se retira (fijaba la fórmula anterior, −4.626); sus comprobaciones válidas pasan aquí:
+· conciliación −Δcaja = saldo fiscal puro + gestión de deuda, 0 sin explicar (18-nov, 25-nov, 2-dic);
+· el voto fiscal sale de −Δcaja (z −0,742) y no de la serie de contexto;
+· A3.1 AGS / semis (punto 3 de la t591u)."""
 from __future__ import annotations
 
 import csv
@@ -106,10 +109,112 @@ def a31(fails):
         fails.append("Publication date de la A3.1 en el archivo = %s (esperado 2026-12-01)" % pub)
 
 
+
+WEEKS_T593U = {  # t593u: semana → (−Δcaja, saldo fiscal puro, gestión de deuda = emisión neta v2)
+    "2026-11-18": (5140.0, 2058.3, 3081.7),
+    "2026-11-25": (-23412.0, -19303.9, -4108.1),
+    "2026-12-02": (-8190.0, -11754.0, 3564.0),
+}
+
+
+def reconciliation_and_vote(fails):
+    """t593u (orden de Sander, 8-dic-2026)."""
+    cfg, fi, rg = _j("config/aud.json"), _j("data/aud/fiscal.json"), _j("data/aud/regime.json")
+    D = fi["derived"]
+    cw = D["fiscal_flow_net_approx"].get("components_weekly") or {}
+    dates = cw.get("dates") or []
+    for w, (cash_ref, pure_ref, debt_ref) in WEEKS_T593U.items():
+        if w not in dates:
+            fails.append("sin components_weekly de la semana %s" % w)
+            continue
+        i = dates.index(w)
+        cash, pure, debt = cw["minus_delta_cash"][i], cw["pure_fiscal_balance"][i], cw["debt_management_net_issuance"][i]
+        if (round(cash, 1), round(pure, 1), round(debt, 1)) != (cash_ref, pure_ref, debt_ref):
+            fails.append("semana %s: %s / %s / %s ≠ %s / %s / %s" % (w, cash, pure, debt, cash_ref, pure_ref, debt_ref))
+        if round(cash - (pure + debt), 1) != 0.0:
+            fails.append("semana %s: −Δcaja ≠ saldo fiscal puro + gestión de deuda (sin explicar %s)" % (w, round(cash - (pure + debt), 1)))
+    # el voto fiscal sale de −Δcaja
+    ff = [(d, -v) for d, v in S.diff_series(_csv("ARBALDOGIAGW"))]
+    z = dict((d, v) for d, v in S.rolling_zscore(ff, 52) if v is not None)
+    zd = D["fiscal_flow_zscore"]["date"]
+    if zd == "2026-12-02" and round(dict(ff)[zd], 1) != -8190.0:
+        fails.append("−ΔARBALDOGIAGW al 2-dic ≠ −8.190")
+    if zd in z and abs(round(z[zd], 3) - D["fiscal_flow_zscore"]["value"]) > 0.001:
+        fails.append("fiscal_flow_zscore no es z(−ΔARBALDOGIAGW, 52)")
+    comp = (fi.get("signals") or {}).get("components", {}).get("flow", {})
+    if zd in z and abs(comp.get("fiscal_flow_z", 99) - round(max(-2, min(2, z[zd])), 2)) > 0.005:
+        fails.append("el voto fiscal_flow_z no sale de z(−ΔARBALDOGIAGW)")
+    if zd == "2026-12-02" and round(comp.get("fiscal_flow_z", 99), 2) != -0.74:
+        fails.append("voto fiscal_flow_z al 2-dic ≠ −0,74")
+    si = cfg["publish_rule"]["score_inputs"]["fiscal"]["fiscal_flow_z"]
+    if sorted(si) != sorted(["fiscal_flow_zscore", "fiscal_flow_weekly", "government_account"]):
+        fails.append("score_inputs.fiscal.fiscal_flow_z cambió: %s" % si)
+    blob = json.dumps({"vi": cfg["publish_rule"].get("vote_inputs"), "si": cfg["publish_rule"]["score_inputs"], "rg": rg.get("inputs"), "sig": fi.get("signals")}, ensure_ascii=False)
+    if "fiscal_flow_net_approx" in blob:
+        fails.append("la serie de contexto fiscal_flow_net_approx aparece en las entradas del voto")
+    if D["fiscal_flow_net_approx"].get("votes") is not False:
+        fails.append("fiscal_flow_net_approx sin votes: false")
+
+
+def a31_split(fails):
+    """Punto 3 de la t591u (antes en tests_aud_t591u): A3.1 separada en AGS y semis, contexto sin voto."""
+    cfg, cb, rg = _j("config/aud.json"), _j("data/aud/central_bank.json"), _j("data/aud/regime.json")
+    NEW = ("rba_ags_holdings_change_month", "rba_semis_holdings_change_month")
+    sp = cfg["blocks"]["central_bank"]["a31_split"]
+    if sp.get("order") != "t591u" or not sp.get("origin") or not sp.get("origin_en"):
+        fails.append("a31_split sin orden/origin")
+    blk = {"series": {}, "derived": {}}
+    T6.a31_split(cfg, blk, {"AGBTNHTOT": [("2026-08-31", 100.0), ("2026-09-30", 60.0)], "SEMISHTOT": [("2026-08-31", 50.0), ("2026-09-30", 45.0)]})
+    if blk["derived"]["rba_ags_holdings_change_month"]["value"] != -40.0 or blk["derived"]["rba_semis_holdings_change_month"]["value"] != -5.0:
+        fails.append("a31_split: Δ mensual mal calculado")
+    ags, sem, tot = dict(_csv("AGBTNHTOT")), dict(_csv("SEMISHTOT")), dict(_csv("AGSSHTOT"))
+    ds = sorted(set(ags) & set(sem) & set(tot))
+    for a, b in zip(ds, ds[1:]):
+        if round((ags[b] - ags[a]) + (sem[b] - sem[a]) - (tot[b] - tot[a]), 1) != 0.0:
+            fails.append("A3.1 %s: Δ AGS + Δ semis ≠ Δ total" % b)
+    rows = H.parse_a31_csv(open(os.path.join(ROOT, "history/aud/rba_a3.1_ags_bonds.csv"), encoding="utf-8").read())
+    bym = {}
+    for r in rows:
+        bym.setdefault(r["date"], []).append(r)
+    md = sorted(bym)
+    for a, b in zip(md[-13:], md[-12:]):
+        mat = sum(r["holding"] for r in bym[a] if a < r["maturity"] <= b)
+        if b in ags and a in ags and round(ags[b] - ags[a] + mat, 1) != 0.0:
+            fails.append("A3.1 %s: Δ AGS ≠ − vencimientos por bono (%s)" % (b, mat))
+    D = cb["derived"]
+    blob = json.dumps({"vi": cfg["publish_rule"].get("vote_inputs"), "si": cfg["publish_rule"]["score_inputs"], "rg": rg.get("inputs"), "sig": cb.get("signals")}, ensure_ascii=False)
+    for k in NEW:
+        e = D.get(k)
+        if not e:
+            fails.append("data/aud/central_bank.json sin derived.%s" % k)
+            continue
+        if e.get("vota") is not False or e.get("weight") != 0.0 or e.get("role") != "context":
+            fails.append("%s: debe ser contexto, sin voto, peso 0" % k)
+        if k in blob:
+            fails.append("%s aparece en las entradas del voto" % k)
+        if not e.get("label_en") or looks_spanish(e["label_en"]) or looks_spanish(e.get("equivalence_note_en", "x de")) or looks_spanish(e.get("origin_en", "x de")):
+            fails.append("%s: label_en / *_en ausente o con español" % k)
+        if e.get("etiqueta_es") != "CONTEXTO" or e.get("etiqueta_en") != "CONTEXT" or e.get("estado") != "FRESCA":
+            fails.append("%s: etiqueta_es/etiqueta_en/estado" % k)
+        if "undefined" in json.dumps(e):
+            fails.append("%s: undefined" % k)
+        src = {"rba_ags_holdings_change_month": ags, "rba_semis_holdings_change_month": sem}[k]
+        sd = sorted(src)
+        if e.get("date") != sd[-1] or round(e["value"], 1) != round(src[sd[-1]] - src[sd[-2]], 1):
+            fails.append("%s: último dato/fecha no coinciden con la A3.1" % k)
+        if e.get("calendar") != "rba_monthly_m1":
+            fails.append("%s: sin el calendario oficial de la A3.1" % k)
+    html = open(os.path.join(ROOT, "aud/index.html"), encoding="utf-8").read()
+    if not all(("'%s'" % k) in html for k in NEW):
+        fails.append("aud/index.html sin las dos tarjetas")
+
+
 def main() -> int:
     fails: list = []
     ex_financing(fails)
     a31(fails)
+    reconciliation_and_vote(fails)
+    a31_split(fails)
     for f in fails:
         print("FAIL", f)
     print("tests_aud_t592u: %s" % ("OK" if not fails else "%d fallos" % len(fails)))
