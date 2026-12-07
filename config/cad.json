@@ -2216,5 +2216,84 @@
         "order": "t554u"
       }
     }
+  },
+ "event_freshness": {
+  "origin": "t567u · BoC Valet TERM_REPO_RESULTS y AUC_RGAM_RESULTS (fechas de liquidación y vencimiento)",
+  "margin": {
+   "business_days": 1,
+   "origin": "t567u · un día hábil para publicar tras la operación"
+  },
+  "holidays": "ca_market_holidays",
+  "series": {
+   "central_bank.derived.overnight_ops_net_daily": {
+    "reason": "operaciones del banco central: solo hay punto los días con operación",
+    "origin": "charts.event_series · t567u"
+   },
+   "central_bank.derived.term_repo_matured": {
+    "reason": "operaciones del banco central: solo hay punto los días con operación",
+    "origin": "charts.event_series · t567u",
+    "schedule": "term_matured"
+   },
+   "central_bank.derived.term_repo_net_5d": {
+    "reason": "operaciones del banco central: solo hay punto los días con operación",
+    "origin": "charts.event_series · t567u"
+   },
+   "central_bank.derived.term_repo_net_daily": {
+    "reason": "operaciones del banco central: solo hay punto los días con operación",
+    "origin": "charts.event_series · t567u",
+    "schedule": "term_net"
+   },
+   "central_bank.derived.term_repo_settled": {
+    "reason": "operaciones del banco central: solo hay punto los días con operación",
+    "origin": "charts.event_series · t567u",
+    "schedule": "term_settled"
+   },
+   "fiscal.derived.boc_primary_purchase": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "private_issued"
+   },
+   "fiscal.derived.bond_redemptions_net_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.issued_private": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "private_issued"
+   },
+   "fiscal.derived.matured_private": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "private_matured"
+   },
+   "fiscal.derived.rg_am_coverage": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "rg_auction"
+   },
+   "fiscal.derived.rg_am_matured": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "rg_matured"
+   },
+   "fiscal.derived.rg_am_placed": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "rg_settled"
+   },
+   "fiscal.derived.tbill_maturities_net_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "rates.series.band_high": {
+    "reason": "banda operativa: escalón que solo cambia en decisiones de política",
+    "origin": "charts.event_series · t567u"
+   },
+   "rates.series.band_low": {
+    "reason": "banda operativa: escalón que solo cambia en decisiones de política",
+    "origin": "charts.event_series · t567u"
+   }
   }
+ }
 }

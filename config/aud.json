@@ -2192,5 +2192,97 @@
         "order": "t554u"
       }
     }
+  },
+ "event_freshness": {
+  "origin": "t567u · AOFM Forthcoming Transactions y Data Hub Transactions; RBA A3 OMO",
+  "margin": {
+   "business_days": 1,
+   "origin": "t567u · un día hábil para publicar tras la operación"
+  },
+  "holidays": "au_holidays",
+  "series": {
+   "central_bank.derived.omo_dealt_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u",
+    "schedule": "rba_settled"
+   },
+   "central_bank.derived.omo_matured_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u",
+    "schedule": "rba_maturity"
+   },
+   "fiscal.derived.aofm_settled": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "all_settled"
+   },
+   "fiscal.derived.buybacks_settled": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u"
+   },
+   "fiscal.derived.tb_redemptions_net_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.tb_settled": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u",
+    "schedule": "tb_settled"
+   },
+   "fiscal.derived.tb_tail_bp": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "tb_held"
+   },
+   "fiscal.derived.tb_wa_yield": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "tb_held"
+   },
+   "fiscal.derived.tender_coverage": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "all_held"
+   },
+   "fiscal.derived.tib_matured": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u",
+    "schedule": "tib_maturity"
+   },
+   "fiscal.derived.tib_settled": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u",
+    "schedule": "tib_settled"
+   },
+   "fiscal.derived.tn_matured": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u",
+    "schedule": "tn_maturity"
+   },
+   "fiscal.derived.tn_settled": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u",
+    "schedule": "tn_settled"
+   },
+   "fiscal.series.ags_redemptions": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.series.aofm_bond_tenders": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "tb_held"
+   },
+   "fiscal.series.aofm_note_tenders": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "tn_held"
+   }
+  },
+  "forthcoming": {
+   "url": "https://www.aofm.gov.au/program/forthcoming-transactions",
+   "cache_days": 7,
+   "origin": "AOFM · anuncios semanales de los viernes"
   }
+ }
 }

@@ -116,7 +116,12 @@ MISSING_AMOUNT = re.compile(r"(?:(?:NZ\$|US\$|C\$|A\$|CHF )?—|(?:¥|€|£)—
 
 def _message(text: str, missing: str = "sin dato") -> str:
     """Replace missing numbers and dates in prose, including any amount units."""
-    return MISSING_AMOUNT.sub(missing, text)
+    text = MISSING_AMOUNT.sub(missing, text)
+    if missing == "sin dato":
+        text = re.sub(r"sin dato \(sin dato\)", missing, text)
+        text = re.sub(r"sin dato(?: · | )(?=sin dato\b)", "", text)
+        text = re.sub(r"sin dato (?=\(sin dato[,;])", "", text)
+    return text
 
 
 def _bulletin(reg: dict, cb_message: str, treasury_message: str, cb_date: str,

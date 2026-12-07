@@ -11,6 +11,7 @@ run compile "$PY" -m compileall -q ingest tools
 for c in usd eur jpy gbp cad aud nzd chf; do
   run "validate_$c" "$PY" -m ingest.validate --ccy "$c"
 done
+# t567u: the glob includes tests_t567u_event_withhold and tests_t567u_bulletin_sindato.
 for t in ingest/tests_*.py; do
   m=$(basename "$t" .py)
   # t532u · orden expresa de Sander 6-dic-2026: el test del panel CAD no puede pasar en SKIP; el navegador es obligatorio.

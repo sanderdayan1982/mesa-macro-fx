@@ -1720,5 +1720,71 @@
   "matrix": "TRIANGULACION_CHF_matriz.md",
   "changes": "C1–C15"
  },
- "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=net_issuance_5d"
+ "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=net_issuance_5d",
+ "event_freshness": {
+  "origin": "t567u · Libros EFV de subastas MMDRC y bonos; SNB gmges por operación",
+  "margin": {
+   "business_days": 1,
+   "origin": "t567u · un día hábil para publicar tras la operación"
+  },
+  "holidays": "ch_holidays",
+  "series": {
+   "central_bank.derived.bills_maturing_week": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u"
+   },
+   "central_bank.derived.repo_ct_matured": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u",
+    "schedule": "repo_maturity"
+   },
+   "central_bank.derived.repo_ct_settled": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u",
+    "schedule": "repo_settlement"
+   },
+   "central_bank.series.bills_maturity_ladder": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u"
+   },
+   "central_bank.series.snb_bills_auction_month": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u"
+   },
+   "fiscal.derived.bond_own_retained": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bond_settlement"
+   },
+   "fiscal.derived.bond_settled": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bond_settlement"
+   },
+   "fiscal.derived.mmdrc_matured": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "mmdrc_maturity"
+   },
+   "fiscal.derived.mmdrc_settled": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "mmdrc_settlement"
+   },
+   "fiscal.series.auction_calendar": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.series.bond_auction_results": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bond_auction"
+   },
+   "fiscal.series.mmdrc_auction_results": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "mmdrc_auction"
+   }
+  }
+ }
 }
