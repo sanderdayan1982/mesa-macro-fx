@@ -935,6 +935,24 @@ CHF_T569U_SPEC = {
 # t547u · vocabulario inglés de las ranuras (solo CAD y AUD, los dos paneles en inglés): mismas claves y mismas rutas que SPEC; solo cambian
 # los textos y la unidad «mm» → «bn» (mismo divisor: las mismas cifras).
 SPEC_EN: Dict[str, dict] = {
+    "jpy": {
+        "cb": "Bank of Japan (BoJ)", "tsy": "Ministry of Finance (MoF)",
+        "unit": (10000.0, "tn JPY", 2), "unit_small": (10.0, "billion JPY", 1),
+        "glossary": {"BoJ": "Bank of Japan", "MoF": "Ministry of Finance", "CAB": "current account balances",
+                     "JGB": "Japanese government bond", "TONA": "Tokyo Overnight Average Rate"},
+        "reserves": ("central_bank", "series", "cab_daily", "current accounts at the BoJ", True),
+        "portfolio": [("central_bank", "series", "jgb_holdings", "JGB holdings")],
+        "ops": [("central_bank", "series", "jgb_purchases_daily", "settled JGB purchases", "flow")],
+        "govt": ("fiscal", "series", "government_account", "government deposits at the BoJ"),
+        "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_5d_cum", "five sessions"),
+                   "month": None, "q13": None, "label": "Treasury and others: effect on reserves"},
+        "issuance": {"gross": ("fiscal", "derived", "mof_issued_gross"), "redemptions": ("fiscal", "derived", "mof_redeemed_net"),
+                     "freq": "daily", "reserve_signed": True},
+        "auctions": [("fiscal", "derived", "bid_to_cover_superlong", "super-long bond demand"),
+                     ("fiscal", "derived", "auction_tail_superlong_bp", "super-long auction tail")],
+        "spread": ("rates", "derived", "tona_minus_policy_bps", "TONA minus policy rate"),
+        "friction": ("rates", "derived", "friction_confirmed"),
+    },
     "chf": {
         "cb": "SNB (Swiss National Bank)", "tsy": "Federal Treasury", "unit": (1000.0, "bn CHF", 1),
         "glossary": {"SNB": "Swiss National Bank", "SARON": "Swiss Average Rate Overnight", "MMDRC": "Money Market Debt Register Claims"},
@@ -1299,9 +1317,9 @@ def f4_issuance(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
             sp_g, sp_r = gross.get("sparkline") or [], (red or {}).get("sparkline") or []
             if len(sp_g) >= 5 and red and len(sp_r) >= 5 and None not in sp_g[-5:] + sp_r[-5:]:
                 g5, r5 = sum(sp_g[-5:]), sum(sp_r[-5:])
-                if iss.get("net_sign"):
+                if iss.get("net_sign") or iss.get("reserve_signed"):
                     # t578u (CHF): one sign convention for the fiscal net in the whole panel — net to the private sector, − = drain (as F3)
-                    net5 = iss["net_sign"] * (g5 - r5)
+                    net5 = g5 + r5 if iss.get("reserve_signed") else iss["net_sign"] * (g5 - r5)
                     eff = _t(" (drena)", " (drain)") if net5 < 0 else _t(" (inyecta)", " (injection)") if net5 > 0 else ""
                     parts.append(_t("emisión bruta de cinco sesiones %s, vencimientos %s, neta %s%s (%s)", "five-session gross issuance %s, maturities %s, net %s%s (%s)") % (_money(L, g5, spec, gf + ".sum5", signed=False), _money(L, r5, spec, ".".join(iss["redemptions"][:3]) + ".sum5", signed=False), _money(L, net5, spec, gf + ".net5"), eff, gross.get("date")))
                 else:
@@ -1553,6 +1571,8 @@ def update_ledger(prev: Optional[dict], regime: dict, blocks: dict) -> Tuple[dic
 def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe: Optional[dict], calendar: Optional[dict] = None, alerts: Optional[dict] = None, lang: str = "es") -> dict:
     """lang="es" (por defecto): la narrativa de siempre. t547u: lang="en" (solo CAD y AUD) construye la gemela inglesa con las mismas plantillas."""
     spec = CHF_T569U_SPEC if ccy == "chf" and blocks.get("central_bank", {}).get("methodology") == "t569u" else SPEC[ccy]
+    if ccy == "jpy" and blocks.get("fiscal", {}).get("signals", {}).get("method_tag"):
+        spec = {**spec, "issuance": {**spec["issuance"], "reserve_signed": True}}
     if lang == "en":
         prev_lang = _LANG[0]
         _LANG[0] = "en"
@@ -1646,6 +1666,10 @@ def load(ccy: str, root: str = ROOT) -> Tuple[dict, dict, Optional[dict], Option
         return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
 
     blocks = {b: rj(b) for b in BLOCKS if rj(b)}
+    if ccy == "jpy":
+        portfolio = rj("portfolio_flows")
+        if portfolio:
+            blocks["portfolio_flows"] = portfolio
     return blocks, rj("regime") or {}, rj("agent"), rj("calendar"), rj("alerts")
 
 
@@ -1663,7 +1687,7 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
             out["liquidity_bulletin"] = LR.build_for_ccy(ccy, root=root, write_agent=False)
     except Exception:
         pass
-    if ccy in SPEC_EN and ccy != "chf":  # t547u: boletín en inglés para el panel (el español no cambia)
+    if ccy in SPEC_EN and ccy not in ("chf", "jpy"):  # t547u: boletín en inglés para el panel (el español no cambia)
         try:
             from . import liquidity_reporter as LR
             out["liquidity_bulletin_en"] = LR.build_en_for_ccy(ccy, root=root)
@@ -1680,6 +1704,9 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
     if ccy == "chf":
         from .blocks_chf_t569u import annotate_agent
         annotate_agent(out, blocks, regime, cal)
+    if ccy == "jpy":
+        from .blocks_jpy_t581u import annotate_agent
+        annotate_agent(out, blocks, regime)
     if write:
         p = os.path.join(root, "data", ccy, "agent.json")
         with open(p, "w", encoding="utf-8") as f:

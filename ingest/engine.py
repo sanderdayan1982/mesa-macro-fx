@@ -469,7 +469,7 @@ def build_calendar(cfg: dict, blocks: Dict[str, dict]) -> dict:
     if cfg.get("currency") == "AUD":
         return _calendar_aud(cfg, cal, now)
     if cfg.get("currency") == "JPY":
-        return _calendar_jpy(cfg, cal, now)
+        return _calendar_jpy(cfg, cal, now, blocks)
     if cfg.get("currency") == "CHF":
         return _calendar_chf(cfg, cal, now, blocks)
     if cfg.get("currency") == "NZD":
@@ -573,31 +573,10 @@ def _calendar_aud(cfg: dict, cal: dict, now: datetime) -> dict:
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 
-def _calendar_jpy(cfg: dict, cal: dict, now: datetime) -> dict:
-    items = []
-    for d in cal.get("boj_mpm_2026", []) + cal.get("boj_mpm_2027", []):
-        items.append({"date": d, "title": "BoJ Monetary Policy Meeting decision (day 2)", "type": "central_bank", "impact": "HIGH", "time_local": cal.get("decision_time", "12:00 Tokyo")})
-    nb = now.date() + timedelta(days=1)
-    while nb.weekday() >= 5:
-        nb += timedelta(days=1)
-    items.append({"date": nb.isoformat(), "title": "BoJ daily CAB / market operations (final T-1 ~10:00 JST) + TONA final + Tokyo Repo Rate", "type": "rates", "impact": "MEDIUM", "time_local": "10:00 / 12:30 Tokyo"})
-    y, m = now.year, now.month
-    import calendar as _c
-    for dd in (10, 20, _c.monthrange(y, m)[1]):
-        d = datetime(y, m, dd).date()
-        if d >= now.date():
-            items.append({"date": d.isoformat(), "title": "BoJ Accounts data date (published 2–3 business days later)", "type": "central_bank", "impact": "MEDIUM", "time_local": ""})
-    nm = datetime(y + (m == 12), m % 12 + 1, 1).date()
-    items.append({"date": (nm + timedelta(days=7)).isoformat(), "title": "BoJ loans & deposits (MD13) ~8th", "type": "banking", "impact": "LOW", "time_local": "08:50 Tokyo"})
-    items.append({"date": (nm + timedelta(days=9)).isoformat(), "title": "BoJ money stock (MD02) ~2nd week", "type": "banking", "impact": "LOW", "time_local": "08:50 Tokyo"})
-    items.append({"date": (nm + timedelta(days=4)).isoformat(), "title": "MoF Receipts & Payments of Treasury Funds (monthly Excel)", "type": "fiscal", "impact": "MEDIUM", "time_local": ""})
-    d16 = datetime(y, m, 16).date() if now.day < 16 else datetime(y + (m == 12), m % 12 + 1, 16).date()
-    items.append({"date": d16.isoformat(), "title": "Reserve maintenance period starts (16th–15th) — TONA highs common around period end", "type": "rates", "impact": "LOW", "time_local": ""})
-    items.append({"date": None, "title": "MoF JGB auctions per monthly calendar (10Y/30Y/5Y/20Y/40Y/2Y + weekly T-Bills) — settlement drains reserves", "type": "fiscal", "impact": "MEDIUM", "time_local": "12:35 Tokyo"})
-    upcoming = sorted([i for i in items if (i["date"] or "9999") >= now.date().isoformat()], key=lambda x: x["date"] or "9999")
-    for i in upcoming:
-        if i["date"]:
-            i["days_until"] = (datetime.strptime(i["date"], "%Y-%m-%d").date() - now.date()).days
+def _calendar_jpy(cfg: dict, cal: dict, now: datetime, blocks: Dict[str, dict]) -> dict:
+    from .calendar_jpy import upcoming as jpy_upcoming
+
+    upcoming = jpy_upcoming(cfg, blocks, now)
     return {"currency": cfg["currency"], "block": "calendar", "generated_at": now_iso(), "timezone_operator": cfg.get("timezone_operator"),
             "wat_offset_note": "Tokyo = WAT + 8h all year (JST has no DST)", "upcoming": upcoming[:40], "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}

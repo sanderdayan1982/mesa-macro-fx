@@ -273,6 +273,16 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
         reserves_w = clean([(d, v) for d, v in zip(cb["history"]["dates"], cb["history"]["rows"].get("reserves", [])) if v is not None])
         V4.enrich_central_bank(cb, cfg, ind, ops)
     if blocks.get("fiscal"):
+        schedules = blocks["fiscal"]["_operation_schedules"]
+        for key in ("issued_jgb", "issued_tbill", "matured_jgb_gross", "matured_jgb_net", "matured_tbill"):
+            future = {"matured_jgb_gross": "jgb_redemptions_gross_ahead", "matured_jgb_net": "jgb_redemptions_net_ahead",
+                      "matured_tbill": "tbill_maturities_ahead"}.get(key)
+            dates = [day for day, _ in ni.get(key, []) + ni.get(future, [])]
+            if key.startswith("issued"):
+                want_bills = key == "issued_tbill"
+                dates.extend(row["settlement_date"] for row in data.get("_auction_calendar", [])
+                             if row.get("settlement_date") and ("Treasury Discount Bills" in row["issue"]) == want_bills)
+            schedules[key] = {"dates": sorted(set(dates)), "verified": bool(dates)}
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, rg, reserves_w)
         # ── round 2: BoC holdings by ISIN → net redemptions / coupons ──
         try:
@@ -971,7 +981,7 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             got, errs = PJ.BojAccountsProvider(src["boj_accounts"]["url"].split("{YYYY}")[0], fixtures_dir=fx, raw_dir=raw_dir).fetch(PJ.BojAccountsProvider.candidate_dates(since, today.isoformat()))
             for x in errs:
                 _err("boj_accounts", Exception(x))
-            got = {"ac_%s" % k: v for k, v in got.items()}
+            got = {"ac_%s" % k: v for k, v in got.items() if k != "current_deposits"}
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
         except Exception as e:  # noqa
             _err("boj_accounts", e)
@@ -1022,7 +1032,7 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         except Exception as e:  # noqa
             _err("mof_auction_html", e)
         try:
-            its = PJ.MofItsProvider(src["mof_its_weekly"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
+            its = PJ.MofItsProvider(src["mof_its_weekly"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch(include_portfolio=True)
             if its:
                 data.update(_merge_hist(hist_dir, its, list(its)) if not fx else its)
         except Exception as e:  # noqa
@@ -1039,7 +1049,7 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     if "monthly" in lanes or (a.backfill and "daily" in lanes):
         api = PJ.BojApiProvider(src["boj_api"]["base"], fixtures_dir=fx, raw_dir=raw_dir)
         for db, codes in (("MD13", ["FAAP@01", "FAAPOBAL1", "FAAPOBAL1@", "FAAPOBRDCD5"]), ("MD02", ["MAM1NAM2M2MO", "MAM1NAM3M3MO", "MAM1NAM3M1MO", "MAM1NAM3DMMO"]),
-                          ("MD01", ["MABS1AN11", "MABS1AN113", "MABS1AN114"]), ("MD06", ["MASDM@01", "MASDM253", "MASDM254", "MASDM255", "MASDM273", "MASDM26", "MASDM58", "MASDM5F", "MASDM51", "MASDM@03", "MASDM@07", "MABCLE16"]),
+                          ("MD01", ["MABS1AN113", "MABS1AN114"]), ("MD06", ["MASDM@01", "MASDM253", "MASDM254", "MASDM255", "MASDM273", "MASDM26", "MASDM58", "MASDM5F", "MASDM51", "MASDM@03", "MASDM@07", "MABCLE16"]),
                           ("MD08", ["MACAB1013", "MACAB1023", "MACAB1043", "MACAB1053", "MACAB1183", "MACAB1201"])):
             try:
                 got = api.fetch(db, codes, _ym(3700 if a.backfill else 400), _ym(0))
@@ -1079,7 +1089,14 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 data[k] = ser
     blocks["central_bank"] = BJ.build_central_bank(cfg, data, prev.get("central_bank"))
     blocks["fiscal"] = BJ.build_fiscal(cfg, data, prev.get("fiscal"))
-    blocks["fiscal"]["_operation_schedules"] = EF.japanese_auctions(data.get("_auction_calendar") or [])
+    auction_rows = data.get("_auction_calendar") or []
+    from .calendar_jpy import purchase_schedules
+    blocks["fiscal"]["_operation_schedules"] = EF.japanese_auctions(auction_rows)
+    blocks["fiscal"]["auction_announcements"] = [
+        {key: row.get(key) for key in ("date", "issue", "settlement_date", "source_url", "tentative")}
+        for row in auction_rows if row["date"] >= today.isoformat() and row.get("source_url")
+    ]
+    blocks["central_bank"]["_operation_schedules"] = purchase_schedules(cfg)
     if cfg.get("version", "0.3.0") >= "0.4.0":
         try:
             _jpy_v04(cfg, a, blocks, data, hist_dir, oplog, errors, fx, raw_dir)
@@ -1087,7 +1104,27 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             errors.append("jpy_v04: %s" % e)
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "jpy_v04", "error": str(e)})
     blocks["rates"] = BJ.build_rates(cfg, data, prev.get("rates"))
+    from . import blocks_jpy_t581u as T
+    data["monetary_base_jd_monthly_mean"] = T.monthly_definitive_mean(data.get("mbase", []), today)
+    if data["monetary_base_jd_monthly_mean"]:
+        append_history_csv(os.path.join(hist_dir, "monetary_base_jd_monthly_mean.csv"),
+                           "monetary_base_jd_monthly_mean", data["monetary_base_jd_monthly_mean"])
     blocks["banking"] = BJ.build_banking(cfg, data, blocks["rates"], prev.get("banking"))
+    from .flows_jpy import portfolio_block
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    blocks["portfolio_flows"] = portfolio_block(cfg, data, datetime.now(ZoneInfo("Asia/Tokyo")))
+    if not fx:
+        try:
+            monthly, quarterly = PJ.MofInterventionProvider.fetch()
+            T.official_fx_reference(cfg, blocks["fiscal"], monthly, quarterly)
+            append_history_csv(os.path.join(hist_dir, "mof_fx_intervention_quarterly.csv"),
+                               "mof_fx_intervention_quarterly", quarterly["series"])
+            append_history_csv(os.path.join(hist_dir, "mof_fx_intervention_monthly.csv"),
+                               "mof_fx_intervention_monthly", [(monthly["date"], monthly["yen"])])
+        except (OSError, ValueError, ProviderError) as e:
+            _err("MoF official foreign exchange series", e)
+    T.finalize(cfg, blocks, data)
     return blocks
 
 
@@ -2700,6 +2737,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    if ccy == "jpy":
+        from .ops_jpy import holidays as jp_holidays
+        quality["refresh_calendar"] = {"daily_utc": "02:30", "holidays": sorted(jp_holidays(cfg))}
     if ccy == "chf" and cfg.get("t569u") and not a.fixtures:
         from . import blocks_chf_t569u as T9
         quality["checks"] = T9.quality_checks(cfg, blocks, today)
@@ -2734,6 +2774,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     scenarios = E.evaluate_scenarios(cfg, blocks, regime)  # confirmed regimes available to «regime.<block> == X» conditions
     alerts_path = os.path.join(log_dir, "alerts.json")
     existing = (load_json(alerts_path) or {}).get("alerts", [])
+    if ccy == "jpy":
+        existing = [record for record in existing if record.get("rule_id") != "fx_intervention_suspect"]
     if ccy == "chf" and cfg.get("t569u"):
         allowed = {r["id"] for r in cfg["alerts"]["rules"]}
         existing = [entry for entry in existing if entry.get("rule_id") in allowed]
@@ -2755,6 +2797,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     week = {"week_of": as_of, "regime": regime["regime"], "score": regime["weighted_score"],
             "cells": {b: {"traffic_light": blocks[b]["signals"]["traffic_light"], "score": blocks[b]["signals"]["score"]} for b in blocks},
             "flags": regime["flags"]}
+    if ccy == "jpy":
+        for old in rh["weeks"]:
+            old["flags"] = [f for f in old.get("flags", []) if f != "FX_INTERVENTION_SUSPECT"]
     rh["weeks"] = [w for w in rh["weeks"] if w["week_of"] != as_of] + [week]
     rh["weeks"] = rh["weeks"][-52:]
     prev_reg = rh.get("current")
@@ -2817,7 +2862,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
-    if ccy == "chf" and cfg.get("t569u") and not a.fixtures:
+    if (ccy == "jpy" or ccy == "chf" and cfg.get("t569u")) and not a.fixtures:
         from . import charts as CH
         CH.annotate_data_dir(data_dir, cfg)
     if ccy in ("cad", "aud", "nzd"):  # t557u: el NZD también (panel en inglés t548u + gráficas t550u). t536u: el AUD escribe sus *_es con el mismo anotador (GEN_ES de narrative.py)

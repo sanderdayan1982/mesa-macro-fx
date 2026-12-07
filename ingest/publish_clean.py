@@ -254,6 +254,16 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
     quality["retenidas"] = retenidas(withheld, gated, prev_q.get("retenidas"), (quality.get("generated_at") or "")[:10])
     quality["vote_gate"] = gated
     annotate_withholding_en(quality, cfg)
+    if ccy == "jpy":
+        from .blocks_jpy_t581u import LAYER_EN
+        for w in withheld:
+            w.setdefault("label_en", w["key"].replace("_", " ").capitalize())
+            w["cause_en"] = "The latest expected publication has not arrived." if w["status"] == "stale" else "No admissible observation from the source."
+        for r in quality["retenidas"]:
+            r.setdefault("serie_en", r["clave"].replace("_", " ").capitalize())
+            r["capa_en"] = LAYER_EN[r["bloque"]]
+            w = next((w for w in withheld if (w["block"], w["key"]) == (r["bloque"], r["clave"])), None)
+            r["causa_en"] = w["cause_en"] if w else "A current input for the layer is unavailable."
     if ccy == "chf" and cfg.get("t569u"):
         for w, r in zip(withheld, quality["retenidas"]):
             if (w["block"], w["key"]) != (r["bloque"], r["clave"]):

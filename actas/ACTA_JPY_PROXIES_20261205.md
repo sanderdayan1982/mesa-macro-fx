@@ -34,3 +34,24 @@ El marco vigente empieza el 21-mar-2024 con la remuneración del 0,10 % en la Co
 La mediana de −2,3 pb se mantuvo en cada tramo de tipos posterior al cambio de marco. La era contiene 660 sesiones y el mínimo es 120. La serie diaria y su media de cinco sesiones registran cero días de FRICTION y cero de STRESS con el suelo propuesto de +0 pb. También hubo cero días con diferencial diario ≥ +2,3 pb. El registro de eventos positivos disponible se usa para confirmar STRESS. La falta de cobertura de eventos en parte del histórico no cambia este recuento por el filtro de suelo. [BoJ FM01, TONA media ponderada](https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON), [BoJ, resultados de operaciones](https://www.boj.or.jp/en/statistics/boj/fm/ope/index.htm).
 
 La geometría fija 0 en la CDF y 1 en el basic loan rate. Para el ancho actual de 25 pb, la propuesta deja WATCH alto en −0,046 (offset −1,15 pb) y STRESS alto en 0,000 (offset 0 pb). Los cortes bajos son −0,096 para FLOOR LEAK WATCH (−2,4 pb) y −0,104 para FLOOR LEAK (−2,6 pb). Controles de la muestra con el ancho actual: 600 NORMAL, 58 FLOOR LEAK WATCH, 2 FLOOR LEAK, 0 WATCH y 0 STRESS. Los offsets propuestos y el suelo absoluto siguen pendientes en la configuración del encargo. [Fuente del ancho actual](https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf).
+
+## 6 · Flujos de cartera y publicaciones programadas
+
+El CSV leído contiene 1.143 semanas con repatriación calculable. Publica los importes en 100 millones de JPY, convertidos aquí a miles de millones de JPY. Las columnas netas de residentes son acciones y fondos (3), deuda larga (6) y corta (10). Las de no residentes son acciones y fondos (14), deuda larga (17) y corta (21). Los índices de columna empiezan en cero. Los seis importes conservan la convención de adquisiciones positivas del MoF. La repatriación es −(3 + 6), de modo que una entrada neta de yenes da lectura positiva al JPY. Vota la suma de cuatro semanas completas. En el último dato del 28-nov la suma fue +893,0 y el voto resultó neutral. El calendario incluye la publicación doble del 7-ene y el desplazamiento al 15-ene, ambos a las 08:50 JST. [MoF, fichero semanal](https://www.mof.go.jp/policy/international_policy/reference/itn_transactions_in_securities/week.csv), [MoF, calendario oficial](https://www.mof.go.jp/english/policy/international_policy/reference/itn_transactions_in_securities/schedule.htm).
+
+## 7 · Huecos y retiradas
+
+| Serie | Evidencia de operación | Tratamiento del hueco |
+| --- | --- | --- |
+| jgb_purchases_daily | El ope del 9-sep documentó 7.659 en nominal, liquidados el 10-sep. El factor efectivo del 10-sep fue 7.200. | Celda vacía sin imputación. |
+| pooled_collateral_ops_daily | El BoJ confirmó la continuidad de la facilidad y la transición a tipo flotante. Hay apuntes en el fichero diario de 12-nov-2025 y 12-nov-2026. | Celda vacía sin imputación. Sigue pendiente un calendario de la serie de usos. |
+| clf_loans_daily | La nota del jd identifica la línea «Loans» con la CLF. | Celda vacía sin imputación. La confirmación usa registros positivos. |
+| slf_daily | El jd del 9-sep separa +500 y −400 en las dos filas. El ope del 9-sep documenta contratos iniciados ese día. | Celda vacía sin imputación. |
+
+[BoJ, fichero diario y notas](https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm), [BoJ, operaciones](https://www.boj.or.jp/en/statistics/boj/fm/ope/index.htm), [BoJ, continuidad de pooled collateral](https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr260925a.pdf).
+
+Las series `ac_current_deposits` y `MABS1AN11` quedan archivadas en `history/jpy/_retiradas/`. La comparación de saldos diaria/decenal documentada por ENZO dio 408,20/408,13 billones de JPY el 30-nov y 410,16/410,10 el 20-nov. El promedio mensual de base monetaria usa los días hábiles con jd definitivo de los meses completos. [BoJ, balances](https://www.boj.or.jp/en/statistics/boj/other/acmai/index.htm), [BoJ, fichero diario](https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm).
+
+El MoF publicó un total de 0 yenes para el periodo 29-oct a 26-nov el 30-nov. Su último detalle trimestral cubre julio a septiembre. El residual del Tesoro se muestra como contexto bajo la advertencia solicitada y se retiró la señal deducida del régimen, alertas e historial. [MoF, publicaciones de divisas](https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html).
+
+JASDEC lista papel comercial semanal por sector emisor. La licencia habilitante para ingestión y redistribución sigue sin verificarse. La JBA publica TIBOR para información, con edición web alrededor de las 16:30 JST. [JASDEC, estadísticas](https://www.jasdec.com/en/statistics/), [JBA, TIBOR](https://www.jbatibor.or.jp/english/rate/).

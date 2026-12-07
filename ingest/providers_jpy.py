@@ -225,6 +225,7 @@ class BojDailyCabProvider:
         ("cab_nonres", r"^Current account balances held by institutions NOT"), ("mbase", r"^Monetary base"),
         ("req_cum", r"^Required reserves for the current maintenance period.*cumulative"),
         ("req_daily", r"^Required reserves for the current maintenance period.*daily average"),
+        ("rem_cum", r"^Remaining required reserves.*cumulative"),
         ("rem_daily", r"^Remaining required reserves.*daily average"),
     ]
     REQUIRED = ("banknotes", "treasury", "surplus", "ops_ex_lsp", "net_change", "cab", "reserve_bal", "excess", "req_daily")
@@ -775,7 +776,8 @@ class MofAuctionHtmlProvider:
             out.append({"date": d, "issue": issue, "tenor": (m.group(1) + "y") if m else None,
                         "result_href": row[3][1], "announcement_href": row[2][1],
                         "reopening_href": secondary[3][1], "npc2_href": row[4][1] if len(row) > 4 else None,
-                        "npc2_expected": len(row) > 4 and row[4][0].lower() == "detail"})
+                        "npc2_expected": len(row) > 4 and row[4][0].lower() == "detail",
+                        "tentative": "tentative" in " ".join(value for value, _ in row).lower()})
         return out
 
     @staticmethod
@@ -1017,7 +1019,7 @@ class MofItsProvider:
                 res_bonds.append((iso, v_res))
         return {"its_foreign_jgb_weekly": clean(jgb), "its_foreign_tbill_weekly": clean(tbill), "its_resident_foreign_bonds_weekly": clean(res_bonds)}
 
-    def fetch(self, since: Optional[str] = "2020-01-01") -> Dict[str, Series]:
+    def fetch(self, since: Optional[str] = "2020-01-01", *, include_portfolio: bool = False) -> Dict[str, Series]:
         if self.fixtures_dir:
             p = os.path.join(self.fixtures_dir, "mof_its_weekly.csv")
             if os.path.exists(p):
@@ -1035,7 +1037,12 @@ class MofItsProvider:
                 blob = open(snap, "rb").read()
             else:
                 raise
-        return self.parse(blob.decode("cp932", errors="replace"), since)
+        text = blob.decode("cp932", errors="replace")
+        data = self.parse(text, since)
+        if include_portfolio:
+            from .flows_jpy import portfolio_series
+            data.update(portfolio_series(text))
+        return data
 
     def snapshot(self) -> bool:
         self.fetch()
@@ -1072,3 +1079,63 @@ class BojPolicyRateProvider:
             raise ProviderError("basic loan rate CSV: no rows parsed")
         pol = [(d, round(v - self.spread, 4)) for d, v in blr]
         return {"basic_loan_rate": blr, "policy_rate": pol, "ioer": list(pol)}
+
+
+class MofInterventionProvider:
+    """The Ministry of Finance's monthly amount and quarterly dated disclosures."""
+
+    INDEX = "https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html"
+
+    @classmethod
+    def monthly(cls, html):
+        dates = re.search(r"(\w+ \d+, \d{4})\s+through\s+(\w+ \d+, \d{4})", html)
+        release = re.search(r'<p class="writeDate">([^<]+)</p>', html)
+        amount = re.search(r'<p[^>]*>\s*¥\s*([\d,]+)\s*</p>', unescape(html))
+        if not (dates and release and amount):
+            raise ValueError("MoF monthly amount, reference period or release date is missing")
+        iso = MofAuctionHtmlProvider._date_field
+        return {"start": iso(dates[1]), "date": iso(dates[2]), "published": iso(release[1]),
+                "yen": int(amount[1].replace(",", ""))}
+
+    @staticmethod
+    def quarterly_csv(blob):
+        year, month = None, None
+        details: Dict[str, float] = {}
+        for row in csv.reader(io.StringIO(blob.decode("cp932"))):
+            if len(row) < 9 or not row[5].strip().isdigit():
+                continue
+            if row[3].strip().isdigit():
+                year = int(row[3])
+            if row[4].strip():
+                month = MofAuctionHtmlProvider.MONTHS.get(row[4].strip().lower())
+            if year is None or month is None:
+                raise ValueError("MoF quarterly disclosure lacks date context")
+            day = f"{year}-{month:02d}-{int(row[5]):02d}"
+            value = MofAuctionHtmlProvider._num(row[6])
+            if value is None:
+                raise ValueError(f"MoF quarterly disclosure lacks amount for {day}")
+            details[day] = details.get(day, 0.0) + value
+        return clean(list(details.items()))
+
+    @classmethod
+    def fetch(cls):
+        index = _http(cls.INDEX)
+        release = re.search(r'href="([^"]*/monthly/\d{8}e\.html)"', index)
+        detail = re.search(r'href="([^"]*/quarter/\d{4}_\dQe\.html)"[^>]*>[^<]*</a>\s*\(([^)]+)\)', index)
+        csv_link = re.search(r'href="([^"]*foreign_exchange_intervention_operations\.csv)"', index)
+        if not (release and detail and csv_link):
+            raise ValueError("MoF monthly and quarterly release links are missing")
+        monthly_url = urljoin(cls.INDEX, release[1].strip())
+        quarter_url = urljoin(cls.INDEX, detail[1].strip())
+        csv_url = urljoin(cls.INDEX, csv_link[1].strip())
+        time.sleep(1)
+        monthly = cls.monthly(_http(monthly_url))
+        time.sleep(1)
+        quarterly = cls.quarterly_csv(_http(csv_url, binary=True))
+        quarter_year, number = re.search(r"/(\d{4})_(\d)Qe", quarter_url).groups()
+        from calendar import monthrange
+        month = int(number) * 3
+        end = f"{quarter_year}-{month:02}-{monthrange(int(quarter_year), month)[1]:02}"
+        return (dict(monthly, source_url=monthly_url),
+                {"through": end, "published": MofAuctionHtmlProvider._date_field(detail[2]),
+                 "source_url": quarter_url, "csv_url": csv_url, "series": quarterly})
