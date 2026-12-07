@@ -1357,6 +1357,12 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         _cube("snbgwdzid[saron]", "snbgwdzid", "D0(SARON)", _since(900, 45), fixture="snbgwdzid_saron")
         _cube("nss_curve", src["snb_confed_curve_daily"]["warehouse_cube"], src["snb_confed_curve_daily"]["dimSel"], _since(900, 45), warehouse=True, fixture="nss")
         _cube("zirepo", "zirepo", "D0(H0,H1,H2,H4,H5,H6,H7,H8)", _since(900, 60))
+        if cfg.get("t569u"):  # t570u 0.1: fichero vivo del SNB como fuente del día (el cubo snbgwdzid queda como histórico)
+            try:
+                got = PC.SnbInterestRatesXlsxProvider(src["snb_interest_rates_daily"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch()
+                data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
+            except Exception as e:  # noqa
+                _err("snb_interest_rates_xlsx", e)
     # ── weekly (Monday) ──
     if "weekly" in lanes or "daily" in lanes:
         _cube("snbgwdchfsgw", "snbgwdchfsgw", "D0(GI,UEB,TG)", _since(2000, 60))
@@ -1415,6 +1421,14 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 p = os.path.join(hist_dir, "%s.csv" % k)
                 if os.path.exists(p):
                     data[k] = clean([(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date"])
+    t569_merged = {}
+    if cfg.get("t569u") and not fx:  # t570u 0.1: el histórico de interestRates.xlsx también se recarga en las vías que no lo descargan
+        for k in ("snbrates:SNBLZ", "snbrates:Sondersatz", "snbrates:SNBGIRO1", "snbrates:SNBGIRO2", "snbrates:Zinsabschlag", "snbrates:SNBFBF", "snbrates:SARH", "snbrates:R10"):
+            p = os.path.join(hist_dir, "%s.csv" % k)
+            if k not in data and os.path.exists(p):
+                data[k] = clean([(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date"])
+        from . import blocks_chf_t569u as T9
+        t569_merged = T9.merge_daily_file(data)  # en memoria: los CSV del cubo ya están escritos arriba y siguen siendo solo del cubo
     # tier parameters are step series (the portal repeats them daily; fixtures/history keep only the changes) → carry forward onto the SARON grid
     sar = data.get("snbgwdzid:SARON")
     if sar:
@@ -1431,6 +1445,12 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             _chf_v04(cfg, a, blocks, data, ops_rows, efv_records, hist_dir, oplog, errors, fx, src, raw_dir)
         except Exception as e:  # noqa
             _err("chf_v04", e)
+    if cfg.get("t569u") and not fx:
+        try:
+            from . import blocks_chf_t569u as T9
+            E.log_event(oplog, "CHF_T569U_P0", "system", T9.point0(cfg, blocks, t569_merged))
+        except Exception as e:  # noqa
+            _err("chf_t569u_point0", e)
     return blocks
 
 

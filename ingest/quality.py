@@ -166,6 +166,19 @@ REAL_CALENDARS = {
     "aofm_event": {"kind": "step",
                    "url": "https://www.aofm.gov.au/data-hub",
                    "label": "AOFM · eventos (licitaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad"},
+    # t569u / t570u (CHF, orden de Sander 05/07-dic-2026, punto 0.1–0.2): reloj real de publicación del SNB. Verificado el 2026-12-07 con la
+    # fila «PublishingDate» de cada cubo (snbgwdzid 2026-11-30 10:00 → 2026-12-07 10:00 con datos al viernes 27-nov → 4-dic; zirepo
+    # 2026-11-23 09:00 con datos al 13-nov) y con interestRates.xlsx (fila de cabecera del 4-dic con los tipos del 4-dic y el SARON del 3-dic).
+    # Festivos: config calendar.ch_holidays_<año> (lista); mientras no haya lista verificada se cuentan solo los fines de semana.
+    "snb_weekly_mon": {"kind": "weekly_pkg_mon", "holidays": "ch_holidays",
+                       "url": "https://data.snb.ch/api/cube/snbgwdzid/data/csv/en",
+                       "label": "SNB portal · cubo con filas diarias publicado en paquete semanal el lunes a las 10:00 CET con los datos hasta el viernes anterior (snbgwdzid; PublishingDate 2026-11-30 10:00 y 2026-12-07 10:00)"},
+    "snb_rates_daily_t1": {"kind": "bd_after", "n": 1, "holidays": "ch_holidays",
+                           "url": "https://www.snb.ch/public/rates/interestRates.xlsx",
+                           "label": "SNB interestRates.xlsx · tipos oficiales del día T publicados el mismo día; SARON (SARH) de T publicado el día hábil T+1 (mismo umbral para todo el fichero)"},
+    "snb_zirepo_edition": {"kind": "monthly_edition", "lag": 10,
+                           "url": "https://data.snb.ch/api/cube/zirepo/data/csv/en",
+                           "label": "SNB zirepo · edición mensual con filas diarias: datos hasta mediados del mes publicados unos 10 días después (PublishingDate 2026-11-23 09:00 con datos al 13-nov; ediciones vistas en el repo con datos al 14-ago, 15-sep, 15-oct y 13-nov). Lote mensual con filas diarias"},
     "boc_step_band": {"kind": "step",
                       "url": "https://www.bankofcanada.ca/valet/series/OPERATING.BAND.LO/json",
                       "label": "BoC banda operativa · cambia solo en fechas de decisión; vigente hasta el próximo cambio"},
@@ -218,6 +231,16 @@ def real_calendar_freshness(last: date, today: date, calendar: str, cfg: Optiona
     elif spec["kind"] == "weekly_lag":
         published = last + timedelta(days=int(spec["lag"]))
         nxt = last + timedelta(days=7 + int(spec["lag"]))
+    elif spec["kind"] == "weekly_pkg_mon":
+        # t569u: filas diarias publicadas en paquete semanal el lunes (día hábil) siguiente al último dato; el siguiente paquete, 7 días después
+        mon = last + timedelta(days=(7 - last.weekday()) % 7 or 7)
+        published = mon if (mon.weekday() < 5 and mon.isoformat() not in hol) else _next_bd(mon, hol)
+        nxt0 = mon + timedelta(days=7)
+        nxt = nxt0 if (nxt0.weekday() < 5 and nxt0.isoformat() not in hol) else _next_bd(nxt0, hol)
+    elif spec["kind"] == "monthly_edition":
+        # t569u: edición mensual; dato hasta el día D del mes M publicado `lag` días después; la siguiente edición, un mes más tarde
+        published = last + timedelta(days=int(spec["lag"]))
+        nxt = _shift_month(last, 1) + timedelta(days=int(spec["lag"]))
     elif spec["kind"] == "step":
         published, nxt = last, None
     else:

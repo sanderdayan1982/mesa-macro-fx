@@ -23,14 +23,14 @@ MAP_CB = {"sight_deposits_domestic_weekly": "snbgwdchfsgw:GI", "sight_deposits_t
           "policy_rate": "snbgwdzid:LZ", "rate_up_to_threshold": "snbgwdzid:ZIGBL", "rate_above_threshold": "snbgwdzid:ZIG", "threshold_factor": "snbgwdzid:FREI",
           "special_rate": "snbgwdzid:ENG", "fx_investments": "snbbipo:D", "total_assets": "snbbipo:T0", "banknotes": "snbbipo:N",
           "sight_deposits_domestic_monthly": "snbbipo:GB", "sight_deposits_foreign": "snbbipo:GBI", "snb_bills": "snbbipo:ES", "absorbing_repos": "snbbipo:VRGSF",
-          "supplying_repos": "snbbipo:FRGSF", "secured_loans": "snbbipo:GD", "monetary_base": "snbmoba:N0", "fx_transactions_quarterly": "snbfxtr:T0",
+          "supplying_repos": "snbbipo:FRGSF", "secured_loans": "snbbipo:GD", "monetary_base": "snbmoba:N2", "fx_transactions_quarterly": "snbfxtr:T0",
           "bills_maturity_ladder": "bills_maturing_4w", "mm_operations_absorbed_month": "ops_absorbed_month", "mm_operations_supplied_month": "ops_supplied_month",
           "swap_balances_chf": "snbbipo:GSGSF", "snb_bills_auction_month": "bills_btc"}
 MAP_FI = {"amounts_due_to_confederation": "snbbipo:VB", "mmdrc_auction_results": "mmdrc_btc", "bond_auction_results": "bond_btc", "bonds_outstanding": "bonds_outstanding_total",
           "mmdrc_3m_yield_monthly": "zimoma:EG3M", "auction_calendar": None}
 MAP_BK = {"loans_domestic_total": "bakredinausbm:AV1|I|T1|F", "mortgages_domestic": "bakredinausbm:AV1|I|H|F", "other_loans_domestic": "bakredinausbm:AV1|I|T2|F",
           "customer_deposits": "babilpobm:VKE|T|T|A40", "bank_liquid_assets": "babilpobm:FMI|T|T|A40", "due_to_banks": "babilpobm:VBA|T|T|A40",
-          "m1": "snbmonagg:B|GM1", "m2": "snbmonagg:B|GM2", "m3": "snbmonagg:B|GM3", "monetary_base_monthly": "snbmoba:N0",
+          "m1": "snbmonagg:B|GM1", "m2": "snbmonagg:B|GM2", "m3": "snbmonagg:B|GM3", "monetary_base_monthly": "snbmoba:N2",
           "mortgage_rate_fixed_5y": "zikrepro:05Q|50", "mortgage_rate_fixed_10y": "zikrepro:05Q|10", "mortgage_rate_variable": "zikrepro:05Q|MV"}
 MAP_RT = {"saron": "snbgwdzid:SARON", "policy_rate": "snbgwdzid:LZ", "rate_above_threshold": "snbgwdzid:ZIG", "special_rate": "snbgwdzid:ENG",
           "sar1w": "zirepo:H2", "sar1m": "zirepo:H4", "sar3m": "zirepo:H5", "saron_1m_compound": "zirepo:H6", "saron_3m_compound": "zirepo:H7",

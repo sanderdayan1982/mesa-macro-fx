@@ -247,6 +247,53 @@ def _rows_of(cells: Dict[str, object]) -> Dict[int, Dict[str, object]]:
     return rows
 
 
+# ───────────────────────── SNB interestRates.xlsx (fuente del día, t570u punto 0.1) ─────────────────────────
+class SnbInterestRatesXlsxProvider:
+    """https://www.snb.ch/public/rates/interestRates.xlsx — fichero vivo del SNB (≈12 meses, sale el mismo día).
+    Columnas: SNBLZ (tipo oficial), Sondersatz (tipo especial, facilidad de escasez), SNBGIRO1 / SNBGIRO2 (remuneración de los depósitos
+    a la vista hasta / por encima del umbral), Zinsabschlag (descuento en pb), SNBFBF (factor umbral), SARH (SARON al cierre, T-1), R10
+    (rendimiento a 10 años de la Confederación). Claves: 'snbrates:<columna>'. El cubo snbgwdzid queda como histórico (paquete semanal)."""
+    COLS = ("SNBLZ", "Sondersatz", "SNBGIRO1", "SNBGIRO2", "Zinsabschlag", "SNBFBF", "SARH", "R10")
+
+    def __init__(self, url: str = "https://www.snb.ch/public/rates/interestRates.xlsx", fixtures_dir: Optional[str] = None, raw_dir: Optional[str] = None):
+        self.url, self.fixtures_dir, self.raw_dir = url, fixtures_dir, raw_dir
+        self.as_of: Optional[str] = None
+
+    @classmethod
+    def parse(cls, blob: bytes) -> Dict[str, Series]:
+        sheets = xlsx_sheets(blob)
+        cells = next(iter(sheets.values()))
+        rows = _rows_of(cells)
+        hdr_row = next((r for r in sorted(rows) if [str(rows[r].get(c, "")).strip() for c in ("B", "C")] == ["SNBLZ", "Sondersatz"]), None)
+        if hdr_row is None:
+            raise ProviderError("interestRates.xlsx: header row SNBLZ/Sondersatz not found")
+        col_of = {str(v).strip(): c for c, v in rows[hdr_row].items() if str(v).strip() in cls.COLS}
+        out: Dict[str, List[Tuple[str, float]]] = {"snbrates:%s" % k: [] for k in cls.COLS}
+        for r in sorted(rows):
+            if r <= hdr_row:
+                continue
+            d = rows[r].get("A")
+            iso = _serial_to_iso(float(d)) if isinstance(d, (int, float)) and not isinstance(d, bool) else None
+            if not iso:
+                continue
+            for k, c in col_of.items():
+                v = rows[r].get(c)
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    out["snbrates:%s" % k].append((iso, float(v)))
+        return {k: clean(v) for k, v in out.items() if v}
+
+    def fetch(self) -> Dict[str, Series]:
+        if self.fixtures_dir:
+            pth = os.path.join(self.fixtures_dir, "chf_interestRates.xlsx")
+            if not os.path.exists(pth):
+                return {}
+            blob = open(pth, "rb").read()
+        else:
+            blob = _http(self.url, binary=True, timeout=60)
+            _snapshot(self.raw_dir, "interestRates.xlsx", blob)
+        return self.parse(blob)
+
+
 # ───────────────────────── SNB money market operations (gmges.en.xlsx, monthly) ─────────────────────────
 class SnbOpsProvider:
     """Single sheet; header row: Transaction date | SNB (CP/CT) | Contract/term | from | to | Type | Procedure | Yield % |

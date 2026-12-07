@@ -53,8 +53,15 @@
     "ZIABP": "discount in bp",
     "FREI": "threshold factor"
    },
-   "freq": "daily (T-1, published 10:00 CET)",
+   "freq": "weekly package: daily rows published Monday 10:00 CET with data to the previous Friday (PublishingDate 2026-11-30 10:00 and 2026-12-07 10:00, verified 2026-12-07); historical source since t569u — the daily source is snb_interest_rates_daily",
    "verified": "2026-09-04: LZ 0, SARON −0.04, ENG 0.25, ZIGBL 0, ZIG −0.25, ZIABP 25, FREI 13.5 (since 2026-08-03)"
+  },
+  "snb_interest_rates_daily": {
+   "url": "https://www.snb.ch/public/rates/interestRates.xlsx",
+   "columns": ["SNBLZ", "Sondersatz", "SNBGIRO1", "SNBGIRO2", "Zinsabschlag", "SNBFBF", "SARH", "R10"],
+   "freq": "daily: official rates of day T published the same day; SARON (SARH) T-1; ~12 months rolling",
+   "verified": "2026-12-07: header 2026-12-04; SNBLZ 0, Sondersatz 0.25, SNBGIRO1 0, SNBGIRO2 -0.25, Zinsabschlag 25, SNBFBF 13.5, SARH(03-dic) -0.04, R10 0.629",
+   "origin": "t570u punto 0.1 / t571u (aprobado)"
   },
   "snb_sight_deposits_weekly": {
    "cube": "snbgwdchfsgw",
@@ -104,7 +111,7 @@
   },
   "snb_monetary_base": {
    "cube": "snbmoba",
-   "dimSel": "D0(N0,GB,N1,RF,G)",
+   "dimSel": "D0(N0,N2,GB,N1,RF,G)",
    "freq": "monthly",
    "verified": "2026-07: N0 511424, GB 440891, N1 70533; RF 878897 (06)"
   },
@@ -394,7 +401,7 @@
      "status": "verified"
     },
     "monetary_base": {
-     "id": "snbmoba:N0",
+     "id": "snbmoba:N2",
      "table": "snb_monetary_base",
      "label": "Monetary base (monthly)",
      "freq": "monthly",
@@ -801,7 +808,7 @@
      "verified": "2026-07 = 1231109"
     },
     "monetary_base_monthly": {
-     "id": "snbmoba:N0",
+     "id": "snbmoba:N2",
      "table": "snb_monetary_base",
      "label": "Monetary base",
      "freq": "monthly",
@@ -1610,7 +1617,7 @@
   ],
   "decision_time": "09:30 Europe/Zurich (press release), 10:00 news conference",
   "sight_deposits_release": "Monday 10:00 CET for the week ending Friday (cube snbgwdchfsgw)",
-  "policy_rates_release": "daily 10:00 CET, T-1 (cube snbgwdzid; SARON of Friday appears Monday)",
+  "policy_rates_release": "interestRates.xlsx same day (SARON T-1); cube snbgwdzid weekly package Monday 10:00 CET (t569u 0.1)",
   "confed_curve_release": "daily 11:00 CET, T-1 (warehouse NSS)",
   "balance_sheet_release": "monthly — day PENDING (set on first live run from portal announcements)",
   "money_market_operations_release": "last working day of the month 09:00 CET, previous month",
@@ -1785,6 +1792,18 @@
     "origin": "blocks.fiscal · t567u",
     "schedule": "mmdrc_auction"
    }
+  }
+ },
+ "t569u": {
+  "order": "t570u (ORDEN_ENZO_CHF_PROXIES, 05-dic-2026) + t569u (07-dic-2026) + t571u (respuestas de Sander, 07-dic-2026)",
+  "point0": {
+   "0.1": "interestRates.xlsx = fuente del día; snbgwdzid = histórico (paquete semanal del lunes 10:00 CET); un reloj por fuente (snb_rates_daily_t1 / snb_weekly_mon)",
+   "0.2": "zirepo = edición mensual con filas diarias (snb_zirepo_edition); referencia B (t571u punto 4)",
+   "0.3": "rendoblid/rendoblim: ningún uso en el CHF (grep 2026-12-07)",
+   "0.4": "base monetaria = snbmoba:N2 (Utilisation: N1 + GB); N0 = N2 en las 922 filas; se retira banking.monetary_base_monthly",
+   "0.5": "babilpobm vivo (domestic office perspective, dato 2026-09 publicado 2026-11-23); se mantiene (t571u)",
+   "0.6": "EFV Excel en tanto por uno, el proveedor multiplica por 100; rates.mmdrc_3m_yield filtra 80–100 días (t571u)",
+   "origin": "t570u punto 0; aprobado en t571u"
   }
  }
 }
