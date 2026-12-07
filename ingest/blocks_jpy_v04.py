@@ -6,7 +6,7 @@ from . import series as S
 from .series import Series
 from .blocks import entry
 from .scoring import Comps
-from .ops_jpy import daily_release_at, holidays
+from .ops_jpy import adjacent_session, daily_release_at, holidays
 
 
 def _cal_card(label: str, ahead: Series, unit: str, days: int = 28, n: int = 8, note: Optional[str] = None) -> dict:
@@ -207,7 +207,7 @@ def enrich_central_bank(block: dict, cfg: dict, daily: Dict[str, Dict[str, Serie
                      ("banknotes", "Banknotes factor (− = net issuance)"), ("net_change", "Net change in current account balances"), ("cab", "Current account balances (amount outstanding)")):
         ser = S.clean(fin.get(k, []))
         D["%s_v04" % k] = entry("%s_v04" % k, ser, label, "daily", unit, cfg, "boj:juq jd", status="fresh" if ser else "unavailable")
-    for k, label in (("jgb_purch_settled", "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)"), ("ops_net_daily", "BoJ operations net by operation (face; start + / end −)"),
+    for k, label in (("jgb_purch_settled", "Outright JGB purchases by operation — FACE, at Date of Exercise (T+1)"), ("ops_net_daily", "Net of reported BoJ operations (face value)"),
                      ("slf_out", "Securities lending facility — JGSs sold under repo (− at start)"), ("pooled_supplied", "Funds-supplying against pooled collateral (+ at start)"),
                      ("jgb_purch_upto1y", "BoJ outright JGB purchases — residual maturity ≤ 1Y (face)"),
                      ("jgb_purch_1to3y", "BoJ outright JGB purchases — residual maturity > 1Y to 3Y [2Y sector] (face)"),
@@ -220,7 +220,15 @@ def enrich_central_bank(block: dict, cfg: dict, daily: Dict[str, Dict[str, Serie
         D[k] = entry(k, ser, label, "daily", unit, cfg, "boj:ope XLSX by operation", status="fresh" if ser else "unavailable")
     D["jgb_purch_face_minus_cash"] = entry("jgb_purch_face_minus_cash", recon, "Reconciliation: JGB purchases FACE (ope) − CASH (daily file), same settlement date", "daily", unit, cfg, "derived",
                                            status="fresh" if recon else "unavailable", equivalence_note="the reserve flow is the cash line; face is what the market delivered (7,659 vs 7,200 on 2026-09-10)")
-    o5 = S.rolling_sum(ops.get("ops_net_daily", []), 5)
+    closed = holidays(cfg)
+    rolling_ops = []
+    o5 = []
+    for day, value in ops.get("ops_net_daily", []):
+        if rolling_ops and adjacent_session(date.fromisoformat(day), -1, closed).isoformat() != rolling_ops[-1][0]:
+            rolling_ops = []
+        rolling_ops = (rolling_ops + [(day, value)])[-5:]
+        if len(rolling_ops) == 5:
+            o5.append((day, round(sum(v for _, v in rolling_ops), 3)))
     D["ops_net_5d"] = entry("ops_net_5d", o5, "BoJ operations net, 5 sessions (face)", "daily", unit, cfg, "derived", status="fresh" if o5 else "unavailable")
     D["ops_calendar_next_4w"] = _cal_card("Operation end dates next 4 weeks (− repayments of funds-supplying ops, + SLF repurchases)", ops.get("ops_calendar_ahead", []), unit)
     D["ops_data_cut"] = {"label": "Last operations file parsed", "value": ops_note.get("lag_days"), "cut_date": ops_note.get("last_date"), "status": "fresh" if ops_note.get("last_date") else "unavailable",
@@ -228,7 +236,8 @@ def enrich_central_bank(block: dict, cfg: dict, daily: Dict[str, Dict[str, Serie
     C = Comps(cfg, "mean2")
     if cab_level:
         j = D.get("jgb_purch_v04", {}).get("value")
-        C.flow("ops_net_5d_pct", _pct(o5[-1][1], cab_level) if o5 else 0.0)
+        if o5:
+            C.flow("ops_net_5d_pct", _pct(o5[-1][1], cab_level))
         cash5 = S.rolling_sum(S.clean(fin.get("ops_ex_lsp", [])), 5)
         if cash5:
             C.flow("ops_cash_5d_pct", _pct(cash5[-1][1], cab_level))

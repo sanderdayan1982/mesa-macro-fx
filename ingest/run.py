@@ -1286,7 +1286,8 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
         note["ops_new"] = len(new_ops)
     from .funding_jpy import support_days
     data["_funding_support"] = support_days(cfg, daily["final"], ops)
-    opsf = J.ops_flows(ops, {"jgb_purch": S.clean(daily["final"].get("jgb_purch", []))}, days)
+    covered_ops = J.covered_operation_days(ops, J.holidays(cfg))
+    opsf = J.ops_flows(ops, {"jgb_purch": S.clean(daily["final"].get("jgb_purch", []))}, covered_ops)
     data["_boj_transactions"] = {
         "jgb_purchases": opsf.get("jgb_purch_settled", []),
         "pooled_loans": S.add_series(opsf.get("pooled_supplied", []), opsf.get("pooled_repaid", [])),
@@ -1429,10 +1430,14 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
     if blocks.get("central_bank"):
         V4.enrich_central_bank(blocks["central_bank"], cfg, daily, opsf, recon, cab_level, ops_note)
     for k, ser in (("treasury_realized_daily", S.clean(daily["final"].get("treasury", []))),
-                   ("net_issuance_private_daily", ni.get("net_issuance_private_daily", [])),
-                   ("ops_net_daily", opsf.get("ops_net_daily", []))):
+                   ("net_issuance_private_daily", ni.get("net_issuance_private_daily", []))):
         if ser:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ser)
+    if not fx:
+        # This is derived from the full archived ope ledger, so replace old dense values outside its coverage.
+        rows = [{"date": day, "ops_net_daily": value} for day, value in opsf["ops_net_daily"]]
+        _merge_csv_rows(os.path.join(hist_dir, "ops_net_daily.csv"), [], rows,
+                        ["date", "ops_net_daily"], key=lambda row: row["date"])
     E.log_event(oplog, "JPY_V04", "system", dict(note, ops=ops_note, mei=mei_note, juqp=juqp.get("month") if juqp else None,
                                                   net_issuance_last=ni.get("net_issuance_private_daily", [])[-1] if ni.get("net_issuance_private_daily") else None))
 

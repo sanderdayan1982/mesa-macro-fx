@@ -264,6 +264,17 @@ class CalendarAndPublicationTests(unittest.TestCase):
 
 
 class ReferenceChecks(unittest.TestCase):
+    def test_boj_operation_sums_require_observed_returns_without_unknown_allotments(self):
+        closed = J.holidays(CONFIG)
+        known = {"date": "2026-11-04", "kind": "jgb_purch", "start": "2026-11-05", "allotted": 100}
+        unknown = {"date": "2026-11-05", "kind": "pooled", "start": "2026-11-05",
+                   "end": "2026-11-06", "allotted": None}
+        usd = {"date": "2026-11-06", "kind": "usd_funds", "start": "2026-11-06", "allotted": None}
+        rows = [known, unknown, usd]
+        dates = J.covered_operation_days(rows, closed)
+        self.assertEqual(dates, ["2026-11-04"])
+        self.assertEqual(J.ops_flows(rows, {}, dates, today="2026-11-06")["ops_net_daily"], [("2026-11-04", 0)])
+
     def test_mof_masthead_distinguishes_actual_release_from_prospect(self):
         rows = [["Ministry of Finance"], [46358.0],
                 ["Receipts and Payments of the Treasury Funds with the Private Sector"],

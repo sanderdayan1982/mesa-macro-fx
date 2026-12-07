@@ -546,6 +546,19 @@ def ops_flows(ops: List[dict], daily_flow_line: Optional[Dict[str, Series]], day
     return out
 
 
+def covered_operation_days(ops: List[dict], closed: set) -> List[str]:
+    """Use observed operation returns and withhold dates touched by an unknown yen allotment."""
+    covered = {row["date"] for row in ops}
+    incomplete = {
+        day
+        for row in ops
+        if row.get("allotted") is None and OP_SIGNS.get(row["kind"], (0, 0)) != (0, 0)
+        for day in (row.get("start") or row["date"], row.get("end"))
+        if day
+    }
+    return sorted(covered - incomplete - closed)
+
+
 def reconcile_ops(ops_net_by_kind_nominal: Series, daily_line_cash: Series) -> Series:
     """nominal (ope file, face) − cash (daily file line) on common dates; e.g. 国債買入 2026-09-10: 7 659 face vs 7 200 cash → 459"""
     c = {d: v for d, v in daily_line_cash if v is not None}
