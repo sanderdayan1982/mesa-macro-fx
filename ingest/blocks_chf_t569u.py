@@ -476,9 +476,9 @@ def _rates_entries(cfg, blocks, data, support_days, hist_dir):
                                    "crisis_trigger": crisis},
                        crisis_3d=last["crisis_3d"], ceiling_spread_bps=last["ceiling_spread_bps"])
     funding["band"] = {
-        "floor_pct": entries["rate_above_threshold"].get("value") if _current(entries["rate_above_threshold"]) else None,
+        "floor_pct": round(policy[-1][1] + funding_spec["current_band"]["published_floor_offset_bps"] / 100, 6) if policy and _current(entries["special_rate"]) else None,
         "ceiling_pct": entries["special_rate"].get("value") if _current(entries["special_rate"]) else None,
-        "origin": funding_spec["current_band"]["origin"],
+        "origin": funding_spec["current_band"]["published_origin"],
     }
     derived["funding_stress"] = funding
     factor = S.clean(data.get("snbgwdzid:FREI", []))

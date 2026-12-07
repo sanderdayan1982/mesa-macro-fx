@@ -40,6 +40,22 @@ ZERO_IF_EMPTY_CB = ("supplying_repos", "mm_operations_supplied_month")
 LAGGED_OK = ("sar1w", "sar1m", "sar3m", "saron_1m_compound", "saron_3m_compound")  # SNB publishes zirepo ~3 weeks late (stale-by-design)
 
 
+BAND_ANCHOR_OFFSET = 0.05  # t576u: SNB one-week repo at policy − 5 bp (SNB Economic Note 2026-04, CHF_05)
+
+
+def band_position_series(saron, pol, eng):
+    """(saron − (policy − 0.05)) / (special − (policy − 0.05)); 0 = absorption anchor, 1 = special rate ceiling."""
+    pol_f, eng_f = dict(_ffill(pol, saron)), dict(_ffill(eng, saron))
+    return [(d, round((v - (pol_f[d] - BAND_ANCHOR_OFFSET)) / (eng_f[d] - (pol_f[d] - BAND_ANCHOR_OFFSET)), 4)) for d, v in saron
+            if d in pol_f and d in eng_f and eng_f[d] != pol_f[d] - BAND_ANCHOR_OFFSET]
+
+
+def band_stress_cut(stress_floor_bps, policy_pct, special_pct):
+    """STRESS cut in band_position units, derived from stress_floor_bps: (floor + 5) / band width in bp = (5 + 5) / 30."""
+    width_bp = round((special_pct - (policy_pct - BAND_ANCHOR_OFFSET)) * 100, 6)
+    return round((stress_floor_bps + BAND_ANCHOR_OFFSET * 100) / width_bp, 4)
+
+
 def _two_sided(name: str, ser: Series, spec: dict, freq: str, prev: Optional[str]) -> dict:
     """Two-sided percentile classification: worst of the high side and the low side; returns classify()-like dict + 'side'."""
     L = S.last(ser)
@@ -493,11 +509,14 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     D["saron_minus_policy_bps"] = entry("saron_minus_policy_bps", sp, "SARON − SNB policy rate (bps) — cross-currency alias", "daily", "bps", cfg, z_window=30, lag_days=saron_lag)
     D["saron_minus_policy_bps"]["level"] = D["saron_minus_absorption_rate_bps"].get("level", "NO DATA")
     D["saron_minus_policy_bps"]["note"] = b["derived"]["saron_minus_policy_bps"]["note"]
-    bp = S.merge_series(S.merge_series(saron, _ffill(zig, saron), lambda a, z: a - z), _ffill(S.merge_series(eng, zig, lambda e, z: e - z), saron), lambda n, w: round(n / w, 3) if w else None) if zig and eng else []
-    bp = [(d, v) for d, v in bp if v is not None]
-    D["band_position"] = entry("band_position", bp, "Position in the band [tier rate above threshold, special rate] (0..1)", "daily", "ratio", cfg, spec=_spec(th, "band_position"), prev_level=pl.get("band_position"), z_window=30, lag_days=saron_lag)
+    # t576u (Sander, 7-dic-2026): the band runs from the absorption anchor (term repo, policy − 5 bp) to the special rate
+    bp = band_position_series(saron, pol, eng)
+    band_spec = dict(_spec(th, "band_position") or {})
     if bp:
-        _apply(D["band_position"], _two_sided("band_position", bp, dict(_spec(th, "band_position") or {}, method="absolute"), "daily", pl.get("band_position")))
+        band_spec["stress_above"] = band_stress_cut(cfg["t569u"]["decided"]["stress_floor_bps"]["value"], dict(_ffill(pol, saron))[bp[-1][0]], dict(_ffill(eng, saron))[bp[-1][0]])
+    D["band_position"] = entry("band_position", bp, "Position in the band [absorption anchor (policy − 5 bp), special rate] (0..1)", "daily", "ratio", cfg, spec=band_spec, prev_level=pl.get("band_position"), z_window=30, lag_days=saron_lag)
+    if bp:
+        _apply(D["band_position"], _two_sided("band_position", bp, dict(band_spec, method="absolute"), "daily", pl.get("band_position")))
     sar3m = raw["sar3m"]
     t3 = S.merge_series(sar3m, saron, lambda a, s: round((a - s) * 100, 2))
     D["sar3m_minus_saron_bps"] = entry("sar3m_minus_saron_bps", t3, "SAR3M − SARON (bps; term premium / cut-hike pricing; lagged)", "daily", "bps", cfg, spec=_spec(th, "sar3m_minus_saron_bps"), prev_level=pl.get("sar3m_minus_saron_bps"), z_window=30)
@@ -538,7 +557,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     if fc and mys and mys[-1][1] <= -10:
         flags.append("COLLATERAL_SCARCITY")
     alerts = [_alert("saron_minus_absorption_rate_bps", D["saron_minus_absorption_rate_bps"], "0 = at the absorption anchor; +5 = at policy (friction); +10 STRESS; +20 CRISIS"),
-              _alert("band_position", D["band_position"], "0 = −0.25% tier, 1 = special rate"),
+              _alert("band_position", D["band_position"], "0 = absorption anchor (term repo, policy − 5 bp), 1 = special rate ceiling"),
               _alert("sar3m_minus_saron_bps", D["sar3m_minus_saron_bps"], "term premium / hike pricing (3-week lag)"),
               _alert("curve_10y_2y_bps", D["curve_10y_2y_bps"], "Confederation curve slope"),
               _alert("confed_10y_5d_change_bps", D["confed_10y_5d_change_bps"], "±15 bp WATCH, ±25 bp STRESS in 5 sessions")]
