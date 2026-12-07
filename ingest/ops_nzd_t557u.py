@@ -10,6 +10,7 @@ from __future__ import annotations
 import bisect
 import csv
 import datetime as dt
+import json
 import math
 import os
 import re
@@ -374,6 +375,44 @@ def weekly_sum(daily: Dict[str, float], last_day: str) -> List[Tuple[str, float]
     return out
 
 
+def fiscal_weeks(daily: Dict[str, float], days: List[str], cfg: dict) -> List[dict]:
+    """Fixed NZ settlement weeks, with coverage measured against expected sessions."""
+    spec = cfg["t565u"]["fiscal_week"]
+    start, end = spec["start_weekday"], spec["end_weekday"]
+    span = (end - start) % 7 + 1
+    grid = set(days)
+    prefix = spec["holidays_key"]
+    holidays = {key.removeprefix(prefix + "_"): set(values) for key, values in cfg["calendar"].items()
+                if key.startswith(prefix + "_")}
+    buckets = defaultdict(dict)
+    for day, value in daily.items():
+        d = dt.date.fromisoformat(day)
+        if day in grid and d.weekday() in spec["session_weekdays"]:
+            buckets[d - dt.timedelta(days=(d.weekday() - start) % 7)][day] = value
+    weeks = []
+    for start_date, points in sorted(buckets.items()):
+        end_date = start_date + dt.timedelta(days=span - 1)
+        expected = []
+        for offset in range(span):
+            d = start_date + dt.timedelta(days=offset)
+            day = d.isoformat()
+            if d.weekday() not in spec["session_weekdays"]:
+                continue
+            annual = holidays.get(str(d.year))
+            if annual is not None and day in annual:
+                continue
+            if annual is None and end_date.isoformat() < days[-1] and day not in grid:
+                continue
+            expected.append(day)
+        sessions = sum(day in points for day in expected)
+        partial = sessions < len(expected)
+        weeks.append({"date": max(points) if partial else end_date.isoformat(),
+                      "value": round(sum(points[d] for d in expected if d in points), 3),
+                      "partial_week": partial, "sessions": sessions, "sessions_expected": len(expected),
+                      "votes": not partial or spec["partial_votes"]})
+    return weeks
+
+
 def tenders(R: "Raw", tender_rows: Optional[List[dict]]) -> Dict[str, list]:
     """subastas: histórico XLSX de NZDM (bonos nominales + indexados; letras) + filas HTML del día posteriores al último XLSX."""
     bt = [(d, m, a, k, None) for d, m, a, k in R.bond_tenders()] if os.path.exists(R.p("nzdm_bond_history.xlsx")) else []
@@ -390,8 +429,11 @@ def tenders(R: "Raw", tender_rows: Optional[List[dict]]) -> Dict[str, list]:
     return {"bonds": sorted(set(bt)), "tbills": sorted(set(tb))}
 
 
-def live(raw_dir: str, hist_dir: str, tender_rows: Optional[List[dict]], sw: dict) -> dict:
+def live(raw_dir: str, hist_dir: str, tender_rows: Optional[List[dict]], sw: dict, cfg: Optional[dict] = None) -> dict:
     """todas las series nuevas del NZD. sw = config blocks.*.t557u (decisiones de Sander, t559u)."""
+    if cfg is None:
+        with open(os.path.join(ROOT, "config", "nzd.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
     R = Raw(raw_dir)
     out: dict = {"errors": []}
     days = _bd_grid(R, "2020-10-01")
@@ -510,9 +552,17 @@ def live(raw_dir: str, hist_dir: str, tender_rows: Optional[List[dict]], sw: dic
         debt[_pay_day(R, d, bdset)] += v
     for r in mats:
         debt[r["pay"]] += r["amount"]
-    resid = {d: dsc[d] - (book[d] - book[p]) - debt.get(d, 0.0) - lgfa_daily.get(d, 0.0) for p, d in zip(days, days[1:]) if d in dsc}
+    repurchases_daily: Dict[str, float] = defaultdict(float)
+    for _, settlement, _, amount in rep:
+        repurchases_daily[settlement] += amount
+    out["repurchases_daily"] = sorted(repurchases_daily.items())
+    resid = {d: dsc[d] - (book[d] - book[p]) - debt.get(d, 0.0)
+             - lgfa_daily.get(d, 0.0) - repurchases_daily.get(d, 0.0)
+             for p, d in zip(days, days[1:]) if d in dsc}
     out["residual_daily"] = sorted((d, round(v, 3)) for d, v in resid.items())
-    out["residual_weekly"] = weekly_sum(resid, last)
+    out["residual_weeks"] = fiscal_weeks(resid, days, cfg)
+    out["residual_weekly"] = [(w["date"], w["value"]) for w in out["residual_weeks"]]
+    out["residual_voting_weeks"] = [(w["date"], w["value"]) for w in out["residual_weeks"] if w["votes"]]
     out["debt_daily"] = sorted(debt.items())
     # 3.3 contribución neta de las letras = vencimientos − emisión (diaria y semanal)
     tn: Dict[str, float] = defaultdict(float)

@@ -106,3 +106,7 @@ Detalle y tabla completa: `actas/ACTA_NZD_PROXIES_20261205.md` · números: `val
 ## t564u · umbrales de texto y barrera de publicación
 
 COMMAND → THRESHOLDS muestra como texto los umbrales descriptivos de transmisión y confirmación de volumen, con preferencia por `threshold_en`. El test de panel falla ante cualquier «NaN» visible. Si falla la barrera de publicación, se conservan los últimos datos e historiales buenos y solo se publica `logs/nzd/refresh_gate.json`.
+
+## t565u · residual fiscal y peso OMO
+
+El residual 3.1 descuenta las recompras del RBNZ por fecha de liquidación D3, además del libro OMO, el efecto neto de emisión y vencimientos y el efecto de las ventas LGFA. Las semanas van de sábado a viernes con sesiones hábiles NZ. La semana parcial se publica con su cobertura y queda fuera de las sumas de 4 y 13 semanas y de la calibración de A (elección de ENZO). El ±0,5σ expansivo se recalcula sobre la serie corregida. D3 BMLS aporta tenencias nominales sin desglose del efectivo liquidado. La bandera `OMO_RELIANCE_RISING` usa el cambio de la proporción OMO/ESAS en 20 sesiones (elección de ENZO), exige nivel distinto de SAFE y deja intacta la regla del stock que determina `OMO_SUPPLIED`.

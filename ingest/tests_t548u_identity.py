@@ -25,6 +25,7 @@ def main() -> int:
     if not os.path.exists(gp):
         print("FAIL no hay golden de main para Python %d.%d (generarlo con tools/t548u_identity_fixture.py --code-root <main>)" % sys.version_info[:2])
         return 1
+    # copia actualizada en t565u por orden de Claude/Sander: boletín alineado con el régimen
     golden = FX.read_gz(gp)
     got = FX.compute(inputs)
     fails = []

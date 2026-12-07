@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
@@ -104,6 +105,37 @@ def _direction(v: Optional[float], invert: bool = False) -> Optional[str]:
     if v < 0:
         return "INJECTION" if invert else "DRAIN"
     return "NEUTRAL"
+
+
+# t565u · orden de Sander 7-dic-2026 · (elección de ENZO): los builders
+# sin régimen confirmado/canónico conservan la dirección de flujo por compatibilidad (A6).
+# Los estados sin señal y cualquier otro estado no direccional se publican como None.
+BULLETIN_DIRECTIONS = {"INJECTION", "DRAIN", "NEUTRAL"}
+MISSING_AMOUNT = re.compile(r"(?:(?:NZ\$|US\$|C\$|A\$|CHF )?—|(?:¥|€|£)—)(?: (?:mm|m|bn|tn|bps|pb|%)\b)?")
+
+
+def _message(text: str, missing: str = "sin dato") -> str:
+    """Replace missing numbers and dates in prose, including any amount units."""
+    return MISSING_AMOUNT.sub(missing, text)
+
+
+def _bulletin(reg: dict, cb_message: str, treasury_message: str, cb_date: str,
+              treasury_date: str, cb_direction: Optional[str], treasury_direction: Optional[str]) -> dict:
+    info = {"cb_message": _message(cb_message), "treasury_message": _message(treasury_message),
+            "cb_date": cb_date, "treasury_date": treasury_date}
+    regimes = reg.get("regimes") or {}
+    for prefix, layer, fallback in (("cb", "central_bank", cb_direction), ("treasury", "fiscal", treasury_direction)):
+        state = regimes.get(layer) or {}
+        confirmed = state.get("confirmed") or state.get("regime")
+        if confirmed:
+            direction = confirmed if confirmed in BULLETIN_DIRECTIONS else None
+            source = "regime_confirmed"
+        else:
+            direction = fallback
+            source = "flow_fallback_no_regime"
+        info[f"{prefix}_direction"] = direction
+        info[f"{prefix}_direction_source"] = source
+    return info
 
 
 def _ge_word(v: Optional[float], pos: str, neg: str, missing: str) -> str:
@@ -227,77 +259,41 @@ def _build_jpy(cb: dict, fi: dict, reg: dict) -> dict:
         )
     else:
         fi_msg = "🇯🇵 El Tesoro de Japón (MoF): sin flujo diario publicado hoy."
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": cab_d,
-        "treasury_date": tf_d_dt,
-        "cb_direction": _direction(ops5),
-        "treasury_direction": _direction(tf_d_v),
-    }
+    return _bulletin(reg, cb_msg, fi_msg, cab_d, tf_d_dt, _direction(ops5), _direction(tf_d_v))
 
 
 def _build_nzd(cb: dict, fi: dict, reg: dict) -> dict:
     sc_v = _val(cb, "series", "settlement_cash_daily")
     sc_d = _dt(cb, "series", "settlement_cash_daily")
-    sc_chg = _chg(cb, "series", "settlement_cash_daily", 1)
+    sc_chg = _chg(cb, "series", "settlement_cash_daily")
     omo_v = _val(cb, "series", "omo_outstanding")
-    omo_chg = _chg(cb, "series", "omo_outstanding", 1)
+    omo_chg = _chg(cb, "series", "omo_outstanding")
     lsap_v = _val(cb, "series", "lsap_sales_month")
-    if omo_chg is None and sc_chg is None:
-        cb_dir = "sin dato de variación de liquidez"
-    else:
-        _nzd_drv = omo_chg or sc_chg or 0
-        cb_dir = "inyecta liquidez" if _nzd_drv > 0 else "drena liquidez" if _nzd_drv < 0 else "mantiene neutral la liquidez"
+    lsap = "sin dato de ventas LSAP del mes"
+    if lsap_v is not None:
+        lsap = "ventas LSAP del mes NZ$%s mm" % _es_num(_div(lsap_v, 1000.0), 2)
     cb_msg = (
-        "🇳🇿 El Banco de la Reserva de Nueva Zelanda (RBNZ) %s mediante operaciones de mercado abierto (OMO vivas NZ$%s mm, Δ diario NZ$%s mm; ventas LSAP del mes NZ$%s mm), "
-        "situando el settlement cash en NZ$%s mm (%s, Δ NZ$%s mm)."
-        % (
-            cb_dir,
-            _es_num(_div(omo_v, 1000.0), 2),
-            _es_num(_div(omo_chg, 1000.0), 2, signed=True),
-            _es_num(_div(lsap_v, 1000.0), 2),
-            _es_num(_div(sc_v, 1000.0), 2),
-            sc_d,
-            _es_num(_div(sc_chg, 1000.0), 2, signed=True),
-        )
+        "🇳🇿 Banco de la Reserva de Nueva Zelanda (RBNZ): OMO vivas NZ$%s mm (Δ diario NZ$%s mm); "
+        "settlement cash de NZ$%s mm (%s, Δ NZ$%s mm); %s."
+        % (_es_num(_div(omo_v, 1000.0), 2), _es_num(_div(omo_chg, 1000.0), 2, signed=True),
+           _es_num(_div(sc_v, 1000.0), 2), sc_d, _es_num(_div(sc_chg, 1000.0), 2, signed=True), lsap)
     )
-
-    res_d_v = _val(fi, "series", "treasury_residual_cash")
-    res_d_dt = _dt(fi, "series", "treasury_residual_cash")
-    res_5d_v = _val(cb, "derived", "residual_flow_5d_cum")
-    crown_v = _val(fi, "series", "crown_settlement_account")
-    crown_chg = _chg(fi, "series", "crown_settlement_account", 1)
-    ni_5d_v = _val(fi, "derived", "net_issuance_5d")
-    if res_d_v is not None and res_d_v < 0:
-        fi_action = "tuvo un depósito neto en su cuenta de NZ$%s mm (drenaje de reservas" % _es_num(abs(res_d_v) / 1000.0, 2)
-    elif res_d_v is not None and res_d_v > 0:
-        fi_action = "realizó un desembolso neto desde su cuenta de NZ$%s mm (inyección de reservas" % _es_num(res_d_v / 1000.0, 2)
-    elif crown_chg is not None and crown_chg > 0:
-        fi_action = "tuvo un depósito en la Cuenta de la Corona de NZ$%s mm (drenaje" % _es_num(crown_chg / 1000.0, 2)
-    elif res_d_v == 0:
-        fi_action = "registró un flujo residual diario neutro de NZ$0,0 mm (sin drenaje neto"
-    else:
-        fi_action = "no publica el flujo residual diario (sin dato"
-    fi_msg = (
-        "🇳🇿 El Tesoro de Nueva Zelanda (NZDM) %s el %s; flujo residual acumulado en 5 sesiones: NZ$%s mm; "
-        "emisión neta de bonos y letras en 5 sesiones: NZ$%s mm; saldo en la Cuenta de la Corona en el RBNZ: NZ$%s mm)."
-        % (
-            fi_action,
-            res_d_dt,
-            _es_num(_div(res_5d_v, 1000.0), 2, signed=True),
-            _es_num(_div(ni_5d_v, 1000.0), 2, signed=True),
-            _es_num(_div(crown_v, 1000.0), 2),
-        )
-    )
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": sc_d,
-        "treasury_date": res_d_dt,
-        "cb_direction": _direction(sc_chg),
-        "treasury_direction": _direction(res_d_v),
-    }
+    weekly = _entry(fi, "derived", "govt_cash_influence_residual")
+    res_v = _val(fi, "derived", "govt_cash_influence_residual")
+    res_d = _dt(fi, "derived", "govt_cash_influence_residual")
+    week_label = f" · {weekly['week_label']}" if weekly.get("week_label") else ""
+    ni5 = _val(fi, "derived", "net_issuance_private_5d")
+    ni_d = _dt(fi, "derived", "net_issuance_private_5d")
+    weekly_text = "flujo fiscal implícito semanal NZ$%s m (%s%s)" % (
+        _es_num(res_v, 1, signed=True), res_d, week_label)
+    issuance_text = "emisión neta de bonos y letras al sector privado en 5 sesiones NZ$%s m (%s)" % (
+        _es_num(ni5, 1, signed=True), ni_d)
+    reads = [(res_d if res_v is not None else "", weekly_text),
+             (ni_d if ni5 is not None else "", issuance_text)]
+    reads.sort(key=lambda reading: reading[0], reverse=True)
+    fi_msg = "🇳🇿 Tesoro de Nueva Zelanda (NZDM): %s; %s." % (reads[0][1], reads[1][1])
+    return _bulletin(reg, cb_msg, fi_msg, sc_d, reads[0][0] or "—",
+                     _direction(sc_chg), _direction(_val(fi, "series", "treasury_residual_cash")))
 
 
 def _build_usd(cb: dict, fi: dict, reg: dict) -> dict:
@@ -356,14 +352,7 @@ def _build_usd(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(ntf_7d, 1000.0), 1, signed=True),
         )
     )
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": res_d,
-        "treasury_date": tga_d,
-        "cb_direction": _direction(res_chg),
-        "treasury_direction": _direction(tga_imp),
-    }
+    return _bulletin(reg, cb_msg, fi_msg, res_d, tga_d, _direction(res_chg), _direction(tga_imp))
 
 
 def _build_eur(cb: dict, fi: dict, reg: dict) -> dict:
@@ -410,14 +399,7 @@ def _build_eur(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(ni5, 1000.0), 1, signed=True),
         )
     )
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": ex_d,
-        "treasury_date": gd_d,
-        "cb_direction": _direction(ex_chg),
-        "treasury_direction": _direction(gd_wow, invert=True),
-    }
+    return _bulletin(reg, cb_msg, fi_msg, ex_d, gd_d, _direction(ex_chg), _direction(gd_wow, invert=True))
 
 
 def _build_gbp(cb: dict, fi: dict, reg: dict) -> dict:
@@ -470,14 +452,7 @@ def _build_gbp(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(tbill_d, 1000.0), 2),
         )
     )
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": res_d,
-        "treasury_date": ex_d,
-        "cb_direction": _direction(res_chg),
-        "treasury_direction": _direction(ex_v),
-    }
+    return _bulletin(reg, cb_msg, fi_msg, res_d, ex_d, _direction(res_chg), _direction(ex_v))
 
 
 def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
@@ -528,14 +503,7 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
             "" if not ni5 else (", drena reservas" if ni5 < 0 else ", añade reservas"),
         )
     )
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": res_d,
-        "treasury_date": ga_d,
-        "cb_direction": _direction(res_chg),
-        "treasury_direction": _direction(ga_chg, invert=True),
-    }
+    return _bulletin(reg, cb_msg, fi_msg, res_d, ga_d, _direction(res_chg), _direction(ga_chg, invert=True))
 
 
 def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
@@ -580,14 +548,7 @@ def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(ni5, 1000.0), 2, signed=True),
         )
     )
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": es_d,
-        "treasury_date": ga_d,
-        "cb_direction": _direction(es_chg),
-        "treasury_direction": _direction(ff_w),
-    }
+    return _bulletin(reg, cb_msg, fi_msg, es_d, ga_d, _direction(es_chg), _direction(ff_w))
 
 
 def _build_chf(cb: dict, fi: dict, reg: dict) -> dict:
@@ -633,14 +594,7 @@ def _build_chf(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(conf_mom, 1000.0), 2, signed=True),
         )
     )
-    return {
-        "cb_message": cb_msg,
-        "treasury_message": fi_msg,
-        "cb_date": sd_d,
-        "treasury_date": ni5_d,
-        "cb_direction": _direction(sd_chg),
-        "treasury_direction": _direction(ni5),
-    }
+    return _bulletin(reg, cb_msg, fi_msg, sd_d, ni5_d, _direction(sd_chg), _direction(ni5))
 
 
 BUILDERS = {
@@ -717,7 +671,7 @@ def _build_cad_en(cb: dict, fi: dict, reg: dict) -> dict:
             "" if not ni5 else (", drains reserves" if ni5 < 0 else ", adds reserves"),
         )
     )
-    return {"cb_message": cb_msg, "treasury_message": fi_msg}
+    return {"cb_message": _message(cb_msg, "no data"), "treasury_message": _message(fi_msg, "no data")}
 
 
 def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
@@ -761,7 +715,7 @@ def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
             _en_num(_div(ni5, 1000.0), 2, signed=True),
         )
     )
-    return {"cb_message": cb_msg, "treasury_message": fi_msg}
+    return {"cb_message": _message(cb_msg, "no data"), "treasury_message": _message(fi_msg, "no data")}
 
 
 BUILDERS_EN = {"cad": _build_cad_en, "aud": _build_aud_en}
