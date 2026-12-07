@@ -546,6 +546,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         e["thresholds"] = {"method": "absolute", "two_sided": True, "unit": "band_position",
                            "levels": {"WATCH_high": cuts["watch_above"], "STRESS_high": cuts["stress_above"],
                                       "FLOOR_LEAK_WATCH_low": cuts["watch_below"], "FLOOR_LEAK_low": cuts["stress_below"]},
+                           "levels_en": {"FLOOR_LEAK_WATCH_low": "FLOOR LEAK WATCH", "FLOOR_LEAK_low": "FLOOR LEAK"},
                            "offsets_bps": {k: (cfg["t569u"]["decided"]["stress_floor_bps"]["value"] if "from" in v else v["value"]) for k, v in band_spec["offsets_bps"].items()},
                            "note": "derived at run time from offsets in bp over the policy rate and the special rate; high side = funding stress, low side = floor leak"}
         e["side_note_en"] = "High side = funding stress; low side = floor leak (excess liquidity escaping the anchor)"

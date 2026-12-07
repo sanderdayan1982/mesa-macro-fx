@@ -924,7 +924,9 @@ CHF_T569U_SPEC = {
         "portfolio": [], "portfolio_monthly": [("central_bank", "series", "fx_investments", "inversiones en divisas")],
         "ops": [], "govt": ("fiscal", "series", "amounts_due_to_confederation", "saldos de la Confederación en el SNB"),
         "fiscal": {"week": ("fiscal", "derived", "net_issuance_private_5d", "cinco sesiones"), "month": None, "q13": None, "label": "emisión neta al sector privado"},
-        "issuance": {"gross": ("fiscal", "derived", "confed_issued_gross"), "redemptions": ("fiscal", "derived", "confed_redeemed_gross"), "freq": "daily"},
+        # t578u: net with the desk sign of F3 (net issuance to the private sector, − = drain)
+        "issuance": {"gross": ("fiscal", "derived", "confed_issued_gross"), "redemptions": ("fiscal", "derived", "confed_redeemed_gross"), "freq": "daily",
+                     "net_sign": -1, "net_effect": True},
         "auctions": [("fiscal", "derived", "mmdrc_bid_to_cover", "MMDRC: demanda de letras")],
         "spread": ("rates", "derived", "saron_minus_policy_bps", "SARON − tipo oficial"),
         "friction": ("rates", "derived", "funding_stress", "friction_confirmed"),
@@ -1297,7 +1299,13 @@ def f4_issuance(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
             sp_g, sp_r = gross.get("sparkline") or [], (red or {}).get("sparkline") or []
             if len(sp_g) >= 5 and red and len(sp_r) >= 5 and None not in sp_g[-5:] + sp_r[-5:]:
                 g5, r5 = sum(sp_g[-5:]), sum(sp_r[-5:])
-                parts.append(_t("emisión bruta de cinco sesiones %s, vencimientos %s, neta %s (%s)", "five-session gross issuance %s, maturities %s, net %s (%s)") % (_money(L, g5, spec, gf + ".sum5", signed=False), _money(L, r5, spec, ".".join(iss["redemptions"][:3]) + ".sum5", signed=False), _money(L, g5 - r5, spec, gf + ".net5"), gross.get("date")))
+                if iss.get("net_sign"):
+                    # t578u (CHF): one sign convention for the fiscal net in the whole panel — net to the private sector, − = drain (as F3)
+                    net5 = iss["net_sign"] * (g5 - r5)
+                    eff = _t(" (drena)", " (drain)") if net5 < 0 else _t(" (inyecta)", " (injection)") if net5 > 0 else ""
+                    parts.append(_t("emisión bruta de cinco sesiones %s, vencimientos %s, neta %s%s (%s)", "five-session gross issuance %s, maturities %s, net %s%s (%s)") % (_money(L, g5, spec, gf + ".sum5", signed=False), _money(L, r5, spec, ".".join(iss["redemptions"][:3]) + ".sum5", signed=False), _money(L, net5, spec, gf + ".net5"), eff, gross.get("date")))
+                else:
+                    parts.append(_t("emisión bruta de cinco sesiones %s, vencimientos %s, neta %s (%s)", "five-session gross issuance %s, maturities %s, net %s (%s)") % (_money(L, g5, spec, gf + ".sum5", signed=False), _money(L, r5, spec, ".".join(iss["redemptions"][:3]) + ".sum5", signed=False), _money(L, g5 - r5, spec, gf + ".net5"), gross.get("date")))
             else:
                 parts.append(_t("emisión bruta del día %s (%s)", "gross issuance on the day %s (%s)") % (_money(L, gross["value"], spec, gf + ".value", signed=False), gross.get("date")))
         elif red and red.get("value") is not None:
