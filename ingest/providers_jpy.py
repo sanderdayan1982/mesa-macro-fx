@@ -5,7 +5,7 @@ Design rules (config/jpy.json v0.2, triangulated 2026-09-08):
   * daily XLSX parsed by ENGLISH LABEL (regex aliases), never by cell coordinates; expected-item assertion + structure hash →
     a changed layout degrades loudly (DATA_DEGRADED), it never remaps silently;
   * the BoJ writes the value on the Japanese row or on the English row (or both, e.g. SLF new lending vs returns) → the item
-    value is the sum of both rows; an empty cell for a facility row is 'no usage' (0), handled by the block builder;
+    value is the sum of both rows; a blank facility cell stays unreported;
   * BoJ Accounts are in thousand yen → converted to 100 million yen with a magnitude guard (total assets 5e14–9e14 yen);
   * one request per source per lane, >= 1 s apart, raw snapshots under logs/jpy/raw; the sandbox cannot reach these hosts so
     every provider has an offline mode reading fixtures/jpy/<name>.csv in long format (date,key,value[,extra]).
@@ -296,7 +296,7 @@ class BojDailyCabProvider:
                 continue
             hashes[d] = h
             for k, v in vals.items():
-                if v is not None:
+                if v is not None and (k != "mbase" or kind == "jd"):
                     out.setdefault(k, []).append((d, v))
         return {k: clean(v) for k, v in out.items()}, _collapse_errors(kind, errs), hashes
 

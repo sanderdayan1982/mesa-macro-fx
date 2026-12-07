@@ -29,7 +29,8 @@ import io
 import os
 import re
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 from typing import Dict, List, Optional, Tuple, Union
 from .series import Series, clean
 
@@ -86,6 +87,51 @@ def business_days(start: str, end: str) -> List[str]:
             out.append(d.isoformat())
         d += timedelta(days=1)
     return out
+
+
+def holidays(cfg: dict) -> set:
+    return {day for key, values in cfg.get("calendar", {}).items()
+            if re.fullmatch(r"jp_holidays_\d{4}", key) and isinstance(values, list)
+            for day in values}
+
+
+def adjacent_session(day: date, step: int, closed: set) -> date:
+    day += timedelta(days=step)
+    while day.weekday() >= 5 or day.isoformat() in closed:
+        day += timedelta(days=step)
+    return day
+
+
+def daily_release_at(day: str, kind: str, cfg: dict) -> str:
+    """Scheduled release time in JST, keyed by the observation's reference day."""
+    reference = date.fromisoformat(day)
+    closed = holidays(cfg)
+    clock = cfg["sources"]["boj_daily_cab"]["release_jst"]
+    if kind == "jd":
+        release_day = adjacent_session(reference, 1, closed)
+        hour = clock["final_prev_day"]
+    else:
+        release_day = adjacent_session(reference, -1, closed) if kind == "jp" else reference
+        hour = clock["projection_next_day" if kind == "jp" else "provisional_same_day"]
+        if release_day.month != 12 and adjacent_session(release_day, 1, closed).month != release_day.month:
+            hour = clock["last_business_day_except_december"]
+    tz = ZoneInfo(cfg["t581u"]["daily_release"]["timezone"])
+    return datetime.combine(release_day, time.fromisoformat(hour), tz).isoformat()
+
+
+def final_observations(recs: List[dict]) -> List[dict]:
+    """The old flat archive could carry reference-only encaje rows from jx/jp."""
+    rows = []
+    for rec in recs:
+        if rec.get("kind") == "jd":
+            vals = rec["final"]
+        elif rec.get("version") == "final":
+            vals = rec
+        else:
+            continue
+        if vals.get("cab") is not None or vals.get("treasury") is not None:
+            rows.append({"date": rec["date"], "version": "final", **{k: vals.get(k) for k in DAILY_KEYS}})
+    return rows
 
 
 def _roll(d: str) -> str:
@@ -280,16 +326,20 @@ def read_daily_archive(path: str) -> List[dict]:
     if not os.path.exists(path):
         return []
     out = []
-    for r in csv.DictReader(open(path, encoding="utf-8")):
-        out.append({"date": r["date"], "version": r["version"], **{k: _num(r.get(k)) for k in DAILY_KEYS}})
+    with open(path, encoding="utf-8") as stream:
+        for r in csv.DictReader(stream):
+            out.append({"date": r["date"], "version": r["version"], **{k: _num(r.get(k)) for k in DAILY_KEYS}}
     return out
 
 
-def merge_daily_archive(path: str, recs: List[dict]) -> List[dict]:
+def merge_daily_archive(path: str, recs: List[dict], *, final_only: bool = False) -> List[dict]:
     """recs from parse_daily_file (one record → up to three CSV rows: proj/prov/final where any value is present) or archive rows;
     replaces the same (date, version); rewrites the CSV sorted by date, version"""
     seen: Dict[Tuple[str, str], dict] = {}
-    for r in read_daily_archive(path):
+    old = read_daily_archive(path)
+    if final_only:
+        old, recs = final_observations(old), final_observations(recs)
+    for r in old:
         seen[(r["date"], r["version"])] = r
     for rec in recs:
         if "version" in rec:

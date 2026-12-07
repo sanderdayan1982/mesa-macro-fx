@@ -37,16 +37,17 @@
    "url_final": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jd/{YYYY}/jd{YYYYMMDD}.xlsx",
    "url_provisional": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jx/jx{YYYYMMDD}.xlsx",
    "url_projection": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jp/jp{YYYYMMDD}.xlsx",
-   "backfill_index": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jd/{YYYY}/index.htm (2026; 2025 from Oct); older = HTML at www3.boj.or.jp/market/en/stat/jd{YYMMDD}.htm",
-   "old_page_suspended": "www3.boj.or.jp/market/en/menu.htm stopped updating 2025-10-06 — never use it for current data",
-   "format": "single-sheet XLSX; labels in columns B-E (JP/EN pairs), values F=projection, G=provisional, H=final; unit 100 million yen rounded to 10 bn; empty cell = 0 for that item that day",
+   "backfill_index": "https://www.boj.or.jp/en/statistics/boj/fm/juq/d_release/jd/{YYYY}/index.htm",
+   "format": "single-sheet XLSX; labels in columns B-E (JP/EN pairs), values F=projection, G=provisional, H=final; unit 100 million yen; blank cells are unreported",
    "parse_rule": "match rows by English label text (items change: notices 2025-10-31, 2026-01-27, 2026-06-30); fail loudly if a required label is missing",
    "release_jst": {
-    "final_prev_day": "~10:00",
-    "provisional_same_day": "~18:00 (19:00 last business day of month)",
-    "projection_next_day": "~18:00"
+    "final_prev_day": "10:00",
+    "provisional_same_day": "18:00",
+    "projection_next_day": "18:00",
+    "last_business_day_except_december": "19:00",
+    "origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm"
    },
-   "verified": "2026-09-08 via in-app browser (jd20260907.xlsx read cell by cell)",
+   "verified": "2026-12-07 (release index and definitive jd20261203.xlsx)",
    "auth": "none",
    "hardening": [
     "label aliases EN/JP per item",
@@ -54,7 +55,7 @@
     "if jd for T-1 is missing at 02:30 UTC retry every 30 min until 06:00 UTC, publish jx as provisional meanwhile",
     "the daily file has ONE 'Treasury funds and others' row — no sub-table (verified 2026-09-08)"
    ],
-   "v04": "all three columns (予想/速報/確報) archived by business day in history/jpy/boj_daily_v04.csv; the final file keeps the projection column (verified 2026-09-10) → projection history since 2021 via Past Data"
+   "v04": "History contains only definitive jd observations dated to their reference session"
   },
   "boj_accounts": {
    "index": "https://www.boj.or.jp/en/statistics/boj/other/acmai/index.htm",
@@ -579,11 +580,13 @@
      "id": "label:Treasury funds and others (Minus: net receipt of funds)",
      "table": "boj_daily_cab",
      "col": "final",
-     "label": "Treasury funds and others — daily (BoJ sign: minus = net receipt = drain)",
+     "label": "Treasury and others: effect on reserves",
      "freq": "daily",
      "usd_analog": "−ΔTGA / DTS net",
      "status": "verified",
-     "verified": "2026-09-07 = 3300"
+     "verified": "2026-09-07 = 3300",
+     "label_en": "Treasury and others: effect on reserves",
+     "label_es": "Tesoro y otros: efecto en reservas"
     },
     "treasury_funds_projection": {
      "id": "label:Treasury funds and others (Minus: net receipt of funds)",
@@ -593,7 +596,8 @@
      "freq": "daily",
      "status": "verified",
      "verified": "2026-09-07 projection = 3200",
-     "role": "tomorrow's fiscal impulse — unique to JPY"
+     "role": "tomorrow's fiscal impulse — unique to JPY",
+     "display_only": true
     },
     "government_account": {
      "id": "Deposits of the government",
@@ -1744,7 +1748,9 @@
     "name": "Floor Friction under QT",
     "bias": "FLOOR FRICTION",
     "min": 2,
-    "required": ["rates.tona_minus_policy_bps level >= WATCH"],
+    "required": [
+     "rates.tona_minus_policy_bps level >= WATCH"
+    ],
     "conditions": [
      "rates.tona_minus_policy_bps level >= WATCH",
      "central_bank.cab_20d_change level >= WATCH",
@@ -1756,7 +1762,9 @@
     "name": "JGB Collateral Squeeze",
     "bias": "COLLATERAL SQUEEZE",
     "min": 2,
-    "required": ["rates.gc_minus_ioer_bps level >= WATCH"],
+    "required": [
+     "rates.gc_minus_ioer_bps level >= WATCH"
+    ],
     "conditions": [
      "rates.gc_minus_ioer_bps level >= WATCH",
      "central_bank.slf_daily >= p95",
@@ -1768,7 +1776,9 @@
     "name": "Fiscal Drain (tax / issuance settlement)",
     "bias": "FISCAL DRAIN",
     "min": 2,
-    "required": ["regime.fiscal == DRAIN"],
+    "required": [
+     "regime.fiscal == DRAIN"
+    ],
     "conditions": [
      "regime.fiscal == DRAIN",
      "fiscal.fiscal_flow_20d_cum <= drain",
@@ -1781,7 +1791,9 @@
     "name": "Funding Stress",
     "bias": "FUNDING STRESS",
     "min": 2,
-    "required": ["rates.tona_minus_policy_bps level >= STRESS"],
+    "required": [
+     "rates.tona_minus_policy_bps level >= STRESS"
+    ],
     "conditions": [
      "rates.tona_minus_policy_bps level >= STRESS",
      "central_bank.clf_loans_daily > 0",
@@ -1804,7 +1816,9 @@
     "name": "Fiscal Injection + Ample",
     "bias": "FISCAL INJECTION",
     "min": 2,
-    "required": ["regime.fiscal == INJECTION"],
+    "required": [
+     "regime.fiscal == INJECTION"
+    ],
     "conditions": [
      "regime.fiscal == INJECTION",
      "fiscal.fiscal_flow_20d_cum >= injection",
@@ -1843,7 +1857,7 @@
    "2027-12-17"
   ],
   "reserve_maintenance_period": "16th to 15th of the following month; required reserves revised on the 7th",
-  "daily_cab_release": "final for T-1 ~10:00 JST; provisional for T ~18:00 JST; projection for T+1 ~18:00 JST",
+  "daily_cab_release": "jd next business day around 10:00 JST; jx same business day and jp for the next business day around 18:00 JST (19:00 on the last business day, except December)",
   "tona_release": "final for T-1 ~10:00 JST; provisional ~17:15 JST",
   "boj_accounts_release": "10th/20th/month-end data, published 2-3 business days later",
   "mof_yields_release": "jgbcme.csv updated end of day JST",
@@ -1857,13 +1871,58 @@
    "unit": "100m yen per month",
    "source": "MPM 2026-06-16 Plan for the Outright Purchases of JGBs"
   },
-  "jp_holidays_2026": "pending verification against the BoJ business-day list — not used until verified (daily file presence defines business days)",
+  "jp_holidays_2026": [
+   "2026-01-01",
+   "2026-01-02",
+   "2026-01-03",
+   "2026-01-12",
+   "2026-02-11",
+   "2026-02-23",
+   "2026-03-20",
+   "2026-04-29",
+   "2026-05-03",
+   "2026-05-04",
+   "2026-05-05",
+   "2026-05-06",
+   "2026-07-20",
+   "2026-08-11",
+   "2026-09-21",
+   "2026-09-22",
+   "2026-09-23",
+   "2026-10-12",
+   "2026-11-03",
+   "2026-11-23",
+   "2026-12-31"
+  ],
   "fiscal_seasonality": "pending — learned from the backfilled daily treasury-funds history before any date is fixed",
   "decision_time": "12:00 Asia/Tokyo (MPM statement)",
   "tokyo_repo_rate_release": "~12:30 JST same day (JSDA)",
   "mof_receipts_payments_release": "monthly Excel, ~first week of following month (preliminary 'a' file mid-month)",
   "mof_its_release": "weekly CSV, Thursday of the following week",
-  "next_mpm_note": "2026-09-17/18: market chatter of a hike to 1.25% (Kimi) — NOT a config fact; policy_rate/ioer/basic_loan_rate are read from cdab0101.csv and the statement after each MPM"
+  "next_mpm_note": "2026-09-17/18: market chatter of a hike to 1.25% (Kimi) — NOT a config fact; policy_rate/ioer/basic_loan_rate are read from cdab0101.csv and the statement after each MPM",
+  "jp_holidays_origin": "https://www.boj.or.jp/en/about/outline/holi.htm",
+  "jp_holidays_2027": [
+   "2027-01-01",
+   "2027-01-02",
+   "2027-01-03",
+   "2027-01-11",
+   "2027-02-11",
+   "2027-02-23",
+   "2027-03-21",
+   "2027-03-22",
+   "2027-04-29",
+   "2027-05-03",
+   "2027-05-04",
+   "2027-05-05",
+   "2027-07-19",
+   "2027-08-11",
+   "2027-09-20",
+   "2027-09-23",
+   "2027-10-11",
+   "2027-11-03",
+   "2027-11-23",
+   "2027-12-31"
+  ]
  },
  "refresh_lanes": {
   "daily": {
@@ -2008,5 +2067,17 @@
     "schedule": "30y"
    }
   }
+ },
+ "t581u": {
+  "daily_release": {
+   "origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm",
+   "timezone": "Asia/Tokyo",
+   "versions": {
+    "jd": "final",
+    "jx": "provisional",
+    "jp": "projection"
+   }
+  },
+  "pending": {}
  }
 }
