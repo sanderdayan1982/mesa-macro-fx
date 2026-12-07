@@ -273,16 +273,6 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
         reserves_w = clean([(d, v) for d, v in zip(cb["history"]["dates"], cb["history"]["rows"].get("reserves", [])) if v is not None])
         V4.enrich_central_bank(cb, cfg, ind, ops)
     if blocks.get("fiscal"):
-        schedules = blocks["fiscal"]["_operation_schedules"]
-        for key in ("issued_jgb", "issued_tbill", "matured_jgb_gross", "matured_jgb_net", "matured_tbill"):
-            future = {"matured_jgb_gross": "jgb_redemptions_gross_ahead", "matured_jgb_net": "jgb_redemptions_net_ahead",
-                      "matured_tbill": "tbill_maturities_ahead"}.get(key)
-            dates = [day for day, _ in ni.get(key, []) + ni.get(future, [])]
-            if key.startswith("issued"):
-                want_bills = key == "issued_tbill"
-                dates.extend(row["settlement_date"] for row in data.get("_auction_calendar", [])
-                             if row.get("settlement_date") and ("Treasury Discount Bills" in row["issue"]) == want_bills)
-            schedules[key] = {"dates": sorted(set(dates)), "verified": bool(dates)}
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, rg, reserves_w)
         # ── round 2: BoC holdings by ISIN → net redemptions / coupons ──
         try:
@@ -1388,6 +1378,16 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
     cab = S.clean(daily["final"].get("cab", []))
     cab_level = cab[-1][1] if cab else (S.clean(data.get("cab", []))[-1][1] if data.get("cab") else None)
     if blocks.get("fiscal"):
+        schedules = blocks["fiscal"]["_operation_schedules"]
+        for key in ("issued_jgb", "issued_tbill", "matured_jgb_gross", "matured_jgb_net", "matured_tbill"):
+            future = {"matured_jgb_gross": "jgb_redemptions_gross_ahead", "matured_jgb_net": "jgb_redemptions_net_ahead",
+                      "matured_tbill": "tbill_maturities_ahead"}.get(key)
+            dates = [day for day, _ in ni.get(key, []) + ni.get(future, [])]
+            if key.startswith("issued"):
+                want_bills = key == "issued_tbill"
+                dates.extend(row["settlement_date"] for row in data.get("_auction_calendar", [])
+                             if row.get("settlement_date") and ("Treasury Discount Bills" in row["issue"]) == want_bills)
+            schedules[key] = {"dates": sorted(set(dates)), "verified": bool(dates)}
         V4.enrich_fiscal(blocks["fiscal"], cfg, daily, ni, juqp, cab_level, mei_note)
     if blocks.get("central_bank"):
         V4.enrich_central_bank(blocks["central_bank"], cfg, daily, opsf, recon, cab_level, ops_note)
