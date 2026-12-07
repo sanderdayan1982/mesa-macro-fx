@@ -313,7 +313,7 @@ function metricCard(block,key,e){
   const review=e.review_due?`<div class="card-src">Era review at ${e.review_due.min_sessions} sessions · about ${escapeHTML(e.review_due.estimated)}</div>`:'';
   const chart=e.history?`<div class="chart" data-chart="history">${hchart(e,{zero:e.unit==='bps'})}</div>`:'';
   const band=e.band?.floor_pct!=null&&e.band?.ceiling_pct!=null?
-    `<div class="note">Operating band: ${fR(e.band.floor_pct)} to ${fR(e.band.ceiling_pct)}</div>`:'';
+    `<div class="note">Band: absorption anchor (policy − 5 bp) ${fR(e.band.floor_pct)} to special rate ${fR(e.band.ceiling_pct)}</div>`:'';
   const phase=e.periods?table(['Period','From','Through'],e.periods.map(p=>[p.label_en,p.from||'Pending',p.through||'']))+
     table(['Component','Observation','Change'],Object.entries(e.components||{}).map(([name,x])=>[name.replaceAll('_',' '),x.date,fM(x.change_chf_mn)]))+
     e.periods.filter(p=>p.url).map(p=>`<div class="card-src"><a href="${escapeHTML(p.url)}">${escapeHTML(p.label_en)} · SNB</a></div>`).join(''):'';
