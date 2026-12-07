@@ -153,4 +153,12 @@ Las tablas muestran la fecha de publicación registrada en el JSON. Una celda «
 
 La lista explícita `charts.event_series` de `config/chf.json` identifica subastas, liquidaciones, vencimientos y cupones. Se conservan los huecos en observaciones ausentes. Las tarjetas de calendario dibujan barras de eventos. Las marcas de la gráfica de financiación enlazan al anuncio o al fichero de origen.
 
-Quedan pendientes la lista SIX de festivos, la fuente separada de uso diario de la facilidad de escasez, una fecha de fase para billetes y el criterio independiente de CRISIS. La calibración histórica de fechas de publicación usa la regla documentada cuando falta la edición original. El refresco posterior a la fusión y el cotejo con GitHub raw y Claude forman parte del cierre publicado.
+Quedan pendientes la fuente separada de uso diario de la facilidad de escasez, una fecha de fase para billetes y el criterio independiente de CRISIS. La calibración histórica de fechas de publicación usa la regla documentada cuando falta la edición original. El refresco posterior a la fusión y el cotejo con GitHub raw y Claude forman parte del cierre publicado.
+
+## Festivos suizos (t571u punto 5) · verificado el 7-dic-2026
+
+Calendario oficial de días de compensación SIC de SIX (servicio PCR_P, SIC CHF production). Fichero legible por máquina: https://api.six-group.com/api/epcd/clearingday/v1/calendar.csv (sello 2026-12-07T12:15+01:00; solo fechas futuras, 2026-12-07..2028-01-04; día laborable sin compensación = «Clearing day» distinto de «Calendar day»). Programa en PDF: https://www.six-group.com/dam/download/banking-services/interbank-clearing/en/payment_services/sic/banking-holidays.pdf (Schedule of clearing days 2027, documento «C1 Public»). Las fechas pasadas de 2026 ya no figuran en el fichero; se comprueban como días laborables sin fijación SARON en interestRates.xlsx y snbgwdzid:SARON. Licencia: documentos públicos sin registro, con descargo de responsabilidad de SIX; solo se usan las fechas, no se redistribuye el fichero.
+
+- 2026: 1-ene, 2-ene, 3-abr, 6-abr, 1-may, 14-may, 25-may, 25-dic (24-dic y 31-dic son días de compensación).
+- 2027: 1-ene, 26-mar, 29-mar, 6-may, 17-may.
+- Lista estática en config/chf.json (calendar.ch_holidays_2026/2027, fuente en calendar.ch_holidays_source, válida hasta 31-dic-2027). Alerta CHF_HOLIDAYS_EXPIRING en quality.json cuando falten menos de 60 días.
