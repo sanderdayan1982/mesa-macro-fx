@@ -94,7 +94,7 @@ def _walk_states(o, fn):
             _walk_states(v, fn)
 
 
-def clean_block(bname: str, blk: dict) -> List[dict]:
+def clean_block(bname: str, blk: dict, only: Optional[set] = None) -> List[dict]:
     """Mutates the block for publication; returns the withheld entries (for quality.json)."""
     withheld = []
     gone = set()
@@ -103,6 +103,8 @@ def clean_block(bname: str, blk: dict) -> List[dict]:
         if not isinstance(cont, dict):
             continue
         for k in list(cont):
+            if only is not None and (c, k) not in only:
+                continue
             e = cont[k]
             if not isinstance(e, dict) or "status" not in e:
                 continue
@@ -132,6 +134,8 @@ def clean_block(bname: str, blk: dict) -> List[dict]:
             for k in list(rows):
                 if k in gone:
                     del rows[k]
+    if only is not None and not withheld:
+        return withheld
     sg = blk.get("signals") or {}
     if isinstance(sg.get("alerts"), list):
         sg["alerts"] = [a for a in sg["alerts"] if a.get("metric") not in gone]
@@ -139,7 +143,7 @@ def clean_block(bname: str, blk: dict) -> List[dict]:
             if "status" in a:
                 a["status"] = "fresh" if a["status"] in OK_FRESH else a["status"]
     sh = blk.get("source_health")
-    if isinstance(sh, dict) and sh.get("status") != "unavailable":
+    if only is None and isinstance(sh, dict) and sh.get("status") != "unavailable":
         sh["status"] = "fresh"
         sh.pop("series_missing", None)
     blk["sin_dato_nuevo"] = [w["label"] or w["key"] for w in withheld]
@@ -218,12 +222,22 @@ def annotate_withholding_en(quality: dict, cfg: dict) -> None:
 
 def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: str, gated: List[dict]) -> None:
     pr = rule(cfg)
-    if not pr:
-        return
     withheld = []
-    for bname, blk in blocks.items():
-        withheld += clean_block(bname, blk)
-    shadow = split_shadow(blocks)
+    if pr:
+        for bname, blk in blocks.items():
+            withheld += clean_block(bname, blk)
+        shadow = split_shadow(blocks)
+    else:
+        shadow = {}
+        # Older configurations do not run the general publication filter.
+        for bname, blk in blocks.items():
+            overdue = {(section, key) for section in CONTAINERS
+                       for key, entry in (blk.get(section) or {}).items()
+                       if isinstance(entry, dict) and entry.get("scheduled_event_overdue")}
+            if overdue:
+                withheld += clean_block(bname, blk, only=overdue)
+        if not withheld:
+            return
     if shadow:
         p = os.path.join(root, pr.get("shadow_file") or "history/%s/_shadow_v04.json" % ccy)
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -240,7 +254,8 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
     quality["retenidas"] = retenidas(withheld, gated, prev_q.get("retenidas"), (quality.get("generated_at") or "")[:10])
     quality["vote_gate"] = gated
     annotate_withholding_en(quality, cfg)
-    quality["publish_rule"] = {"allowed": pr.get("allowed_states"), "order": pr.get("order")}
+    if pr:
+        quality["publish_rule"] = {"allowed": pr.get("allowed_states"), "order": pr.get("order")}
     quality["series"] = {k: v for k, v in (quality.get("series") or {}).items() if k not in gone}
     for k, v in quality["series"].items():
         bn, sk = k.split(".", 1)

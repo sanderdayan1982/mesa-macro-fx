@@ -1955,5 +1955,58 @@
   "Sander's OK on v0.2 → Fase 2 JPY"
  ],
  "version": "0.4.0",
- "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=treasury_5d"
+ "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=treasury_5d",
+ "event_freshness": {
+  "origin": "t567u · MoF JGB monthly auction calendar",
+  "margin": {
+   "business_days": 1,
+   "origin": "t567u · un día hábil para publicar tras la operación"
+  },
+  "holidays": "jp_holidays",
+  "series": {
+   "central_bank.derived.jgb_purch_settled": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u"
+   },
+   "fiscal.derived.auction_tail_10y_bp": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "10y"
+   },
+   "fiscal.derived.auction_tail_superlong_bp": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "superlong"
+   },
+   "fiscal.derived.issued_jgb": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.issued_tbill": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.matured_jgb_gross": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.matured_jgb_net": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.matured_tbill": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.series.auction_calendar": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.series.auction_results": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "30y"
+   }
+  }
+ }
 }

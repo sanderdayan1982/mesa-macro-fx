@@ -2474,5 +2474,169 @@
    "zero_if_empty": false,
    "origin": "D12 «Total FX Swaps» publica el valor (0 explícito) cada día; un día sin fila es sin dato"
   }
+ },
+ "event_freshness": {
+  "origin": "t567u · NZDM upcoming/completed tenders y XLSX de resultados",
+  "margin": {
+   "business_days": 1,
+   "origin": "t567u · un día hábil para publicar tras la operación"
+  },
+  "holidays": "nz_public_holidays",
+  "series": {
+   "central_bank.derived.lsap_sales_lgfa": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u"
+   },
+   "central_bank.derived.lsap_sales_nzdm": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u"
+   },
+   "central_bank.derived.omo_matured_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u"
+   },
+   "central_bank.derived.omo_settled_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u"
+   },
+   "central_bank.series.bond_repurchases": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u"
+   },
+   "central_bank.series.lsap_nominal_reconstructed": {
+    "reason": "stock reconstruido: solo cambia en las fechas de liquidación de ventas o vencimientos LSAP",
+    "origin": "charts.event_series · t567u"
+   },
+   "fiscal.derived.bill_matured": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_maturity"
+   },
+   "fiscal.derived.bond_bid_to_cover": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bond_tender"
+   },
+   "fiscal.derived.bond_maturities_calendar": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.bond_tail_bp": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bond_tender"
+   },
+   "fiscal.derived.bond_tender_coverage_level": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bond_tender"
+   },
+   "fiscal.derived.bonds_issued_weekly": {
+    "reason": "suma semanal de liquidaciones de subasta: las semanas sin subasta (p. ej. la pausa de diciembre–enero) no tienen punto",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bond_issue_week"
+   },
+   "fiscal.derived.tbill_allocation": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.derived.tbill_bid_to_cover": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.derived.tbill_net_contribution_daily": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bill_net"
+   },
+   "fiscal.derived.tbill_net_contribution_weekly": {
+    "reason": "suma semanal de liquidaciones de subasta: las semanas sin subasta (p. ej. la pausa de diciembre–enero) no tienen punto",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bill_net_week"
+   },
+   "fiscal.derived.tbill_yield_minus_ocr_bps": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.derived.tbills_issued_weekly": {
+    "reason": "suma semanal de liquidaciones de subasta: las semanas sin subasta (p. ej. la pausa de diciembre–enero) no tienen punto",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bill_issue_week"
+   },
+   "fiscal.derived.tbills_maturing": {
+    "reason": "eventos de liquidación o vencimiento: solo hay punto los días con liquidación o vencimiento",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bill_maturity"
+   },
+   "fiscal.derived.tender_coverage": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "all_tender"
+   },
+   "fiscal.derived.tender_schedule_weekly": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.tender_settled": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "all_settled"
+   },
+   "fiscal.series.bond_maturities_month": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.series.bond_tender_coverage": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bond_tender"
+   },
+   "fiscal.series.bond_tender_tail_bp": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bond_tender"
+   },
+   "fiscal.series.bond_tender_volume": {
+    "reason": "resultado de subasta: solo hay punto los días de subasta; sin subasta no hay punto, no es un dato que falte",
+    "origin": "charts.event_series · t567u",
+    "schedule": "bond_tender"
+   },
+   "fiscal.series.tbill_1y_yield": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.series.tbill_allocation_ratio": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.series.tbill_tender_btc": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.series.tbill_tender_volume": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.series.tbill_tender_yield": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_tender"
+   },
+   "fiscal.series.tbills_matured_month": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.series.tender_schedule_month": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   }
+  }
  }
 }

@@ -25,6 +25,7 @@ from . import blocks_usd as BU
 from . import providers_usd as PU
 from . import blocks_eur as BE
 from . import providers_eur as PE
+from . import event_freshness as EF
 from .quality import evaluate_series, system_summary
 from .series import Series, clean
 
@@ -233,6 +234,7 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             rows[key] = []
             errors.append("valet_group[%s]: %s" % (group, e))
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "valet_group", "group": group, "error": str(e)})
+    available_groups = {key for key, values in rows.items() if values}
     # incremental runs merge with the archived rows so flows keep their history
     if not a.fixtures:
         for key, group in O.GROUPS.items():
@@ -262,6 +264,8 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     ops.update(O.or_orr_series(rows.get("or", []), rows.get("orr", [])))
     rg = O.rgam_series(rows.get("rgam", []), days)
     iss = O.issuance_series(rows.get("tbill", []), rows.get("bond", []), rows.get("bond_repurchase", []), start=v04.get("issuance_start", "2005-01-01"), days=days)
+    if blocks.get("fiscal"):
+        blocks["fiscal"]["_operation_schedules"] = EF.canadian_operations(rows, available_groups)
     cb = blocks.get("central_bank")
     reserves_w: Series = []
     if cb:
@@ -581,6 +585,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
         V4.enrich_central_bank(cb, cfg, ops, apf, resid)
     if blocks.get("fiscal"):
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, cal, resid, reserves_w)
+        blocks["fiscal"]["_operation_schedules"] = EF.british_operations(rows)
     for k in ("str_net_daily", "str_outstanding_ops", "iltr_net_daily", "iltr_outstanding_ops", "repo_net_daily"):
         append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ops.get(k, []))
     append_history_csv(os.path.join(hist_dir, "apf_sales_daily.csv"), "apf_sales_daily", apf.get("apf_sales_daily", []))
@@ -823,6 +828,23 @@ def _aud_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
         V4.enrich_central_bank(blocks["central_bank"], cfg, omo, recon, omo_cut)
     if blocks.get("fiscal") and iss:
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, cal, es_level, links_note)
+        spec = (cfg.get("event_freshness") or {}).get("forthcoming")
+        if spec:
+            upcoming = EF.australian_calendar(spec, hist_dir, date.fromisoformat(today), None if fx else _get)
+            schedules = {}
+            combined = []
+            for kind in ("tb", "tn", "tib"):
+                announced = upcoming.get(kind, [])
+                records = recs.get(kind, []) + announced
+                combined.extend(records)
+                schedules[kind + "_held"] = EF.schedule(records, "held", verified=bool(announced))
+                schedules[kind + "_settled"] = EF.schedule(records, "settled", verified=bool(announced))
+                schedules[kind + "_maturity"] = EF.schedule(recs.get(kind, []), "maturity")
+            schedules["all_held"] = EF.schedule(combined, "held", verified=len(upcoming) == 3)
+            schedules["all_settled"] = EF.schedule(combined, "settled", verified=len(upcoming) == 3)
+            if unw:
+                schedules["rba_maturity"] = EF.schedule([{"date": d} for d, amount in unw if amount], "date")
+            blocks["fiscal"]["_operation_schedules"] = schedules
         # ── round 2: RBA A3.1 holdings by line → Treasury Bond redemptions / coupons NET ──
         try:
             from . import ops_aud_holdings as H
@@ -1036,6 +1058,7 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     blocks["rates"] = BJ.build_rates(cfg, data, prev.get("rates"))
     blocks["central_bank"] = BJ.build_central_bank(cfg, data, prev.get("central_bank"))
     blocks["fiscal"] = BJ.build_fiscal(cfg, data, prev.get("fiscal"))
+    blocks["fiscal"]["_operation_schedules"] = EF.japanese_auctions(data.get("_auction_calendar") or [])
     blocks["banking"] = BJ.build_banking(cfg, data, blocks.get("rates"), prev.get("banking"))
     if cfg.get("version", "0.3.0") >= "0.4.0":
         try:
@@ -1474,6 +1497,7 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
     gi_level = gi[-1][1] if gi else None
     V4.enrich_central_bank(blocks["central_bank"], cfg, rf, bf, cal_b, absorption, recon_es, recon_vr, px, ops_cut)
     V4.enrich_fiscal(blocks["fiscal"], cfg, mm, bfl, cal, ni, asof, own_avail, gi_level)
+    blocks["fiscal"]["_operation_schedules"] = EF.swiss_operations(efv_records, ops)
     for k, ser in (("ops_net_daily", ops_net), ("absorption_stock_daily", absorption), ("net_issuance_private_daily", ni), ("fx_intervention_proxy_v04", px.get("proxy_weekly", []))):
         if ser:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ser)
@@ -1532,10 +1556,12 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     N = PN.NzdmProvider(fixtures_dir=fx, raw_dir=raw_dir)
     tender_rows: List[dict] = []
     upcoming: List[dict] = []
+    nzdm_listings = {}
     for kind, lane in (("tbill", "weekly_tue"), ("bond", "weekly_thu")):
         if lane in lanes or "daily" in lanes:
             try:
                 up, comp = N.listing(kind)
+                nzdm_listings[kind] = up + comp
                 upcoming += [dict(t, kind=kind) for t in up]
                 # latest completed tender → HTML result (same day); the XLSX history is the backfill (monthly lane)
                 for c in comp[:1 if not a.backfill else 4]:
@@ -1658,6 +1684,7 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         for k, ser in (res7.pop("history", None) or {}).items():
             append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ser)
         E.log_event(oplog, "NZD_T557U", "system", res7)
+    blocks["fiscal"]["_operation_schedules"] = EF.new_zealand_tenders(tender_rows, nzdm_listings, bonds_on_issue_all)
     return blocks
 
 
@@ -2026,6 +2053,8 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
         except Exception as e:  # noqa
             errors.append("finanzagentur(v04): %s" % e)
             rows = []
+    if blocks.get("fiscal"):
+        blocks["fiscal"]["_operation_schedules"] = EF.german_auctions(rows or [])
     # issuance history since 1999 (both sides of the German flow: settled issuance over the whole window — the current-year file only
     # adds the rows newer than the history — and the outstanding of every line at its redemption / coupon dates, ops_eur.de_lines)
     de_hist: List[dict] = []
@@ -2546,6 +2575,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         errors[:] = [err for err in errors if not any(n in err for n in _dns_Noise)]
 
+    from datetime import date
+    schedules = {}
+    for block in blocks.values():
+        schedules.update(block.pop("_operation_schedules", {}))
+    today = date.today()
+    schedules = EF.keep_announcements(os.path.join(hist_dir, "_operation_schedules.json"), schedules, today)
+    unknown_calendars = EF.apply(cfg, blocks, schedules, today)
+
     # ── quality (system-wide) ──
     per: Dict[str, dict] = {}
     for bname, blk in blocks.items():
@@ -2556,6 +2593,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    if unknown_calendars:
+        quality["event_calendars"] = unknown_calendars
+        for path, notice in unknown_calendars.items():
+            block, container, key = path.split(".")
+            if container == "series" and block + "." + key in per:
+                per[block + "." + key].update(notice)
     # heartbeat / degraded flags at block level
     for bname, blk in blocks.items():
         if errors and blk["source_health"]["series_loaded"] == 0:

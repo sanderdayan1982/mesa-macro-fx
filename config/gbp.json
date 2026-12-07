@@ -1425,5 +1425,55 @@
   "Phase 3: parsers for BoE operations XLSX (STR/ILTR/CTRF/APF sales) and DMO per-event results",
   "Phase 3: B2.2 monthly public sector deposits as government_account proxy; PSND ONS code",
   "Sep-2026 MPC (17 Sep): re-set qt_announced_pace_per_week from the new APF remit"
- ]
+ ],
+ "event_freshness": {
+  "origin": "t567u · DMO D1A, D2.1E, D2.2D y hojas oficiales de resultados STR / ILTR del BoE",
+  "margin": {
+   "business_days": 1,
+   "origin": "t567u · un día hábil para publicar tras la operación"
+  },
+  "holidays": "uk_bank_holidays",
+  "series": {
+   "central_bank.series.iltr_auction_result": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u",
+    "schedule": "iltr"
+   },
+   "central_bank.series.str_auction_result": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u",
+    "schedule": "str"
+   },
+   "fiscal.derived.gilt_issued_daily": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "gilt_issue"
+   },
+   "fiscal.derived.gilt_redeemed_private": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "gilt_maturity"
+   },
+   "fiscal.derived.tbill_issued": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_issue"
+   },
+   "fiscal.derived.tbill_matured": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_maturity"
+   },
+   "fiscal.series.dmo_gilt_auction": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "gilt_issue"
+   },
+   "fiscal.series.dmo_tbill_tender": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "bill_tender"
+   }
+  }
+ }
 }

@@ -1426,5 +1426,101 @@
     "status": "Fase 2 built 2026-09-09 (providers_eur, blocks_eur, run.fetch_eur, engine calendar, eur/index.html, refresh-eur.yml); fixtures captured from the primary origins the same day",
     "next": "per-currency dual thresholds calibration (regime.dual) once EUR is live; AFT/MEF/Tesoro/EU issuance parsers; Bundesbank BBSSY"
   },
-  "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=net_issuance_5d"
+  "note": "v0.4 activation (replay-v04 2026-09-11 (runner, 8-year archives)): fiscal=net_issuance_5d",
+ "event_freshness": {
+  "origin": "t567u · Finanzagentur, resultados de emisión del año corriente; para otros emisores y series sin fecha de operación verificable, calendario desconocido",
+  "margin": {
+   "business_days": 1,
+   "origin": "t567u · un día hábil para publicar tras la operación"
+  },
+  "holidays": "target_holidays",
+  "series": {
+   "central_bank.series.app_pepp_redemptions": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.central_bank · t567u"
+   },
+   "fiscal.derived.bills_matured_all": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.coverage_DE": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "de_auction"
+   },
+   "fiscal.derived.coverage_ES": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.coverage_ESM": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.coverage_EU": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.coverage_FR": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.coverage_IT": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.settled_DE": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "de_settlement"
+   },
+   "fiscal.derived.settled_ES": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.settled_ESM": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.settled_EU": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.settled_FR": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.settled_IT": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.settled_all": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.derived.tender_coverage_all": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u"
+   },
+   "fiscal.series.de_auction_avg_yield": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "de_auction"
+   },
+   "fiscal.series.de_auction_bid_to_cover": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "de_auction"
+   },
+   "fiscal.series.de_auction_retention": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "de_auction"
+   },
+   "fiscal.series.de_auction_volume": {
+    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
+    "origin": "blocks.fiscal · t567u",
+    "schedule": "de_auction"
+   }
+  }
+ }
 }
