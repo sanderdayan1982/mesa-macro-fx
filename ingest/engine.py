@@ -639,7 +639,11 @@ def _calendar_chf(cfg: dict, cal: dict, now: datetime, blocks=None) -> dict:
             days = sorted({row["date"] for row in layer.get(key, [])})
             days = [d for d in days if d <= horizon] if horizon else days[:4]
             for day in days:
-                items.append({"date": day, "title": title, "type": kind, "impact": "MEDIUM", "time_local": times.get(tkey, "") if tkey else ""})
+                item = {"date": day, "title": title, "type": kind, "impact": "MEDIUM", "time_local": times.get(tkey, "") if tkey else ""}
+                src = (t5.get("calendar_sources") or {}).get(tkey) if tkey else None
+                if src:  # t579u: official source of the date (only what an official calendar schedules is shown)
+                    item["source"] = src["value"]["page"]
+                items.append(item)
         for row in layers[1].get("scheduled_bond_auctions", []):
             if row["status"] == "retired" or (horizon and row["date"] > horizon):
                 continue

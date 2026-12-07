@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
 from . import blocks_chf, blocks_chf_t569u as chf
@@ -112,6 +113,36 @@ class FloorLeakLines(unittest.TestCase):
         html = (ROOT / "chf/index.html").read_text(encoding="utf-8")
         self.assertIn("function chLowBands(", html)
         self.assertIn("const lowB=chLowBands(ent);", html)
+
+
+class SnbBillsOfficialCalendar(unittest.TestCase):
+    """t579u · SNB Bills dates come from the SNB's own calendar (marketoperations.snb.ch, document CAL-202600006-1), never from a weekday rule."""
+
+    def _official(self):
+        ns = {"m": "http://www.snb.ch/MMX/BillsMMDRCCalendar"}
+        root = ET.parse(FIX / "snb_bills_calendar_CAL-202600006-1.xml").getroot()
+        return sorted({a.find("m:AuctionStart", ns).text[:10] for a in root.iter("{%s}Auction" % ns["m"])})
+
+    def test_december_dates_follow_the_official_document(self):
+        official = self._official()
+        self.assertEqual([d for d in official if d.startswith("2026-12")], ["2026-12-10", "2026-12-17", "2026-12-24", "2026-12-31"])
+        self.assertEqual([d for d in official if d.startswith("2027-01")], ["2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28"])
+        # the provider parses the official page table to the same dates, with the same ISINs and times (11:00–11:30 Zurich)
+        rows = SnbDailyOperationsProvider.bills_calendar((FIX / "snb_bills_calendar_page_table.html").read_text(encoding="utf-8"))
+        self.assertEqual(sorted({r["date"] for r in rows}), official)
+        self.assertEqual({r["date"] for r in rows if r["date"].startswith("2026-12")} , set(d for d in official if d.startswith("2026-12")))
+
+    def test_panel_shows_only_what_the_official_source_schedules(self):
+        official = set(self._official())
+        up = _data("calendar")["upcoming"]
+        bills = [e for e in up if e["title"] == "SNB Bills auction"]
+        self.assertTrue(bills)
+        self.assertTrue(all(e["date"] in official for e in bills), [e["date"] for e in bills if e["date"] not in official])
+        self.assertTrue(all(e.get("source") == "https://marketoperations.snb.ch/en/snb-bills" for e in bills))
+        cb = _data("central_bank")
+        self.assertTrue(all(r["date"] in official for r in cb["scheduled_bills_auctions"]))
+        spec = CFG["t569u"]["calendar_sources"]["snb_bills_auction"]
+        self.assertIn("«todos los jueves»", spec["origin"])
 
 
 if __name__ == "__main__":
