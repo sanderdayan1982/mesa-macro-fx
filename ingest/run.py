@@ -143,10 +143,18 @@ def fetch_cad(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         blocks["rates"] = B.build_rates(cfg, rates_raw, prev.get("rates"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, rates_raw.get(i, []))
-    if "weekly" in lanes:
+    # t589u: the daily lane also refreshes the BoC weekly layer. Valet publishes the Wednesday B2 figures on an irregular
+    # day (2026-12-02 was still absent on 2026-12-05/06, present on 2026-12-07); with the weekly lane only (Fri 19:00Z) a late
+    # publication left the layer one full cycle behind. Daily runs (Mon–Fri 21:30Z) pick it up within one business day.
+    if "weekly" in lanes or "daily" in lanes:
         ids = series_ids(cfg, "central_bank")
+        n_err = len(errors)
         cb_raw = fetch_valet(ids)
         blocks["central_bank"] = B.build_central_bank(cfg, cb_raw, prev.get("central_bank"))
+        if len(errors) == n_err and not a.fixtures:
+            blocks["central_bank"]["valet_checked_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        elif (prev.get("central_bank") or {}).get("valet_checked_at"):
+            blocks["central_bank"]["valet_checked_at"] = prev["central_bank"]["valet_checked_at"]
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, cb_raw.get(i, []))
     # ── 2 · fiscal (daily lane: Receiver General; weekly Valet cross-check) ──
