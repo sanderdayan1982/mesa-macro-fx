@@ -41,3 +41,9 @@ El MoF no publica rendimiento medio en JGB, por lo que no hay tail de bonos; el 
 ## Corrección conjunta (v2, tras la triangulación)
 
 Reparto corregido: +0,5 el 81 % (no 85 %), 0,0 el 15 %, +1,0 el 4 % (n 102). B: el BC a 12 semanas da ρ +0,22 con signo contrario y q FDR 0,17 / 0,35: nada. Etiqueta `provisional_era_corta` + bloque a rediseñar.
+
+## t581u · Liquidación fiscal y financiación
+
+- **Fiscal A.** Semana fija de lunes a viernes con los festivos del BoJ. Solo cuentan semanas completas y conciliadas por fecha de liquidación. El neto negativo drena, el positivo inyecta y el cero es neutral. El corte de puntuación de ±0,5 sobre −1/0/+1 figura como pendiente. La conciliación usa emisión y amortización privada de JGB y letras en caja. [Resultados MoF](https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm).
+- **Financiación.** TONA media ponderada menos el tipo oficial, en pb. Ventana de cinco sesiones, percentiles calculados exclusivamente con las medias anteriores de la era iniciada el 21-mar-2024 y mínimo de 120 sesiones. FRICTION exige media por encima de p80 y 0 pb. La entrada a STRESS exige media por encima de p97 y al menos el suelo absoluto, observación del día por encima de p80 y apoyo discrecional documentado durante la ventana. Sale con media inferior a p90 u observación del día en p80 o menor. [Cambio de marco](https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm), [TONA](https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON).
+- **Suelo y bandas.** CDF al tipo oficial y techo en el basic loan rate. Suelo absoluto propuesto 0 pb, alternativa +2,3 pb, ambos identificados en `t581u.pending`. Las bandas se derivan del ancho efectivo y los offsets del acta. [BoJ, condiciones de la CDF](https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo36.htm).

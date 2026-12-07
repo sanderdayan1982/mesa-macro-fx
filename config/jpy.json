@@ -1164,10 +1164,6 @@
      "formula": "(tona - ioer) / (basic_loan_rate - ioer)",
      "note": "negative by construction in a floor system; > 0 = trading above the floor; 1 = at the ceiling"
     },
-    "collateralized_minus_uncollateralized_bps": {
-     "formula": "(collateralized_on - tona)*100",
-     "note": "display only from v0.2 (thin BoJ collateralized call); use gc_minus_tona_bps"
-    },
     "call_1w_minus_policy_bps": {
      "formula": "(call_1w - policy_rate)*100"
     },
@@ -1192,12 +1188,12 @@
      "note": "'rapid rise' trigger for BoJ nimble purchases"
     },
     "friction_confirmed": {
-     "formula": "tona_minus_ioer_bps ≥ 0 for 3 consecutive sessions OR tona_high_minus_ioer_bps ≥ 5 for 3 consecutive sessions",
+     "formula": "Five-session mean above its strictly prior era p80 and above 0 bp",
      "note": "excludes reserve-period end (15th/16th), quarter-end, 03-31"
     },
     "tona_minus_ioer_bps": {
      "formula": "(tona − ioer)*100",
-     "note": "PRIMARY stress spread (anchored to the floor rate, not the derived policy_rate — CodeWord); structural −2/−3 bp: non-eligible institutions (investment trusts, insurers, CCPs, public FIs) lend below IOER via tanshi (BoJ b37); 2026-09-07 = −2.3"
+     "note": "Complementary Deposit Facility remuneration, equal to the policy rate in the current framework"
     },
     "gc_minus_ioer_bps": {
      "formula": "(trr_on − ioer)*100",
@@ -1220,8 +1216,12 @@
      "note": "display: ~0 on 2026-09-07 (flat = distortion, not stress — CodeWord)"
     },
     "floor_leak": {
-     "formula": "tona_minus_ioer_bps ≤ −15 for 5 consecutive sessions",
-     "note": "drift toward zero = floor failing (benign discount is −2…−8) — CodeWord/Kimi"
+     "formula": "TONA below the lower corridor cuts derived from observed era offsets",
+     "note": "Lower-side corridor classification"
+    },
+    "funding_stress_5d": {
+     "label_en": "Funding conditions · TONA minus policy rate, 5 sessions",
+     "formula": "See t581u funding configuration"
     }
    },
    "thresholds": {
@@ -1271,37 +1271,6 @@
      "stress_above": 25,
      "note": "BoJ 'rapid rise' response zone (proposal)"
     },
-    "band_position": {
-     "method": "absolute",
-     "watch_above": 0.2,
-     "stress_above": 0.6
-    },
-    "tona_minus_ioer_bps": {
-     "method": "percentile",
-     "window": "since 2024-08-01 or 750d",
-     "watch_above": "p85",
-     "stress_above": "p95",
-     "crisis_above": "p99",
-     "hysteresis": {
-      "exit_on": "p75/p85/p95"
-     },
-     "secondary_absolute": {
-      "watch": 0,
-      "stress": 5,
-      "crisis": 15,
-      "persistence": {
-       "watch_and_above": "3 consecutive sessions",
-       "exclude_dates": [
-        "quarter_end",
-        "fiscal_year_end_03_31",
-        "reserve_period_end_15th"
-       ]
-      },
-      "low_side_excess": -15,
-      "origin": "floor system: TONA −2/−3 bp vs IOER normal (non-eligible lenders); down to −8 still benign; ≤ −15 persistent = FLOOR_LEAK; 0 = at the floor; +25 = ceiling (basic loan rate)"
-     },
-     "rule": "absolute is binding for STRESS/CRISIS; percentile alone caps at WATCH"
-    },
     "gc_minus_ioer_bps": {
      "method": "absolute",
      "watch_above": 3,
@@ -1347,7 +1316,7 @@
   },
   "weights_note": "v0.2: rates raised to 0.35 (DeepSeek), fiscal lowered to 0.20 (Gemini/CodeWord: fiscal flows do not transmit to rates at 28x excess; Perplexity/Qwen kept 0.25) — median of the six. Recalibrate with live history.",
   "reserves_metric": "central_bank.excess_to_required_ratio",
-  "stress_spread_metric": "rates.tona_minus_ioer_bps",
+  "stress_spread_metric": "rates.funding_stress_5d",
   "values": [
    "LIQUIDITY_INJECTION",
    "LIQUIDITY_DRAIN",
@@ -1357,7 +1326,7 @@
   ],
   "rules": {
    "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: tona_minus_ioer_bps ≥ STRESS persistent AND (clf_loans_daily > 0 two sessions OR gc_minus_ioer_bps ≥ STRESS); quantity anchors are dead-man switches — kept in the enum for cross-currency comparability (CodeWord/Perplexity)",
-   "FLOOR_FRICTION": "reserves ample AND friction_confirmed (TONA at/above IOER 3 sessions, or high ≥ IOER+5 3 sessions)",
+   "FLOOR_FRICTION": "Reserves ample and funding friction confirmed",
    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
@@ -1370,7 +1339,7 @@
    "SUPER_LONG_STRESS": "curve_30y_10y_bps >= p97",
    "DATA_DEGRADED": "quality < 70 or reconciliation cab_dod vs cab_net_change_daily fails",
    "JGB_PURCHASES_VS_PLAN": "jgb_purchases_vs_plan_pct > +20% (NIMBLE) or < −20% (FASTER_QT) — policy-driven, replaces QT_ACCELERATION",
-   "FLOOR_LEAK": "tona_minus_ioer_bps ≤ −15 for 5 sessions",
+   "FLOOR_LEAK": "TONA below the lower corridor leak cut",
    "FOREIGN_BANK_YEN_SHORT": "banking.foreign_banks_excess_share ≤ WATCH with price confirmation",
    "SUPER_LONG_TAIL": "fiscal.auction_tail_superlong_bp level >= WATCH (tail ≥ 3 bp or ≥ p85 of 36 auctions)",
    "SUPER_LONG_SUPPLY_AHEAD": "20Y/30Y/40Y auction within 3 days of as-of (supply event)"
@@ -1631,14 +1600,14 @@
    },
    {
     "id": "tona_at_floor",
-    "metric": "rates.tona_minus_ioer_bps",
-    "when": "level >= WATCH",
+    "metric": "rates.funding_stress_5d",
+    "when": "level >= FRICTION",
     "severity": "WARNING",
     "category": "funding"
    },
    {
     "id": "tona_stress",
-    "metric": "rates.tona_minus_ioer_bps",
+    "metric": "rates.funding_stress_5d",
     "when": "level >= STRESS",
     "severity": "CRITICAL",
     "category": "funding"
@@ -2055,12 +2024,141 @@
     "value": 0.5,
     "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm · normalized sign vote −1/0/+1, between zero and each directional outcome",
     "status": "PENDIENTE DE DECISIÓN DE SANDER"
+   },
+   "funding_stress_absolute_floor_bps": {
+    "value": 0,
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf · CDF at the policy rate, symmetric distance 0 bp",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+   },
+   "funding_stress_alternative_bps": {
+    "value": 2.3,
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · symmetric distance to observed median",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+   },
+   "funding_band_lower_watch_offset_bps": {
+    "value": -2.4,
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · fifth percentile",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+   },
+   "funding_band_lower_leak_offset_bps": {
+    "value": -2.6,
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · minimum daily mean",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
+   },
+   "funding_band_upper_watch_offset_bps": {
+    "value": -1.15,
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF · midpoint between median −2.3 bp and CDF at 0 bp",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
    }
   },
   "fiscal": {
    "method_tag": "mof-settlement-complete-weeks-t581u",
    "origin": "https://www.mof.go.jp/english/policy/jgbs/auction/calendar/index.htm",
    "direction": "negative drains reserves; positive adds reserves; zero is neutral"
+  },
+  "funding": {
+   "era_start": {
+    "value": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm"
+   },
+   "cdf_intro": {
+    "value": 0.1,
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm"
+   },
+   "pre_era_reference": {
+    "value": -0.1,
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240319a.htm"
+   },
+   "window": {
+    "value": 5,
+    "origin": "t581u §2.2 · https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON"
+   },
+   "min_sessions": {
+    "value": 120,
+    "origin": "t581u §2.2 · https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF"
+   },
+   "percentiles": {
+    "value": {
+     "p80": 80,
+     "p90": 90,
+     "p97": 97
+    },
+    "origin": "t581u §2.2 · https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · 2024-03-21–2026-12-03, n=660, TONA less CDF"
+   },
+   "friction_floor": {
+    "value": 0,
+    "origin": "https://www.boj.or.jp/en/mopo/measures/term_cond/yoryo36.htm"
+   },
+   "band": {
+    "value": {
+     "floor_offset_bps": 0,
+     "ceiling_offset_bps": 25
+    },
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf"
+   },
+   "facility_origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm",
+   "operations_origin": "https://www.boj.or.jp/en/statistics/boj/fm/ope/index.htm",
+   "validation_from": {
+    "value": "2022-01-01",
+    "origin": "https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON · pre-framework comparison sampled from 2022"
+   }
+  },
+  "purchase_plan": {
+   "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf",
+   "from": "2026-10-01",
+   "through": "2026-12-31",
+   "dates": {
+    "upto1y": [
+     "10-07",
+     "11-04",
+     "12-02"
+    ],
+    "1to3y": [
+     "10-07",
+     "10-21",
+     "11-04",
+     "11-11",
+     "12-09",
+     "12-16"
+    ],
+    "3to5y": [
+     "10-16",
+     "10-28",
+     "11-19",
+     "11-26",
+     "12-16",
+     "12-23"
+    ],
+    "5to10y": [
+     "10-21",
+     "10-28",
+     "11-11",
+     "11-19",
+     "12-09",
+     "12-23"
+    ],
+    "10to25y": [
+     "10-07",
+     "10-16",
+     "11-11",
+     "11-26",
+     "12-02",
+     "12-09"
+    ],
+    "over25y": [
+     "10-16",
+     "10-21",
+     "11-04",
+     "11-19",
+     "12-02",
+     "12-16"
+    ],
+    "iib": [
+     "10-28",
+     "11-26",
+     "12-23"
+    ]
+   }
   }
  }
 }

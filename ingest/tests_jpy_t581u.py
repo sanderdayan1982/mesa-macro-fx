@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 import tempfile
 import unittest
 from pathlib import Path
 
 from . import ops_jpy as J
+from . import funding_jpy as funding
 from .providers_jpy import BojDailyCabProvider, MofAuctionHtmlProvider, xlsx_cells
 from .blocks_jpy_v04 import fiscal_weeks
 
@@ -115,6 +117,50 @@ class AuctionTests(unittest.TestCase):
         self.assertEqual((week["value"], week["sessions"], week["partial_week"]), (-9, 4, False))
         self.assertEqual(week["reconciliation"]["Unexplained residual"], 0)
         self.assertTrue(partial["partial_week"])
+
+
+class FundingTests(unittest.TestCase):
+    def test_prior_percentiles_thin_guard_and_discretionary_support(self):
+        start = date(2024, 3, 21)
+        days = [(start + timedelta(days=i)).isoformat() for i in range(180)
+                if (start + timedelta(days=i)).weekday() < 5][:126]
+        spread = [(day, -2.3) for day in days[:120]]
+        shock = [(day, 10) for day in days[120:124]]
+        series = spread + shock + [(days[124], -2.3)]
+        rows = funding.replay(CONFIG, series)
+        self.assertTrue(rows[118]["era_thin"])
+        self.assertFalse(rows[119]["era_thin"])
+        self.assertEqual(rows[120]["p97"], -2.3)
+        self.assertEqual(rows[121]["level"], "FRICTION")
+        with_support = funding.replay(CONFIG, series, {days[120]})
+        self.assertEqual(with_support[121]["level"], "STRESS")
+        self.assertEqual(with_support[124]["level"], "FRICTION")
+        self.assertEqual(funding.replay(CONFIG, spread[:5] + [(days[5], 20)], {days[5]})[-1]["level"], "NORMAL")
+
+    def test_two_sided_band_uses_offsets_with_origins(self):
+        t = CONFIG["t581u"]
+        width = t["funding"]["band"]["value"]["ceiling_offset_bps"]
+        cuts = funding.band_cuts(CONFIG, width)
+        self.assertNotIn("band_position", CONFIG["blocks"]["rates"]["thresholds"])
+        self.assertEqual(funding.band_level(cuts["floor_leak_low"], cuts), "FLOOR LEAK")
+        self.assertEqual(funding.band_level(cuts["floor_leak_watch_low"], cuts), "FLOOR LEAK WATCH")
+        self.assertEqual(funding.band_level(-2.3 / width, cuts), "NORMAL")
+        self.assertEqual(funding.band_level(cuts["watch"], cuts), "WATCH")
+        self.assertEqual(funding.band_level(cuts["stress"], cuts), "STRESS")
+        for key in ("funding_stress_absolute_floor_bps", "funding_band_upper_watch_offset_bps",
+                    "funding_band_lower_watch_offset_bps", "funding_band_lower_leak_offset_bps"):
+            self.assertIn("https://", t["pending"][key]["origin"])
+            self.assertEqual(t["pending"][key]["status"], "PENDIENTE DE DECISIÓN DE SANDER")
+
+    def test_only_confirmed_non_scheduled_operations_or_clf_count(self):
+        ops = [
+            {"date": "2026-12-02", "kind": "jgb_purch", "instrument_en": "Up to 1 year", "allotted": 100},
+            {"date": "2026-12-03", "kind": "jgb_purch", "instrument_en": "Up to 1 year", "allotted": 100},
+            {"date": "2026-12-04", "kind": "jgb_purch", "instrument_en": "Up to 1 year", "allotted": 0},
+            {"date": "2026-09-29", "kind": "jgb_purch", "instrument_en": "Up to 1 year", "allotted": 50},
+        ]
+        self.assertEqual(funding.support_days(CONFIG, {"clf_new": [("2026-12-07", 5)]}, ops),
+                         {"2026-12-03", "2026-12-07"})
 
 
 if __name__ == "__main__":

@@ -906,6 +906,10 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     # ── corridor (event) ──
     try:
         data.update(PJ.BojPolicyRateProvider(src["boj_policy_rates_csv"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch())
+        funding = cfg["t581u"]["funding"]
+        step = funding["era_start"]["value"], funding["cdf_intro"]["value"]
+        for key in ("policy_rate", "ioer"):
+            data[key] = clean(data.get(key, []) + [step])
     except Exception as e:  # noqa
         _err("boj_policy_rates_csv", e)
     # ── daily XLSX (final) ──
@@ -924,7 +928,21 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     if "daily" in lanes:
         api = PJ.BojApiProvider(src["boj_api"]["base"], fixtures_dir=fx, raw_dir=raw_dir)
         try:
-            got = api.fetch("FM01", ["STRDCLUCON", "STRDCLUCONH", "STRDCLUCONL", "STRDCLUCV"], _ym(800 if a.backfill else 70), _ym(0))
+            first = _ym(70)
+            archive = os.path.join(hist_dir, "STRDCLUCON.csv")
+            if a.backfill:
+                first = cfg["t581u"]["funding"]["validation_from"]["value"][:7].replace("-", "")
+            elif not fx:
+                first_row = None
+                if os.path.exists(archive):
+                    with open(archive, encoding="utf-8") as stream:
+                        reader = csv.reader(stream)
+                        next(reader, None)
+                        first_row = next(reader, None)
+                era = cfg["t581u"]["funding"]["era_start"]["value"]
+                if not first_row or first_row[0] > era:
+                    first = era[:7].replace("-", "")
+            got = api.fetch("FM01", ["STRDCLUCON", "STRDCLUCONH", "STRDCLUCONL", "STRDCLUCV"], first, _ym(0))
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
         except Exception as e:  # noqa
             _err("boj_api[FM01]", e)
@@ -1059,17 +1077,17 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 continue
             if ser:
                 data[k] = ser
-    blocks["rates"] = BJ.build_rates(cfg, data, prev.get("rates"))
     blocks["central_bank"] = BJ.build_central_bank(cfg, data, prev.get("central_bank"))
     blocks["fiscal"] = BJ.build_fiscal(cfg, data, prev.get("fiscal"))
     blocks["fiscal"]["_operation_schedules"] = EF.japanese_auctions(data.get("_auction_calendar") or [])
-    blocks["banking"] = BJ.build_banking(cfg, data, blocks.get("rates"), prev.get("banking"))
     if cfg.get("version", "0.3.0") >= "0.4.0":
         try:
             _jpy_v04(cfg, a, blocks, data, hist_dir, oplog, errors, fx, raw_dir)
         except Exception as e:  # noqa
             errors.append("jpy_v04: %s" % e)
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "jpy_v04", "error": str(e)})
+    blocks["rates"] = BJ.build_rates(cfg, data, prev.get("rates"))
+    blocks["banking"] = BJ.build_banking(cfg, data, blocks["rates"], prev.get("banking"))
     return blocks
 
 
@@ -1195,6 +1213,8 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
             for k in ("offered", "rate", "yield", "bids", "allotted"):
                 r[k] = float(r[k]) if r.get(k) not in (None, "") else None
         note["ops_new"] = len(new_ops)
+    from .funding_jpy import support_days
+    data["_funding_support"] = support_days(cfg, daily["final"], ops)
     opsf = J.ops_flows(ops, {"jgb_purch": S.clean(daily["final"].get("jgb_purch", []))}, days)
     recon = opsf.get("jgb_purch_face_minus_cash", [])
     last_ops = max((r["date"] for r in ops), default=None)

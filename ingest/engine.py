@@ -22,6 +22,12 @@ def _get(blocks: Dict[str, dict], path: str):
     return (b.get("series", {}).get(key) or b.get("derived", {}).get(key) or {})
 
 
+def _entry_rank(entry: dict, level: str) -> int:
+    if entry.get("funding_method") == "jpy_t581u":
+        level = {"NORMAL": "SAFE", "FRICTION": "WATCH"}.get(level, level)
+    return LEVEL_RANK[level]
+
+
 def effective_score(score, recent, persistence):
     """Persistence mode 'mean': the score the cuts are applied to is the mean of the block's prints over the last entry_days
     (a weekly block: this print and the previous one; a daily block: the last week of prints). Fewer than two prints = the print itself."""
@@ -91,7 +97,7 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
     in_range = res.get("in_range")
     ample = bool(in_range or res.get("above_range"))
     # friction needs price confirmation; blocks may supply a persistence-based flag (GBP), else level >= WATCH (CAD)
-    friction = spr.get("friction_confirmed") if "friction_confirmed" in spr else LEVEL_RANK[s_lvl] >= LEVEL_RANK["WATCH"]
+    friction = spr.get("friction_confirmed") if "friction_confirmed" in spr else _entry_rank(spr, s_lvl) >= LEVEL_RANK["WATCH"]
     # ── three regimes (desk rule 2026-09-09): central bank, treasury/equivalent, general ──
     # v0.2: block regime from the block score at flat ±0.5; general = agreement, conflicts resolved by dual weights.
     # v0.3 (triangulation round 2, 2026-09-09): per-block entry/exit cuts calibrated on the operating era, persistence
@@ -221,7 +227,7 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
     gate = None
     if used < rc.get("min_blocks_for_signal", 2):
         regime = "NO SIGNAL"
-    elif in_range is False and not res.get("above_range") and r_lvl in ("WATCH", "STRESS", "CRISIS") and LEVEL_RANK[s_lvl] >= LEVEL_RANK["STRESS"]:
+    elif in_range is False and not res.get("above_range") and r_lvl in ("WATCH", "STRESS", "CRISIS") and _entry_rank(spr, s_lvl) >= LEVEL_RANK["STRESS"]:
         regime, gate = "LIQUIDITY_SCARCITY", "price gate: reserves below range AND stress spread >= STRESS"
     elif ample and friction:
         regime, gate = ("FLOOR_FRICTION" if g_reg != "LIQUIDITY_DRAIN" else "LIQUIDITY_DRAIN"), "price gate: reserves ample AND friction confirmed"
@@ -244,7 +250,7 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
     if phase and phase != "NO DATA":
         flags.append("PHASE_" + phase)
     # block-supplied orthogonal flags (GBP: CTRF_ACTIVE, REPO_DEPENDENCE_*, FISCAL_BIG_MONTH, QT_ACCELERATION)
-    price_stress = LEVEL_RANK[s_lvl] >= LEVEL_RANK["STRESS"] or bool(spr.get("friction_confirmed"))
+    price_stress = _entry_rank(spr, s_lvl) >= LEVEL_RANK["STRESS"] or bool(spr.get("friction_confirmed"))
     for bname, blk in blocks.items():
         for f in (blk.get("signals") or {}).get("flags", []) or []:
             if f == "REPO_DEPENDENCE_ELEVATED":
@@ -313,7 +319,7 @@ def _resolve_condition(cond: str, blocks: Dict[str, dict], regime: Optional[dict
         op, tgt = parts[2], parts[3]
         if lvl == "NO DATA":
             return None
-        return {"==": LEVEL_RANK[lvl] == LEVEL_RANK[tgt], ">=": LEVEL_RANK[lvl] >= LEVEL_RANK[tgt], "<=": LEVEL_RANK[lvl] <= LEVEL_RANK[tgt]}[op]
+        return {"==": _entry_rank(e, lvl) == _entry_rank(e, tgt), ">=": _entry_rank(e, lvl) >= _entry_rank(e, tgt), "<=": _entry_rank(e, lvl) <= _entry_rank(e, tgt)}[op]
     if parts[1] == "mom_pct":  # banking.<k> mom_pct zscore >= 1
         e = _get(blocks, path + "_mom_pct")
         z = e.get("zscore")
@@ -383,7 +389,7 @@ def _rule_hit(rule: dict, blocks: Dict[str, dict], quality: dict) -> Optional[bo
         if lvl == "NO DATA":
             return None
         op, tgt = when.split()[1], when.split()[2]
-        return LEVEL_RANK[lvl] >= LEVEL_RANK[tgt] if op == ">=" else LEVEL_RANK[lvl] == LEVEL_RANK[tgt]
+        return _entry_rank(e, lvl) >= _entry_rank(e, tgt) if op == ">=" else _entry_rank(e, lvl) == _entry_rank(e, tgt)
     if when in ("<= risk_off", "<= band_low"):
         return None if not e.get("signal") else e["signal"] == "BAND_LOW"
     if when == "<= drain":
