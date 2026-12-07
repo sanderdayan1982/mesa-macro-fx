@@ -1,7 +1,7 @@
 """t548u · orden expresa de Sander 6-dic-2026 (t547u/t548u): el panel del CAD y del AUD pinta solo *_en.
 1 · Paridad: cada clave de GEN_ES tiene su clave en GEN_EN y al revés (y lo mismo en cada tabla compañera ES/EN).
 2 · Un código sin traducción sale tal cual y queda en la lista de faltantes (el test falla si no se detecta).
-3 · Los JSON del CAD y del AUD siguen teniendo todos los *_es de main 42251399, con el mismo valor (los leen los bots especialistas).
+3 · Los JSON del CAD y del AUD siguen teniendo todos los *_es de main 42251399, con el mismo valor (los leen los bots especialistas), salvo los cuatro campos dinámicos documentados en t566u.
     t554u: fixture regenerado desde main f7a5334b con tools/t554u_es_fixture.py; las entradas de métrica (dict con value) no cuentan.
 4 · labels_en_missing vacío: quality.json no lista faltantes y una pasada nueva del anotador inglés sobre una copia no encuentra ninguno."""
 from __future__ import annotations
@@ -44,6 +44,42 @@ def _strip_en(o):
     return o
 
 
+# t566u · estos cuatro campos AUD siguen al refresco: se comprueban las fechas
+# y la estructura de la serie, los códigos de umbral y la traducción del nivel.
+_AUD_THRESHOLDS = {
+    "data/aud/central_bank.json/signals/alerts[3]/threshold_es":
+        ("omo_share_of_es", {"WATCH", "STRESS"}),
+    "data/aud/rates.json/signals/alerts[2]/threshold_es":
+        ("bbsw_minus_target_bps", {"WATCH", "STRESS", "CRISIS"}),
+}
+
+
+def _matches_es_field(path, reference):
+    if path == "data/aud/central_bank.json/history/rows/omo_share_of_es":
+        history = _get("data/aud/central_bank.json/history")
+        row = history["rows"]["omo_share_of_es"]
+        return isinstance(row, list) and len(row) == len(history["dates"]) > 0
+    if path in _AUD_THRESHOLDS:
+        metric, codes = _AUD_THRESHOLDS[path]
+        alerts = _get(path.split("alerts[", 1)[0] + "alerts")
+        alert = next((a for a in alerts if a.get("metric") == metric), {})
+        return (isinstance(alert.get("threshold"), dict)
+                and set(alert["threshold"]) == codes
+                and isinstance(alert.get("threshold_es"), dict)
+                and alert["threshold_es"].keys() == reference.keys())
+    if path == "data/aud/fiscal.json/derived/tib_settled/level_es":
+        entries = _get("data/aud/fiscal.json/derived")
+        if "tib_settled" in entries:
+            entry = entries["tib_settled"]
+            level = entry["level"]
+            label, missing = N.translate_level(level)
+            return not missing and entry["level_es"] == label
+        q = json.load(open(os.path.join(ROOT, "data", "aud", "quality.json"), encoding="utf-8"))
+        return (any((r["bloque"], r["clave"]) == ("fiscal", "tib_settled") for r in q.get("retenidas", []))
+                or any((r["block"], r["key"]) == ("fiscal", "tib_settled") for r in q.get("withheld", [])))
+    return _strip_en(_get(path)) == reference
+
+
 def main() -> int:
     fails = []
     # 1 · paridad
@@ -81,7 +117,7 @@ def main() -> int:
         if isinstance(v, dict) and "value" in v:  # t554u: una entrada de métrica cuya clave acaba en _es (omo_share_of_es) no es una etiqueta
             continue
         try:
-            if _strip_en(_get(p)) != v:
+            if not _matches_es_field(p, v):
                 bad.append(p)
         except (KeyError, IndexError, TypeError, OSError):
             bad.append(p)

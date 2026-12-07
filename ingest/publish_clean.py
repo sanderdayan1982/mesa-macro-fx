@@ -70,7 +70,10 @@ def vote_gate(cfg: dict, blocks: Dict[str, dict]) -> List[dict]:
         for k in keys:
             e = next((b.get(c, {}).get(k) for c in CONTAINERS if isinstance(b.get(c, {}).get(k), dict)), None)
             if e is None or e.get("status") not in OK_FRESH or e.get("calendar_status") == "stale":
-                bad.append({"key": k, "label": (e or {}).get("label"), "date": (e or {}).get("date"), "cause": _cause(e or {"status": "unavailable"})})
+                entry = e or {"status": "unavailable"}
+                bad.append({"key": k, "label": entry.get("label"), "date": entry.get("date"), "cause": _cause(entry)})
+                if entry.get("label_en"):
+                    bad[-1]["label_en"] = entry["label_en"]
         if bad:
             sg = b["signals"]
             sg["vote_gate"] = {"withheld": [x["key"] for x in bad], "previous_label": sg.get("label")}
@@ -110,6 +113,8 @@ def clean_block(bname: str, blk: dict) -> List[dict]:
                 withheld.append({"block": bname, "key": k, "label": e.get("label"), "source_id": e.get("source_id"), "status": e.get("status"),
                                  "calendar_status": e.get("calendar_status"), "date": e.get("date"),
                                  "next_publication": e.get("next_publication") or e.get("expected_publication"), "cause": _cause(e)})
+                if e.get("label_en"):
+                    withheld[-1]["label_en"] = e["label_en"]
                 gone.add(k)
                 del cont[k]
                 continue
@@ -164,7 +169,7 @@ def retenidas(withheld: List[dict], gated: List[dict], previous: Optional[List[d
     items = [dict(w, vote_input=False) for w in withheld]
     for g in gated or []:
         for x in g.get("inputs", []):
-            items.append({"block": g["block"], "key": x["key"], "label": x.get("label"), "date": x.get("date"), "cause": x.get("cause"), "vote_input": True})
+            items.append(dict(x, block=g["block"], vote_input=True))
     for w in items:
         kk = (w["block"], w["key"])
         if kk in seen:
@@ -178,7 +183,37 @@ def retenidas(withheld: List[dict], gated: List[dict], previous: Optional[List[d
                      "bloque": w["block"], "clave": w["key"], "ultimo_dato": w.get("date") or p.get("ultimo_dato"),
                      "debia_publicarse": w.get("next_publication") or p.get("debia_publicarse"), "causa": w.get("cause"),
                      "fuera_del_voto_desde": p.get("fuera_del_voto_desde") or run_date, "entrada_de_voto": bool(w.get("vote_input"))})
+        if w.get("label_en"):
+            rows[-1]["serie_en"] = w["label_en"]
     return rows
+
+
+def annotate_withholding_en(quality: dict, cfg: dict) -> None:
+    """Generate the English twins for retention records in every currency."""
+    from .narrative import config_texts_en, free_text_en
+
+    texts = config_texts_en(cfg)
+
+    def annotate(row, keys):
+        for key in keys:
+            twin = key + "_en"
+            if row.get(twin):
+                continue
+            value = row.get(key)
+            if key in ("label", "serie"):
+                value = value or row.get("key")
+            if isinstance(value, str) and value.strip():
+                en, ok = free_text_en(value, texts)
+                if ok:
+                    row[twin] = en
+
+    for row in quality.get("withheld") or []:
+        annotate(row, ("label", "cause"))
+    for row in quality.get("retenidas") or []:
+        annotate(row, ("serie", "capa", "causa"))
+    for block in quality.get("vote_gate") or []:
+        for row in block.get("inputs", []):
+            annotate(row, ("cause",))
 
 
 def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: str, gated: List[dict]) -> None:
@@ -204,6 +239,7 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
         prev_q = {}
     quality["retenidas"] = retenidas(withheld, gated, prev_q.get("retenidas"), (quality.get("generated_at") or "")[:10])
     quality["vote_gate"] = gated
+    annotate_withholding_en(quality, cfg)
     quality["publish_rule"] = {"allowed": pr.get("allowed_states"), "order": pr.get("order")}
     quality["series"] = {k: v for k, v in (quality.get("series") or {}).items() if k not in gone}
     for k, v in quality["series"].items():

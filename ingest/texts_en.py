@@ -360,3 +360,24 @@ TEXT_EN.update({
     "Depósitos bancarios totales (bruto) · S40": "Total bank deposits (gross) · S40",
     "Hipoteca especial nueva a 2 años (media fin de mes) · B21": "New 2-year special mortgage rate (month-end average) · B21",
 })
+
+# t566u: reasons emitted by publish_clean and the source-specific withholding checks.
+TEXT_EN.update({
+    "sin dato de la fuente en esta ejecución": "no data from the source in this run",
+    "fallo en la fuente (serie degradada)": "source failure (degraded series)",
+    "la fuente publica un valor incoherente con el objetivo": "the source publishes a value inconsistent with the target",
+    "aproximación no aprobada / no vota: no se publica": "unapproved proxy, excluded from voting and publication",
+})
+PATTERNS_EN += [
+    (re.compile(r"la fuente no ha publicado según su calendario real \(último dato (?P<last>[^,)]+)(?:, próxima publicación esperada (?P<next>[^)]+))?\)"),
+     lambda m: "the source has not published according to its schedule (latest observation %s%s)" %
+               (m["last"], ", next release expected " + m["next"] if m["next"] else "")),
+    (re.compile(r"estado (?P<status>.+)"),
+     lambda m: "status " + m["status"]),
+    (re.compile(r"t541u: la columna (?P<col>\w+) no llegó en (?P<file>\S+) en esta ejecución \(columna renombrada, movida o eliminada, o la tabla falló\) → sin dato, nunca 0"),
+     lambda m: "t541u: column %s was missing from %s in this run (renamed, moved, or removed column, or table failure) → no data, never zero" % (m["col"], m["file"])),
+    (re.compile(r"t541u: (?P<file>\S+) publica la columna (?P<col>\w+) vacía en toda la ventana y el RBA no publica 0 → sin dato, no 0"),
+     lambda m: "t541u: column %s in %s is blank throughout the window and the RBA does not report zero → no data" % (m["col"], m["file"])),
+    (re.compile(r"menos de (?P<count>\d+) observaciones del overnight en los últimos (?P<days>\d+) días hábiles: sin dato hoy \(no vota\)"),
+     lambda m: "fewer than %s overnight observations in the last %s business days: no data today (excluded from voting)" % (m["count"], m["days"])),
+]

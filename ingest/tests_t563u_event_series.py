@@ -49,6 +49,10 @@ def config_and_data():
         check(isinstance(ch.get("event_series_origin"), str) and "t563u" in ch["event_series_origin"], "%s: falta charts.event_series_origin (t519u)" % c)
         for k, v in (ev or {}).items():
             check(isinstance(v, dict) and v.get("kind") in ("event", "step") and v.get("reason") and v.get("reason_en"), "%s %s: sin kind/reason/reason_en" % (c, k))
+        # t566u · orden de Sander 7-dic-2026
+        quality = json.load(open(os.path.join(ROOT, "data", c, "quality.json"), encoding="utf-8"))
+        held = {(r["bloque"], r["clave"]) for r in quality.get("retenidas", [])}
+        held.update((r["block"], r["key"]) for r in quality.get("withheld", []))
         seen, changed = set(), []
         for f in sorted(glob.glob(os.path.join(ROOT, "data", c, "*.json"))):
             d = json.load(open(f, encoding="utf-8"))
@@ -72,6 +76,10 @@ def config_and_data():
                     if old_cut != new_cut:
                         changed.append("%s (%s → %s, %d saltos)" % (k, "corta" if old_cut else "une", "corta" if new_cut else "une", len(br)))
         for k in (ev or {}):
+            block, _, key = k.split(".", 2)
+            if k not in seen and (block, key) in held:
+                print("%s %s: retenida, sin gráfica: correcto" % (c, k))
+                continue
             check(k in seen, "%s %s: la lista nombra una serie sin gráfica en data/%s" % (c, k, c))
         changes[c] = changed
     return changes

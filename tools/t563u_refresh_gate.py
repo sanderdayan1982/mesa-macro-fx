@@ -4,6 +4,7 @@ Comprueba los JSON generados en data/<ccy>/ (no el navegador: ver «por qué» a
      en inglés (las que anota ingest/run.py: cad, aud, nzd); y ningún texto «[label_en missing]» / «_en missing» en ninguna moneda;
   2) 0 «undefined» / «NaN» como texto en cualquier campo;
   3) 0 español en los campos *_en (ingest/texts_en.looks_spanish), en todas las monedas.
+  4) los motivos y las etiquetas en inglés de withheld y retenidas están presentes en quality.json.
 Si falla: sale con 1 y escribe la incidencia en logs/<ccy>/refresh_gate.json (el workflow no publica ese refresco: restaura el último
 data/<ccy> bueno, guarda la incidencia y marca el run en rojo). Por qué JSON y no el test de panel con navegador: el navegador
 (playwright + chromium) añade minutos y una dependencia frágil a cada refresco de las 8 monedas (varias veces al día), y 5 de las 8
@@ -49,6 +50,18 @@ def check_dir(data_dir: str, ccy: str) -> list:
                 for k, e in (obj.get(sec) or {}).items() if isinstance(obj.get(sec), dict) else []:
                     if isinstance(e, dict) and isinstance(e.get("label"), str) and e["label"] and not (isinstance(e.get("label_en"), str) and e["label_en"]):
                         fails.append("%s %s.%s: label_en missing («%s»)" % (fn, sec, k, e["label"][:80]))
+
+        if fn == "quality.json" and isinstance(obj, dict):
+            required = {
+                "withheld": ("cause_en", "label_en"),
+                "retenidas": ("causa_en", "serie_en", "capa_en"),
+            }
+            for section, fields in required.items():
+                for i, row in enumerate(obj.get(section) or []):
+                    for field in fields:
+                        value = row.get(field) if isinstance(row, dict) else None
+                        if not isinstance(value, str) or not value.strip():
+                            fails.append("%s %s[%d]: %s missing" % (fn, section, i, field))
 
         def walk(o, p):
             if isinstance(o, dict):
