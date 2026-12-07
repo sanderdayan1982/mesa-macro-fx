@@ -539,6 +539,24 @@
       "allowed": ["CONTEXTO"]
     }
    },
+   "a31_split": {
+    "order": "t591u",
+    "etiqueta": "CONTEXTO", "etiqueta_en": "CONTEXT",
+    "origin": "t591u (orden de Sander, 7-dic-2026): la A3.1 se separa en AGS (Commonwealth) y semis (estados y territorios), como contexto y sin voto. Un vencimiento de AGS en manos del RBA lo paga el Gobierno desde su cuenta en el RBA: no toca las reservas en ese momento y es el QT del banco central dentro del Tesoro. Una venta o un vencimiento de semis en manos del RBA lo paga un estado desde su banco: baja los saldos ES, drenaje directo del RBA.",
+    "origin_en": "t591u (Sander's order, 7-Dec-2026): A3.1 is split into AGS (Commonwealth) and semis (states and territories), as context and with no vote. A maturity of AGS held by the RBA is paid by the Government from its account at the RBA: it does not move reserves at that moment and it is the central-bank QT inside the Treasury. A sale or maturity of semis held by the RBA is paid by a state from its bank: ES balances fall, a direct RBA drain.",
+    "series": {
+     "rba_ags_holdings_change_month": {
+      "from": "a31_ags",
+      "label": "Tenencias del RBA de AGS (Commonwealth): Δ mensual, vencimientos del QE dentro del Tesoro (A3.1)", "label_en": "RBA holdings of AGS (Commonwealth): monthly Δ, QE maturities inside the Treasury (A3.1)",
+      "note": "Δ de AGBTNHTOT (A3.1, fin de mes, A$ millones). − = vence un bono del Commonwealth en manos del RBA. Contexto, no vota.", "note_en": "Δ of AGBTNHTOT (A3.1, month-end, A$ millions). − = a Commonwealth bond held by the RBA matures. Context, does not vote."
+     },
+     "rba_semis_holdings_change_month": {
+      "from": "a31_semis",
+      "label": "Tenencias del RBA de semis (estados y territorios): Δ mensual, ventas y vencimientos, drenaje directo (A3.1)", "label_en": "RBA holdings of semis (states and territories): monthly Δ, sales and maturities, direct drain (A3.1)",
+      "note": "Δ de SEMISHTOT (A3.1, fin de mes, A$ millones). − = el RBA vende o le vence un bono de un estado: drena saldos ES. Contexto, no vota.", "note_en": "Δ of SEMISHTOT (A3.1, month-end, A$ millions). − = the RBA sells or is repaid a state bond: ES balances are drained. Context, does not vote."
+     }
+    }
+   },
    "interpretation_rule": "Un vencimiento de un bono en manos del RBA no drena reservas en ese momento: baja el activo del RBA y la caja del Gobierno. −ΔARBAAASTW no es «drenaje»: incluye repos OMO y valoración (no es el QT exacto).", "interpretation_rule_en": "A maturity of a bond held by the RBA does not drain reserves at that moment: the RBA's asset and the Government's cash both fall. −ΔARBAAASTW is not a «drain»: it includes OMO repos and valuation (it is not the exact QT).",
    "outright_alarm": {
     "order": "t526u",
@@ -679,7 +697,7 @@
     "fiscal_flow_net_approx": {
      "label": "Flujo fiscal neto aproximado (semanal)", "label_en": "Approximate net fiscal flow (weekly)",
      "formula": "−ΔARBALDOGIAGW + emisión neta AOFM por fecha de liquidación de la semana (TB, TN, indexados; cupones y amortizaciones netos de tb_coupons_net_daily / tb_redemptions_net_daily)",
-     "anti_doble_conteo": "contexto, no vota: la caja del Commonwealth ya incluye el efectivo de la emisión; en el régimen cada movimiento de caja cuenta una sola vez (vía −ΔARBALDOGIAGW)"
+     "anti_doble_conteo": "contexto, no vota. Esta suma no es el flujo fiscal neto: cuenta la emisión dos veces, porque la caja del Commonwealth en el RBA (ARBALDOGIAGW) ya recoge el efectivo de las licitaciones y de los vencimientos. El voto fiscal (fiscal_flow_z) sale solo de −ΔARBALDOGIAGW (z de 52 semanas) y cuenta cada movimiento de caja una sola vez. Conciliación en el acta t591u (semana al 2-dic-2026)."
     }
    },
    "thresholds": {
@@ -1913,6 +1931,12 @@
    ],
    "central_bank.a31_context": [
     "central_bank.a31_total"
+   ],
+   "central_bank.rba_ags_holdings_change_month": [
+    "central_bank.a31_ags"
+   ],
+   "central_bank.rba_semis_holdings_change_month": [
+    "central_bank.a31_semis"
    ],
    "central_bank.omo_share_of_es": [
     "central_bank.omo_reverse_repos",

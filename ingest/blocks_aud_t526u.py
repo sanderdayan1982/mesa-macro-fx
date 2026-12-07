@@ -181,6 +181,7 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], hist_dir: str) ->
     for k in ("calendar", "next_publication", "publication_date"):
         if k in tot:
             D["a31_context"][k] = tot[k]
+    a31_split(cfg, cb, data)
     sg = cb["signals"]
     sa = sg.get("score")
     a_dir = None if sa is None else ("INYECTA" if sa >= b["score_label_cut"]["injection_at_least"] else "DRENA" if sa <= b["score_label_cut"]["drain_at_most"] else "ESTABLE")
@@ -189,6 +190,21 @@ def central_bank(cfg: dict, cb: dict, data: Dict[str, Series], hist_dir: str) ->
     if alarm:
         sg.setdefault("flags", []).append(oa["flag"])
 
+
+
+def a31_split(cfg: dict, cb: dict, data: Dict[str, Series]) -> None:
+    """t591u (orden de Sander, 7-dic-2026): la A3.1 separada en AGS (Commonwealth) y semis (estados y territorios).
+    Δ mensual de cada tenencia, de su propia serie del RBA (AGBTNHTOT / SEMISHTOT). Contexto, sin voto, peso 0."""
+    b = cfg["blocks"]["central_bank"]
+    sp = b.get("a31_split") or {}
+    unit = cfg["units"]["balance_sheet"]
+    for key, c in (sp.get("series") or {}).items():
+        sid = b["series"][c["from"]]["id"]
+        lev = S.clean(_ser(data, sid))
+        ch = [(d, round(v - pv, 1)) for (_, pv), (d, v) in zip(lev, lev[1:])]
+        e = entry(key, ch, c["label"], "monthly", unit, cfg, source_id="Δ" + sid, status="fresh" if ch else "unavailable", equivalence_note=c["note"])
+        e.update({"role": "context", "badge": "contexto", "etiqueta": sp["etiqueta"], "vota": False, "weight": 0.0, "origin": sp["origin"]})
+        cb["derived"][key] = e
 
 def _mix_layer(cfg, bcfg, blk, a_dir, b_dir, b_cur, b_entry, flag, b_text, extra=None) -> None:
     sg = blk["signals"]
