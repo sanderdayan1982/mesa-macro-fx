@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-07T15:21:21+00:00",
+ "generated_at": "2026-12-07T15:36:26+00:00",
  "as_of": "2026-12-04",
  "equivalence_quality": "high",
  "equivalence_note": "Daily SARON relative to the SNB policy rate leads the layer. The liquid corridor uses the above-threshold remuneration rate and the special rate.",
@@ -7176,7 +7176,7 @@
    "zscore": 0.5191,
    "percentile": null,
    "window": null,
-   "level": "STRESS",
+   "level": "SAFE",
    "sparkline": [
     0.0333,
     0.0333,
@@ -7567,21 +7567,29 @@
     ]
    },
    "calendar_status": "fresh",
+   "side": null,
    "thresholds": {
-    "method": "percentile",
+    "method": "absolute",
     "two_sided": true,
+    "unit": "band_position",
     "levels": {
-     "WATCH_high": 0.15,
-     "WATCH_low": 0.15,
-     "STRESS_high": 0.05,
-     "STRESS_low": 0.05
+     "WATCH_high": 0.1667,
+     "STRESS_high": 0.3333,
+     "FLOOR_LEAK_WATCH_low": 0.0,
+     "FLOOR_LEAK_low": -0.1667
     },
-    "window": null,
-    "n": null
+    "offsets_bps": {
+     "watch_above": 0,
+     "stress_above": 5,
+     "watch_below": -5,
+     "stress_below": -10
+    },
+    "note": "derived at run time from offsets in bp over the policy rate and the special rate; high side = funding stress, low side = floor leak"
    },
-   "side": "high",
+   "side_note_en": "High side = funding stress; low side = floor leak (excess liquidity escaping the anchor)",
+   "side_note_es": "Lado alto = tensión de financiación; lado bajo = floor leak (exceso de liquidez que se escapa del ancla)",
+   "label_es": "Posición en la banda [ancla de absorción (tipo oficial − 5 pb), tipo especial] (0..1); lado alto = tensión de financiación, lado bajo = floor leak",
    "label_en": "Position in the band [absorption anchor (policy − 5 bp), special rate] (0..1)",
-   "label_es": "Position in the band [absorption anchor (policy − 5 bp), special rate] (0..1)",
    "estado": "FRESCA",
    "chart": {
     "momentum": "FLAT",
