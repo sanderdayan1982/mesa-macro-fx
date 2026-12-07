@@ -32,7 +32,8 @@ _TARGET_EN = {"la transmisión por precio": "the price transmission", "la lectur
 _SUBJ_EN = {"crédito y dinero": "credit and money", "volumen de crédito": "credit volume", "saldos del Receiver General": "Receiver General balances"}
 _PRICE_EN = {"RELAJA": "EASES", "ENDURECE": "TIGHTENS", "ESTABLE": "STABLE"}
 _CONF_EN = {"alta": "high", "media": "medium", "baja": "low"}
-_DIR_EN = {"INYECTA": "INJECTS", "DRENA": "DRAINS", "NEUTRO": "NEUTRAL", "NEUTRAL": "NEUTRAL"}
+_DIR_EN = {"INYECTA": "INJECTS", "DRENA": "DRAINS", "NEUTRO": "NEUTRAL", "NEUTRAL": "NEUTRAL",
+           "ESTABLE": "STABLE"}  # t590u: dirección ESTABLE de blocks.fiscal (|z| < FISCAL_DIR_Z)
 _ST = "|".join(map(re.escape, sorted(_STATE_EN, key=len, reverse=True)))
 _TG = "|".join(map(re.escape, _TARGET_EN))
 _STATE_RX = r"(?P<st>%s) (?P<tg>%s)(?P<nc> \(no es confirmación\))?" % (_ST, _TG)
@@ -99,6 +100,8 @@ TEXT_EN = {
     "contexto": "context",
     "Confirmación B (mensual · referencia)": "B confirmation (monthly · reference)",
     "SIN CONTRADICCIÓN": "NO CONTRADICTION",
+    # t590u: nota de la cosecha preliminar del total de saldos de liquidación (blocks_cad_v04, t510u)
+    "PRELIMINAR (se sustituye por el definitivo la mañana hábil siguiente)": "PRELIMINARY (replaced by the final figure the next business morning)",
     "CONFIRMA": "CONFIRMS",
     "CONTRADICE": "CONTRADICTS",
     "SIN DATO NUEVO": "NO NEW DATA",
@@ -183,8 +186,8 @@ PATTERNS_EN: List[Tuple[re.Pattern, Callable[[re.Match], str]]] = [
      lambda m: "no OR/ORR operations since %s: 0 on every business day, checked against the OR_RESULTS/ORR list and the SPRA_OUT/SRA_OUT indicators = 0" % m["d"]),
     (re.compile(r"desde (?P<d>\S+) el total incluye RTR; antes = solo Lynx \(no se empalma\)"),
      lambda m: "since %s the total includes RTR; before = Lynx only (not spliced)" % m["d"]),
-    (re.compile(r"V36628 semanal z (?P<z>\S+) \((?P<a>INYECTA|DRENA|NEUTRO|NEUTRAL), dato (?P<d>\S+)\) · RG mensual (?P<b>INYECTA|DRENA|NEUTRO|NEUTRAL) · (?P<s>CONFIRMA|CONTRADICE|SIN DATO NUEVO)"),
-     lambda m: "V36628 weekly z %s (%s, datum %s) · RG monthly %s · %s" % (m["z"], _DIR_EN[m["a"]], m["d"], _DIR_EN[m["b"]], {"CONFIRMA": "CONFIRMS", "CONTRADICE": "CONTRADICTS", "SIN DATO NUEVO": "NO NEW DATA"}[m["s"]])),
+    (re.compile(r"V36628 semanal z (?P<z>\S+) \((?P<a>INYECTA|DRENA|NEUTRO|NEUTRAL|ESTABLE), dato (?P<d>\S+)\) · RG mensual (?P<b>INYECTA|DRENA|NEUTRO|NEUTRAL|ESTABLE) · (?P<s>CONFIRMA|CONTRADICE|SIN CONTRADICCIÓN|SIN DATO NUEVO)"),
+     lambda m: "V36628 weekly z %s (%s, datum %s) · RG monthly %s · %s" % (m["z"], _DIR_EN[m["a"]], m["d"], _DIR_EN[m["b"]], {"CONFIRMA": "CONFIRMS", "CONTRADICE": "CONTRADICTS", "SIN CONTRADICCIÓN": "NO CONTRADICTION", "SIN DATO NUEVO": "NO NEW DATA"}[m["s"]])),
     (re.compile(r"la fuente publica un valor incoherente con el objetivo \((?P<a>[\d,.]+) con objetivo (?P<b>[\d,.]+)\)"),
      lambda m: "the source publishes a value inconsistent with the target (%s with target %s)" % (_dec(m["a"]), _dec(m["b"]))),
     (re.compile(r"LO (?P<a>\S+) vs depósito (?P<b>\S+) · HI (?P<c>\S+) vs Bank Rate (?P<d>\S+)"),
