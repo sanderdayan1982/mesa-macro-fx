@@ -1341,6 +1341,8 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     cube = PC.SnbCubeProvider(fixtures_dir=fx, raw_dir=raw_dir)
     efv_records: Dict[str, list] = {}
     ops_rows: list = []
+    release_path = os.path.join(hist_dir, "_snb_publication_dates.json")
+    releases = (load_json(release_path) or {}) if not fx else {}
 
     def _cube(tag: str, cube_id: str, dim_sel, since: str, warehouse: bool = False, fixture=None) -> None:
         try:
@@ -1348,6 +1350,15 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             if not got:
                 raise ProviderError("no series returned")
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
+            if not fx and cube_id in cfg.get("t569u", {}).get("cube_publication_dates", []):
+                try:
+                    published = cube.publication_date(cube_id, _since(0, 400))
+                    if published:
+                        for sid, points in got.items():
+                            if points:
+                                releases[sid] = {"observation": points[-1][0], "published": published}
+                except (ProviderError, OSError):
+                    pass  # the observation is valid; the precise publication date remains unverified
         except Exception as e:  # noqa
             _err(tag, e)
 
@@ -1448,13 +1459,15 @@ def fetch_chf(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     if cfg.get("t569u") and not fx:
         from . import blocks_chf_t569u as T9
         markets = T9.fetch_markets(cfg, raw_dir, _err)
+        if releases:
+            save_json(release_path, releases)
         if not efv_records.get("mmdrc"):
             saved = os.path.join(raw_dir, "efv_mmdrc.xlsx")
             if os.path.isfile(saved):
                 with open(saved, "rb") as stream:
                     efv_records["mmdrc"] = T9.efv_records(stream.read())
         E.log_event(oplog, "CHF_T569U", "system",
-                    T9.finalize(cfg, blocks, data, t569_merged, efv_records, markets, today, hist_dir))
+                    T9.finalize(cfg, blocks, data, t569_merged, efv_records, markets, today, hist_dir, releases))
     return blocks
 
 
@@ -1530,7 +1543,16 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
         blocks["fiscal"]["series"]["bonds_outstanding"] = B.entry(
             "bonds_outstanding", total, "Confederation bonds outstanding (placed with the market)", "monthly",
             cfg["units"]["balance_sheet"], cfg, source_id="EFV:ausstehende-anleihen.xlsx")
-    blocks["fiscal"]["_operation_schedules"] = EF.swiss_operations(efv_records, ops)
+    operations = EF.swiss_operations(efv_records, ops)
+    if cfg.get("t569u") and not fx:
+        for kind, schedule_key in (("bonds", "bond_settlement"), ("mmdrc", "mmdrc_settlement"), ("mmdrc", "mmdrc_maturity")):
+            field = "maturity" if schedule_key.endswith("maturity") else "settlement"
+            dates = [{"date": O._iso(row.get(field))} for row in efv_records.get(kind, [])]
+            operations[schedule_key] = EF.schedule(dates, "date")
+        operations["bond_coupons"] = EF.schedule(
+            [{"date": d} for d, _ in cal.get("coupons_market_paid", []) + cal.get("coupons_market_ahead", [])], "date")
+        blocks["fiscal"]["_issuance_daily"] = ni if efv_records.get("mmdrc") and efv_records.get("bonds") else []
+    blocks["fiscal"]["_operation_schedules"] = operations
     for k, ser in (("ops_net_daily", ops_net), ("absorption_stock_daily", absorption), ("net_issuance_private_daily", ni), ("fx_intervention_proxy_v04", px.get("proxy_weekly", []))):
         if ser:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ser)
@@ -2628,7 +2650,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
     if ccy == "chf" and cfg.get("t569u") and not a.fixtures:
         from . import blocks_chf_t569u as T9
-        quality["checks"] = T9.quality_checks(cfg, blocks, schedules, today)
+        quality["checks"] = T9.quality_checks(cfg, blocks, today)
         quality["refresh_business_days"] = T9.refresh_business_days(quality["generated_at"], datetime.now(timezone.utc), cfg, "ch_holidays")
         quality["refresh_calendar"] = {"daily_utc": cfg["calendar"]["daily_refresh_utc"], "holidays": _holidays(cfg, "ch_holidays")}
     if unknown_calendars:
@@ -2731,14 +2753,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         E.log_event(oplog, "AGENT_DAILY_LOG_ERROR", "system", {"error": str(e)})
         print("daily_log error: %s" % e)
     # ── Telegram (config/notify.json): one message per transition; dry run without secrets ──
-    try:
-        from . import notify as NT
-        nres = NT.run_events(ccy, ROOT)
-        E.log_event(oplog, "NOTIFY", "system", nres)
-        print("notify mode=%s messages=%d delivered=%d" % (nres.get("mode"), nres.get("messages", 0), nres.get("ok", 0)))
-    except Exception as e:
-        E.log_event(oplog, "NOTIFY_ERROR", "system", {"error": str(e)})
-        print("notify error: %s" % e)
+    if ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true":
+        try:
+            from . import notify as NT
+            nres = NT.run_events(ccy, ROOT)
+            E.log_event(oplog, "NOTIFY", "system", nres)
+            print("notify mode=%s messages=%d delivered=%d" % (nres.get("mode"), nres.get("messages", 0), nres.get("ok", 0)))
+        except Exception as e:
+            E.log_event(oplog, "NOTIFY_ERROR", "system", {"error": str(e)})
+            print("notify error: %s" % e)
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.

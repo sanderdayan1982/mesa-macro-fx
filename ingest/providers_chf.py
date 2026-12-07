@@ -86,6 +86,15 @@ class SnbCubeProvider:
         self.base, self.fixtures_dir, self.raw_dir = base_url.rstrip("/"), fixtures_dir, raw_dir
         self._last = 0.0
 
+    def publication_date(self, cube_id: str, since: str) -> Optional[str]:
+        """Read the portal's publication timestamp for the edition just fetched."""
+        self._last = _sleep_gap(self._last, self.MIN_GAP_S)
+        text = _http(f"{self.base}/cube/{cube_id}/data/csv/en?fromDate={since}", timeout=20, retries=1)
+        for row in csv.reader(io.StringIO(text.lstrip("\ufeff")), delimiter=";"):
+            if row and row[0] == "PublishingDate" and len(row) > 1:
+                return row[1][:10]
+        return None
+
     @staticmethod
     def _key(meta_key: str, warehouse: bool) -> str:
         # 'EPB@SNB.snbgwdzid{SARON}' -> 'snbgwdzid:SARON' ; 'SNB1A@SNB.NSS.KZS.EID{J10M0,A1100,P1D_L,ZZ}' -> 'nss:J10M0'

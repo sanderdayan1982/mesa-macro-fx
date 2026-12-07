@@ -854,17 +854,17 @@ SPEC: Dict[str, dict] = {
         "spread": ("rates", "derived", "tona_minus_ioer_bps", "TONA − IOER"), "friction": ("rates", "derived", "friction_confirmed"),
     },
     "chf": {
-        "cb": "SNB (Banco Nacional Suizo)", "tsy": "Tesorería Federal",
-        "unit": (1000.0, "mm CHF", 1),
-        "glossary": {"SNB": "Banco Nacional Suizo", "SARON": "Swiss Average Rate Overnight", "MMDRC": "Money Market Debt Register Claims"},
-        "reserves": ("central_bank", "series", "sight_deposits_domestic_weekly", "depósitos a la vista de bancos nacionales", True),
-        "portfolio": [], "portfolio_monthly": [("central_bank", "series", "fx_investments", "inversiones en divisas")],
-        "ops": [], "govt": ("fiscal", "series", "amounts_due_to_confederation", "saldos de la Confederación en el SNB"),
-        "fiscal": {"week": ("fiscal", "derived", "net_issuance_private_5d", "cinco sesiones"), "month": None, "q13": None, "label": "emisión neta al sector privado"},
-        "issuance": {"gross": ("fiscal", "derived", "confed_issued_gross"), "redemptions": ("fiscal", "derived", "confed_redeemed_gross"), "freq": "daily"},
-        "auctions": [("fiscal", "derived", "mmdrc_bid_to_cover", "MMDRC: demanda de letras")],
-        "spread": ("rates", "derived", "saron_minus_policy_bps", "SARON − tipo oficial"),
-        "friction": ("rates", "derived", "funding_stress", "friction_confirmed"),
+        "cb": "SNB (Banco Nacional Suizo)", "tsy": "Confederación (Tesorería federal)",
+        "unit": (1000.0, "mm CHF", 1), "glossary": {"SNB": "Banco Nacional Suizo", "SARON": "Swiss Average Rate Overnight", "MMDRC": "Money Market Debt Register Claims, letras de la Confederación", "MMT": "Modern Monetary Theory", "BC": "banco central"},
+        "reserves": ("central_bank", "series", "sight_deposits_domestic_weekly", "los depósitos a la vista de bancos domésticos en el SNB", True),
+        "portfolio": [],
+        "portfolio_monthly": [("central_bank", "series", "fx_investments", "inversiones en divisas"), ("central_bank", "series", "snb_bills", "SNB Bills"), ("central_bank", "series", "absorbing_repos", "repos de absorción")],
+        "ops": [("central_bank", "derived", "bills_maturing_week", "SNB Bills que vencen en la semana", "flow")],
+        "govt": ("fiscal", "series", "amounts_due_to_confederation", "los saldos de la Confederación en el SNB"),
+        "fiscal": {"week": ("fiscal", "derived", "net_issuance_private_5d", "cinco sesiones, emisión neta"), "month": ("fiscal", "derived", "confed_cash_mom", "−Δ saldo"), "q13": None, "label": "flujo fiscal (−Δ saldos de la Confederación)", "monthly_only": False, "month_sign": -1},
+        "issuance": {"gross": ("fiscal", "derived", "confed_issued_gross"), "redemptions": ("fiscal", "derived", "confed_redeemed_gross"), "freq": "daily", "net": ("fiscal", "derived", "net_issuance_month")},
+        "auctions": [("fiscal", "derived", "mmdrc_bid_to_cover", "MMDRC: cobertura"), ("fiscal", "derived", "mmdrc_yield_minus_saron_bps", "rendimiento − SARON"), ("fiscal", "derived", "bond_bid_to_cover", "bono: cobertura")],
+        "spread": ("rates", "derived", "saron_minus_policy_bps", "SARON − tipo SNB"), "friction": ("rates", "derived", "friction_confirmed"),
     },
     "cad": {
         "cb": "BoC (Banco de Canadá)", "tsy": "Gobierno de Canadá (Receptor General)",
@@ -910,6 +910,20 @@ SPEC: Dict[str, dict] = {
         "spread": ("rates", "derived", "overnight_interbank_minus_ocr_bps", "interbancario a un día − OCR"), "friction": ("rates", "derived", "friction_confirmed"),
     },
 }
+
+CHF_T569U_SPEC = {
+        "cb": "SNB (Banco Nacional Suizo)", "tsy": "Tesorería Federal",
+        "unit": (1000.0, "mm CHF", 1),
+        "glossary": {"SNB": "Banco Nacional Suizo", "SARON": "Swiss Average Rate Overnight", "MMDRC": "Money Market Debt Register Claims"},
+        "reserves": ("central_bank", "series", "sight_deposits_domestic_weekly", "depósitos a la vista de bancos nacionales", True),
+        "portfolio": [], "portfolio_monthly": [("central_bank", "series", "fx_investments", "inversiones en divisas")],
+        "ops": [], "govt": ("fiscal", "series", "amounts_due_to_confederation", "saldos de la Confederación en el SNB"),
+        "fiscal": {"week": ("fiscal", "derived", "net_issuance_private_5d", "cinco sesiones"), "month": None, "q13": None, "label": "emisión neta al sector privado"},
+        "issuance": {"gross": ("fiscal", "derived", "confed_issued_gross"), "redemptions": ("fiscal", "derived", "confed_redeemed_gross"), "freq": "daily"},
+        "auctions": [("fiscal", "derived", "mmdrc_bid_to_cover", "MMDRC: demanda de letras")],
+        "spread": ("rates", "derived", "saron_minus_policy_bps", "SARON − tipo oficial"),
+        "friction": ("rates", "derived", "funding_stress", "friction_confirmed"),
+    }
 
 # t547u · vocabulario inglés de las ranuras (solo CAD y AUD, los dos paneles en inglés): mismas claves y mismas rutas que SPEC; solo cambian
 # los textos y la unidad «mm» → «bn» (mismo divisor: las mismas cifras).
@@ -1523,14 +1537,15 @@ def update_ledger(prev: Optional[dict], regime: dict, blocks: dict) -> Tuple[dic
 # ───────────────────────────── build ─────────────────────────────
 def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe: Optional[dict], calendar: Optional[dict] = None, alerts: Optional[dict] = None, lang: str = "es") -> dict:
     """lang="es" (por defecto): la narrativa de siempre. t547u: lang="en" (solo CAD y AUD) construye la gemela inglesa con las mismas plantillas."""
+    spec = CHF_T569U_SPEC if ccy == "chf" and blocks.get("central_bank", {}).get("methodology") == "t569u" else SPEC[ccy]
     if lang == "en":
         prev_lang = _LANG[0]
         _LANG[0] = "en"
         try:
-            return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, {**SPEC[ccy], **SPEC_EN[ccy]}, UNIT_GLOSSARY_EN)
+            return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, {**spec, **SPEC_EN[ccy]}, UNIT_GLOSSARY_EN)
         finally:
             _LANG[0] = prev_lang
-    return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, SPEC[ccy], UNIT_GLOSSARY)
+    return _build(ccy, blocks, regime, prev_agent, jefe, calendar, alerts, spec, UNIT_GLOSSARY)
 
 
 def _build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe: Optional[dict], calendar: Optional[dict], alerts: Optional[dict], spec: dict, unit_glossary: dict) -> dict:
@@ -1654,7 +1669,7 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
         p = os.path.join(root, "data", ccy, "agent.json")
         with open(p, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1, ensure_ascii=False)
-        if ccy == "chf":
+        if ccy == "chf" and os.environ.get("GITHUB_ACTIONS") != "true":
             return out
         try:
             from . import liquidity_reporter as LR

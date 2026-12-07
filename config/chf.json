@@ -250,7 +250,7 @@
   "central_bank": {
    "title": "1 · Central bank liquidity — SNB sight deposits, tiered remuneration, absorption (Bills + repos), FX-driven balance sheet",
    "equivalence_quality": "high",
-   "equivalence_note": "Sight deposits of domestic banks = reserves (weekly, Monday). Threshold system: 0% up to factor × minimum reserves, −0.25% above. SNB absorbs ~155 bn with Bills and 1-week repos at policy − 5 bp — that is the market anchor, not the policy rate.",
+   "equivalence_note": "Weekly domestic sight deposits lead the layer. Daily CHF operations report direction and pricing. Monthly balance-sheet items provide confirmation.",
    "series": {
     "sight_deposits_domestic_weekly": {
      "id": "snbgwdchfsgw:GI",
@@ -399,8 +399,7 @@
      "label": "Claims from CHF repos (liquidity-supplying) — emergency signal",
      "freq": "monthly",
      "status": "verified",
-     "verified": "2026-07 = 0",
-     "zero_if_empty": true
+     "verified": "2026-07 = 0"
     },
     "secured_loans": {
      "id": "snbbipo:GD",
@@ -444,8 +443,7 @@
      "table": "snb_money_market_operations",
      "label": "Liquidity supplied by SNB operations in the month (emergency signal)",
      "freq": "monthly",
-     "status": "verified",
-     "zero_if_empty": true
+     "status": "verified"
     },
     "swap_balances_chf": {
      "id": "snbbipo:GSGSF",
@@ -623,7 +621,7 @@
   "fiscal": {
    "title": "2 · Treasury — Confederation cash at the SNB (proxy), MMDRC and bond auctions (AFF/EFV)",
    "equivalence_quality": "medium-low",
-   "equivalence_note": "No daily statement and no monthly cash report (AFF site verified 2026-09-08: annual/budget only). Monthly 'Amounts due to the Confederation' (SNB balance sheet) + weekly MMDRC auctions + monthly bond auctions. Weight 0.10. The weekly 'other sight deposits' series is NOT a Confederation proxy (C6).",
+   "equivalence_note": "Treasury bill auction results lead the layer. Market settlements are dated separately. Confederation balances and bonds outstanding are monthly references.",
    "series": {
     "amounts_due_to_confederation": {
      "id": "snbbipo:VB",
@@ -748,7 +746,7 @@
   "banking": {
    "title": "3 · Banking transmission — domestic loans and mortgages, customer deposits, liquid assets, money stock",
    "equivalence_quality": "medium",
-   "equivalence_note": "Monthly only (~20th). Swiss credit is 85% mortgages (housing/collateral signal); transmission read through customer deposits, bank liquid assets and the published mortgage-rate pass-through (zikrepro).",
+   "equivalence_note": "The paired daily mortgage approximations form one price reading. Domestic reserves are context. Bank credit, money and offered mortgage rates are references.",
    "series": {
     "loans_domestic_total": {
      "id": "bakredinausbm:AV1,I,T1,F",
@@ -904,7 +902,7 @@
   "rates": {
    "title": "4 · Rates and money market — SARON vs the tiered corridor, repo term curve, Confederation NSS curve",
    "equivalence_quality": "high",
-   "equivalence_note": "SARON daily (T-1). Market anchor = policy − 5 bp (absorbing repos). SARON compound / term repo rates lag 3 weeks (SNB) until SIX is wired. Confederation curve daily from the SNB warehouse (NSS, 11:00).",
+   "equivalence_note": "Daily SARON relative to the SNB policy rate leads the layer. The liquid corridor uses the above-threshold remuneration rate and the special rate.",
    "series": {
     "saron": {
      "id": "snbgwdzid:SARON",
@@ -1738,21 +1736,24 @@
      "lag": 2,
      "release_day": 23
     },
-    "origin": "SNB bamire November 2026 edition (September observations), 23 November 2026"
+    "origin": "SNB bamire November 2026 edition (September observations), 23 November 2026",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
    },
    "snbbipo": {
     "value": {
      "lag": 1,
-     "release_day": 13
+     "release_day": 28
     },
-    "origin": "CHF balance sheet refresh schedule (13th) and SNB snbbipo October 2026 publication"
+    "origin": "SNB snbbipo October 2026 edition published 30 November; fallback uses day 28 until historical release dates are available.",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
    },
    "zikrepro": {
     "value": {
-     "lag": 2,
-     "release_day": 23
+     "lag": 1,
+     "release_day": 28
     },
-    "origin": "SNB data portal November 2026 edition, October mortgage observations may publish earlier; use documented CHF monthly 23rd lane as a conservative release date."
+    "origin": "SNB zikrepro October edition published 1 December at 14:30; fallback uses day 28 until historical release dates are available.",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
    }
   },
   "market_sources": {
@@ -1840,6 +1841,11 @@
     "value": null,
     "origin": "t571u specifies funding entry and exit through STRESS; no separate CRISIS trigger supplied.",
     "status": "PENDIENTE DE DECISIÓN DE SANDER"
+   },
+   "banknotes_phase_start": {
+    "value": null,
+    "origin": "SNB balance-sheet FAQ classifies banknotes as liabilities; no start date for a distinct policy phase verified.",
+    "status": "PENDIENTE DE DECISIÓN DE SANDER"
    }
   },
   "sub_eras": [
@@ -1913,7 +1919,8 @@
      "snb_bills_auction_month": -1,
      "bills_maturity_ladder": 0,
      "fx_transactions_quarterly": 1
-    }
+    },
+    "summary_en": "Weekly domestic sight deposits lead the layer. Daily CHF operations report direction and pricing. Monthly balance-sheet items provide confirmation."
    },
    "fiscal": {
     "flag": "FISCAL_DIVERGENTE",
@@ -1924,7 +1931,8 @@
     "reference": {
      "amounts_due_to_confederation": -1,
      "bonds_outstanding": -1
-    }
+    },
+    "summary_en": "Treasury bill auction results lead the layer. Market settlements are dated separately. Confederation balances and bonds outstanding are monthly references."
    },
    "banking": {
     "flag": "TRANSMISION_DIVERGENTE",
@@ -1945,7 +1953,8 @@
      "mortgage_rate_fixed_5y": -1,
      "mortgage_rate_fixed_10y": -1,
      "mortgage_rate_variable": -1
-    }
+    },
+    "summary_en": "The paired daily mortgage approximations form one price reading. Domestic reserves are context. Bank credit, money and offered mortgage rates are references."
    },
    "rates": {
     "flag": "TIPOS_DIVERGENTE",
@@ -1961,7 +1970,8 @@
      "sar1w_minus_saron_bps": -1,
      "sar1m_minus_saron_bps": -1,
      "sar3m_minus_saron_bps": -1
-    }
+    },
+    "summary_en": "Daily SARON relative to the SNB policy rate leads the layer. The liquid corridor uses the above-threshold remuneration rate and the special rate."
    }
   },
   "retired": {
@@ -2110,7 +2120,17 @@
     "value": false,
     "origin": "SNB snbbipo GSGSF contains explicit zero observations since 2019; retain reported zeros."
    }
-  }
+  },
+  "cube_publication_dates": [
+   "snbbipo",
+   "bamire",
+   "bakredinausbm",
+   "babilpobm",
+   "snbmonagg",
+   "zikrepro",
+   "snbfxtr",
+   "zirepo"
+  ]
  },
  "publish_rule": {
   "origin": "t570u §7.8, t569u §2.3",
@@ -2129,7 +2149,12 @@
    "rates": [
     "funding_stress"
    ]
-  }
+  },
+  "allowed_states": [
+   "FRESCA",
+   "REFERENCIA"
+  ],
+  "order": "t570u §7.8 / t569u §2.8"
  },
  "charts": {
   "history_len": {
@@ -2142,64 +2167,79 @@
   },
   "event_series": {
    "central_bank.derived.snb_bills_28d_yield": {
-    "reason": "28-day Bills auctions",
-    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "28-day Bills auctions",
+    "kind": "operation"
    },
    "central_bank.derived.snb_bills_long_yield": {
-    "reason": "Longer Bills auctions",
-    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "Longer Bills auctions",
+    "kind": "operation"
    },
    "central_bank.derived.bills_yield_minus_saron_bps": {
-    "reason": "28-day Bills auctions matched with same-day SARON",
-    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "28-day Bills auctions matched with same-day SARON",
+    "kind": "operation"
    },
    "central_bank.series.bills_maturity_ladder": {
-    "reason": "SNB Bills redemptions by ISIN",
-    "origin": "https://marketoperations.snb.ch/en/snb-bills"
+    "origin": "https://marketoperations.snb.ch/en/snb-bills",
+    "reason_en": "SNB Bills redemptions by ISIN",
+    "kind": "operation"
    },
    "fiscal.series.mmdrc_3m_auction_yield": {
-    "reason": "80–100 day Treasury bill auctions",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "80–100 day Treasury bill auctions",
+    "kind": "operation"
    },
    "rates.series.mmdrc_3m_yield": {
-    "reason": "80–100 day Treasury bill auctions",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "80–100 day Treasury bill auctions",
+    "kind": "operation"
    },
    "fiscal.derived.mmdrc_bid_to_cover": {
-    "reason": "80–100 day Treasury bill auctions",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "80–100 day Treasury bill auctions",
+    "kind": "operation"
    },
    "fiscal.series.bond_auction_results": {
-    "reason": "Confederation bond auctions",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond auctions",
+    "kind": "operation"
    },
    "fiscal.derived.bond_bid_to_cover": {
-    "reason": "Confederation bond auctions",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond auctions",
+    "kind": "operation"
    },
    "fiscal.derived.bond_own_holdings_share": {
-    "reason": "Confederation bond auctions",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond auctions",
+    "kind": "operation"
    },
    "fiscal.derived.bond_settled": {
-    "reason": "Confederation bond settlements",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond settlements",
+    "kind": "operation"
    },
    "fiscal.derived.bond_own_retained": {
-    "reason": "Confederation bond settlements",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Confederation bond settlements",
+    "kind": "operation"
    },
    "fiscal.derived.mmdrc_matured": {
-    "reason": "Treasury bill maturities",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Treasury bill maturities",
+    "kind": "operation"
    },
    "fiscal.derived.mmdrc_settled": {
-    "reason": "Treasury bill settlements",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Treasury bill settlements",
+    "kind": "operation"
    },
    "fiscal.derived.coupons_market_paid": {
-    "reason": "Expected coupon dates from EFV outstanding list",
-    "origin": "https://www.efv.admin.ch/en/data-publications"
+    "origin": "https://www.efv.admin.ch/en/data-publications",
+    "reason_en": "Expected coupon dates from EFV outstanding list",
+    "kind": "operation"
    }
   }
  },
