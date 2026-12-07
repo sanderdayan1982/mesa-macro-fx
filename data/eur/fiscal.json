@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-07T09:47:51+00:00",
+ "generated_at": "2026-12-07T12:02:44+00:00",
  "as_of": "2026-12-01",
  "equivalence_quality": "medium-low",
  "equivalence_note": "No single treasury and no daily cash statement. Aggregate central government deposits at the Eurosystem (weekly WFS) are the TGA analog (small: 89bn, most governments hold cash outside the Eurosystem); Δ = drain/injection into excess liquidity. Issuance from the four big DMOs is the supply-side view; TARGET balances (monthly) measure fragmentation. Weighted low by construction.",
@@ -13,13 +13,20 @@
   "series_expected": 13,
   "last_fetch_ok": true,
   "errors": [
+   "ecb_daily: EST.B.EU000A2QQF32.CR: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2QQF32.CR: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: EST.B.EU000A2X2A25.NB: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.NB: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: EST.B.EU000A2X2A25.R25: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R25: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EST.B.EU000A2X2A25.R75: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R75: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EST.B.EU000A2X2A25.TT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.TT: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EST.B.EU000A2X2A25.WT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EXR.D.USD.EUR.SP00.A: https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: FM.B.U2.EUR.4F.KR.DFR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: FM.B.U2.EUR.4F.KR.MLFR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MLFR.LEV: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: FM.B.U2.EUR.4F.KR.MRR_FR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_daily: ILM.D.U2.C.A050500.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.A050500.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_daily: YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: ILM.D.U2.C.EXLIQ.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.EXLIQ.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: ILM.D.U2.C.L020100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: ILM.D.U2.C.L020200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
    "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
   ],
   "series_pending": 1
@@ -2261,7 +2268,7 @@
    "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
-   "equivalence_note": "last record 2026-12-03",
+   "equivalence_note": "last record 2026-12-09",
    "calendar_status": "fresh"
   },
   "settled_FR": {
@@ -2602,7 +2609,7 @@
    "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
-   "equivalence_note": "last record 2026-12-04",
+   "equivalence_note": "last record 2026-12-09",
    "calendar_status": "fresh",
    "calendar_unknown": true,
    "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
@@ -3182,11 +3189,16 @@
   },
   "settlements_ahead": {
    "label": "Auction settlements ahead (scheduled drain; results published, not yet settled)",
-   "value": null,
+   "value": 6675.512,
    "unit": "EUR millions",
-   "status": "unavailable",
+   "status": "fresh",
    "date": "2026-12-07",
-   "calendar": []
+   "calendar": [
+    [
+     "2026-12-09",
+     6675.512
+    ]
+   ]
   },
   "bill_maturities_next_4w": {
    "label": "Bill maturities next 4 weeks — all wired issuers (scheduled injection)",
@@ -3335,18 +3347,17 @@
    "unit": "x",
    "frequency": "event",
    "status": "fresh",
-   "value": 1.663,
-   "date": "2026-12-02",
-   "prev_value": 2.3,
-   "prev_date": "2026-12-01",
-   "change_abs": -0.637,
-   "change_pct": -27.6957,
-   "zscore": -0.3082,
+   "value": 1.823,
+   "date": "2026-12-07",
+   "prev_value": 1.663,
+   "prev_date": "2026-12-02",
+   "change_abs": 0.16,
+   "change_pct": 9.6212,
+   "zscore": 0.3173,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1.805,
     1.61,
     2.593,
     3.658,
@@ -3397,7 +3408,8 @@
     1.688,
     2.65,
     2.3,
-    1.663
+    1.663,
+    1.823
    ],
    "high_low": {
     "high": 18.975,
@@ -3405,7 +3417,7 @@
     "low": 1.05,
     "low_date": "2026-11-16"
    },
-   "age_days": 5,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3505,18 +3517,17 @@
    "unit": "x",
    "frequency": "event",
    "status": "fresh",
-   "value": 1.4,
-   "date": "2026-12-01",
-   "prev_value": 2.65,
-   "prev_date": "2026-11-30",
-   "change_abs": -1.25,
-   "change_pct": -47.1698,
-   "zscore": -0.5623,
+   "value": 3.4,
+   "date": "2026-12-07",
+   "prev_value": 1.4,
+   "prev_date": "2026-12-01",
+   "change_abs": 2.0,
+   "change_pct": 142.8571,
+   "zscore": 4.461,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1.5,
     1.0,
     1.65,
     1.1,
@@ -3567,17 +3578,18 @@
     2.05,
     1.4,
     2.65,
-    1.4
+    1.4,
+    3.4
    ],
    "high_low": {
-    "high": 2.8,
-    "high_date": "2026-08-26",
+    "high": 3.4,
+    "high_date": "2026-12-07",
     "low": 1.0,
     "low_date": "2026-07-08"
    },
-   "age_days": 6,
-   "confidence": 100,
-   "latest_outlier": false,
+   "age_days": 0,
+   "confidence": 92,
+   "latest_outlier": true,
    "calendar_status": "fresh"
   },
   "coverage_ESM": {
@@ -3672,18 +3684,17 @@
    "unit": "x",
    "frequency": "event",
    "status": "fresh",
-   "value": 1.663,
-   "date": "2026-12-02",
-   "prev_value": 1.253,
-   "prev_date": "2026-11-23",
-   "change_abs": 0.41,
-   "change_pct": 32.7215,
-   "zscore": -0.5303,
+   "value": 1.297,
+   "date": "2026-12-07",
+   "prev_value": 1.663,
+   "prev_date": "2026-12-02",
+   "change_abs": -0.366,
+   "change_pct": -22.0084,
+   "zscore": -0.587,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    16.402,
     2.14,
     1.19,
     1.257,
@@ -3734,7 +3745,8 @@
     18.975,
     1.433,
     1.253,
-    1.663
+    1.663,
+    1.297
    ],
    "high_low": {
     "high": 20.496,
@@ -3742,7 +3754,7 @@
     "low": 1.16,
     "low_date": "2026-05-18"
    },
-   "age_days": 5,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3959,7 +3971,7 @@
      100.0
     ]
    ],
-   "note": "source: EU debt securities data (Qlik) · engine: 2746 rows / 246 outstanding"
+   "note": "source: EU debt securities data (Qlik) · engine: 2753 rows / 246 outstanding"
   },
   "eu_coupons_gross_next_4w": {
    "label": "EU-Bonds coupons next 4 weeks — GROSS",
