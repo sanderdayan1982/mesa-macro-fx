@@ -328,7 +328,7 @@ def read_daily_archive(path: str) -> List[dict]:
     out = []
     with open(path, encoding="utf-8") as stream:
         for r in csv.DictReader(stream):
-            out.append({"date": r["date"], "version": r["version"], **{k: _num(r.get(k)) for k in DAILY_KEYS}}
+            out.append({"date": r["date"], "version": r["version"], **{k: _num(r.get(k)) for k in DAILY_KEYS}})
     return out
 
 
