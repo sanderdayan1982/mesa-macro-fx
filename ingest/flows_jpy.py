@@ -466,7 +466,7 @@ def portfolio_block(cfg, data, now):
     signal = {"label": direction, "score": score, "traffic_light": {1: "GREEN", -1: "RED", 0: "YELLOW", None: "NONE"}[score],
               "flags": [], "vote_inputs": [key], "method_tag": spec["method_tag"], "alerts": flow_alerts}
     return _base("JPY", "portfolio_flows", cfg,
-                 {"title": "Portfolio flows", "equivalence_quality": "high"}, valid, {}, signal, {})
+                 {"title": "Portfolio flows", "equivalence_quality": "high", "series": valid}, valid, {}, signal, {})
 
 
 def flow_from_signed(signed: Dict[str, Optional[float]]) -> Optional[float]:

@@ -316,8 +316,10 @@ function metricCard(block,key,e){
     .map(([k,v])=>escapeHTML(k==='SAFE'?'NORMAL':k)+' '+escapeHTML(v)).join(' · ');
   const limits=e.markers?.map(m=>`<a href="${escapeHTML(m.url)}">${escapeHTML(m.date+' · '+m.label_en)}</a>`).join('<br>')||'';
   const review=e.review_due?`<div class="card-src">Era review at ${e.review_due.min_sessions} sessions · about ${escapeHTML(e.review_due.estimated)}</div>`:'';
-  const chart=e.history?`<div class="chart" data-chart="history">${hchart(e,{zero:e.unit==='bps'})}</div>`:'';
+  const chart=e.history&&!e.data_version?`<div class="chart" data-chart="history">${hchart(e,{zero:e.unit==='bps'})}</div>`:'';
   const weekly=e.reconciliation?table(['Settlement leg','JPY 100 million'],Object.entries(e.reconciliation)):'';
+  const phases=e.transaction_phases?table(['Instrument','Observed','Flow','Median magnitude','State'],Object.entries(e.transaction_phases)
+    .map(([key,x])=>[key.replaceAll('_',' '),x.date,format(x.value,'JPY 100m'),format(x.median_abs,'JPY 100m'),x.state])):'';
   const value=e.value==null?'':format(e.value,e.unit);
   return `<article class="card ${e.observations||e.auctions||e.scheduled?'g6':'g3'}" data-metric="${block}.${key}">
     <div class="card-hdr"><div class="card-title">${label}</div>
@@ -325,7 +327,7 @@ function metricCard(block,key,e){
     ${value?`<div class="kpi sm">${escapeHTML(value)}</div>`:''}
     <div class="card-src">${escapeHTML(details.join(' · '))}</div>${chart}
     ${textThresholds?`<div class="note">${textThresholds}</div>`:''}${review}${limits?`<div class="card-src">${limits}</div>`:''}
-    ${schedules(e)}${weekly}</article>`;
+    ${schedules(e)}${weekly}${phases}</article>`;
 }
 function render(){
   const r=D.regime||{}, q=D.quality||{}, a=D.agent||{}, g=r.regimes||{};
@@ -372,7 +374,7 @@ function render(){
   $('calGrid').innerHTML=textCard('Upcoming releases and operations',table(['Date','Time JST','Event','Settlement','Source'],(D.calendar?.upcoming||[]).map(x=>[x.date,x.time_local,x.title_en||x.title,x.settlement_date,x.source_url])),'g12');
   $('histGrid').innerHTML=Object.entries(layerNames).map(([b,name])=>{
     const series={...(D[b]?.series||{}),...(D[b]?.derived||{})};
-    const rows=Object.entries(series).flatMap(([,x])=>(x.history?.dates||[]).slice(-5).map((d,i,ds)=>[(x.label_en||x.label),d,format(x.history.values[x.history.values.length-ds.length+i],x.unit)]));
+    const rows=Object.entries(series).filter(([,x])=>!x.data_version).flatMap(([,x])=>(x.history?.dates||[]).slice(-5).map((d,i,ds)=>[(x.label_en||x.label),d,format(x.history.values[x.history.values.length-ds.length+i],x.unit)]));
     return textCard(name,table(['Series','Observation','Value'],rows));
   }).join('');
   $('sysGrid').innerHTML=textCard('Withheld series',table(['Series','Layer','Latest observation','Expected publication','Excluded since','Reason'],

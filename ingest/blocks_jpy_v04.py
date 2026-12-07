@@ -77,7 +77,7 @@ def _vote_fiscal(block: dict, cfg: dict, ni: Dict[str, Series], today: str) -> N
     if complete:
         e["reconciliation"] = complete[-1]["reconciliation"]
     block["derived"]["net_issuance_private_weekly"] = e
-    block["as_of"] = latest[0] if latest else None
+    block["as_of"] = latest[0] if latest else e.get("date") or block.get("as_of")
     components = Comps(cfg, "sum")
     if score is not None:
         components.flow("net_issuance_weekly_direction", score)
@@ -162,7 +162,8 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
                      "unit": unit, "status": "fresh" if mei_note.get("asof") else "unavailable", "date": date.today().isoformat(), "unmapped": mei_note.get("unmapped", [])}
     if juqp:
         D["monthly_projection"] = {"label": "BoJ monthly projection (見込み) %s — Treasury funds and others" % juqp.get("month"), "value": juqp.get("treasury"), "unit": unit,
-                                   "status": "fresh", "date": juqp.get("published") or date.today().isoformat(),
+                                   "status": "reference", "date": juqp.get("month") + "-01" if juqp.get("month") else None,
+                                   "published": juqp.get("published"), "data_version": "projection", "display_only": True,
                                    "breakdown": {"jgb_net": juqp.get("jgb_net"), "tbill_net": juqp.get("tbill_net"), "other": juqp.get("other"), "banknotes": juqp.get("banknotes"), "surplus": juqp.get("surplus")},
                                    "shortage_days": juqp.get("shortage_days", []), "surplus_days": juqp.get("surplus_days", []),
                                    "note": "monthly reconciliation target: MoF net issuance (net of mei) vs 国債等 + 国庫短期証券等 (BoJ-held redemptions excluded, note 4)"}

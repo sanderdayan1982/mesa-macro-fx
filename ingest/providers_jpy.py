@@ -1129,7 +1129,7 @@ class MofInterventionProvider:
         quarter_url = urljoin(cls.INDEX, detail[1].strip())
         csv_url = urljoin(cls.INDEX, csv_link[1].strip())
         time.sleep(1)
-        monthly = cls.monthly(_http(monthly_url))
+        monthly = cls.monthly(_http(monthly_url, encoding="utf-8"))
         time.sleep(1)
         quarterly = cls.quarterly_csv(_http(csv_url, binary=True))
         quarter_year, number = re.search(r"/(\d{4})_(\d)Qe", quarter_url).groups()
@@ -1139,3 +1139,38 @@ class MofInterventionProvider:
         return (dict(monthly, source_url=monthly_url),
                 {"through": end, "published": MofAuctionHtmlProvider._date_field(detail[2]),
                  "source_url": quarter_url, "csv_url": csv_url, "series": quarterly})
+
+
+class JbaTiborProvider:
+    """Informational JBA Japanese Yen TIBOR observations for internal use."""
+
+    INDEX = "https://www.jbatibor.or.jp/english/rate/"
+    TENORS = ("1w", "1m", "3m", "6m", "12m")
+
+    @classmethod
+    def parse(cls, layout: str) -> List[Tuple[str, List[float]]]:
+        rows = []
+        for line in layout.splitlines():
+            match = re.fullmatch(r"\s*(\d{4}/\d{2}/\d{2})\s+((?:-?\d+\.\d+\s*)+)", line)
+            if not match:
+                continue
+            rates = [float(v) for v in match[2].split()]
+            if len(rates) != len(cls.TENORS):
+                raise ValueError("JBA TIBOR table did not retain the five published tenors")
+            rows.append((match[1].replace("/", "-"), rates))
+        if not rows:
+            raise ValueError("No dated daily JBA TIBOR observations were found")
+        return sorted(rows)
+
+    @classmethod
+    def fetch(cls):
+        import subprocess
+
+        page = _http(cls.INDEX, encoding="utf-8")
+        match = re.search(r'href="(https://www\.jbatibor\.or\.jp/rate/pdf/JAPANESEYENTIBOR\d+\.pdf)"', page)
+        if not match:
+            raise ValueError("JBA TIBOR current-month PDF is missing")
+        time.sleep(1)
+        pdf = _http(match[1], binary=True)
+        result = subprocess.run(["pdftotext", "-layout", "-", "-"], input=pdf, capture_output=True, check=True)
+        return cls.parse(result.stdout.decode("utf-8"))

@@ -357,6 +357,13 @@ def _resolve_condition(cond: str, blocks: Dict[str, dict], regime: Optional[dict
 
 
 def evaluate_scenarios(cfg: dict, blocks: Dict[str, dict], regime: Optional[dict] = None) -> List[dict]:
+    if cfg.get("currency") == "JPY":
+        from .publish_clean import classify
+
+        blocks = {name: {**block, **{section: {key: item for key, item in block.get(section, {}).items()
+                                             if classify(item) in ("fresh", "reference")}
+                                    for section in ("series", "derived")}}
+                  for name, block in blocks.items()}
     out = []
     for sc in cfg.get("scenarios", {}).get("items", []):
         det = []

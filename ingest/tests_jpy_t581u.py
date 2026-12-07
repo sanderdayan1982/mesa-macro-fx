@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import tempfile
 import unittest
 from pathlib import Path
 
 from . import ops_jpy as J
 from . import funding_jpy as funding
+from .calendar_jpy import purchase_schedules, upcoming
+from .flows_jpy import portfolio_block
 from .providers_jpy import BojDailyCabProvider, MofAuctionHtmlProvider, xlsx_cells
 from .blocks_jpy_v04 import fiscal_weeks
 
@@ -161,6 +163,75 @@ class FundingTests(unittest.TestCase):
         ]
         self.assertEqual(funding.support_days(CONFIG, {"clf_new": [("2026-12-07", 5)]}, ops),
                          {"2026-12-03", "2026-12-07"})
+
+
+class CalendarAndPublicationTests(unittest.TestCase):
+    def test_boj_purchase_plan_dates_and_mof_schedule_exceptions(self):
+        schedule = purchase_schedules(CONFIG)
+        source = (FIX / "mpr261130a.txt").read_text()
+        self.assertIn("12/9、16", source)
+        self.assertIn("12/23", source)
+        self.assertEqual(schedule["boj_purchase_1to3y"]["dates"][-2:], ["2026-12-10", "2026-12-17"])
+        self.assertEqual(schedule["boj_purchase_iib"]["dates"][-1], "2026-12-24")
+        events = upcoming(CONFIG, {}, datetime(2026, 12, 8, tzinfo=timezone.utc))
+        decision = next(event for event in events if event["title"] == "BoJ Monetary Policy Meeting decision")
+        self.assertEqual(decision["date"], "2026-12-18")
+        self.assertIn("no fixed time", decision["time_local"])
+        flows = [e["date"] for e in events if e["type"] == "portfolio_flows"]
+        self.assertIn("2027-01-07", flows)
+        self.assertIn("2027-01-15", flows)
+        self.assertNotIn("2026-12-31", flows)
+        self.assertTrue(all(e.get("source_url", "").startswith("https://") for e in events))
+
+    def test_retired_deduced_intervention_is_absent_from_published_jpy(self):
+        def check(value, authorized=False):
+            if isinstance(value, dict):
+                local = authorized or str(value.get("source_id") or value.get("source_url") or "").startswith(
+                    "https://www.mof.go.jp/english/policy/international_policy/reference/feio/")
+                for key, element in value.items():
+                    if key in {"mof_fx_intervention_monthly", "mof_fx_intervention_quarterly"}:
+                        check(element, True)
+                    else:
+                        check(key, local)
+                        check(element, local)
+            elif isinstance(value, list):
+                for item in value:
+                    check(item, authorized)
+            elif isinstance(value, str) and "intervention" in value.lower():
+                self.assertTrue(authorized or value == "Unexplained Treasury flow (residual — NOT an estimate of FX intervention)", value)
+        for path in (ROOT / "data" / "jpy").glob("*.json"):
+            check(json.loads(path.read_text()))
+
+    def test_fiscal_ledger_keeps_up_with_published_settlements(self):
+        fiscal = json.loads((ROOT / "data" / "jpy" / "fiscal.json").read_text())
+        daily = fiscal["derived"]["net_issuance_private_daily"]
+        calendar = json.loads((ROOT / "history" / "jpy" / "_auction_calendar.json").read_text())
+        today = date.fromisoformat(fiscal["generated_at"][:10])
+        settled = [date.fromisoformat(r["settlement_date"]) for r in calendar
+                   if r.get("settlements") and r.get("settlement_date")
+                   and r["settlement_date"] <= today.isoformat()]
+        self.assertTrue(settled)
+        missing = max(settled) - date.fromisoformat(daily["date"])
+        if missing.days > 0:
+            later = J.business_days((date.fromisoformat(daily["date"])+timedelta(days=1)).isoformat(), max(settled).isoformat())
+            self.assertLessEqual(len(set(later)-J.holidays(CONFIG)), 5)
+
+
+class PortfolioTests(unittest.TestCase):
+    def test_portfolio_reallocation_and_missing_release(self):
+        from zoneinfo import ZoneInfo
+
+        observed = {"portfolio_repatriation_4w": [
+            ("2026-11-07", -10), ("2026-11-14", 0), ("2026-11-21", 10), ("2026-11-28", 20)]}
+        tz = ZoneInfo("Asia/Tokyo")
+        before = portfolio_block(CONFIG, observed, datetime(2026, 12, 10, 8, 49, tzinfo=tz))
+        self.assertEqual(before["signals"]["score"], 1)
+        self.assertEqual(before["series"]["portfolio_repatriation_4w"]["published"], "2026-12-03T08:50:00+09:00")
+        due = portfolio_block(CONFIG, observed, datetime(2026, 12, 10, 8, 50, tzinfo=tz))
+        self.assertEqual(due["signals"]["traffic_light"], "NONE")
+        self.assertIsNone(due["signals"]["score"])
+        self.assertEqual(CONFIG["regime"]["weights"], {"central_bank": .30, "rates": .30, "fiscal": .20,
+                                                        "banking": .10, "portfolio_flows": .10})
 
 
 if __name__ == "__main__":

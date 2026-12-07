@@ -1272,7 +1272,10 @@ def f3_treasury(ccy: str, blocks: dict, regime: dict, streak: int, L: Ledger, sp
         fld = ".".join(spec["govt"][:3])
         fq = _freq(g)
         d = _delta(g, WINDOWS[fq][2])
-        if d is not None:
+        if spec.get("govt_control"):
+            parts.append(_t("%s, referencia: %s (%s)", "%s, reference: %s (%s)") %
+                         (spec["govt"][3], _money(L, g["value"], spec, fld + ".value", signed=False), g.get("date")))
+        elif d is not None:
             v = L.verb(d, _t("subió", "rose"), _t("bajó", "fell"), _t("no varió", "was unchanged"), fld + ".delta")
             eff = L.verb(-d, _t("alimenta", "feeds"), _t("drena", "drains"), _t("no mueve", "does not move"), fld + ".reserve_effect")
             parts.append(_t("%s %s %s en %s, hasta %s (%s): este flujo %s las reservas del sistema", "%s %s %s over %s, to %s (%s): this flow %s system reserves") % (spec["govt"][3][0].upper() + spec["govt"][3][1:], v, _money(L, d, spec, fld + ".delta"), _win(fq)[0], _money(L, g["value"], spec, fld + ".value", signed=False), g.get("date"), eff))
@@ -1572,7 +1575,7 @@ def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe
     """lang="es" (por defecto): la narrativa de siempre. t547u: lang="en" (solo CAD y AUD) construye la gemela inglesa con las mismas plantillas."""
     spec = CHF_T569U_SPEC if ccy == "chf" and blocks.get("central_bank", {}).get("methodology") == "t569u" else SPEC[ccy]
     if ccy == "jpy" and blocks.get("fiscal", {}).get("signals", {}).get("method_tag"):
-        spec = {**spec, "issuance": {**spec["issuance"], "reserve_signed": True}}
+        spec = {**spec, "govt_control": True, "issuance": {**spec["issuance"], "reserve_signed": True}}
     if lang == "en":
         prev_lang = _LANG[0]
         _LANG[0] = "en"

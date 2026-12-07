@@ -1682,12 +1682,12 @@
     "bias": "FLOOR FRICTION",
     "min": 2,
     "required": [
-     "rates.tona_minus_policy_bps level >= WATCH"
+     "rates.funding_stress_5d level >= FRICTION"
     ],
     "conditions": [
-     "rates.tona_minus_policy_bps level >= WATCH",
+     "rates.funding_stress_5d level >= FRICTION",
      "central_bank.cab_20d_change level >= WATCH",
-     "central_bank.boj_credit_dependence >= p80"
+     "regime.central_bank == DRAIN"
     ]
    },
    {
@@ -1714,8 +1714,7 @@
     ],
     "conditions": [
      "regime.fiscal == DRAIN",
-     "fiscal.fiscal_flow_20d_cum <= drain",
-     "fiscal.fiscal_flow_zscore <= -1.5",
+     "fiscal.net_issuance_private_weekly < 0",
      "central_bank.cab_dod level >= WATCH"
     ]
    },
@@ -1725,22 +1724,21 @@
     "bias": "FUNDING STRESS",
     "min": 2,
     "required": [
-     "rates.tona_minus_policy_bps level >= STRESS"
+     "rates.funding_stress_5d level >= STRESS"
     ],
     "conditions": [
-     "rates.tona_minus_policy_bps level >= STRESS",
+     "rates.funding_stress_5d level >= STRESS",
      "central_bank.clf_loans_daily > 0",
-     "rates.tona_high_minus_ioer_bps level >= STRESS"
+     "rates.gc_minus_ioer_bps level >= WATCH"
     ]
    },
    {
     "id": "L5",
-    "name": "Yield Spike / Nimble BoJ",
+    "name": "JGB yield spike",
     "bias": "YIELD REPRICING",
     "min": 2,
     "conditions": [
      "rates.jgb_10y_5d_change_bps level >= WATCH",
-     "central_bank.balance_sheet_phase == NIMBLE_SUPPORT",
      "rates.curve_30y_10y_bps level >= WATCH"
     ]
    },
@@ -1754,9 +1752,9 @@
     ],
     "conditions": [
      "regime.fiscal == INJECTION",
-     "fiscal.fiscal_flow_20d_cum >= injection",
+     "fiscal.net_issuance_private_weekly > 0",
      "central_bank.cab_20d_change > 0",
-     "rates.tona_minus_policy_bps level == SAFE"
+     "rates.funding_stress_5d level == NORMAL"
     ]
    }
   ]
@@ -2300,6 +2298,32 @@
    "pension": {
     "origin": "https://www.nenkin.go.jp/service/jukyu/seido/kyotsu/shikyu/20140421-02.html"
    }
+  },
+  "coins": {
+   "code": "MABS2AN117",
+   "origin": "https://www.stat-search.boj.or.jp/ssi/mtshtml/md01_m_1_en.html",
+   "reference_month": "2026-11",
+   "published": "2026-12-02"
+  },
+  "transactions": {
+   "jgb_purchases": {
+    "from": "2024-07-31",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/state_2024/k240731a.htm",
+    "revised": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260616b.pdf"
+   },
+   "pooled_loans": {
+    "from": "2026-09-25",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr260925a.pdf"
+   },
+   "banknotes": {
+    "from": "2024-03-21",
+    "origin": "https://www.boj.or.jp/en/statistics/boj/fm/juq/index.htm"
+   },
+   "etf_jreit": {
+    "from": "2026-10-30",
+    "origin": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/mpr261030a.pdf",
+    "revised": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261030c.pdf"
+   }
   }
  },
  "charts": {
@@ -2358,6 +2382,18 @@
     "kind": "scheduled_operation",
     "reason_en": "The standing operation series has observations on actual operations only"
    }
+  },
+  "momentum": {
+   "readings": 5,
+   "noise_min": {
+    "percentile": 25,
+    "min_changes": 8
+   },
+   "origin": "t581u §2.12 · standard chart rule applied to the distribution of nonzero changes in the observed series"
+  },
+  "trend": {
+   "periods": 3,
+   "origin": "t581u §2.12 · three-point illustrative extension of the last five observations"
   }
  },
  "publish_rule": {

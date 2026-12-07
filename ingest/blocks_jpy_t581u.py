@@ -56,9 +56,12 @@ def annotate_entries(cfg, blocks):
                     label = item["label"].replace("y/y", "year over year")
                     if label == key:
                         label = key.replace("_", " ").capitalize()
-                    item.setdefault("label_en", meta.get("label_en") or label)
+                    item["label_en"] = (item.get("label_en") or meta.get("label_en") or label).replace("y/y", "year over year")
                     if meta.get("label_es"):
                         item.setdefault("label_es", meta["label_es"])
+                publication = cfg.get("_jpy_source_publications", {}).get(item.get("source_id"))
+                if publication and publication["reference_date"] == item.get("date"):
+                    item["published"] = publication["published"]
                 if item.get("age_days") is not None:
                     item["age_days"] = max(0, item["age_days"])
                 if item.get("level") == "SAFE":
@@ -113,6 +116,48 @@ def apply_reference(cfg, name, block, today):
         "status": "reference", "value": None, "date": latest, "state": state, "state_en": STATE_EN[state]}
 
 
+def transaction_phase(cfg, blocks, data):
+    cb = blocks["central_bank"]
+    phases = cfg["t581u"].get("transactions", {})
+    result = {}
+    for name, spec in phases.items():
+        series = [(day, value) for day, value in data.get("_boj_transactions", {}).get(name, []) if day >= spec["from"]]
+        if not series:
+            result[name] = dict(origin=spec["origin"], announced=spec["from"], state="No observed transactions",
+                                revision=spec.get("revised"))
+            continue
+        sample = [abs(v) for _, v in series[:-1]]
+        day, value = series[-1]
+        cut = S.percentile_value(sample, 50)
+        state = "Within period median" if cut is not None and abs(value) <= cut else "Above period median" if cut is not None else "Insufficient history"
+        result[name] = dict(origin=spec["origin"], announced=spec["from"], date=day, value=value,
+                            median_abs=cut, state=state, revision=spec.get("revised"))
+    cb["derived"]["balance_sheet_phase"] = dict(
+        label="Balance-sheet transactions by instrument", label_es="Transacciones del balance por instrumento",
+        value=None, date=cb.get("as_of"), status="fresh", transaction_phases=result, display_only=True)
+
+
+def _banknotes_stock(cfg, cb, data):
+    coins = cfg["t581u"].get("coins")
+    if not coins:
+        return
+    observations = data.get(coins["code"], [])
+    if not observations or observations[-1][0][:7] != coins["reference_month"]:
+        return
+    coin_amount = observations[-1][1]
+    base_without_cab = S.merge_series(data.get("mbase", []), data.get("cab", []), lambda base, cab: base-cab)
+    series = [(day, round(value-coin_amount, 3)) for day, value in base_without_cab if day >= coins["published"]]
+    if not series:
+        return
+    key = "banknotes_implied_daily"
+    e = entry(key, series, "Implied banknotes outstanding · approximation", "daily",
+              cfg["units"]["balance_sheet"], cfg, coins["origin"])
+    e.update(display_only=True, reference_month=coins["reference_month"], component_published=coins["published"],
+             label_es="Billetes en circulación implícitos · aproximación",
+             formula="Definitive monetary base minus current account balances and the latest published monthly coin component")
+    cb["derived"][key] = e
+
+
 def finalize(cfg, blocks, data):
     today = date.today()
     cb, rates, bank = (blocks[key] for key in ("central_bank", "rates", "banking"))
@@ -121,6 +166,16 @@ def finalize(cfg, blocks, data):
         ("remaining_required_reserves_daily", "Remaining required reserves · daily average", data.get("rem_daily", []), "daily"),
     ):
         cb["derived"][key] = entry(key, series, label, frequency, cfg["units"]["balance_sheet"], cfg, "boj:juq jd")
+    _banknotes_stock(cfg, cb, data)
+    transaction_phase(cfg, blocks, data)
+    schedule = data.get("_boj_holdings_maturities", [])
+    if schedule:
+        cb["derived"]["boj_jgb_maturities_ahead"] = {
+            "label": "BoJ JGB portfolio maturities", "label_es": "Vencimientos de la cartera JGB del BoJ",
+            "value": None, "date": cb.get("as_of"), "status": "fresh", "display_only": True,
+            "calendar": schedule, "unit": cfg["units"]["balance_sheet"],
+            "source_id": cfg["sources"]["boj_jgb_holdings_xlsx"]["index"],
+        }
     balance = S.clean(data.get("ac_banknotes", []))
     observed = S.clean(data.get("banknotes", []))
     available = dict(observed)
@@ -157,6 +212,7 @@ def finalize(cfg, blocks, data):
                            label=("DRAIN" if severe else "NEUTRAL") if current else "NO DATA",
                            flags=[], alerts=[], detail="Transmission from the overnight funding conditions")
     bank["as_of"] = funding.get("date") or bank["as_of"]
+    annotate_entries(cfg, blocks)
     for name in ("central_bank", "fiscal", "banking"):
         apply_reference(cfg, name, blocks[name], today)
     annotate_entries(cfg, blocks)
