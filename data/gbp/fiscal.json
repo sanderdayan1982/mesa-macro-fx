@@ -3,13 +3,13 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-08T19:08:28+00:00",
+ "generated_at": "2026-12-08T22:00:35+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily/weekly Exchequer account is published in machine-readable form (DMO daily cash flow is PDF). ONS Public Sector Finances give central government cash requirement, expenditure and receipts monthly (~3-week lag). Gilt/T-bill issuance from DMO by event (pending).",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 7,
+  "series_loaded": 6,
   "series_expected": 6,
   "last_fetch_ok": true,
   "errors": [],
@@ -5668,6 +5668,59 @@
     "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
+  "exchequer_residual_provisional": {
+   "key": "exchequer_residual_provisional",
+   "label": "provisional estimate · not voting",
+   "label_en": "provisional estimate · not voting",
+   "label_es": "estimación provisional · no vota",
+   "method_en": "Piece 2 = net Treasury financing (own calculation · DMO method, no coupons) of the sessions already settled since the last Wednesday with an official figure; unsettled sessions add 0 and are not estimated. Piece 1 = the fiscal flow ex financing of the last official week (fiscal_flow_ex_financing_weekly), assumed equal. Recalculated on every daily refresh and closed when the official Weekly Report edition arrives. It does not vote",
+   "method_es": "Pieza 2 = financiación neta del Tesoro (cálculo propio · método DMO, sin cupones) de las sesiones ya liquidadas desde el último miércoles con dato oficial; las sesiones sin liquidar suman 0 y no se estiman. Pieza 1 = el flujo fiscal sin financiación de la última semana oficial (fiscal_flow_ex_financing_weekly), supuesto igual. Se recalcula en cada refresco diario y se cierra cuando sale la edición oficial del Weekly Report. No vota",
+   "unit": "GBP millions",
+   "frequency": "daily",
+   "status": "reference",
+   "calendar_status": "reference",
+   "value": 2021.303772,
+   "date": "2026-12-07",
+   "piece2": -2420.668069,
+   "piece1": 4441.971841,
+   "piece1_week": "2026-12-02",
+   "sessions": "3 de 5",
+   "sessions_covered": 3,
+   "sessions_expected": 5,
+   "sessions_es": "3 de 5",
+   "sessions_en": "3 of 5",
+   "display_only": true,
+   "votes": false,
+   "origin": "Decisión de Sander del 8-dic-2026 (t606u): estimación provisional sin voto; solo podrá votar si su error medido resulta diminuto",
+   "history": {
+    "dates": [
+     "2026-12-07"
+    ],
+    "values": [
+     2021.303772
+    ]
+   },
+   "line_es": "estimación provisional · no vota: +2.021 M£ (3 de 5 sesiones; pieza 1 = semana al 2-dic)",
+   "line_en": "provisional estimate · not voting: +2,021 £mn (3 of 5 sessions; piece 1 = week to 2 Dec)",
+   "estado": "REFERENCIA",
+   "chart": {
+    "momentum": null,
+    "noise_min": null,
+    "readings": 5,
+    "trend": null
+   }
+  },
+  "b_confirmation": {
+   "label": "Reference confirmation",
+   "label_es": "Confirmación de referencia",
+   "status": "reference",
+   "value": null,
+   "date": "2026-10-31",
+   "state": "SIN CONTRADICCIÓN",
+   "state_en": "NO CONTRADICTION",
+   "label_en": "Reference confirmation",
+   "estado": "REFERENCIA"
+  },
   "fiscal_flow_ex_financing_weekly": {
    "source_id": "derived:exchequer_residual_weekly-net_treasury_financing_weekly",
    "label": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
@@ -5766,59 +5819,6 @@
     ],
     "trend_label_en": "trend if unchanged — not a forecast"
    }
-  },
-  "exchequer_residual_provisional": {
-   "key": "exchequer_residual_provisional",
-   "label": "provisional estimate · not voting",
-   "label_en": "provisional estimate · not voting",
-   "label_es": "estimación provisional · no vota",
-   "method_en": "Piece 2 = net Treasury financing (own calculation · DMO method, no coupons) of the sessions already settled since the last Wednesday with an official figure; unsettled sessions add 0 and are not estimated. Piece 1 = the fiscal flow ex financing of the last official week (fiscal_flow_ex_financing_weekly), assumed equal. Recalculated on every daily refresh and closed when the official Weekly Report edition arrives. It does not vote",
-   "method_es": "Pieza 2 = financiación neta del Tesoro (cálculo propio · método DMO, sin cupones) de las sesiones ya liquidadas desde el último miércoles con dato oficial; las sesiones sin liquidar suman 0 y no se estiman. Pieza 1 = el flujo fiscal sin financiación de la última semana oficial (fiscal_flow_ex_financing_weekly), supuesto igual. Se recalcula en cada refresco diario y se cierra cuando sale la edición oficial del Weekly Report. No vota",
-   "unit": "GBP millions",
-   "frequency": "daily",
-   "status": "reference",
-   "calendar_status": "reference",
-   "value": 2021.303772,
-   "date": "2026-12-07",
-   "piece2": -2420.668069,
-   "piece1": 4441.971841,
-   "piece1_week": "2026-12-02",
-   "sessions": "3 de 5",
-   "sessions_covered": 3,
-   "sessions_expected": 5,
-   "sessions_es": "3 de 5",
-   "sessions_en": "3 of 5",
-   "display_only": true,
-   "votes": false,
-   "origin": "Decisión de Sander del 8-dic-2026 (t606u): estimación provisional sin voto; solo podrá votar si su error medido resulta diminuto",
-   "history": {
-    "dates": [
-     "2026-12-07"
-    ],
-    "values": [
-     2021.303772
-    ]
-   },
-   "line_es": "estimación provisional · no vota: +2.021 M£ (3 de 5 sesiones; pieza 1 = semana al 2-dic)",
-   "line_en": "provisional estimate · not voting: +2,021 £mn (3 of 5 sessions; piece 1 = week to 2 Dec)",
-   "estado": "REFERENCIA",
-   "chart": {
-    "momentum": null,
-    "noise_min": null,
-    "readings": 5,
-    "trend": null
-   }
-  },
-  "b_confirmation": {
-   "label": "Reference confirmation",
-   "label_es": "Confirmación de referencia",
-   "status": "reference",
-   "value": null,
-   "date": "2026-10-31",
-   "state": "SIN CONTRADICCIÓN",
-   "state_en": "NO CONTRADICTION",
-   "label_en": "Reference confirmation",
-   "estado": "REFERENCIA"
   }
  },
  "signals": {
@@ -6756,52 +6756,6 @@
  ],
  "financing_control_breaches": [],
  "method_tag": "gbp_t599u_exchequer_weekly",
- "vote_breakdown": {
-  "date": "2026-12-02",
-  "weeks": [
-   {
-    "date": "2026-11-11",
-    "residual": 2112.0,
-    "net_financing": -914.055609,
-    "fiscal_flow_ex_financing": 3026.055609,
-    "apf_sales": 0.0
-   },
-   {
-    "date": "2026-11-18",
-    "residual": -189.0,
-    "net_financing": -7911.396085,
-    "fiscal_flow_ex_financing": 7722.396085,
-    "apf_sales": 0.0
-   },
-   {
-    "date": "2026-11-25",
-    "residual": -32.0,
-    "net_financing": -4661.92734,
-    "fiscal_flow_ex_financing": 4629.92734,
-    "apf_sales": 0.0
-   },
-   {
-    "date": "2026-12-02",
-    "residual": -210.0,
-    "net_financing": -4651.971841,
-    "fiscal_flow_ex_financing": 4441.971841,
-    "apf_sales": 0.0
-   }
-  ],
-  "identity_tolerance_m": 0,
-  "origin": "Decisión de Sander del 8-dic-2026 (t605u): la financiación neta ya vota dentro del residuo; no se añade voto ni method_tag",
-  "label_en": "Fiscal vote breakdown",
-  "label_es": "Desglose del voto fiscal",
-  "total": -210.0,
-  "piece2": -4651.971841,
-  "piece1": 4441.971841,
-  "piece3": 0.0,
-  "decimals": 0,
-  "text_es": "vota: residuo del Exchequer −210 M£ = financiación neta del Tesoro −4.652 (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación +4.442 (pieza 1, incluye cupones)",
-  "piece3_es": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): 0 (ventas APF en pausa)",
-  "text_en": "votes: Exchequer residual −210 £mn = net Treasury financing −4,652 (piece 2, own calculation · DMO method) + fiscal flow ex financing +4,442 (piece 1, includes coupons)",
-  "piece3_en": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): 0 (APF sales paused)"
- },
  "provisional_error": {
   "label_en": "Provisional estimate error (official − estimate)",
   "label_es": "Error de la estimación provisional (oficial − estimación)",
@@ -7052,5 +7006,51 @@
   "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
   "CHART_NO_DATA": "insufficient data",
   "CHART_NO_DATES": "no scheduled dates in the window"
+ },
+ "vote_breakdown": {
+  "date": "2026-12-02",
+  "weeks": [
+   {
+    "date": "2026-11-11",
+    "residual": 2112.0,
+    "net_financing": -914.055609,
+    "fiscal_flow_ex_financing": 3026.055609,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-11-18",
+    "residual": -189.0,
+    "net_financing": -7911.396085,
+    "fiscal_flow_ex_financing": 7722.396085,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-11-25",
+    "residual": -32.0,
+    "net_financing": -4661.92734,
+    "fiscal_flow_ex_financing": 4629.92734,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-12-02",
+    "residual": -210.0,
+    "net_financing": -4651.971841,
+    "fiscal_flow_ex_financing": 4441.971841,
+    "apf_sales": 0.0
+   }
+  ],
+  "identity_tolerance_m": 0,
+  "origin": "Decisión de Sander del 8-dic-2026 (t605u): la financiación neta ya vota dentro del residuo; no se añade voto ni method_tag",
+  "label_en": "Fiscal vote breakdown",
+  "label_es": "Desglose del voto fiscal",
+  "total": -210.0,
+  "piece2": -4651.971841,
+  "piece1": 4441.971841,
+  "piece3": 0.0,
+  "decimals": 0,
+  "text_es": "vota: residuo del Exchequer −210 M£ = financiación neta del Tesoro −4.652 (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación +4.442 (pieza 1, incluye cupones)",
+  "piece3_es": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): 0 (ventas APF en pausa)",
+  "text_en": "votes: Exchequer residual −210 £mn = net Treasury financing −4,652 (piece 2, own calculation · DMO method) + fiscal flow ex financing +4,442 (piece 1, includes coupons)",
+  "piece3_en": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): 0 (APF sales paused)"
  }
 }
