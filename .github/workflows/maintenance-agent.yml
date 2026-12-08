@@ -46,7 +46,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pyyaml
+        run: pip install -r requirements.txt pyyaml numpy scipy   # t608u: smoke.sh corre tests_v04 --ccy activation
 
       # t534u · orden expresa de Sander 6-dic-2026: misma instalación que en gate; el job agent también puede ejecutar smoke.sh.
       - name: Install playwright (pinned, requirements-test.txt)
@@ -165,7 +165,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pyyaml
+        run: pip install -r requirements.txt pyyaml numpy scipy   # t608u: smoke.sh corre tests_v04 --ccy activation
 
       # t533u · orden expresa de Sander 6-dic-2026: el test del panel CAD (smoke.sh, T531U_REQUIRE_BROWSER=1) necesita navegador.
       - name: Install playwright (pinned, requirements-test.txt)

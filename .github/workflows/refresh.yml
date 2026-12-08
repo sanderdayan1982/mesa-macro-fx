@@ -55,8 +55,8 @@ jobs:
         run: |
           if [ "${{ steps.lane.outputs.backfill }}" = "true" ]; then BF="--backfill"; else BF=""; fi
           python -m ingest.run --ccy ${{ matrix.ccy }} --lane ${{ steps.lane.outputs.lane }} $BF || echo "::warning::ingestion finished with source errors (see logs/${{ matrix.ccy }}/oplog.json)"
-      - name: Validate JSON against schema
-        run: python -m ingest.validate --ccy ${{ matrix.ccy }}
+      - name: Validate JSON against schema (t608u: barrera previa → incidencia visible en /mesa/)
+        run: python tools/t608u_prebarrier.py --ccy ${{ matrix.ccy }} --barrier "ingest.validate" -- python -m ingest.validate --ccy ${{ matrix.ccy }}
       - name: v0.4 reconciliation checks (operations vs B2, signs, calendars)
         run: python -m ingest.tests_v04 || echo "::warning::v0.4 self-checks failed (see step log)"
       - name: Anti-invention gate (daily_log)

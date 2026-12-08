@@ -51,8 +51,8 @@ jobs:
         run: |
           if [ "${{ steps.lane.outputs.backfill }}" = "true" ]; then BF="--backfill"; else BF=""; fi
           python -m ingest.run --ccy aud --lane ${{ steps.lane.outputs.lane }} $BF || echo "::warning::ingestion finished with source errors (see logs/aud/oplog.json) — last good JSON kept as stale"
-      - name: Validate JSON against schema
-        run: python -m ingest.validate --ccy aud
+      - name: Validate JSON against schema (t608u: barrera previa → incidencia visible en /mesa/)
+        run: python tools/t608u_prebarrier.py --ccy aud --barrier "ingest.validate" -- python -m ingest.validate --ccy aud
       - name: v0.4 reconciliation checks
         run: python -m ingest.tests_v04 --ccy aud || echo "::warning::v0.4 self-checks failed (see step log)"
       - name: Anti-invention gate (daily_log)

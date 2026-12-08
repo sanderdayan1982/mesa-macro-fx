@@ -28,6 +28,9 @@ for t in ingest/tests_*.py; do
     run "$m" "$PY" -m "ingest.$m"
   fi
 done
+# t608u · orden de Sander 8-dic-2026: la barrera previa de refresh-usd (tests_v04 --ccy activation, revisa las 8 monedas) entra en el smoke:
+# smoke-panel-check la corre en cada PR y main se pone en rojo en el momento, no tres días después en el refresco de la USD (STALE desde el 5-dic).
+run "tests_v04_activation" "$PY" -m ingest.tests_v04 --ccy activation
 run "config_json" "$PY" -c 'import glob, json; [json.load(open(f)) for f in glob.glob("config/*.json")]'
 run "agent_gate_tests" "$PY" -m unittest -q tools.test_agent_gate
 # t563u · orden de Sander 6-dic-2026: la misma barrera de publicación que los workflows de refresco, sobre los JSON actuales de las 8 monedas.
