@@ -620,6 +620,17 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     for kind, (field, value, held_keys) in BOE_ROWS_GUARD.items():
         rows[kind] = SR.guard_rows(os.path.join(hist_dir, "_boe_ops_rows", "%s.json" % kind), kind, rows.get(kind, []), field, value,
                                    O.BOE_FILES[kind].rsplit("/", 1)[-1], held_keys, "BoE", "BoE")
+    # t611u §1.1.5 (t618u): official BoE ILTR results by operation as backup — the workbook rules while complete; a regressed
+    # workbook is filled with the archived official results; a shared day is compared with tolerance 0 (warning on mismatch)
+    from . import iltr_results_gbp as IR
+    iltr_backup = IR.backup(cfg, hist_dir, rows.get("iltr", []), live=not a.fixtures)
+    rows["iltr"] = iltr_backup["rows"]
+    for msg in iltr_backup["problems"] + iltr_backup["mismatches"]:
+        errors.append("boe_iltr_results: %s" % msg)
+    if iltr_backup["filled"] or iltr_backup["mismatches"]:
+        E.log_event(oplog, "ILTR_BACKUP", "system", {k: iltr_backup[k] for k in ("filled", "mismatches", "last_operation", "latest_due", "up_to_date")})
+    if iltr_backup["up_to_date"] and SR.resolve("iltr"):
+        E.log_event(oplog, "SOURCE_REGRESSION_RESOLVED", "system", {"name": "iltr", "via": "boe_operation_results", "last_operation": iltr_backup["last_operation"]})
     for kind in ("d1a", "d22d", "d21e"):
         try:
             rows[kind] = dmo.fetch(kind)
@@ -719,6 +730,10 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     reserves_w: Series = _h("RPWB56A")
     if cb:
         V4.enrich_central_bank(cb, cfg, ops, apf, resid)
+        for key in ("iltr_net_daily", "iltr_cover"):  # t611u §1.1.5: the source of each day (boe_xlsx / boe_operation_results)
+            item = (cb.get("derived") or {}).get(key)
+            if isinstance(item, dict):
+                item["day_source"] = IR.day_sources(rows.get("iltr", []), list((item.get("history") or {}).get("dates", [])) + [item.get("date")])
     if blocks.get("fiscal"):
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, cal, resid, reserves_w)
         from .fiscal_gbp import attach
