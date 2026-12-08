@@ -32,3 +32,35 @@ Estado: punto 1 hecho en la rama `t589u-cad-bc-boletin-v2`; puntos 2 y 3 PARADOS
 
   No se imputa, así que no cierra a 0.
 - Goldens: no se ha regenerado ninguno. `tests_t548u_identity` sigue OK.
+
+## t595u · decisiones de Sander aplicadas (2026-12-08, PR #43, sin merge)
+- Boletín y panel con signo de la mesa (− = drena). Emisión neta de principal y cupones van por separado:
+  - Semana del 1-dic (5 sesiones, 1→7-dic), cifras exactas:
+
+    | Concepto | C$ millones |
+    |---|---|
+    | Emitido al sector privado | −27 540 |
+    | Amortizaciones de bonos netas de la cartera del BoC | +10 161,795 |
+    | Vencimientos de letras netos del BoC | +24 200 |
+    | **Principal** | **+6 821,795 (inyecta)** |
+    | **Cupones (intereses = gasto público)** | **+9 149,506** |
+
+  - Principal + cupones = v2 = +15 971,301 (suma interna, sin tarjeta).
+  - Diferencia con la cifra orientativa de la orden (+6 429,8 = v1 −3 732 + 10 161,795): 392. Viene de las letras del 2-dic:
+    - la v1 las cuenta como 23 808 (vencido menos la compra primaria del BoC);
+    - la v2 como 24 200 (en circulación menos la cartera del BoC por ISIN, la misma base que bonos y cupones).
+- La v1 (`net_issuance`) sale del panel, de F4 y del boletín; queda interna con `internal_note` «incomplete (excl. coupons/redemptions)».
+- F4 y boletín llevan el signo de fiscal.json. Test: `tests_t595u_cad_fiscal_split` §4 (fiscal.json = F3/F4 = boletín; fecha del Tesoro en el boletín = la más fresca de lo citado).
+- Golden y fixture: sin cambios. Con entradas antiguas (sin los campos nuevos) la salida es idéntica byte a byte; el texto nuevo sale solo cuando el JSON trae el desglose.
+- Residuo diario publicado como `fiscal_flow_ex_financing_daily`:
+  - «Fiscal flow ex financing (residual: taxes − spending)», con label_es, votes: false, rol contexto;
+  - frescura del CSV del RG (lag 12 d, calendario pspc_sqt_dcb);
+  - nunca «sin explicar».
+- Identidad diaria: −ΔRG = Δdepósitos a plazo + principal + cupones + residuo, 0 sin explicar en las 58 filas.
+  - 1-dic: +900,749 = −20 000 + 10 161,795 + 9 149,506 + 1 589,448.
+  - SIGNO: en signo de la mesa el residuo es **+1 589,448** (el gasto superó a los impuestos y la cuenta bajó más de lo que explica la financiación: inyecta). El −1 589,4 del informe anterior iba en términos de la cuenta, no en signo de la mesa. Se publica con signo de la mesa, como en el AUD (−Δcaja − emisión neta). Pendiente de confirmación de Sander, porque la etiqueta dice «taxes − spending».
+- Control semanal contra V36628 (cota de redondeo 1,0 en config con su origen):
+  - 7 semanas cerradas, |dif| ≤ 0,42 con la causa «redondeo»;
+  - 4 semanas SIN_SALDO por días sin fila en el CSV del RG (30-sep y 11-nov), con la causa escrita;
+  - 25-nov→2-dic PENDIENTE: el CSV del RG llega al 1-dic.
+- Sin cambio de método de voto: no hay method_tag.
