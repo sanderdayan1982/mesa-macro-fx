@@ -61,12 +61,17 @@ jobs:
         run: python -m ingest.tests_v04 || echo "::warning::v0.4 self-checks failed (see step log)"
       - name: Anti-invention gate (daily_log)
         run: python -m ingest.gate --ccy ${{ matrix.ccy }} || echo "::warning::daily_log withheld by the anti-invention gate (see data/${{ matrix.ccy }}/agent.json)"
+      - name: Test deps for the publish gate (t590u · panel test with browser, t537u, t548u)
+        run: |
+          # t590u (orden de Sander, 7-dic-2026): la barrera ejecuta antes de publicar los mismos tests que fallaron en main
+          pip install -q -r requirements-test.txt
+          python -m playwright install --with-deps chromium
       - name: Publish gate (t563u · 0 label_en missing, 0 undefined, 0 Spanish in _en)
         id: pubgate
         run: |
           # t563u (orden de Sander): un refresco que no pasa la barrera NO se publica; se queda el último data/${{ matrix.ccy }} bueno y la incidencia
           # queda en logs/${{ matrix.ccy }}/refresh_gate.json (el run termina en rojo en el paso siguiente)
-          if python tools/t563u_refresh_gate.py --ccy ${{ matrix.ccy }}; then
+          if python tools/t563u_refresh_gate.py --ccy ${{ matrix.ccy }} --run-tests; then
             echo "ok=true" >> $GITHUB_OUTPUT
           else
             echo "ok=false" >> $GITHUB_OUTPUT
