@@ -134,6 +134,36 @@ def _finite_number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
+# ───────────── t596u · orden expresa de Sander 8-dic-2026: series retenidas en §3 ─────────────
+# Generaliza la excepción de tib_settled (t566u): cualquier ruta *_es de una serie que data/<ccy>/quality.json liste en «retenidas»
+# (bloque/clave) o en «withheld» (block/key) puede faltar, igual que la regla t546u la saca del panel. La excepción vale solo para esa
+# serie y solo mientras esté retenida: si deja de estarlo, su ruta vuelve a ser obligatoria. Ruta de serie = data/<ccy>/<bloque>.json/
+# (series|derived|series_v04)/<clave>/…
+_SERIES_PATH_RX = re.compile(r"^data/([^/]+)/([^/.]+)\.json/(?:series|derived|series_v04)/([^/\[]+)(?:/|$)")
+
+
+def series_of_path(path):
+    """(ccy, bloque, clave) de la serie a la que pertenece la ruta, o None si la ruta no es de una serie."""
+    m = _SERIES_PATH_RX.match(path)
+    return (m.group(1), m.group(2), m.group(3)) if m else None
+
+
+def withheld_series(root, ccy):
+    """Conjunto {(bloque, clave)} de las series retenidas según data/<ccy>/quality.json."""
+    try:
+        q = json.load(open(os.path.join(root, "data", ccy, "quality.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    out = {(r.get("bloque"), r.get("clave")) for r in q.get("retenidas", []) if isinstance(r, dict)}
+    out |= {(r.get("block"), r.get("key")) for r in q.get("withheld", []) if isinstance(r, dict)}
+    return out
+
+
+def is_withheld_series_path(path, root):
+    s = series_of_path(path)
+    return bool(s) and (s[1], s[2]) in withheld_series(root, s[0])
+
+
 def _check_data_dependent(path, root):
     """None si el campo dependiente del dato cumple (existe, no vacío, vocabulario); si no, el motivo."""
     leaf = re.sub(r"\[\d+\]$", "", path.rsplit("/", 1)[-1])
@@ -141,11 +171,8 @@ def _check_data_dependent(path, root):
     try:
         cur = _get_in(root, path)
     except (KeyError, IndexError, TypeError, OSError):
-        if path == "data/aud/fiscal.json/derived/tib_settled/level_es":  # t566u: puede estar retenida
-            q = json.load(open(os.path.join(root, "data", "aud", "quality.json"), encoding="utf-8"))
-            if (any((r["bloque"], r["clave"]) == ("fiscal", "tib_settled") for r in q.get("retenidas", []))
-                    or any((r["block"], r["key"]) == ("fiscal", "tib_settled") for r in q.get("withheld", []))):
-                return None
+        if is_withheld_series_path(path, root):  # t596u: serie retenida en quality.json (generaliza la excepción t566u de tib_settled)
+            return None
         return "ausente"
     if path == "data/aud/central_bank.json/history/rows/omo_share_of_es":  # t566u: serie numérica alineada con las fechas
         history = _get_in(root, "data/aud/central_bank.json/history")
@@ -218,7 +245,7 @@ def check_section3(root=ROOT, fixture=None):
     dep = sorted(p for p in current if is_data_dependent(p))
     dep_bad = []
     # t593u: los dependientes del dato «deben existir»: cada ruta esperada (guardada en el fixture, solo rutas) tiene que estar.
-    # Única ausencia legítima vista en los refrescos desde el fixture t554u: tib_settled retenida (t566u), que se acepta si está retenida.
+    # Ausencia legítima: la ruta es de una serie que quality.json lista como retenida (t566u tib_settled; t596u generalizada a toda serie retenida).
     for p in expected_dep:
         if p not in current and _check_data_dependent(p, root) is not None:
             dep_bad.append("%s: ruta dependiente esperada ausente" % p)
@@ -269,10 +296,11 @@ def _matches_es_field_in(root, path, reference):
             level = entry["level"]
             label, missing = N.translate_level(level)
             return not missing and entry["level_es"] == label
-        q = json.load(open(os.path.join(root, "data", "aud", "quality.json"), encoding="utf-8"))
-        return (any((r["bloque"], r["clave"]) == ("fiscal", "tib_settled") for r in q.get("retenidas", []))
-                or any((r["block"], r["key"]) == ("fiscal", "tib_settled") for r in q.get("withheld", [])))
-    return _strip_en(_get_in(root, path)) == reference
+        return is_withheld_series_path(path, root)  # t596u: generalizada
+    try:
+        return _strip_en(_get_in(root, path)) == reference
+    except (KeyError, IndexError, TypeError):
+        return is_withheld_series_path(path, root)  # t596u: estático de una serie retenida puede faltar
 
 
 def main() -> int:

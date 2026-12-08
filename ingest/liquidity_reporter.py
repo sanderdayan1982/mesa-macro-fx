@@ -48,6 +48,7 @@ def _wj(path: str, obj: dict) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=1, ensure_ascii=False)
+        f.write("\n")  # t596u (orden de Sander 8-dic-2026): siempre salto de línea final, como el resto de escritores de datos
 
 
 def _es_num(v: Optional[float], dec: int = 1, signed: bool = False) -> str:

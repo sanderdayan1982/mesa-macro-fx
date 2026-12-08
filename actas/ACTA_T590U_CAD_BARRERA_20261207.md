@@ -117,3 +117,19 @@ Con el data/cad del refresco local de la rama t589u (estados nuevos), §3 da 0 f
 - borrar un estático (levels_es de series/reserves del CAD; etiqueta_es «CONTEXTO» de a31_context del AUD) → §3 falla;
 - borrar una ruta dependiente esperada (regimes/fiscal/regime_es y fiscal signals/label_es del CAD) → §3 falla;
 - regime_es fuera del vocabulario → §3 falla.
+
+## t596u · arreglo de la barrera del AUD (8-dic-2026)
+
+El refresco AUD del 8-dic (run 47954122461) fue retenido por la barrera t563u por dos causas:
+1. §3 de tests_t548u_en: faltaba `data/aud/central_bank.json/derived/omo_matured_daily/level_es`, porque la serie `omo_matured_daily` pasó a
+   «retenidas» en quality.json (calendario rba_maturity: último dato 2026-12-02, próxima publicación esperada 2026-12-07).
+2. tests_t537u_idempotencia: el refresco AUD reescribía `data/cad/agent.json` con `liquidity_reporter._wj`, que no ponía el salto de línea final.
+
+### Correcciones (orden de Sander t596u)
+- §3: la excepción de tib_settled se generaliza. Cualquier ruta `*_es` de una serie (`series|derived|series_v04/<clave>`) que
+  `data/<ccy>/quality.json` liste en «retenidas» (bloque/clave) o «withheld» (block/key) puede faltar. Solo vale para esa serie y mientras
+  esté retenida. Funciones `series_of_path`, `withheld_series`, `is_withheld_series_path` en ingest/tests_t548u_en.py.
+- `liquidity_reporter._wj`: escribe siempre el salto de línea final.
+- Test nuevo ingest/tests_t596u_retenidas_newline.py: retenida y ausente → §3 pasa (omo_matured_daily, tib_settled); ausente sin estar
+  retenida → §3 falla; la excepción no cubre otra serie; _wj termina en salto de línea y dos escrituras dan bytes idénticos.
+- Simulación local de un refresco AUD en vivo con el arreglo: barrera t563u PASS (0 fallos). Identidad t548u: 42 salidas idénticas.
