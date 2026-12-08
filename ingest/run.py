@@ -468,7 +468,7 @@ def _merge_group_rows(path: str, fresh: List[dict]) -> List[dict]:
 
 
 def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[str]) -> Dict[str, dict]:
-    """GBP lanes: weekly (Weekly Report + rates), daily (rates), monthly (ONS fiscal + Money & Credit).
+    """GBP lanes: weekly and daily (Weekly Report + rates), monthly (ONS fiscal + Money & Credit).
     IADB rule: one batched request per lane, verified batch first, >= 2.5 s apart, never parallel."""
     blocks: Dict[str, dict] = {k: v for k, v in prev.items() if v}
     src = cfg["sources"]
@@ -498,7 +498,7 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, r_raw.get(i, []))
-    if "weekly" in lanes:
+    if "weekly" in lanes or "daily" in lanes:
         ids = series_ids(cfg, "central_bank")
         cb_raw = _iadb(ids, 6 * 365 + 30, 60, "weekly")
         blocks["central_bank"] = BG.build_central_bank(cfg, cb_raw, prev.get("central_bank"))
@@ -2861,6 +2861,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    if ccy == "gbp":
+        from .calendar_gbp import weekly_report_lag
+        bank = blocks.get("central_bank", {}).get("series", {})
+        quality["weekly_report"] = weekly_report_lag(bank.get("reserves", {}).get("date"), today, cfg)
     if ccy == "jpy":
         from .ops_jpy import holidays as jp_holidays
         quality["refresh_calendar"] = {"daily_utc": "02:30", "holidays": sorted(jp_holidays(cfg))}

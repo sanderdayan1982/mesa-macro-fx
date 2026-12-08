@@ -37,3 +37,24 @@ def sonia_freshness(last: date, now: datetime, cfg: dict) -> dict:
         "iadb_publication_due_at": iadb_due.isoformat(),
         "next_publication_at": next_due.isoformat(),
     }
+
+
+def weekly_report_lag(last: str | None, today: date, cfg: dict) -> dict:
+    """Latest published Wednesday edition and the end of its IADB grace period."""
+    clock = cfg["t597u"]["weekly_report_clock"]
+    closed = uk_holidays(cfg)
+    reference = today - timedelta(days=(today.weekday() - clock["reference_weekday"]) % 7)
+    published = _add_bd(reference, clock["release_business_days"], closed)
+    if published > today:
+        reference -= timedelta(weeks=1)
+        published = _add_bd(reference, clock["release_business_days"], closed)
+    deadline = _add_bd(published, clock["iadb_margin_business_days"], closed)
+    current = bool(last and last >= reference.isoformat())
+    return {
+        "status": "CURRENT" if current else "WITHIN_MARGIN" if today <= deadline else "LAG",
+        "reference_date": reference.isoformat(),
+        "published": published.isoformat(),
+        "iadb_grace_through": deadline.isoformat(),
+        "latest_iadb_observation": last,
+        "origin": clock["origin"],
+    }

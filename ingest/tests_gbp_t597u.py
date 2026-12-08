@@ -1,11 +1,15 @@
 """Regression checks for GBP t597u."""
 import json
+import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from datetime import date, datetime
 from pathlib import Path
 
 from .blocks_gbp import build_rates
-from .calendar_gbp import sonia_freshness
+from .calendar_gbp import sonia_freshness, weekly_report_lag
+from .run import fetch_gbp
 
 
 CFG = json.loads((Path(__file__).resolve().parents[1] / "config" / "gbp.json").read_text())
@@ -34,6 +38,35 @@ class SoniaClockTest(unittest.TestCase):
         out = sonia_freshness(date(2026, 8, 27), datetime.fromisoformat("2026-09-01T09:00:00+00:00"), CFG)
         self.assertEqual(out["iadb_publication_due_at"], "2026-09-01T10:00:00+01:00")
         self.assertEqual(out["status"], "fresh")
+
+
+class WeeklyReportTest(unittest.TestCase):
+    def test_published_edition_and_iadb_margin(self):
+        old = "2026-11-25"
+        report = weekly_report_lag(old, date(2026, 12, 4), CFG)
+        self.assertEqual(report["reference_date"], "2026-12-02")
+        self.assertEqual(report["published"], "2026-12-03")
+        self.assertEqual(report["status"], "WITHIN_MARGIN")
+        self.assertEqual(weekly_report_lag(old, date(2026, 12, 7), CFG)["status"], "LAG")
+        self.assertEqual(weekly_report_lag("2026-12-02", date(2026, 12, 8), CFG)["status"], "CURRENT")
+
+    def test_christmas_and_new_year_do_not_consume_the_margin(self):
+        self.assertEqual(weekly_report_lag("2026-12-16", date(2026, 12, 29), CFG)["iadb_grace_through"], "2026-12-29")
+        self.assertEqual(weekly_report_lag("2026-12-23", date(2027, 1, 4), CFG)["iadb_grace_through"], "2027-01-04")
+
+    def test_daily_refreshes_weekly_report_once(self):
+        def observations(codes, *_args):
+            return {"RPWB56A": [("2026-12-02", 656074)]} if "RPWB56A" in codes else {}
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch("ingest.run.IadbProvider.fetch", side_effect=observations) as batch,
+            patch("ingest.run._gbp_v04"),
+        ):
+            args = SimpleNamespace(lane="daily", fixtures=directory, backfill=False)
+            blocks = fetch_gbp(CFG, args, {}, directory, str(Path(directory) / "oplog.json"), [])
+        self.assertEqual([call.args[0][0] for call in batch.call_args_list], ["IUDBEDR", "RPWB56A"])
+        self.assertEqual(blocks["central_bank"]["series"]["reserves"]["date"], "2026-12-02")
 
 
 if __name__ == "__main__":
