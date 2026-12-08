@@ -213,8 +213,9 @@ def price_transmission(cfg, bank, rates, curves, now):
         due = [e["next_publication"] for e in inputs if e.get("status") not in CURRENT and e.get("next_publication")]
         if due:
             card["next_publication"] = min(due)
-    card["level"] = "WATCH" if card.get("value") == -1 else "NORMAL" if card.get("value") is not None else "NO DATA"
-    card["price_inputs"] = {key: {"date": e.get("date"), "value": e.get("value"), "level": card["level"]}
+    card["level"] = "WATCH" if card.get("value") == -1 else "SAFE" if card.get("value") is not None else "NO DATA"
+    price_level = "NORMAL" if card["level"] == "SAFE" else card["level"]
+    card["price_inputs"] = {key: {"date": e.get("date"), "value": e.get("value"), "level": price_level}
                             for key, e in zip(spec["inputs"], inputs)}
     derived["price_transmission"] = card
     bank["as_of"] = max((e["date"] for e in inputs if e.get("date") and e.get("status") in CURRENT), default=bank["as_of"])

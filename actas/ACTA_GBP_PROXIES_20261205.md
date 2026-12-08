@@ -1,4 +1,4 @@
-# Acta GBP PROXIES · orden del 5-dic y apertura t597u del 8-dic-2026
+# Acta GBP PROXIES · orden del 5-dic y apertura t597u/t598u del 8-dic-2026
 
 Las órdenes de Sander conservan los pesos BC 0,45, tipos 0,35, fiscal 0,10 y banca 0,10. La referencia B vigente pesa 0,15 y A pesa 0,85. Fuera de calendario A pesa 1. La mayoría de B usa el cambio de cada lectura y un signo coherente con su capa. Una contradicción reduce la confianza un nivel y conserva la dirección de A. La capa de tipos carece de B por orden. El fragmento incompleto de §1.5 se dejó sin reconstruir. Para la banda se aplicó t580u §2 regla 3.
 
@@ -12,7 +12,7 @@ Las órdenes de Sander conservan los pesos BC 0,45, tipos 0,35, fiscal 0,10 y ba
 
 Desde octubre de 2026 el objetivo de política monetaria es reducir los £368bn de gilts de política monetaria a cero al cierre de 2034. La senda media es £46bn anuales, de los cuales £20bn corresponderían a ventas anuales una vez iniciadas. Los £120bn más largos respaldarán billetes. La subasta del 14-sep liquidó el 15-sep. El Market Notice del 17-sep pausó las subastas de mercado mientras se estudian ventas al Gobierno. YWWZOG2 registra 0 en la semana del 2-dic y YWWB9T9 £482,442bn en coste de compra. [Decisión del MPC](https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/september-2026) · [Pausa del 17-sep](https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026) · [Calendario de ventas Q3](https://www.bankofengland.co.uk/markets/market-notices/2026/june/apf-gilt-sales-market-notice-19-june-2026)
 
-El Bank Rate remunera las reservas y el STR a una semana se adjudica íntegramente al Bank Rate. El ILTR aporta seis meses mediante subasta competitiva. El escalón de ±25 a ±15 pb del OSF entró en vigor el 8-dic-2025 y delimita la era. El suelo operativo que ancla la banda es la remuneración de reservas al Bank Rate. Con Bank Rate de 4%, el préstamo OSF es 4,15% y su depósito 3,85%. El saldo de STR puede subir por demanda ordinaria de reservas. El criterio propuesto de tensión combina un salto de STR o ILTR con SONIA o su percentil 90 por encima del Bank Rate. [Herramientas SMF](https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools) · [Market Notice del 8-dic-2025](https://www.bankofengland.co.uk/markets/market-notices/2025/december/update-to-lending-and-deposit-spread-of-operational-standing-facility-market-notice-8-dec-2025)
+El Bank Rate remunera las reservas y el STR a una semana se adjudica íntegramente al Bank Rate. El ILTR aporta seis meses mediante subasta competitiva. El escalón de ±25 a ±15 pb del OSF entró en vigor el 8-dic-2025 y delimita la era. El suelo operativo que ancla la banda es la remuneración de reservas al Bank Rate. Con Bank Rate de 4%, el préstamo OSF es 4,15% y su depósito 3,85%. El saldo de STR puede subir por demanda ordinaria de reservas. El indicador de tensión de repos combina un salto de STR o ILTR con SONIA o su percentil 90 por encima del Bank Rate. [Herramientas SMF](https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools) · [Market Notice del 8-dic-2025](https://www.bankofengland.co.uk/markets/market-notices/2025/december/update-to-lending-and-deposit-spread-of-operational-standing-facility-market-notice-8-dec-2025)
 
 | Tramo IADB | Sesiones | Mínimo | Mediana | Máximo |
 |---|---:|---:|---:|---:|
@@ -21,18 +21,20 @@ El Bank Rate remunera las reservas y el STR a una semana se adjudica íntegramen
 | 2025-01-01 a 2025-12-07 | 237 | −5,00 | −3,34 | −2,59 |
 | 2025-12-08 a 2026-12-03 | 251 | −2,69 | −1,99 | −1,39 |
 
-La media de cinco sesiones de la nueva era va de −2,574 a −1,426 pb. Hay 0 días ≥0 pb, 0 días ≥+1 pb, 0 FRICTION y 0 STRESS incluso en la reproducción del suelo propuesto. Los percentiles de la regla usan exclusivamente medias anteriores de la era. Con menos de 120 sesiones aparece ERA_THIN. FRICTION requiere media por encima de p80 y 0 pb. La entrada en STRESS requiere media >p97, suelo absoluto, dato diario >p80 e intervención discrecional documentada dentro de las cinco sesiones. Sale con media <p90 o dato diario ≤p80. La prueba sintética verifica el filtro de intervención. Solo se conoce el uso OSF por periodo de mantenimiento. Su fecha de referencia no identifica un uso discrecional dentro de las cinco sesiones. [Validación del histórico](../validation/gbp_funding_stress.csv) · [Distribuciones y recuentos](../validation/gbp_t597u_era.json)
+La media de cinco sesiones de la nueva era va de −2,574 a −1,426 pb. Hay 0 días ≥0 pb, 0 días ≥+1 pb, 0 FRICTION y 0 STRESS con el suelo aprobado en t598u. Los percentiles de la regla usan exclusivamente medias anteriores de la era. Con menos de 120 sesiones aparece ERA_THIN. FRICTION requiere media por encima de p80 y 0 pb. La entrada en STRESS requiere media >p97, suelo absoluto, dato diario >p80 e intervención discrecional documentada dentro de las cinco sesiones. Sale con media <p90 o dato diario ≤p80. La prueba sintética verifica el filtro de intervención. Solo se conoce el uso OSF por periodo de mantenimiento. Su fecha de referencia no identifica un uso discrecional dentro de las cinco sesiones. [Validación del histórico](../validation/gbp_funding_stress.csv) · [Distribuciones y recuentos](../validation/gbp_t597u_era.json)
 
-| Corte propuesto | Offset | Posición con techo actual de +15 pb | Origen |
+| Corte aprobado | Offset | Posición con techo actual de +15 pb | Origen |
 |---|---:|---:|---|
 | STRESS alto | +0 pb | 0 | Geometría de reservas remuneradas al Bank Rate. +1,99 pb sería simétrico a la mediana observada |
 | WATCH alto | −0,995 pb | −0,0663 | Mitad del recorrido desde la mediana −1,99 pb hasta el Bank Rate |
 | FLOOR LEAK WATCH | <−2,69 pb | <−0,1793 | Mínimo observado de la era |
 | FLOOR LEAK | ≤−3,98 pb | ≤−0,2653 | Doble de la mediana de la era |
 
-Los cuatro offsets están **PENDIENTES DE DECISIÓN DE SANDER**. La banda los expone como contexto. El suelo STRESS pendiente no activa STRESS en la lectura que vota. Los saltos semanales propuestos de STR (£8,31264bn) e ILTR (£3,65442bn) son sus p97 de cambios semanales en la era, 52 observaciones al 2-dic. También esperan decisión.
+Los cuatro offsets y los saltos semanales de STR (£8,31264bn) e ILTR (£3,65442bn) llevan el origen «Decisión de Sander del 8-dic-2026 (t598u)» y estado aprobado. El suelo STRESS está activo en la lectura que vota. La sección t598u recoge el control de los seis cortes y la reproducción de los saltos.
 
-## Las tres piezas del Tesoro
+## Las tres piezas del Tesoro · registro t597u
+
+La sección t598u al final del acta actualiza el cálculo y la verificación de los vencimientos del APF.
 
 1. El residuo semanal mide el saldo restante de la identidad del Weekly Report. Incluye flujos de contrapartes no observadas. Los cupones de gilts son intereses, por eso se etiquetan aparte del principal. La serie histórica de cupones privados se muestra como estimación de pagos programados. Los intereses sobre reservas son un cálculo propio semanal en M£, RPWB56A × IUDBEDR / 52 / 100.
 2. Financiación neta por liquidación, con signo de reservas. Emitir drena y amortizar añade reservas. D2.2D trae nominal y AVERAGE_PRICE_GBP por £100 de principal. Ambos producen el efectivo de adjudicación de las letras. D2.1E solo trae precio limpio y nominal de gilts. Los importes de efectivo al cierre siguen sin verificar. La semana queda retenida aunque consten cinco sesiones. D1A aporta TOTAL_AMOUNT_IN_ISSUE al stock de deuda negociable. Se suman las letras vivas. D5I y el calendario futuro de subastas siguen pendientes por CAPTCHA o falta de anuncios en los informes permitidos.
@@ -54,7 +56,7 @@ Conciliación del Weekly Report. Semana fija del jueves 26-nov al miércoles 2-d
 
 La cuenta de letras de esa semana se compone de −5.419,838388 M£ de emisión liquidada y +5.499,995 M£ de devolución, con neto parcial +80,156612 M£. Falta el efectivo de gilts del 2-dic. Propuesta **Fiscal flow ex financing** = residuo − financiación neta. La propuesta queda vacía en el CSV para esa semana, pues la conciliación del banco central sí cierra a cero, pero falta una pierna del Tesoro. Solo aparece en esta acta y en [el CSV de validación](../validation/gbp_t597u_fiscal_ex_financing.csv). [D1A](https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D1A) · [D2.2D](https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.2D) · [D2.1E](https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.1E)
 
-## Eventos y calendario
+## Eventos y calendario · registro t597u
 
 | Serie | Regla y evidencia | Resultado |
 |---|---|---|
@@ -207,7 +209,7 @@ RPWB72A (370 M£ fijos) queda fuera como lectura del Tesoro. RPWB57A, RPWB65A, R
 | 20Y − 10Y gilt par (bps; long-end supply/term premium) | Cálculo | BoE o derivada de observaciones publicadas | daily | 2026-12-03 · 28.72 bps | — | FRESCA |
 | Bank Rate − 5Y (bps; > 0 = market prices cuts) | Cálculo | BoE o derivada de observaciones publicadas | daily | 2026-12-03 · -90.85 bps | — | FRESCA |
 
-## Resultado de las cuatro capas
+## Resultado de las cuatro capas · captura t597u
 
 | Capa | Señal | Puntuación | Último dato de capa | Referencia B |
 |---|---|---:|---|---|
@@ -217,3 +219,75 @@ RPWB72A (370 M£ fijos) queda fuera como lectura del Tesoro. RPWB57A, RPWB65A, R
 | Tipos y mercado monetario | FLOOR INTACT | 0.5 | 2026-12-04 | SIN DATO NUEVO |
 
 El gilt 5y retrasado retira la votación de transmisión. La falta de efectivo de liquidación retira la votación fiscal. Los detalles de la ejecución real están en `notes/quality_real.json`.
+
+## t598u · decisión del 8-dic-2026
+
+### Constantes y control histórico
+
+| Constante aprobada | Condición | Corte de la banda |
+|---|---|---:|
+| Suelo STRESS | SONIA publicada IUDSOIA menos Bank Rate del mismo día ≥ +0 pb | 0 ÷ 15 |
+| WATCH alto | ≥ −0,995 pb antes de STRESS | −0,995 ÷ 15 |
+| FLOOR LEAK WATCH | < −2,69 pb y > −3,98 pb | −2,69 ÷ 15 |
+| FLOOR LEAK | ≤ −3,98 pb | −3,98 ÷ 15 |
+| Salto semanal STR | Δ RPWB67A > £8,31264bn | — |
+| Salto semanal ILTR | Δ RPWZ4TJ > £3,65442bn | — |
+
+El origen de las seis constantes es «Decisión de Sander del 8-dic-2026 (t598u)». La entrada en STRESS aplica el suelo a la SONIA publicada del día y a su media de cinco sesiones, con p97 de medias previas, dato diario por encima de p80 previo y apoyo discrecional documentado. Los percentiles de la distribución de transacciones SONIA quedan como contexto en tipos. El techo de +15 pb se toma del marco OSF y los cortes de la banda se dividen por esa distancia. Los tests cubren el valor exacto y ambos lados de cada corte. [Market Notice del 8-dic-2025](https://www.bankofengland.co.uk/markets/market-notices/2025/december/update-to-lending-and-deposit-spread-of-operational-standing-facility-market-notice-8-dec-2025) · [Herramientas SMF](https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools)
+
+| Sesiones de la era 8-dic-2025 a 3-dic-2026 | ≥ suelo STRESS | STRESS | FRICTION | WATCH alto | FLOOR LEAK WATCH | FLOOR LEAK |
+|---:|---:|---:|---:|---:|---:|---:|
+| 251 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+El p97 fijado para cada facilidad sale de 52 variaciones semanales al 2-dic. El primer saldo de apertura es el del 3-dic-2025. En la reproducción, el p97 que se compara en cada semana usa solo observaciones anteriores. La comparación con las constantes aprobadas queda como contraste retrospectivo. [Recuentos de SONIA](../validation/gbp_t597u_era.json) · [Reproducción de saltos](../validation/gbp_t598u_repo_jumps.md)
+
+### Financiación neta y conciliación semanal
+
+Se calcula cada operación por ISIN y fecha de liquidación de D2.1E. Para un gilt convencional el efectivo es nominal × (precio limpio + interés corrido) ÷ 100. D1A aporta el cupón y sus fechas semestrales. El corrido se obtiene con días naturales transcurridos sobre días naturales del periodo por cupón/2. En la ventana ex-dividendo de la orden el numerador es la diferencia negativa hasta el siguiente cupón, con siete días hábiles de Londres. El prospecto de GB00BWBR1P52 confirma el primer cupón corto del 22-nov, con corrido desde la emisión inicial y denominador del periodo completo. El registro conserva los términos de D1A por ISIN cuando vence un gilt. [D2.1E](https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.1E) · [D1A](https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D1A) · [Convenciones del DMO](https://www.dmo.gov.uk/publications/gilt-market/formulae-and-examples/) · [Primer cupón de GB00BWBR1P52](https://www.dmo.gov.uk/media/mh2pkmjz/prosp030926.pdf)
+
+Para indexados se aplica el ratio oficial de la fecha de liquidación al precio limpio real y al corrido real. Se acreditaron GB00BT7HZZ68 el 7-oct a 1,07343, GB00BNNGP551 el 23-oct a 1,43348 y GB00BT7J0134 el 25-nov a 1,07665. En este último se usa el precio limpio 88,799 de su resultado oficial. Si el ratio o las fechas de pago faltan, la fecha queda retenida. Las letras usan nominal × AVERAGE_PRICE_GBP ÷ 100 en la emisión y principal a la par en el vencimiento. Una emisión drena reservas (−) y amortizar o recomprar las añade (+). Del vencimiento convencional del 22-oct se excluyen £5.742,8m de nominal en poder del APF. Los pagos de cupón como flujo fiscal se mantienen aparte. [Ratio 7-oct](https://www.dmo.gov.uk/media/rp0pl2s2/pr290926.pdf) · [Ratio 23-oct](https://www.dmo.gov.uk/media/f5metidf/pr151026.pdf) · [Ratio 25-nov](https://www.dmo.gov.uk/media/a25fpqeh/prosp251126.pdf#page=5) · [Resultado 25-nov](https://www.dmo.gov.uk/media/2axe4sdp/pr241126.pdf) · [D2.2D](https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.2D)
+
+Cada semana se identifica por su miércoles de cierre. Se suma el efectivo DMO desde el jueves hasta el miércoles, usando el huso y las sesiones hábiles de Londres. Se exige una captura D1A por sesión y cobertura de ambos informes de liquidación. Se compara la suma, redondeada al millón de libras más cercano con los empates alejándose de cero, con el residuo reconstruido a partir de saldos publicados al millón en dos miércoles consecutivos. Fórmula del residuo: Δ reservas − Δ STR − Δ ILTR − Δ préstamo APF − Δ TFSME − Δ Ways and Means + Δ billetes. El cuadro registra residuo menos neto redondeado. El Weekly Report agrega el resto de contrapartes dentro del residuo, por lo que un cierre contable de reservas no acredita por sí mismo la financiación del Tesoro. Ninguna semana comparable cierra y falta una línea oficial separada para verificar cuatro cierres consecutivos. [Weekly Report del BoE](https://www.bankofengland.co.uk/weekly-report/balance-sheet-and-weekly-report) · [Conciliación completa y piernas](../validation/gbp_t598u_net_financing_reconciliation.csv)
+
+| Semana jueves–miércoles | Sesiones D1A | Financiación DMO, M£ | Residuo BoE, M£ | Diferencia a M£ | Comparación |
+|---|---:|---:|---:|---:|---|
+| 2026-09-03 a 2026-09-09 | 1/5 | — | −1.478 | — | Incompleta |
+| 2026-09-10 a 2026-09-16 | 5/5 | −6.199,465393 | −4.422 | 1.777 | Difiere |
+| 2026-09-17 a 2026-09-23 | 5/5 | −4.919,047084 | 3.260 | 8.179 | Difiere |
+| 2026-09-24 a 2026-09-30 | 5/5 | −4.588,061070 | 3.354 | 7.942 | Difiere |
+| 2026-10-01 a 2026-10-07 | 5/5 | −2.190,899737 | −803 | 1.388 | Difiere |
+| 2026-10-08 a 2026-10-14 | 5/5 | −3.515,222645 | −1.417 | 2.098 | Difiere |
+| 2026-10-15 a 2026-10-21 | 5/5 | — | −16.734 | — | Incompleta |
+| 2026-10-22 a 2026-10-28 | 5/5 | 21.072,624164 | 39.549 | 18.476 | Difiere |
+| 2026-10-29 a 2026-11-04 | 5/5 | −2.850,061683 | 367 | 3.217 | Difiere |
+| 2026-11-05 a 2026-11-11 | 5/5 | −913,975609 | 2.112 | 3.026 | Difiere |
+| 2026-11-12 a 2026-11-18 | 5/5 | −7.911,226085 | −189 | 7.722 | Difiere |
+| 2026-11-19 a 2026-11-25 | 5/5 | −4.661,839840 | −32 | 4.630 | Difiere |
+| 2026-11-26 a 2026-12-02 | 5/5 | −4.651,734341 | −210 | 4.442 | Difiere |
+
+La semana del 9-sep es parcial porque el archivo D1A comienza ese miércoles. El 21-oct se retiene por una caída de £0,096m de nominal de GB00BSQNRC93 en D1A sin operación correspondiente en D2.1E. El resto de fechas de la tabla con efectivo tiene sus piernas completas con las fuentes disponibles. Para la semana del 2-dic se publican **−£4.651,734341m** como **Net Treasury financing (approximation: clean + accrued)**, contexto sin voto. Fiscal flow ex financing queda diferido. Los cortes de precios que trae D2.1E limitan la precisión respecto de los avisos de adjudicación.
+
+### Horarios y retenidas
+
+IADB se actualiza con objetivo de 10:00 Londres en días hábiles y publica las series de tipos entre T+1 y T+2 según el código. Las preguntas de Estadísticas describen las 09:30 Londres como hora ordinaria de Interest & Exchange rates. Se usa en config el límite IADB de 10:00 para T+1 de IUDSNPY conforme a la orden y un día hábil de margen. El BoE publica los ficheros de curvas, incluido OIS, con objetivo de mediodía Londres en T+1. La capa de banca utiliza las cuatro series en la misma fecha de referencia y verifica los plazos por fuente. El cron daily corre a las 10:30 UTC (11:30 WAT, 10:30 Londres en invierno), después del objetivo IADB y antes del objetivo de los ficheros de curvas ese día. El cron weekly corre el jueves a las 15:30 UTC (16:30 WAT, 15:30 Londres en invierno). Los demás crons GBP son 09:00 UTC el día 22, 11:00 UTC el día 2 y 05:00 UTC el día 1 (10:00, 12:00 y 06:00 WAT, respectivamente). Se ajustó el calendario en config. El test del cron comprueba que la serie entra en retenidas al vencer el plazo más el margen. [Ayuda oficial IADB](https://www.bankofengland.co.uk/boeapps/database/Help.asp) · [FAQ de Estadísticas](https://www.bankofengland.co.uk/statistics/faqs) · [Publicación de curvas](https://www.bankofengland.co.uk/statistics/yield-curves) · [Workflow](../.github/workflows/refresh-gbp.yml)
+
+`gilt_redeemed_apf` se comprueba contra la fecha de cada vencimiento del perfil oficial y se retiene cuando vence el margen de un día hábil UK sin observación del evento. El vencimiento del 22-oct se verifica con el perfil XLSX archivado al 9-sep y tras la última venta de septiembre, la fecha de amortización oficial DMO y el descenso del stock del APF de £488.149m a £482.442m entre 21 y 28-oct en coste de compra (−£5.707m), con ventas publicadas de cero; el nominal del perfil son £5.742,8m. El próximo vencimiento del perfil vivo es el 22-jul-2027. [Perfil XLSX del APF](https://www.bankofengland.co.uk/-/media/boe/files/markets/asset-purchase-facility/table-for-website.xlsx) · [Anuncio público del vencimiento](https://www.bankofengland.co.uk/speech/2026/september/dave-ramsden-speech-on-quantitative-tightening) · [Series de operaciones del BoE](https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/results-and-usage-data)
+
+bond_2y, bond_30y, gilt_gc_repo y gc_minus_policy_bps: sin fuente oficial gratuita.
+
+La lista final de series retenidas contiene la cobertura y cola de subastas de gilts (`dmo_gilt_auction`), con causa «fuente bloqueada por captcha (DMO)» y gemelo «source blocked by CAPTCHA (DMO)». Es contexto. El gilt a cinco años, la transmisión, el vencimiento del APF y la financiación semanal tienen un dato publicable en esta captura.
+
+### Capas y comprobaciones
+
+| Capa | Estado | Puntuación | Último dato de capa | Series que votan |
+|---|---|---:|---|---|
+| Banco central | INJECTION | 0,85 | 2-dic-2026 | A 0,85 · Δ STR + Δ ILTR − ventas semanales APF. B 0,15 · uso OSF de depósito y préstamo, periodo de mantenimiento 17-sep, estable. |
+| Tesoro | NO NEW DATA | — | 7-dic-2026, deuda negociable como contexto | Sin serie A autorizada mientras se concilia la financiación. Referencias B con peso efectivo 0. |
+| Banca | INJECTION | 1,00 | 4-dic-2026 | A 0,85 · cambios de SONIA−Bank Rate, OIS 2 y 5 años e IUDSNPY. B 0,15 · referencias vigentes de Money & Credit y tipos efectivos al 31-oct, por mayoría. |
+| Tipos | FLOOR INTACT | 0,50 | 7-dic-2026, Bank Rate; SONIA al 4-dic | A 1,00 · media SONIA−Bank Rate a cinco sesiones y componentes de curvas 10Y−5Y y Bank Rate−5Y. |
+
+Las referencias B que participaron en banca fueron `m4_ex`, `m4_ex_change`, `m4_lending_ex`, `m4_lending_ex_change`, `lending_to_individuals`, `lending_to_individuals_change`, `secured_lending_change`, `mortgage_approvals`, `consumer_credit_change`, `pnfc_lending`, `pnfc_lending_change`, `household_m4`, `m4_total`, `new_lending_effective_rate` y `new_pnfc_effective_rate`.
+
+Se regeneraron los tres fixtures de repo y los dos del APF desde XLSX oficiales. D1A se obtuvo de la captura XML oficial a 9-sep y D2.2D del XML oficial a 8-dic. Los siete CSV respetan las cabeceras de c87d52fc2. `python -m ingest.tests_v04 --ccy gbp` pasa 15 de 16 comprobaciones. La restante presupone £4.500m de letras el 7-sep, mientras que el nominal total del XML oficial es £4.499,997m. Se conserva la precisión de la fuente. Se requiere decisión sobre el redondeo del test inmutable.
+
+Se efectuó una sola descarga en vivo por el carril daily. La captura se cerró localmente sobre los datos adquiridos tras corregir la evaluación de la alerta de banca. El replay también preservó la traducción explícita de la causa de retención DMO. Los plazos del esquema y el log se verifican sobre la emisión resultante.

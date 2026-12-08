@@ -1,14 +1,15 @@
 {
  "currency": "GBP",
- "generated_at": "2026-12-08T03:45:33+00:00",
+ "generated_at": "2026-12-08T09:40:46+00:00",
  "as_of": "2026-12-02",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.697,
+ "weighted_score": 0.731,
  "block_scores": {
   "central_bank": 0.85,
-  "rates": 0.5
+  "rates": 0.5,
+  "banking": 1.0
  },
  "weights": {
   "central_bank": 0.45,
@@ -16,7 +17,7 @@
   "fiscal": 0.1,
   "banking": 0.1
  },
- "blocks_used": 2,
+ "blocks_used": 3,
  "regimes": {
   "central_bank": {
    "regime": "INJECTION",
@@ -163,7 +164,7 @@
   "reserves_in_range": false,
   "reserves_above_range": true,
   "spread_level": "NORMAL",
-  "spread_bps": -1.426,
+  "spread_bps": -1.414,
   "friction_confirmed": false,
   "reserves_level_es": "NORMAL",
   "reserves_level_en": "NORMAL",
@@ -316,26 +317,26 @@
    "name": "Transmission Break",
    "bias": "TRANSMISSION BREAK",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 2,
-   "unknown": 1,
+   "unknown": 0,
    "required": [],
    "required_met": true,
    "details": [
     {
      "condition": "banking.price_transmission level >= WATCH",
-     "met": true
+     "met": false
     },
     {
      "condition": "banking.b_confirmation == CONTRADICE",
-     "met": null
+     "met": false
     }
    ]
   }
  ],
  "heartbeat": {
-  "lane": "all",
-  "backfill": true,
+  "lane": "daily",
+  "backfill": false,
   "errors": []
  }
 }

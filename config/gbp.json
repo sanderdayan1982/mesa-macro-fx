@@ -401,7 +401,9 @@
     "reserves": {
      "method": "absolute_primary",
      "direction": "low_is_risk",
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "primary_absolute": {
+      "origin": "Inherited GBP configuration, 3a2bc9cb31; see this range’s BoE survey source",
       "boc_target_range": [
        365000,
        515000
@@ -427,6 +429,7 @@
      "percentile_note": "NO rolling percentile on the reserves LEVEL (non-stationary under QT). Percentiles only on stationary transforms: reserves_wow_pct, spreads."
     },
     "net_liquidity_wow_pct": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "risk_on_above": "p85",
@@ -441,6 +444,7 @@
      }
     },
     "reserves_wow_pct": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "direction": "low_is_risk",
@@ -452,6 +456,7 @@
      }
     },
     "repo_offset": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "secondary_absolute": {
@@ -473,6 +478,7 @@
      "origin": "v0.2.1: 26-week average weekly Δ APF vs announced £70bn/yr (≈ −1,346/w); WATCH ×1.25, STRESS ×1.75"
     },
     "repo_dependence_ratio": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "watch_above": "p80",
@@ -579,11 +585,13 @@
    },
    "thresholds": {
     "cgncr_zscore": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "absolute",
      "normal_within": 1.0,
      "extraordinary_above": 2.0
     },
     "net_spending_yoy": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "60m",
      "injection_above": "p80",
@@ -768,6 +776,7 @@
    },
    "thresholds": {
     "mom_pct": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "zscore",
      "notable_above": 1.0,
      "extraordinary_above": 2.0
@@ -867,12 +876,14 @@
    },
    "thresholds": {
     "curve_10y_5y_bps": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "absolute",
      "deep_inversion_below": -50,
      "inverted_below": 0,
      "flat_below": 25
     },
     "policy_minus_5y_bps": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "absolute",
      "normal_below": 10,
      "elevated_below": 30,
@@ -943,11 +954,13 @@
     "fiscal": 0.4
    },
    "general_thresholds": {
+    "origin": "GBP v0.3 replay of 9-Sep-2026, f7cf117a8b",
     "injection": 0.5,
     "drain": -0.5
    },
    "block_thresholds": {
     "central_bank": {
+     "origin": "GBP v0.3 replay of 9-Sep-2026, f7cf117a8b",
      "injection_enter": 0.665,
      "injection_exit": 0.5,
      "drain_enter": -0.165,
@@ -960,6 +973,7 @@
      "rule": "era p80/p20 (exit p67/p33) of the 7-day mean score, nearest attainable, exit after 0 days inside"
     },
     "fiscal": {
+     "origin": "GBP v0.3 design band, f7cf117a8b",
      "injection_enter": 0.5,
      "injection_exit": 0.5,
      "drain_enter": -0.5,
@@ -979,6 +993,7 @@
    "status": "provisional — per-currency thresholds pending (desk rule 2026-09-09)",
    "rule": "three regimes per currency: central_bank (block score), fiscal (block score), general = agreement (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN); a conflict is resolved by the dual-weighted score against general_thresholds; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime",
    "block_thresholds": {
+    "origin": "Desk rule of 9-Sep-2026, 3a2bc9cb31",
     "injection": 0.5,
     "drain": -0.5
    },
@@ -987,6 +1002,7 @@
     "fiscal": 0.4
    },
    "general_thresholds": {
+    "origin": "Desk rule of 9-Sep-2026, 3a2bc9cb31",
     "injection": 0.5,
     "drain": -0.5
    }

@@ -80,7 +80,7 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=()):
             missing[day].append(f"{isin or 'unknown ISIN'}: settlement price or nominal unavailable")
             continue
         ratio = 1.0
-        if "index" in terms.get("type", "").lower() or "index-linked" in row.get("name", "").lower():
+        if "index" in terms.get("type", "").lower() or "index-linked" in (terms.get("name") or row.get("name", "")).lower():
             ratio = spec["index_ratios"].get(day, {}).get(isin, {}).get("value")
             if not ratio:
                 missing[day].append(f"{isin}: official settlement-date index ratio unavailable")
@@ -104,11 +104,21 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=()):
             following = _next_bd(date.fromisoformat(day), closed).isoformat()
             if maturity not in (day, following) or maturity > today:
                 missing[day].append(f"{isin}: disappearance without verified cash redemption")
-            elif (apf_maturities is None or terms.get("type") != "Conventional" or
-                  maturity in apf_maturities and maturity not in apf_cash):
+                continue
+            if apf_maturities is None or maturity in apf_maturities and maturity not in apf_cash:
                 missing[maturity].append(f"{isin}: private cash redemption unavailable")
-            else:
+                continue
+            gilt_type = terms.get("type", "")
+            if gilt_type == "Conventional":
                 redemptions[maturity] += before[isin]
+            elif gilt_type == "Index-linked 3 months":
+                ratio = spec["index_ratios"].get(maturity, {}).get(isin, {}).get("value")
+                if ratio is not None:
+                    redemptions[maturity] += before[isin] * ratio
+                else:
+                    missing[maturity].append(f"{isin}: official redemption-date index ratio unavailable")
+            else:
+                missing[maturity].append(f"{isin}: private cash redemption unavailable")
         for isin in after.keys() - reported[day]:
             if abs(after[isin] - before.get(isin, 0.0)) > 1e-6:
                 missing[day].append(f"{isin}: D1A nominal changed without matching D2.1E settlement")

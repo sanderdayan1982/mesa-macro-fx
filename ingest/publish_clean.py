@@ -264,7 +264,7 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
                      else "No admissible observation from the source.")
             if row["cause"] and row["cause"].isascii() and not row["cause"].startswith("estado "):
                 cause = row["cause"]
-            row.update(label_en=row.get("label_en") or row["label"] or row["key"], cause_en=cause)
+            row.update(label_en=row.get("label_en") or row["label"] or row["key"], cause_en=row.get("cause_en") or cause)
             by_key[row["block"], row["key"]] = row
         for row in quality["retenidas"]:
             item = by_key.get((row["bloque"], row["clave"]), {})
