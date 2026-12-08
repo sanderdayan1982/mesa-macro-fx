@@ -472,3 +472,27 @@ La prueba de la vía (a) reproduce 184.073 − 111.142 − 9.662,10 = **63.268,9
 La reproducción local de la captura del 8-dic deja la financiación neta de la semana al 2-dic en −4.651,971841 M£. La financiación neta sigue como contexto sin voto.
 
 `validate` y los gates narrativo y de publicación pasan en Python 3.13 y 3.11. El único `CHECK` en 1 de cada smoke es `tests_gbp_t598u`. Su aserción del 11-sep-2026 espera corrido negativo en la fecha de registro, donde la fórmula del DMO da +1,8804347826 £ por £100. El test existente se conservó y los tests de identidad de copias congeladas pasan. [Aserción de t598u](../ingest/tests_gbp_t598u.py#L128) · [Convención del DMO](https://www.dmo.gov.uk/responsibilities/gilt-market/about-gilts/)
+
+## t602u v2 · Control de financiación GBP
+
+La serie usa el efectivo de liquidación calculado como `nominal × (precio limpio + corrido) / 100 × ratio`. El precio y el corrido se expresan por £100 y el ratio de la fecha de liquidación vale 1 para los gilts convencionales. Se verificaron los precios medios aceptados a tres decimales de las subastas y los precios publicados de los tenders y las sindicaciones. Las ventas drenan reservas en la serie. Las tablas siguientes expresan sus importes con signo de venta positivo. [Orden t602u v2](ORDEN_ENZO_GBP_t602u_v2.md) · [GBP_21](https://www.dmo.gov.uk/media/gxraurqc/yldeqns_v1.pdf)
+
+La diferencia firmada compara `nominal × precio limpio / 100 × ratio` con los ingresos publicados por el DMO. El corrido queda en una columna propia y se incorpora al efectivo de la serie. El límite por subasta o tender es 1 M£. Para cada sindicación se divide la diferencia absoluta por el efectivo limpio calculado y se aplica el límite del 0,25 %. Los límites son inclusivos. Los importes oficiales se incorporan a `dmo_controls` por fecha de liquidación e ISIN, con su fuente. Si se rebasa un límite, `GBP_FINANCING_CONTROL_BREACH` registra la operación y la diferencia en `quality.json` y `fiscal.json`, y la serie conserva el cálculo propio. [Configuración](../config/gbp.json) · [JSON fiscal](../data/gbp/fiscal.json) · [Calidad](../data/gbp/quality.json)
+
+| Operaciones del tramo 9-sep → 3-dic | Limpio propio (M£) | Control DMO (M£) | Diferencia limpia (M£) | Corrido (M£) | Liquidación propia (M£) |
+|---|---:|---:|---:|---:|---:|
+| 13 subastas | 47.424,955526 | 47.424,97 | −0,014474 | 324,957586 | 47.749,913112 |
+| 9 tenders | 8.286,245000 | 8.286,25 | −0,005000 | 13,921108 | 8.300,166108 |
+| 2 sindicaciones | 7.571,959126 | 7.557,00 | +14,959126 | 38,213934 | 7.610,173059 |
+| **Total** | **63.283,159652** | **63.268,22** | **+14,939652** | **377,092628** | **63.660,252280** |
+
+| Sindicación (liquidación) | ISIN | Liquidación propia (M£) | Limpio propio (M£) | Control DMO (M£) | Diferencia limpia (M£) | Diferencia / limpio | Límite |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 9-sep · convencional | GB00BT7J0241 | 4.011,585163 | 3.986,755000 | 3.979,00 | +7,755000 | 0,19452 % | 0,25 % |
+| 25-nov · indexada | GB00BT7J0134 | 3.598,587896 | 3.585,204126 | 3.578,00 | +7,204126 | 0,20094 % | 0,25 % |
+
+Las 24 operaciones cumplen. La mayor diferencia absoluta en subastas y tenders es 0,013468 M£. Las dos sindicaciones explican el exceso de +14,94 M£ sobre los resultados del DMO, con un ajuste de −0,019474 M£ por redondeo de subastas y tenders. El DMO recoge 3.979 M£ para septiembre en el resumen de noviembre. Para noviembre, la diferencia de acumulados indexados de los remits da 8.352 − 4.774 = 3.578 M£. La diferencia sistemática de aproximadamente el 0,2 % se atribuye a una probable comisión de colocación. Su importe queda sin imputar. El tramo incluye el tender del 3-dic liquidado el 4-dic. La subasta del 8-dic, con liquidación el 9-dic, queda fuera del tramo y su precio y control ya figuran en la configuración. [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) · [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) · [Resumen del 6-nov](../ingest/fixtures/t601u/pr061126.pdf)
+
+El limpio calculado de 63.283,16 M£ supera en 14,26 M£ el remit ajustado de 63.268,90 M£. El efectivo de liquidación de 63.660,25 M£ supera los resultados en 392,03 M£ y el remit ajustado en 391,35 M£, incluido el corrido en ambas diferencias. En la vía (a), el remit ajustado supera en 0,68 M£ los resultados DMO de 63.268,22 M£ y cumple el margen de redondeo de 1 M£. [Remit 12-ago](../ingest/fixtures/t601u/remit_2026-08-12.pdf) · [Remit 3-dic](../ingest/fixtures/t601u/remit_2026-12-03.pdf)
+
+La prueba de la fecha de registro toma como referencia GBP_22 y valida +1,8804347826 £ por £100 el 11-sep y corrido negativo el 14-sep. La subasta real liquidada el 11-sep fue la primera emisión de GB00BWBR1P52 y su corrido fue cero. El panel identifica el método GBP_21 en el efectivo por operación y en la serie semanal, y muestra el control y la diferencia también cuando esta es cero. [Test de corrido](../ingest/tests_gbp_t598u.py) · [Test de control](../ingest/tests_gbp_t602u.py) · [Panel GBP](../gbp/index.html)

@@ -2942,6 +2942,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         quality["refresh_calendar"] = {"daily_utc": "10:30", "holidays": sorted(uk_holidays(cfg))}
         bank = blocks.get("central_bank", {}).get("series", {})
         quality["weekly_report"] = weekly_report_lag(bank.get("reserves", {}).get("date"), today, cfg)
+        quality["checks"] = blocks.get("fiscal", {}).get("financing_control_breaches", [])
     if ccy == "jpy":
         from .ops_jpy import holidays as jp_holidays
         quality["refresh_calendar"] = {"daily_utc": "02:30", "holidays": sorted(jp_holidays(cfg))}

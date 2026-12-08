@@ -242,6 +242,7 @@ function barsChart(cal,opts={}){ const pts=(cal||[]).filter(v=>Array.isArray(v)&
   const lab=many?[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>[pc(i),'middle',pts[i][0]]):pts.map((v,i)=>[pc(i),'middle',String(v[0]).slice(5)]);
   const vals=many?'':`<div class="hc-axis" style="position:relative;height:13px;${CH_TXT};color:var(--text2)">${pts.map((v,i)=>`<span class="hc-t" style="position:absolute;left:${pc(i)}%;transform:translateX(-50%)">${fm(Number(v[1]))}</span>`).join('')}</div>`;
   return `<svg class="hchart bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" style="display:block">${s}</svg>${chAxis(lab.map(([p,a,t])=>[p,a,t]))}${vals}`; }
+const financingText = {"method_en": "own calculation · DMO method (GBP_21)", "control_en": "official control", "syndication_note_en": "systematic difference ~0.2 %, probable placement commission (not published)", "formula_url": "https://www.dmo.gov.uk/media/gxraurqc/yldeqns_v1.pdf"};
 // GBP command center.
 // t578u: low side of a two-sided band (floor leak): keys *_low with their levels_en label, ordered from the anchor downwards
 function chLowBands(ent){ const th=ent.thresholds||{}, lv=th.levels||{}, le=th.levels_en||{}; if(!th.two_sided) return [];
@@ -271,6 +272,29 @@ function textCard(title,html,span='g6'){
 function table(headers,rows){
   if(!rows.length) return '<div class="note">None</div>';
   return `<div style="overflow:auto"><table><thead><tr>${headers.map(x=>`<th>${escapeHTML(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${escapeHTML(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function financingOperations(operations){
+  if(!operations?.length) return '';
+  const amount=(value,options={})=>value==null?'—':value.toLocaleString('en-GB',options);
+  const rows=operations.map(row=>[
+    row.settlement_date,row.isin,row.kind,
+    amount(row.own_clean_m,{maximumFractionDigits:6}),
+    amount(row.dmo_control_m),
+    amount(row.difference_m,{signDisplay:'exceptZero',maximumSignificantDigits:15}),
+    amount(row.own_accrued_m,{maximumFractionDigits:6}),
+    amount(row.own_settlement_m,{maximumFractionDigits:6}),
+  ]);
+  const comparison=table(['Settlement','ISIN','Operation','Own clean cash',financingText.control_en,
+    'Difference (own clean cash minus DMO)','Own accrued interest','Own settlement cash'],rows);
+  const note=operations.some(row=>row.kind==='syndication'&&row.dmo_control_m!=null)
+    ?`<p class="note">${escapeHTML(financingText.syndication_note_en)}</p>`:'';
+  return textCard('Gilt settlement cash (£ million)',`
+    <div class="card-src"><a href="#gbp-financing-glossary">${escapeHTML(financingText.method_en)}</a></div>
+    ${comparison}${note}
+    <p class="note" id="gbp-financing-glossary"><strong>Glossary</strong> ·
+      <a href="${escapeHTML(financingText.formula_url)}">GBP_21 · DMO settlement formula</a>.
+      Clean cash is the clean price times nominal divided by 100, with the settlement index ratio for index-linked gilts.
+      Settlement cash includes accrued interest.</p>`,'g12');
 }
 function refreshBusinessDays(generated, calendar, now=new Date()){
   if(!generated||!calendar?.daily_utc) return null;
@@ -303,7 +327,7 @@ function metricCard(block,key,e){
   const level=metricLevel(e);
   const details=[e.date&&'Reference date '+e.date,e.published&&'Publication '+e.published,e.scheduled_publication&&'Release schedule '+e.scheduled_publication,e.settlement_date&&'Settlement '+e.settlement_date,
                  e.iadb_publication_due_at&&'IADB deadline '+fmtDateTime(e.iadb_publication_due_at)+' London',
-                 e.b_confirmation_en].filter(Boolean);
+                 e.b_confirmation_en,e.method_en].filter(Boolean);
   const levels=e.thresholds?.levels||{};
   const textThresholds=Object.entries(levels).filter(([,v])=>typeof v==='string')
     .map(([k,v])=>escapeHTML(k==='SAFE'?'NORMAL':k)+' '+escapeHTML(v)).join(' · ');
@@ -348,9 +372,10 @@ function render(){
   $('layers').innerHTML=Object.entries(layerNames).map(([block,title])=>{
     const b=D[block]||{}, signals=b.signals||{}, mix=signals.mix||{};
     const entries={...(b.series||{}),...(b.derived||{})};
+    const operations=block==='fiscal'?financingOperations(b.financing_operations):'';
     const confirmation=signals.b_confirmation_en||'NO NEW DATA';
     return `<h2 class="layer-title">${title}</h2><div class="note">A · ${DIR[mix.a_direction]||'NO DATA'} · B · ${confirmation}${signals.flags?.some(f=>f.endsWith('_DIVERGENTE'))?' · DIVERGENT':''}</div>
-      <div class="grid">${Object.entries(entries).map(([k,entry])=>metricCard(block,k,entry)).join('')}</div>`;
+      <div class="grid">${Object.entries(entries).map(([k,entry])=>metricCard(block,k,entry)).join('')}${operations}</div>`;
   }).join('');
   const layers=Object.entries(layerNames).map(([b,name])=>{
     const s=D[b]?.signals||{}, mix=s.mix||{};
@@ -373,12 +398,13 @@ function render(){
     +Object.values(D.calendar?.schedule_notes||{}).map(x=>`<p class="note"><a href="${escapeHTML(x.source_url)}">${escapeHTML(x.label_en)}</a></p>`).join(''),'g12');
   $('histGrid').innerHTML=Object.entries(layerNames).map(([b,name])=>{
     const series={...(D[b]?.series||{}),...(D[b]?.derived||{})};
-    const rows=Object.entries(series).filter(([,x])=>!x.data_version).flatMap(([,x])=>(x.history?.dates||[]).slice(-5).map((d,i,ds)=>[(x.label_en||x.label),d,format(x.history.values[x.history.values.length-ds.length+i],x.unit)]));
+    const rows=Object.values(series).filter(x=>!x.data_version).flatMap(x=>(x.history?.dates||[]).slice(-5)
+      .map((d,i,ds)=>[[x.label_en||x.label,x.method_en].filter(Boolean).join(' · '),d,format(x.history.values[x.history.values.length-ds.length+i],x.unit)]));
     return textCard(name,table(['Series','Observation','Value'],rows));
   }).join('');
   $('sysGrid').innerHTML=textCard('Withheld series',table(['Series','Layer','Latest observation','Expected publication','Excluded since','Reason'],
     (q.retenidas||[]).map(x=>[x.serie_en||x.clave,layerNames[x.bloque],x.ultimo_dato,x.debia_publicarse,x.fuera_del_voto_desde,x.causa_en])),'g12')
-    +textCard('Quality checks',table(['Date','Finding'],(q.checks||[]).map(x=>[x.date,x.cause_en])),'g6')
+    +textCard('Quality checks',table(['Date','Code','Finding'],(q.checks||[]).map(x=>[x.date,x.code,x.cause_en])),'g6')
     +textCard('Framework',`<p class="note">${cleanText(D.central_bank?.signals?.repo_led)}</p><p class="note">Discount Window Facility has no daily or weekly observation.</p><p class="note">Ways and Means is a fixed facility balance. The Weekly Report does not publish an Exchequer cash account.</p>`,'g6')
     +textCard('Operations calendars',table(['Series','Finding'],Object.entries(q.event_calendars||{}).map(([key,x])=>[key,x.calendar_unknown_en])),'g6')
     ;

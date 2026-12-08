@@ -1,4 +1,5 @@
 """Build the GBP command center using the shared seven-tab layout."""
+import json
 from pathlib import Path
 
 from tools.panel_src.build_jpy_panel import build as build_reference
@@ -22,7 +23,11 @@ def build():
     )
     for old, new in replacements:
         layout = layout.replace(old, new)
+    cfg = json.loads((ROOT / "config/gbp.json").read_text(encoding="utf-8"))
+    texts = cfg["t597u"]["treasury_financing"]["control_text"]
+    english = {key: texts[key] for key in ("method_en", "control_en", "syndication_note_en", "formula_url")}
     script = (ROOT / "tools/panel_src/gbp_layers.js").read_text(encoding="utf-8")
+    script = "const financingText = " + json.dumps(english, ensure_ascii=False) + ";\n" + script
     return layout + script + "\n</script>\n</body>\n</html>\n"
 
 

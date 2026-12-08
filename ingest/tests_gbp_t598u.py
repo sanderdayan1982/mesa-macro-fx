@@ -125,7 +125,9 @@ class TreasuryFinancing(unittest.TestCase):
         gilt = {"name": "4% Treasury Gilt", "dividend_dates": "22 Mar/Sep"}
         self.assertAlmostEqual(accrued_interest(gilt, "2026-04-22", [], 7), 2 * 31 / 184)
         self.assertGreater(accrued_interest(gilt, "2026-09-10", [], 7), 0)
-        self.assertAlmostEqual(accrued_interest(gilt, "2026-09-11", [], 7), -2 * 11 / 184)
+        # referencia: GBP_22, columnas 26-May-99, 17-May-99 y 11-May-98 (Ex-Dividend = No en la fecha marcada)
+        self.assertAlmostEqual(accrued_interest(gilt, "2026-09-11", [], 7), 2 * 173 / 184)
+        self.assertLess(accrued_interest(gilt, "2026-09-14", [], 7), 0)
         self.assertEqual(accrued_interest(gilt, "2026-09-22", [], 7), 0)
         self.assertIsNone(accrued_interest({"name": gilt["name"]}, "2026-09-22", [], 7))
 

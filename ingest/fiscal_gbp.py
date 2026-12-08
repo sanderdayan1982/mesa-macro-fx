@@ -67,7 +67,55 @@ def accrued_interest(terms, settlement, closed, ex_dividend_days, short_first_co
     return fraction * coupon / 2
 
 
-def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=(), *, reconciliation_notes=None):
+def _financing_operation(spec, row, clean_price, nominal, ratio, accrued, cash):
+    day, isin = row["settlement"], row["isin"]
+    control = spec["dmo_controls"].get(day, {}).get(isin, {})
+    kind = control.get("kind") or (row.get("type") or "outright").lower()
+    # The published proceeds are comparable to clean cash, including any index uplift.
+    # Use decimal arithmetic here so an exact tolerance boundary remains inclusive.
+    clean = Decimal(str(abs(nominal))) * Decimal(str(clean_price)) * Decimal(str(ratio)) / 100
+    operation = {
+        "settlement_date": day, "trade_date": control.get("trade_date"), "isin": isin, "kind": kind,
+        "clean_price_per_100": clean_price, "nominal_m": abs(nominal), "index_ratio": ratio,
+        "own_clean_m": float(clean), "own_accrued_m": abs(nominal) * accrued * ratio / 100 if accrued is not None else None,
+        "own_settlement_m": cash, "dmo_control_m": None, "difference_m": None,
+    }
+    if kind == "syndication":
+        texts = spec["control_text"]
+        operation.update(note_en=texts["commission_note_en"], note_es=texts["commission_note_es"])
+    if "value" in control:
+        official = Decimal(str(control["value"]))
+        difference = clean - official
+        limits = spec["control_tolerances"]
+        tolerance = (clean * Decimal(str(limits["syndication_pct"])) / 100 if kind == "syndication"
+                     else Decimal(str(limits["auction_and_tender_m"])))
+        operation.update(dmo_control_m=float(official), dmo_control_source=control["origin"],
+                         difference_m=float(difference), tolerance_m=float(tolerance),
+                         control_breach=abs(difference) > tolerance)
+    return operation
+
+
+def _control_breaches(operations):
+    breaches = []
+    for operation in operations:
+        if operation.get("control_breach"):
+            difference = operation["difference_m"]
+            isin = operation["isin"]
+            display = f"{difference:+.12f}".rstrip("0").rstrip(".")
+            display_es = display.replace(".", ",")
+            breaches.append({
+                "code": "GBP_FINANCING_CONTROL_BREACH",
+                "date": operation["settlement_date"], "trade_date": operation["trade_date"],
+                "isin": isin, "kind": operation["kind"],
+                "difference_m": difference, "tolerance_m": operation["tolerance_m"],
+                "cause_en": f"{isin} clean cash difference exceeds the control tolerance (own calculation minus DMO {display} GBP million).",
+                "cause_es": f"La diferencia del efectivo limpio de {isin} rebasa la tolerancia de control (cálculo propio menos DMO {display_es} M£).",
+            })
+    return breaches
+
+
+def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=(), *, reconciliation_notes=None,
+              operations=None):
     """Daily settled flows in £mn, with per-instrument reasons for withheld days."""
     spec = cfg["t597u"]["treasury_financing"]
     closed = uk_holidays(cfg)
@@ -103,11 +151,14 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=(), 
                 continue
         first_coupon = spec["short_first_coupons"].get(isin, {}).get("value")
         accrued = accrued_interest(terms, day, closed, spec["ex_dividend_business_days"]["value"], first_coupon)
-        if accrued is None:
+        cash = abs(nominal) * (clean_price + accrued) * ratio / 100 if accrued is not None else None
+        direction = 1 if kind == "buyback" else -1
+        if operations is not None and direction == -1 and isin:
+            operations.append(_financing_operation(spec, row, clean_price, nominal, ratio, accrued, cash))
+        if cash is None:
             missing[day].append(f"{isin}: coupon rate or payment period unavailable")
             continue
-        direction = 1 if kind == "buyback" else -1
-        issues[day] += direction * abs(nominal) * (clean_price + accrued) * ratio / 100
+        issues[day] += direction * cash
     snapshots = sorted(d for d in archive if d <= today)
     for previous, day in zip(snapshots, snapshots[1:]):
         before, after = archive[previous], archive[day]
@@ -158,19 +209,23 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=(), 
     return issues, redemptions, missing
 
 
-def build_weekly(cfg, rows, archive, gilt_redemptions, today, *, apf_maturities=(), apf_redemptions=()):
+def build_weekly(cfg, rows, archive, gilt_redemptions, today, *, apf_maturities=(), apf_redemptions=(),
+                 operations=None):
     """Complete only if the DMO settlement feeds cover every session and all legs are cash."""
-    if not archive or not rows.get("d22d") or not rows.get("d21e"):
+    if not archive or not rows.get("d21e"):
         return []
     last = min(today, max(archive))
     first = min(archive)
+    reconciliation_notes = {}
+    gilt_issues, gilt_maturities, missing_gilt_cash = gilt_cash(
+        cfg, rows, archive, last, apf_maturities, apf_redemptions, reconciliation_notes=reconciliation_notes,
+        operations=operations)
+    if not rows.get("d22d"):
+        return []
     bill_issues, bill_maturities, missing_bill_cash = bill_cash(rows["d22d"], last)
     latest_bill_settlement = max((_iso(r.get("issue_date")) or "" for r in rows["d22d"]), default="")
     latest_gilt_settlement = max((_iso(r.get("settlement")) or "" for r in rows["d21e"]), default="")
     settled_through = min(last, latest_bill_settlement, latest_gilt_settlement)
-    reconciliation_notes = {}
-    gilt_issues, gilt_maturities, missing_gilt_cash = gilt_cash(
-        cfg, rows, archive, last, apf_maturities, apf_redemptions, reconciliation_notes=reconciliation_notes)
     for day, value in gilt_redemptions:
         if value and day not in gilt_maturities and day not in missing_gilt_cash:
             missing_gilt_cash[day].append("private gilt redemption cash unavailable")
@@ -209,12 +264,18 @@ def attach(cfg, fiscal, rows, archive, iss, weekly, policy, today, apf_maturitie
     unit = cfg["units"]["balance_sheet"]
     source = "DMO:D2.1E,D2.2D,D1A"
     derived = fiscal["derived"]
+    operations = []
     windows = build_weekly(cfg, rows, archive, iss.get("gilt_redeemed_private", []), today,
-                           apf_maturities=apf_maturities, apf_redemptions=apf_redemptions)
+                           apf_maturities=apf_maturities, apf_redemptions=apf_redemptions, operations=operations)
+    operations.sort(key=lambda op: (op["settlement_date"], op["isin"]), reverse=True)
+    fiscal["financing_operations"] = operations
+    fiscal["financing_control_breaches"] = _control_breaches(operations)
     complete = [(r["date"], r["net_financing_cash"]) for r in windows if r["net_financing_cash"] is not None]
     card = entry("net_treasury_financing_weekly", complete, "Net Treasury financing (approximation: clean + accrued)",
                  "weekly", unit, cfg, source)
-    card.update(display_only=True, origin=cfg["t597u"]["treasury_financing"]["origin"])
+    spec = cfg["t597u"]["treasury_financing"]
+    texts = spec["control_text"]
+    card.update(display_only=True, origin=spec["origin"], method_en=texts["method_en"], method_es=texts["method_es"])
     past = [row for row in windows if row["date"] <= today]
     if past:
         latest = past[-1]
