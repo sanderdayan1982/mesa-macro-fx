@@ -258,7 +258,7 @@ def fiscal_breakdown(cfg, fiscal, bank, today):
     card["breakdown_es"], card["breakdown_en"] = breakdown["text_es"], breakdown["text_en"]
 
 
-def finalize(cfg, blocks):
+def finalize(cfg, blocks, hist_dir=None):
     now = datetime.now(ZoneInfo(cfg["timezone_source"]))
     bank, fiscal, rates, transmission = (blocks.get(key) for key in ("central_bank", "fiscal", "rates", "banking"))
     if bank and rates:
@@ -283,6 +283,8 @@ def finalize(cfg, blocks):
                 fiscal["derived"][key]["display_only"] = True
         fiscal_flow(cfg, fiscal, now.date())
         fiscal_breakdown(cfg, fiscal, bank, now.date())
+        from .provisional_gbp import attach as provisional_attach
+        provisional_attach(cfg, fiscal, hist_dir)
         for key in ("net_spending", "net_spending_yoy", "cgncr_zscore", "fiscal_flow_3m_cum", "fiscal_big_month",
                     "fiscal_regime", "fiscal_regime_score"):
             fiscal["derived"].pop(key, None)

@@ -1,0 +1,120 @@
+"""GBP t606u: provisional Exchequer residual (no vote) and its measured error."""
+import json
+import tempfile
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+
+from .provisional_gbp import KEY, aggregates, attach, measured_history, provisional_card, reconstruct
+
+ROOT = Path(__file__).resolve().parents[1]
+CFG = json.loads((ROOT / "config/gbp.json").read_text(encoding="utf-8"))
+FISCAL = json.loads((ROOT / "data/gbp/fiscal.json").read_text(encoding="utf-8"))
+
+
+def history(card):
+    return dict(zip(card["history"]["dates"], card["history"]["values"]))
+
+
+def weeks(n, start="2026-11-04"):
+    first = date.fromisoformat(start)
+    return [(first + timedelta(weeks=i)).isoformat() for i in range(n)]
+
+
+class Provisional(unittest.TestCase):
+    def test_not_a_vote_input_and_no_method_tag(self):
+        self.assertEqual(CFG["publish_rule"]["vote_inputs"]["fiscal"], ["exchequer_residual_weekly"])
+        card = FISCAL["derived"][KEY]
+        self.assertTrue(card["display_only"])
+        self.assertFalse(card["votes"])
+        self.assertNotIn("method_tag", card)
+        self.assertEqual(FISCAL["signals"]["method_tag"], "gbp_t599u_exchequer_weekly")
+        self.assertEqual(card["label_es"], "estimación provisional · no vota")
+        self.assertEqual(card["label_en"], "provisional estimate · not voting")
+
+    def window(self, close, covered, expected=5, net=None):
+        cash = {"2026-12-0%d" % (3 + i): -100.0 * (i + 1) for i in range(covered)}
+        return {"date": close, "expected_sessions": expected, "session_cash": cash,
+                "net_financing_cash": net if covered == expected else None}
+
+    def card(self, covered, net=None):
+        fiscal = {"_financing_validation": [], "_open_weeks": [self.window("2026-12-09", covered, net=net)]}
+        residual = {"date": "2026-12-02"}
+        flow = {"date": "2026-12-02", "value": 4441.971841}
+        return provisional_card(CFG, fiscal, residual, {}, flow)
+
+    def test_partial_week_sums_only_settled_sessions(self):
+        card = self.card(3)
+        self.assertEqual(card["piece2"], -600.0)  # −100 − 200 − 300
+        self.assertEqual(card["value"], round(-600.0 + 4441.971841, 6))
+        self.assertEqual((card["sessions_es"], card["sessions_en"]), ("3 de 5", "3 of 5"))
+        self.assertEqual(card["piece1_week"], "2026-12-02")
+        self.assertEqual(card["line_es"], "estimación provisional · no vota: +3.842 M£ (3 de 5 sesiones; pieza 1 = semana al 2-dic)")
+        self.assertEqual(card["line_en"], "provisional estimate · not voting: +3,842 £mn (3 of 5 sessions; piece 1 = week to 2 Dec)")
+
+    def test_five_sessions_piece_2_is_the_weekly_net_financing(self):
+        card = self.card(5, net=-1500.123456)
+        self.assertEqual(card["piece2"], -1500.123456)
+        self.assertEqual(card["sessions_en"], "5 of 5")
+
+    def test_no_piece_1_no_estimate(self):
+        fiscal = {"_financing_validation": [], "_open_weeks": [self.window("2026-12-09", 3)]}
+        self.assertIsNone(provisional_card(CFG, fiscal, {"date": "2026-12-02"}, {}, {"date": "2026-11-25", "value": 1.0}))
+
+    def test_error_is_official_minus_estimate_and_sign(self):
+        days = weeks(3)
+        residual = {days[0]: 10.0, days[1]: -50.0, days[2]: 300.0}
+        financing = {days[0]: -100.0, days[1]: -200.0, days[2]: -400.0}
+        flow = {days[0]: 110.0, days[1]: 150.0, days[2]: 700.0}
+        rows, skipped = reconstruct(residual, financing, flow)
+        self.assertEqual(skipped, [days[0]])
+        first = rows[0]
+        self.assertEqual(first["estimate_m"], -200.0 + 110.0)  # financing of the week + piece 1 of the previous week
+        self.assertEqual(first["error_m"], -50.0 - (-90.0))
+        self.assertEqual(first["sign_hit"], 1)
+        self.assertEqual(rows[1]["error_m"], 300.0 - (-400.0 + 150.0))
+        self.assertEqual(rows[1]["sign_hit"], 0)
+        agg = aggregates(rows)
+        self.assertEqual((agg["weeks_measured"], agg["max_abs_error_m"], agg["sign_hit_pct"]), (2, 550.0, 50.0))
+        self.assertEqual(agg["mean_abs_error_m"], (40.0 + 550.0) / 2)
+
+    def test_reconstruction_never_uses_the_weeks_own_piece_1(self):
+        days = weeks(3)
+        residual = {d: 1.0 for d in days}
+        financing = {d: -10.0 for d in days}
+        base = {days[0]: 5.0, days[1]: 6.0, days[2]: 7.0}
+        before, _ = reconstruct(residual, financing, base)
+        changed = dict(base, **{days[1]: 9999.0})  # the piece 1 of week 1 must only move the estimate of week 2
+        after, _ = reconstruct(residual, financing, changed)
+        self.assertEqual(before[0], after[0])
+        self.assertNotEqual(before[1]["estimate_m"], after[1]["estimate_m"])
+        self.assertEqual(before[0]["piece1_week"], days[0])
+        self.assertEqual(before[1]["piece1_week"], days[1])
+
+    def test_published_history_reconstruction_matches_the_pieces(self):
+        derived = FISCAL["derived"]
+        residual, financing, flow = (history(derived[k]) for k in ("exchequer_residual_weekly", "net_treasury_financing_weekly", "fiscal_flow_ex_financing_weekly"))
+        table = FISCAL["provisional_error"]
+        self.assertEqual(table["unmeasurable_weeks"], ["2026-09-16"])
+        self.assertGreaterEqual(table["weeks_measured"], 8)
+        for row in table["weeks"]:
+            previous = row["piece1_week"]
+            self.assertLess(previous, row["week"])
+            self.assertEqual(row["estimate_m"], round(financing[row["week"]] + flow[previous], 6))
+            self.assertEqual(row["error_m"], round(residual[row["week"]] - row["estimate_m"], 6))
+
+    def test_recorded_weeks_are_kept(self):
+        days = weeks(3, "2026-12-09")  # after the first calculation: measured live, not reconstructed
+        rows, _ = reconstruct({d: 1.0 for d in days}, {d: -10.0 for d in days}, {d: 5.0 for d in days})
+        spec = CFG["t606u"]["provisional"]
+        with tempfile.TemporaryDirectory() as hist:
+            first = measured_history(spec, rows, hist)
+            altered = [dict(rows[0], estimate_m=123.0, error_m=-122.0)]
+            again = measured_history(spec, altered, hist)
+        self.assertEqual(first[0]["estimate_m"], again[0]["estimate_m"])
+        self.assertEqual(len(again), len(first))
+        self.assertEqual({r["origin"] for r in first}, {"medida"})
+
+
+if __name__ == "__main__":
+    unittest.main()

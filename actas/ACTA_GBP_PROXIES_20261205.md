@@ -574,3 +574,17 @@ Orden: `actas/ORDEN_ENZO_GBP_t605u_PR48.md` (recibida como t609u).
   - Si falta la financiación neta de la semana del voto, el texto dice que no está disponible; no se imputa.
 - Tests nuevos `ingest/tests_gbp_t605u.py`: identidad residuo = pieza 2 + pieza 1 con tolerancia 0 (Decimal) sobre todo el histórico común, signo, ninguna de las dos series en `vote_inputs`, sin method_tag, suma exacta, pieza 3 y semana sin financiación. No se tocó ningún test ni golden existente ni otra divisa.
 - Capa fiscal antes y después: idéntica (NEUTRAL 0,15, `gbp_t599u_exchequer_weekly`, 2-dic).
+
+## t606u (8-dic-2026) · estimación fiscal provisional sin voto
+
+Orden: `actas/ORDEN_ENZO_GBP_t606u_provisional.md` (recibida como t610u).
+
+- `fiscal.derived.exchequer_residual_provisional` (M£, − = drena) = pieza 2 + pieza 1, solo visualización, etiqueta «estimación provisional · no vota» (EN «provisional estimate · not voting»). Módulo `ingest/provisional_gbp.py`; textos y origen en `config/gbp.json` → `t606u`.
+  - Pieza 2: financiación neta del Tesoro (cálculo propio · método DMO, sin cupones) de las sesiones liquidadas y valoradas desde el último miércoles con dato oficial. Las sesiones sin liquidar suman 0 y no se estiman. Con las 5 sesiones, pieza 2 = `net_treasury_financing_weekly` de esa semana.
+  - Pieza 1: `fiscal_flow_ex_financing_weekly` de la última semana oficial (supuesta igual). Está escrito en la nota del método. Si esa pieza no existe, no se publica estimación.
+  - Campos: valor, fecha (última sesión liquidada), sesiones cubiertas («3 de 5»), método, etiqueta. Se recalcula en cada refresco diario.
+  - Para ello `fiscal_gbp.build_weekly` añade a cada semana `session_cash` (efectivo neto por sesión liquidada); es una clave nueva que no cambia ningún valor existente.
+- Error: `history/gbp/exchequer_residual_provisional_errors.csv` (semana, estimación final, oficial, error = oficial − estimación, signo acertado, pieza 2, pieza 1 y su semana, origen). Una semana ya registrada no se sobrescribe. Agregados en `fiscal.provisional_error`: semanas medidas, error absoluto medio, máximo, % de signos.
+- Reconstrucción: estimación(W) = financiación(W) + pieza 1(W − 7 días); nunca se usa la pieza 1 de la propia semana. **Solo 11 de las 12 semanas del histórico común son medibles**: la semana al 16-sep no tiene pieza 1 de la semana anterior (la financiación neta empieza con la primera foto D1A del 9-sep). No se imputa; queda en `unmeasurable_weeks`.
+- Panel: bajo el desglose, línea en gris y tabla pequeña de error, sin píldora de régimen.
+- No cambia: `vote_inputs.fiscal`, el método del voto, el régimen, los goldens ni otras monedas.

@@ -1434,6 +1434,7 @@
    "gilt_coupons_private_5d": "Cupones de gilts al sector privado (pieza 1, gasto en intereses; + = inyección)",
    "net_treasury_financing_weekly": "Financiación neta del Tesoro (aproximación: precio limpio + corrido)",
    "fiscal_flow_ex_financing_weekly": "Flujo fiscal sin financiación (pieza 1: gasto − impuestos + cupones; + = inyección)",
+   "exchequer_residual_provisional": "estimación provisional · no vota",
    "gross_marketable_debt": "Deuda bruta negociable",
    "interest_on_reserves": "Intereses sobre reservas (estimación, cálculo propio)",
    "gilt_redeemed_apf": "Vencimientos de gilts en poder del APF",
@@ -1720,6 +1721,23 @@
    "benchmark": {"business_days": 1, "time": "09:00"},
    "iadb": {"business_days": 2, "time": "10:00"},
    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
+  }
+ },
+ "t606u": {
+  "provisional": {
+   "key": "exchequer_residual_provisional",
+   "label_en": "provisional estimate · not voting",
+   "label_es": "estimación provisional · no vota",
+   "method_en": "Piece 2 = net Treasury financing (own calculation · DMO method, no coupons) of the sessions already settled since the last Wednesday with an official figure; unsettled sessions add 0 and are not estimated. Piece 1 = the fiscal flow ex financing of the last official week (fiscal_flow_ex_financing_weekly), assumed equal. Recalculated on every daily refresh and closed when the official Weekly Report edition arrives. It does not vote",
+   "method_es": "Pieza 2 = financiación neta del Tesoro (cálculo propio · método DMO, sin cupones) de las sesiones ya liquidadas desde el último miércoles con dato oficial; las sesiones sin liquidar suman 0 y no se estiman. Pieza 1 = el flujo fiscal sin financiación de la última semana oficial (fiscal_flow_ex_financing_weekly), supuesto igual. Se recalcula en cada refresco diario y se cierra cuando sale la edición oficial del Weekly Report. No vota",
+   "error_label_en": "Provisional estimate error (official − estimate)",
+   "error_label_es": "Error de la estimación provisional (oficial − estimación)",
+   "reconstructed_through": {"value": "2026-12-02", "origin": "Decisión de Sander del 8-dic-2026 (t606u): hasta la última semana oficial del primer cálculo las semanas son reconstruidas con el mismo método; después, medidas"},
+   "text": {
+    "es": {"line": "estimación provisional · no vota: {value} M£ ({sessions} sesiones; pieza 1 = semana al {week})"},
+    "en": {"line": "provisional estimate · not voting: {value} £mn ({sessions} sessions; piece 1 = week to {week})"}
+   },
+   "origin": "Decisión de Sander del 8-dic-2026 (t606u): estimación provisional sin voto; solo podrá votar si su error medido resulta diminuto"
   }
  },
  "t605u": {
