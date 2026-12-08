@@ -67,6 +67,23 @@ function voteBreakdown(item){
   return textCard(item.label_en,`<p class="note">${escapeHTML(item.text_en)}</p><p class="note">${escapeHTML(item.piece3_en)}</p>`
     +table(['Week to','Exchequer residual (vote)','Net Treasury financing (piece 2)','Fiscal flow ex financing (piece 1)','APF sales (piece 3, outside the vote)'],rows),'g12');
 }
+const gbpDay=iso=>{const [y,m,d]=iso.split('-').map(Number);return d+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1];};
+function provisionalEstimate(estimate,error){
+  if(!estimate?.line_en&&!error?.weeks_measured) return '';
+  const spec=typeof provisionalText==='undefined'?{}:provisionalText;
+  const col=key=>spec.columns?.[key+'_en']||key;
+  const amount=(value,signed=false)=>value==null?'—':value.toLocaleString('en-GB',{signDisplay:signed?'exceptZero':'auto',maximumFractionDigits:0});
+  const percent=value=>value==null?'—':value.toLocaleString('en-GB',{maximumFractionDigits:1})+'%';
+  const line=estimate?.line_en?`<div class="card-src">${escapeHTML(estimate.line_en)}</div>`:'';
+  const summary=error?.weeks_measured?table([col('weeks_measured'),col('mean_abs_error'),col('mean_error_share'),col('max_abs_error'),col('sign_hit_pct')].flat(),
+    [[error.weeks_measured,amount(error.mean_abs_error_m),percent(error.mean_abs_error_pct_of_official),
+      amount(error.max_abs_error_m)+(error.max_abs_error_week?' ('+gbpDay(error.max_abs_error_week)+')':''),percent(error.sign_hit_pct)]]):'';
+  const weekly=(error?.rows||[]).map(row=>[row.week,row.estimate_m==null?'—':amount(row.estimate_m,true),amount(row.official_m,true),
+    row.error_m==null?'—':amount(row.error_m,true),row.sign_hit==null?'—':row.sign_hit?'✓':'✗',
+    [spec.status_en?.[row.status]||row.status,row.reason_en].filter(Boolean).join(' · ')]);
+  return textCard('Provisional estimate',line+(summary?`<div class="card-src">${escapeHTML(error.label_en)}</div>`+summary:'')
+    +(weekly.length?table([col('week'),col('estimate'),col('official'),col('error'),col('sign'),col('status')],weekly):''),'g12');
+}
 function refreshBusinessDays(generated, calendar, now=new Date()){
   if(!generated||!calendar?.daily_utc) return null;
   const first=new Date(generated), day=new Date(first);
@@ -143,7 +160,7 @@ function render(){
   $('layers').innerHTML=Object.entries(layerNames).map(([block,title])=>{
     const b=D[block]||{}, signals=b.signals||{}, mix=signals.mix||{};
     const entries={...(b.series||{}),...(b.derived||{})};
-    const operations=block==='fiscal'?voteBreakdown(b.vote_breakdown)+financingOperations(b.financing_operations):block==='central_bank'?weeklyControl(b.weekly_report_web,b.series):'';
+    const operations=block==='fiscal'?voteBreakdown(b.vote_breakdown)+provisionalEstimate(b.derived?.exchequer_residual_provisional,b.provisional_error)+financingOperations(b.financing_operations):block==='central_bank'?weeklyControl(b.weekly_report_web,b.series):'';
     const confirmation=signals.b_confirmation_en||'NO NEW DATA';
     return `<h2 class="layer-title">${title}</h2><div class="note">A · ${DIR[mix.a_direction]||'NO DATA'} · B · ${confirmation}${signals.flags?.some(f=>f.endsWith('_DIVERGENTE'))?' · DIVERGENT':''}</div>
       <div class="grid">${Object.entries(entries).map(([k,entry])=>metricCard(block,k,entry)).join('')}${operations}</div>`;

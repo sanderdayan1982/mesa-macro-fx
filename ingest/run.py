@@ -531,7 +531,7 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         if cfg.get("t599u") and not refresh_daily:
             from .blocks_gbp_v04 import net_issuance_card
             previous = (prev.get("fiscal") or {}).get("derived", {})
-            for key in ("exchequer_residual_weekly", "exchequer_residual_4w", "net_treasury_financing_weekly"):
+            for key in ("exchequer_residual_weekly", "exchequer_residual_4w", "net_treasury_financing_weekly", "exchequer_residual_provisional"):
                 if key in previous:
                     blocks["fiscal"]["derived"][key] = dict(previous[key])
             if "gilt_coupons_private_5d" in previous:
@@ -556,7 +556,7 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         from zoneinfo import ZoneInfo
         curves = _gbp_ois(cfg, a, hist_dir, errors)
         price_transmission(cfg, blocks["banking"], blocks["rates"], curves, datetime.now(ZoneInfo(cfg["timezone_source"])))
-    finalize(cfg, blocks)
+    finalize(cfg, blocks, None if a.fixtures else hist_dir)
     return blocks
 
 
@@ -2941,6 +2941,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if blocks.get("central_bank") is not None and schedules:
             blocks["central_bank"]["event_schedules"] = schedules
         financing = blocks.get("fiscal", {}).pop("_financing_validation", [])
+        blocks.get("fiscal", {}).pop("_open_weeks", None)
         if financing and not a.fixtures:
             save_json(os.path.join(hist_dir, "_treasury_financing_coverage.json"), {"weeks": financing})
 

@@ -1434,6 +1434,7 @@
    "gilt_coupons_private_5d": "Cupones de gilts al sector privado (pieza 1, gasto en intereses; + = inyección)",
    "net_treasury_financing_weekly": "Financiación neta del Tesoro (aproximación: precio limpio + corrido)",
    "fiscal_flow_ex_financing_weekly": "Flujo fiscal sin financiación (pieza 1: gasto − impuestos + cupones; + = inyección)",
+   "exchequer_residual_provisional": "estimación provisional · no vota",
    "gross_marketable_debt": "Deuda bruta negociable",
    "interest_on_reserves": "Intereses sobre reservas (estimación, cálculo propio)",
    "gilt_redeemed_apf": "Vencimientos de gilts en poder del APF",
@@ -1720,6 +1721,41 @@
    "benchmark": {"business_days": 1, "time": "09:00"},
    "iadb": {"business_days": 2, "time": "10:00"},
    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
+  }
+ },
+ "t606u": {
+  "provisional": {
+   "key": "exchequer_residual_provisional",
+   "label_en": "provisional estimate · not voting",
+   "label_es": "estimación provisional · no vota",
+   "method_en": "Piece 2 = net Treasury financing (own calculation · DMO method, no coupons) of the sessions already settled since the last Wednesday with an official figure; unsettled sessions add 0 and are not estimated. Piece 1 = the fiscal flow ex financing of the last official week (fiscal_flow_ex_financing_weekly), assumed equal. Recalculated on every daily refresh and closed when the official Weekly Report edition arrives. It does not vote",
+   "method_es": "Pieza 2 = financiación neta del Tesoro (cálculo propio · método DMO, sin cupones) de las sesiones ya liquidadas desde el último miércoles con dato oficial; las sesiones sin liquidar suman 0 y no se estiman. Pieza 1 = el flujo fiscal sin financiación de la última semana oficial (fiscal_flow_ex_financing_weekly), supuesto igual. Se recalcula en cada refresco diario y se cierra cuando sale la edición oficial del Weekly Report. No vota",
+   "error_label_en": "Provisional estimate error (official − estimate)",
+   "error_label_es": "Error de la estimación provisional (oficial − estimación)",
+   "reconstructed_through": {"value": "2026-12-02", "origin": "Decisión de Sander del 8-dic-2026 (t606u): hasta la última semana oficial del primer cálculo las semanas son reconstruidas con el mismo método; después, medidas"},
+   "text": {
+    "es": {"line": "estimación provisional · no vota: {value} M£ ({sessions} sesiones; pieza 1 = semana al {week})"},
+    "en": {"line": "provisional estimate · not voting: {value} £mn ({sessions} sessions; piece 1 = week to {week})"}
+   },
+   "origin": "Decisión de Sander del 8-dic-2026 (t606u): estimación provisional sin voto; solo podrá votar si su error medido resulta diminuto",
+   "unmeasurable_reason_es": "no medible: no hay pieza 1 de la semana anterior (la financiación neta empieza con la primera foto D1A del 9-sep); no se rellena",
+   "unmeasurable_reason_en": "not measurable: there is no piece 1 of the previous week (net Treasury financing starts with the first D1A snapshot on 9-Sep); not filled",
+   "status_es": {"reconstruida": "reconstruida", "medida": "medida", "no_medible": "no medible"},
+   "status_en": {"reconstruida": "reconstructed", "medida": "measured", "no_medible": "not measurable"},
+   "columns": {
+    "week_es": "semana", "week_en": "week",
+    "estimate_es": "estimación provisional", "estimate_en": "provisional estimate",
+    "official_es": "residuo oficial", "official_en": "official residual",
+    "error_es": "error (oficial − estimación)", "error_en": "error (official − estimate)",
+    "sign_es": "signo acertado", "sign_en": "sign hit",
+    "status_es": "estado", "status_en": "status",
+    "weeks_measured_es": "semanas medidas", "weeks_measured_en": "weeks measured",
+    "mean_abs_error_es": "error absoluto medio (M£)", "mean_abs_error_en": "mean absolute error (£mn)",
+    "mean_error_share_es": "error medio en % del residuo oficial medio", "mean_error_share_en": "mean error as % of the mean official residual",
+    "max_abs_error_es": "error absoluto máximo (M£)", "max_abs_error_en": "maximum absolute error (£mn)",
+    "sign_hit_pct_es": "% de signos acertados", "sign_hit_pct_en": "signs hit %"
+   },
+   "columns_origin": "Decisión de Sander del 8-dic-2026 (t607u)"
   }
  },
  "t605u": {

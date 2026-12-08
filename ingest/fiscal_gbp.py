@@ -255,7 +255,10 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today, *, apf_maturities=
                        "bill_issuance_cash": bill_issue, "bill_redemptions": bill_maturity,
                        "gilt_issuance_and_buyback_cash": gilt_issue, "gilt_private_redemptions": gilt_maturity,
                        "net_financing_cash": round(gilt_issue + gilt_maturity + bill_issue + bill_maturity, 6)
-                       if covered and not unpriced else None})
+                       if covered and not unpriced else None,
+                       # t606u: cash of each session already settled and fully priced, for the provisional estimate (never summed beyond that)
+                       "session_cash": {d: round(gilt_issues[d] + gilt_maturities[d] + bill_issues[d] + bill_maturities[d], 6)
+                                        for d in observed if d <= settled_through and d not in reasons}})
         day += timedelta(days=7)
     return result
 
@@ -295,6 +298,7 @@ def attach(cfg, fiscal, rows, archive, iss, weekly, policy, today, apf_maturitie
     for key in ("dmo_tbill_tender",):
         fiscal["series"].pop(key, None)
     fiscal["_financing_validation"] = past
+    fiscal["_open_weeks"] = [row for row in windows if row["date"] > today]
 
     stocks = []
     for day, holdings in sorted(archive.items()):
