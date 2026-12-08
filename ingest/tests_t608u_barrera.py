@@ -111,6 +111,13 @@ class Cableado(unittest.TestCase):
         self.assertRegex(panel, r"pip install -r requirements\.txt -r requirements-test\.txt pyyaml numpy scipy")
         self.assertEqual(len(re.findall(r"pip install -r requirements\.txt pyyaml numpy scipy", _read(".github/workflows/maintenance-agent.yml"))), 2)
 
+    def test_workflows_son_yaml_valido(self):
+        # t608u: un «: » dentro de un name sin comillas dejó los 8 refrescos como YAML inválido en la primera versión de la PR #51
+        import yaml
+        for f in sorted(glob.glob(os.path.join(ROOT, ".github/workflows/*.yml"))):
+            with self.subTest(f=os.path.basename(f)):
+                self.assertIsInstance(yaml.safe_load(open(f, encoding="utf-8")), dict)
+
     def test_los_ocho_refrescos_pasan_por_el_wrapper(self):
         seen = set()
         for f in glob.glob(os.path.join(ROOT, ".github/workflows/refresh*.yml")):
