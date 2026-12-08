@@ -9,6 +9,7 @@ from typing import Dict, List, Optional
 from . import series as S
 from .series import Series
 from .thresholds import classify, signal_band
+from .quality import evaluate_series
 from .scoring import Comps
 from .blocks import entry, clamp_status, _prev_levels, _alert, _base as _base0, _health
 
@@ -274,6 +275,17 @@ def _persistent_level(vals: List[float], abs_spec: dict, n: int = 3) -> str:
     return lvl
 
 
+def sonia_entry(name: str, series: Series, label: str, unit: str, cfg: dict, *args, **kwargs) -> dict:
+    q = evaluate_series(name, series, "daily", cfg, calendar="boe_sonia_iadb")
+    result = entry(name, series, label, "daily", unit, cfg, *args, quality=q, **kwargs)
+    if result["date"]:
+        result["reference_date"] = result["date"]
+        for key in ("benchmark_publication_at", "iadb_publication_due_at", "next_publication_at"):
+            if key in q:
+                result[key] = q[key]
+    return result
+
+
 def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
     b = cfg["blocks"]["rates"]
     freq = "daily"
@@ -285,7 +297,10 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         sid = sc.get("id")
         if sid:
             raw[key] = _ser(data, sc)
-            E[key] = entry(key, raw[key], sc["label"], freq, "%", cfg, sid, sc.get("usd_analog"))
+            if key == "overnight_rate":
+                E[key] = sonia_entry(key, raw[key], sc["label"], "%", cfg, sid, sc.get("usd_analog"))
+            else:
+                E[key] = entry(key, raw[key], sc["label"], freq, "%", cfg, sid, sc.get("usd_analog"))
         else:
             E[key] = {"source_id": None, "label": sc["label"], "unit": "%", "frequency": freq, "status": "unavailable" if sc.get("status") != "derived" else "proxy", "value": None, "date": None,
                       "level": "NO DATA", "equivalence_note": sc.get("fallback") or sc.get("role") or sc.get("note", "")}
@@ -296,7 +311,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     E["osf_ceiling"] = entry("osf_ceiling", osf, "OSF lending rate = Bank Rate + 25bp (reference ceiling)", freq, "%", cfg, "derived:IUDBEDR+0.25", "Primary credit rate", status="proxy")
     D: Dict[str, dict] = {}
     sp = S.merge_series(on, pol, lambda a, c: round((a - c) * 100, 2))
-    D["overnight_minus_policy_bps"] = entry("overnight_minus_policy_bps", sp, "SONIA − Bank Rate (bps; floor system: normally −3/−5)", freq, "bps", cfg, usd_analog="SOFR − IORB",
+    D["overnight_minus_policy_bps"] = sonia_entry("overnight_minus_policy_bps", sp, "SONIA − Bank Rate", "bps", cfg, usd_analog="SOFR − IORB",
                                             status="fresh" if sp else "unavailable", spec=th["overnight_minus_policy_bps"], prev_level=pl.get("overnight_minus_policy_bps"), z_window=30)
     absr = th["overnight_minus_policy_bps"]["secondary_absolute"]
     pers = _persistent_level([v for _, v in sp], absr)
@@ -307,7 +322,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     D["overnight_minus_policy_bps"]["friction_confirmed"] = bool(len(last3) == 3 and all(v >= 0 for v in last3))
     D["overnight_minus_deposit_bps"] = dict(D["overnight_minus_policy_bps"], label="alias (deposit rate = Bank Rate)")
     vs_osf = S.merge_series(on, osf, lambda a, c: round((a - c) * 100, 2))
-    D["overnight_minus_osf_bps"] = entry("overnight_minus_osf_bps", vs_osf, "SONIA − OSF ceiling (bps; ≥ 0 = above the standing facility)", freq, "bps", cfg, status="fresh" if vs_osf else "unavailable", z_window=30)
+    D["overnight_minus_osf_bps"] = sonia_entry("overnight_minus_osf_bps", vs_osf, "SONIA − OSF ceiling", "bps", cfg, status="fresh" if vs_osf else "unavailable", z_window=30)
     D["gc_minus_policy_bps"] = {"label": "GC repo − Bank Rate (bps)", "value": None, "status": "unavailable", "date": None, "level": "NO DATA", "unit": "bps",
                                 "equivalence_note": "no free official sterling GC series; thresholds +10/+20/+30 ready (Nov-2025 spike calibration)"}
     c = S.merge_series(raw["bond_10y"], raw["bond_5y"], lambda a, b_: round((a - b_) * 100, 2))
