@@ -4,10 +4,11 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .blocks_gbp import build_rates
+from . import funding_gbp as F
 from .calendar_gbp import sonia_freshness, weekly_report_lag
 from .run import fetch_gbp
 
@@ -50,6 +51,50 @@ class SoniaClockTest(unittest.TestCase):
         out = sonia_freshness(date(2026, 8, 27), datetime.fromisoformat("2026-09-01T09:00:00+00:00"), CFG)
         self.assertEqual(out["iadb_publication_due_at"], "2026-09-01T10:00:00+01:00")
         self.assertEqual(out["status"], "fresh")
+
+
+class FundingTest(unittest.TestCase):
+    @staticmethod
+    def sessions():
+        day = date(2025, 12, 8)
+        dates = []
+        while len(dates) < 127:
+            if day.weekday() < 5 and day.isoformat() not in F.uk_holidays(CFG):
+                dates.append(day.isoformat())
+            day += timedelta(days=1)
+        return dates
+
+    def test_stress_requires_support_prior_cuts_and_approved_floor(self):
+        days = self.sessions()
+        spread = list(zip(days, [-2.0] * 119 + [3.0] * 6 + [-2.0, -3.0]))
+        support = {days[122]}
+        live = F.replay(CFG, spread, support)
+        without_support = F.replay(CFG, spread, proposed_floor=True)
+        research = F.replay(CFG, spread, support, proposed_floor=True)
+        self.assertTrue(research[118]["era_thin"])
+        self.assertFalse(research[119]["era_thin"])
+        self.assertEqual(research[119]["p97"], -2)
+        self.assertFalse(any(row["level"] == "STRESS" for row in live))
+        self.assertFalse(any(row["level"] == "STRESS" for row in without_support))
+        self.assertEqual(research[122]["level"], "STRESS")
+        self.assertEqual(research[-1]["level"], "FRICTION")
+
+    def test_funding_window_restarts_after_missing_session(self):
+        days = self.sessions()[:8]
+        rows = F.replay(CFG, [(day, -1.9) for day in days if day != days[5]])
+        self.assertEqual(rows[4]["mean5_bps"], -1.9)
+        self.assertIsNone(rows[-1]["mean5_bps"])
+
+    def test_band_boundaries_and_width(self):
+        cuts = F.band_cuts(CFG, 15)
+        old_cuts = F.band_cuts(CFG, 25)
+        for key in cuts:
+            self.assertAlmostEqual(cuts[key] * 15, old_cuts[key] * 25)
+        self.assertEqual(cuts["watch"], CFG["t597u"]["pending"]["upper_watch_bps"]["value"] / 15)
+        lower, watch, upper, stress = (cuts[key] for key in ("floor_leak_low", "floor_leak_watch_low", "watch", "stress"))
+        self.assertEqual([F.band_level(x, cuts) for x in (lower, lower + 0.001, watch, upper, stress)],
+                         ["FLOOR LEAK", "FLOOR LEAK WATCH", "NORMAL", "WATCH", "STRESS"])
+        self.assertEqual(F.band_level(-1.99 / 15, cuts), "NORMAL")
 
 
 class StandingFacilitiesTest(unittest.TestCase):

@@ -7,6 +7,7 @@ Config: config/gbp.json v0.2.x (triangulated 2026-09-08)."""
 from __future__ import annotations
 from typing import Dict, List, Optional
 from . import series as S
+from . import funding_gbp as F
 from .series import Series
 from .thresholds import classify, signal_band
 from .quality import evaluate_series
@@ -286,10 +287,9 @@ def sonia_entry(name: str, series: Series, label: str, unit: str, cfg: dict, *ar
     return result
 
 
-def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
+def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None, support=()) -> dict:
     b = cfg["blocks"]["rates"]
     freq = "daily"
-    pl = _prev_levels(prev)
     th = b["thresholds"]
     E: Dict[str, dict] = {}
     raw: Dict[str, Series] = {}
@@ -330,14 +330,30 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
                                           "SONIA dispersion (90th − 10th percentile)", "bps", cfg,
                                           "derived:IUDZLS9-IUDZLS6")
     D["overnight_minus_policy_bps"] = sonia_entry("overnight_minus_policy_bps", sp, "SONIA − Bank Rate", "bps", cfg, usd_analog="SOFR − IORB",
-                                            status="fresh" if sp else "unavailable", spec=th["overnight_minus_policy_bps"], prev_level=pl.get("overnight_minus_policy_bps"), z_window=30)
-    absr = th["overnight_minus_policy_bps"]["secondary_absolute"]
-    pers = _persistent_level([v for _, v in sp], absr)
-    D["overnight_minus_policy_bps"]["percentile_level"] = D["overnight_minus_policy_bps"]["level"]
-    D["overnight_minus_policy_bps"]["level"] = pers  # absolute-with-persistence is the primary reading (v0.2 C4)
-    D["overnight_minus_policy_bps"]["persistence_rule"] = absr.get("persistence")
-    last3 = [v for _, v in sp[-3:]]
-    D["overnight_minus_policy_bps"]["friction_confirmed"] = bool(len(last3) == 3 and all(v >= 0 for v in last3))
+                                            z_window=30)
+    funding = F.replay(cfg, sp, support)
+    averages = [(r["date"], r["mean5_bps"]) for r in funding if r["mean5_bps"] is not None]
+    stress = sonia_entry("funding_stress_5d", averages, "SONIA − Bank Rate (5-session mean)", "bps", cfg,
+                         "derived:IUDSOIA-IUDBEDR")
+    pers = "NORMAL"
+    if funding:
+        latest = funding[-1]
+        pers = latest["level"]
+        if latest["mean5_bps"] is None and averages:
+            stress.update(status="stale", calendar_status="stale", withheld_cause="Five consecutive SONIA sessions required")
+        stress.update({k: latest[k] for k in ("era_sessions", "era_thin", "support_in_window", "p80", "p90", "p97")})
+    stress["level"] = pers if stress["status"] == "fresh" and stress["value"] is not None else "NO DATA"
+    stress["funding_method"] = "gbp_t597u"
+    stress["friction_confirmed"] = stress["level"] in ("FRICTION", "STRESS", "CRISIS")
+    D["funding_stress_5d"] = stress
+    D["overnight_minus_policy_bps"].update(level=stress["level"], funding_method=stress["funding_method"], friction_confirmed=stress["friction_confirmed"])
+    positions = S.merge_series(sp, width, lambda value, bps: value / bps)
+    band = sonia_entry("band_position", positions, "SONIA position relative to Bank Rate and OSF lending", "ratio", cfg,
+                       "derived:IUDSOIA-IUDBEDR/OSF_WIDTH")
+    if positions:
+        cuts = F.band_cuts(cfg, dict(width)[positions[-1][0]])
+        band.update(level=F.band_level(positions[-1][1], cuts), thresholds=cuts, provisional=True)
+    D["band_position"] = band
     D["overnight_minus_deposit_bps"] = dict(D["overnight_minus_policy_bps"], label="alias (deposit rate = Bank Rate)")
     vs_osf = S.merge_series(on, ceiling, lambda a, c: round((a - c) * 100, 4))
     D["overnight_minus_osf_bps"] = sonia_entry("overnight_minus_osf_bps", vs_osf, "SONIA − OSF ceiling", "bps", cfg, status="fresh" if vs_osf else "unavailable", z_window=30)
@@ -358,23 +374,23 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     tp = th["policy_minus_5y_bps"]
     if pv is not None:
         D["policy_minus_5y_bps"]["level"] = "STRESS" if pv > tp["tight_above"] else "WATCH" if pv > tp["normal_below"] else "SAFE"
-    lvl = pers
+    lvl = stress["level"]
     # calm floor = mildly positive (max +0.5); friction/stress dominate the downside
-    comps = [{"SAFE": 0.25, "WATCH": -0.5, "STRESS": -1.5, "CRISIS": -2.0}.get(lvl, 0.0),
+    comps = [{"NORMAL": 0.25, "FRICTION": -0.5, "STRESS": -1.5, "CRISIS": -2.0}.get(stress["level"], 0.0),
              {"SAFE": 0.25, "WATCH": 0.0, "STRESS": -0.5, "CRISIS": -1.0}.get(D["curve_10y_5y_bps"].get("level"), 0.0),
              {"SAFE": 0.0, "WATCH": 0.0, "STRESS": -0.5}.get(D["policy_minus_5y_bps"].get("level"), 0.0)]
     score = round(max(-2.0, min(2.0, sum(comps))), 2)
-    label = "NO SIGNAL" if not sp else "FUNDING STRESS" if lvl in ("STRESS", "CRISIS") else "FLOOR FRICTION" if lvl == "WATCH" else "FLOOR INTACT"
-    tl = "NONE" if not sp else "RED" if lvl in ("STRESS", "CRISIS") else "YELLOW" if lvl == "WATCH" or D["curve_10y_5y_bps"].get("level") in ("STRESS", "CRISIS") else "GREEN"
-    alerts = [_alert("overnight_minus_policy_bps", D["overnight_minus_policy_bps"], "≥ −1 early flag; ≥ +3 for 3 sessions = STRESS; ≥ +10 = CRISIS"),
+    label = "NO SIGNAL" if lvl == "NO DATA" else "FUNDING STRESS" if lvl in ("STRESS", "CRISIS") else "FLOOR FRICTION" if lvl == "FRICTION" else "FLOOR INTACT"
+    tl = "NONE" if lvl == "NO DATA" else "RED" if lvl in ("STRESS", "CRISIS") else "YELLOW" if lvl == "FRICTION" or D["curve_10y_5y_bps"].get("level") in ("STRESS", "CRISIS") else "GREEN"
+    alerts = [_alert("funding_stress_5d", stress, "Common funding rule on SONIA less Bank Rate"),
               _alert("overnight_minus_osf_bps", D["overnight_minus_osf_bps"], "≥ 0 = SONIA above the OSF ceiling"),
               _alert("curve_10y_5y_bps", D["curve_10y_5y_bps"], "negative = inverted"),
               _alert("policy_minus_5y_bps", D["policy_minus_5y_bps"], "> 30 = market prices deep cuts")]
-    signals = {"traffic_light": tl, "score": score, "label": label, "flags": [],
-               "detail": "SONIA−Bank Rate %s bps (%s, pct %s) · 10Y−5Y %s · Bank Rate−5Y %s" % (D["overnight_minus_policy_bps"]["value"], lvl, D["overnight_minus_policy_bps"]["percentile_level"],
+    signals = {"traffic_light": tl, "score": score, "label": label, "flags": ["ERA_THIN"] if stress.get("era_thin") else [],
+               "detail": "SONIA less Bank Rate %s bps (%s) · 10Y−5Y %s · Bank Rate−5Y %s" % (D["overnight_minus_policy_bps"]["value"], lvl,
                                                                                            D["curve_10y_5y_bps"].get("curve_state"), pv), "alerts": alerts}
     hd = [d for d, _ in S.tail(sp, 120)]
-    history = {"dates": hd, "rows": {k: [dict(v).get(d) for d in hd] for k, v in (("overnight_minus_policy_bps", sp), ("overnight_minus_osf_bps", vs_osf), ("curve_10y_5y_bps", c), ("curve_20y_10y_bps", c2),
+    history = {"dates": hd, "rows": {k: [dict(v).get(d) for d in hd] for k, v in (("overnight_minus_policy_bps", sp), ("overnight_minus_osf_bps", vs_osf), ("funding_stress_5d", averages), ("band_position", positions), ("curve_10y_5y_bps", c), ("curve_20y_10y_bps", c2),
                                                                                   ("policy_minus_5y_bps", p5), ("policy_rate", pol), ("overnight_rate", on), ("bond_5y", raw["bond_5y"]), ("bond_10y", raw["bond_10y"]), ("bond_20y", raw["bond_20y"]))},
                "signal_log": ((prev or {}).get("history", {}).get("signal_log", []) + ([{"date": hd[-1], "label": label, "score": score}] if hd else []))[-120:]}
     return _base(cfg["currency"], "rates", cfg, b, E, D, signals, history)

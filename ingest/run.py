@@ -475,6 +475,7 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     raw_dir = os.path.join(ROOT, "logs", "gbp", "raw") if not a.fixtures else None
     iadb = IadbProvider(src["boe_iadb"]["base_url"], fixtures_dir=a.fixtures, raw_dir=raw_dir)
     ons = OnsProvider(src["ons_api"]["base_url"], fixtures_dir=a.fixtures)
+    refresh_daily = a.lane in ("daily", "weekly", "all")
     lanes = ["weekly", "daily", "monthly"] if a.lane == "all" else [a.lane]
     today = E.now_iso()[:10]
     from datetime import date, timedelta
@@ -492,13 +493,12 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             got = _merge_hist(hist_dir, got, ids)  # always merge: a failed batch keeps the last good history (stale, never synthetic)
         return got
 
-    if "weekly" in lanes or "daily" in lanes:
+    if refresh_daily:
         ids = series_ids(cfg, "rates") + [cfg["desk_exports"]["gbpusd"]["id"], cfg["desk_exports"]["eurgbp_inv"]["id"]]
         r_raw = _iadb(ids, 3 * 365 + 30, 30, "daily")
-        blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, r_raw.get(i, []))
-    if "weekly" in lanes or "daily" in lanes:
+    if refresh_daily:
         ids = series_ids(cfg, "central_bank")
         cb_raw = _iadb(ids, 6 * 365 + 30, 60, "weekly")
         blocks["central_bank"] = BG.build_central_bank(cfg, cb_raw, prev.get("central_bank"))
@@ -519,16 +519,20 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, f_raw.get(i, []))
         ids = series_ids(cfg, "banking")
         bk_raw = _iadb(ids, 10 * 365, 120, "monthly")
-        blocks["banking"] = BG.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, bk_raw.get(i, []))
     # ── v0.4 · operation-level sources (daily + weekly lanes): BoE XLSX by operation, DMO D1A/D2.2D, APF, Exchequer residual ──
-    if "daily" in lanes or "weekly" in lanes:
-        _gbp_v04(cfg, a, blocks, hist_dir, oplog, errors)
+    if refresh_daily:
+        from .funding_gbp import support_days
+        ctrf_flows = _gbp_v04(cfg, a, blocks, hist_dir, oplog, errors)
+        support = support_days(cb_raw.get("RPWZ4TK", []), ctrf_flows)
+        blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"), support)
+    if "monthly" in lanes or (a.backfill and "weekly" in lanes):
+        blocks["banking"] = BG.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
     return blocks
 
 
-def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, errors: List[str]) -> None:
+def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, errors: List[str]) -> Series:
     """GBP v0.4 (CAMBIOS G1–G5). Blocks enriched in place; live scores untouched."""
     from .providers import BoeOpsProvider, DmoProvider
     from . import ops_gbp as O
@@ -636,6 +640,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     append_history_csv(os.path.join(hist_dir, "exchequer_residual_weekly.csv"), "exchequer_residual_weekly", resid.get("exchequer_residual_weekly", []))
     E.log_event(oplog, "GBP_V04", "system", {"rows": {k: len(v) for k, v in rows.items()}, "d1a_snapshots": len(arch),
                                              "residual_last": resid["exchequer_residual_weekly"][-1] if resid.get("exchequer_residual_weekly") else None})
+    return ops["ctrf_net_daily"]
 
 
 def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[str]) -> Dict[str, dict]:

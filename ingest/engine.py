@@ -23,7 +23,7 @@ def _get(blocks: Dict[str, dict], path: str):
 
 
 def _entry_rank(entry: dict, level: str) -> int:
-    if entry.get("funding_method") == "jpy_t581u":
+    if entry.get("funding_method") in ("jpy_t581u", "gbp_t597u"):
         level = {"NORMAL": "SAFE", "FRICTION": "WATCH"}.get(level, level)
     return LEVEL_RANK[level]
 
