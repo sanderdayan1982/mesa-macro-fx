@@ -328,3 +328,29 @@ La semana del 15 al 21-oct se publica con −10.015,755598 M£ de financiación 
 | Tesoro | 0,10 | NEUTRAL | 0,15 | 2-dic | A · `exchequer_residual_weekly`. B · `cgncr`, `cg_expenditure`, `cg_receipts`, `psnb_ex`, `interest_paid_private` y `psnd` al 31-oct, mayoría inyecta. |
 | Banca | 0,10 | INJECTION | 1,00 | 4-dic | A · cambios de SONIA−Bank Rate, OIS 2y y 5y, e IUDSNPY. B · las trece series Money & Credit del cuadro t598u y los tipos efectivos CFMBJ95 y CFMBJ82 al 31-oct. |
 | Tipos | 0,35 | FLOOR INTACT | 0,50 | 7-dic Bank Rate, SONIA al 4-dic | A · `funding_stress_5d`, `curve_10y_5y_bps` y `policy_minus_5y_bps`. |
+
+## t600u · Decisión del 8-dic-2026
+
+sin historial diario con el motor t598u; recuento pendiente
+
+Cuando haya cuatro semanas de historial diario con el motor nuevo, se entregará el recuento de días en que el régimen general habría cambiado con la capa fiscal nueva frente a la capa vacía. Los 14 cierres semanales quedan fuera del recuento.
+
+La financiación neta del Tesoro sigue como contexto sin voto.
+
+### (b) Efectivo de liquidación frente a los avisos del DMO
+
+**PARADA.** El aviso de la subasta corta del 14-oct publica el precio limpio medio redondeado (98,959 £ por £100 nominal). Los avisos de la emisión inicial del 10-sep del mismo gilt y de la subasta del 1-dic del gilt 2032 también publican precios limpios. El informe D2.1A presenta 4.947,96 M£ para el 14-oct en su columna de efectivo, frente a 4.968,865489 M£ con el corrido. La cifra del informe corresponde al precio limpio dentro de la precisión del precio medio publicado. El desglose deja pendiente el contraste del efectivo de liquidación para el corto. [Aviso 10-sep](https://www.dmo.gov.uk/media/04kp4vcs/100926conventional.pdf) · [Aviso 1-dic](https://www.dmo.gov.uk/media/fd1oj3cz/011226conventional.pdf) · [DMO D2.1A](https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A)
+
+El efectivo propio se obtiene de `ingest.fiscal_gbp.gilt_cash` con D2.1E, D1A y la configuración GBP, en signo positivo de ventas. El precio limpio y el corrido se expresan por £100 nominal. Para las dos sindicaciones, los avisos dan proceeds aproximados con un decimal en miles de M£. Se aplica media unidad publicada (±50 M£). Para el gilt largo D2.1E da 93,80 y el aviso da 93,806. La comparación de proceeds solo acredita la precisión de la cifra publicada. [CSV de validación](../validation/gbp_t600u_auction_validation.csv)
+
+| Categoría · gilt | ISIN | Subasta o sindicación | Liquidación | Nominal (M£) | Limpio usado | Corrido | Ratio | Efectivo propio (M£) | Efectivo de liquidación DMO (M£) | Propio − DMO (M£) | Tolerancia (M£) | Aviso DMO |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Corto · 4⅝% Treasury Gilt 2030 | GB00BWBR1P52 | 2026-10-14 | 2026-10-15 | 5.000 | 98,95 | 0,427309782609 | 1 | 4.968,865489 | — | — | — | [Resultado de subasta](https://www.dmo.gov.uk/media/vlqppg5j/141026conventional.pdf) |
+| Largo · 5⅜% Treasury Gilt 2056 | GB00BT7J0241 | 2026-09-08 | 2026-09-09 | 4.250 | 93,80 | 0,584239130435 | 1 | 4.011,330163 | ≈4.000 | +11,330163 | 50 | [Resultado de sindicación](https://www.dmo.gov.uk/media/a0sirgel/pr080926.pdf) |
+| Indexado · 1⅞% Index-linked Treasury Gilt 2049 | GB00BT7J0134 | 2026-11-24 | 2026-11-25 | 3.750 | 88,799 | 0,331491712707 | 1,07665 | 3.598,587896 | ≈3.600 | −1,412104 | 50 | [Resultado de sindicación](https://www.dmo.gov.uk/media/2axe4sdp/pr241126.pdf) |
+
+### (a) Conciliación entre remits
+
+El remit archivado del 12-ago registra 111.142 M£ acumulados y el del 3-dic registra 184.073 M£. La diferencia de 72.931 M£ incluye tres operaciones previas al 9-sep. D2.1A publica 3.985,67 M£ para el 18-ago, 4.823,21 M£ para el 25-ago y 853,22 M£ para el 3-sep, con las PAOF que se ejercieron. Descontados esos 9.662,10 M£, el tramo comparable del remit queda en 63.268,90 M£. [Remit archivado del 12-ago](https://web.archive.org/web/20260812170545id_/https://dmo.gov.uk/dmo_static_reports/currentremit.pdf) · [Remit del 3-dic](https://www.dmo.gov.uk/dmo_static_reports/currentremit.pdf) · [DMO D2.1A](https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A)
+
+Las 24 operaciones propias suman 63.657,158948 M£ en signo de ventas. Incluyen 1.018,694973 M£ del tender del 3-dic liquidado el 4-dic. La diferencia al restar el efectivo propio del remit ajustado es −388,258948 M£. En la base del DMO, los resultados de subastas y tenders suman 55.711,22 M£ en el tramo. Al añadir 7.557 M£ de sindicaciones según la diferencia de acumulados se obtienen 63.268,22 M£, a 0,68 M£ del remit ajustado. Los remits expresan los acumulados al millón. El efectivo propio incorpora corrido y utiliza la precisión de los precios disponibles en el motor. En el tender final D2.1PROF9 publica 1.017,72 M£ a un precio medio de 81,418 y el remit muestra 1.018 M£. [Resultados de tenders del DMO](https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9) · [Aviso del 3-dic](https://www.dmo.gov.uk/media/fhkjonwn/031226conventional.pdf)
