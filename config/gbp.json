@@ -626,6 +626,7 @@
     "gilt_coupons_private_5d": "private coupons over the same five sessions, piece 1 (interest spending; + = injection), never added to net issuance (t604u)",
     "*_next_4w": "calendars from D1A dividend and redemption dates",
     "exchequer_residual_weekly / _4w": "as in central_bank",
+    "fiscal_flow_ex_financing_weekly": "exchequer_residual_weekly − net_treasury_financing_weekly, same week, same sign (piece 1; the residual = piece 2 + piece 1; t605u)",
     "components_v04": "shadow: net_issuance_5d_pct, exchequer_residual_4w_pct + v0.3 net_spending_band_x_z; CGNCR remains the monthly anchor"
    }
   },
@@ -1432,6 +1433,7 @@
    "net_issuance": "Emisión neta al sector privado en cinco sesiones (− = drenaje)",
    "gilt_coupons_private_5d": "Cupones de gilts al sector privado (pieza 1, gasto en intereses; + = inyección)",
    "net_treasury_financing_weekly": "Financiación neta del Tesoro (aproximación: precio limpio + corrido)",
+   "fiscal_flow_ex_financing_weekly": "Flujo fiscal sin financiación (pieza 1: gasto − impuestos + cupones; + = inyección)",
    "gross_marketable_debt": "Deuda bruta negociable",
    "interest_on_reserves": "Intereses sobre reservas (estimación, cálculo propio)",
    "gilt_redeemed_apf": "Vencimientos de gilts en poder del APF",
@@ -1718,6 +1720,33 @@
    "benchmark": {"business_days": 1, "time": "09:00"},
    "iadb": {"business_days": 2, "time": "10:00"},
    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
+  }
+ },
+ "t605u": {
+  "fiscal_breakdown": {
+   "key": "fiscal_flow_ex_financing_weekly",
+   "label_en": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
+   "label_es": "Flujo fiscal sin financiación (pieza 1: gasto − impuestos + cupones; + = inyección)",
+   "method_en": "Exchequer residual minus net Treasury financing, same Thursday–Wednesday week, same sign (− = drain). It is part of the fiscal vote, not a vote of its own",
+   "method_es": "Residuo del Exchequer menos financiación neta del Tesoro, misma semana jueves–miércoles, mismo signo (− = drena). Es parte del voto fiscal, no un voto aparte",
+   "weeks_shown": {"value": 4, "origin": "Decisión de Sander del 8-dic-2026 (t605u)"},
+   "text": {
+    "es": {
+     "votes": "vota: residuo del Exchequer {total} M£ = financiación neta del Tesoro {p2} (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación {p1} (pieza 1, incluye cupones)",
+     "piece3_zero": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): 0 (ventas APF en pausa)",
+     "piece3_moves": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): {p3} M£",
+     "piece3_missing": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): sin dato en la semana",
+     "unavailable": "desglose no disponible: falta la financiación neta del Tesoro de la semana del voto (no se imputa)"
+    },
+    "en": {
+     "votes": "votes: Exchequer residual {total} £mn = net Treasury financing {p2} (piece 2, own calculation · DMO method) + fiscal flow ex financing {p1} (piece 1, includes coupons)",
+     "piece3_zero": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): 0 (APF sales paused)",
+     "piece3_moves": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): {p3} £mn",
+     "piece3_missing": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): no observation in the week",
+     "unavailable": "breakdown unavailable: the net Treasury financing of the vote week is missing (not imputed)"
+    }
+   },
+   "origin": "Decisión de Sander del 8-dic-2026 (t605u): la financiación neta ya vota dentro del residuo; no se añade voto ni method_tag"
   }
  },
  "t604u": {
