@@ -516,10 +516,12 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             f_raw = _merge_hist(hist_dir, f_raw, ids)
         blocks["fiscal"] = BG.build_fiscal(cfg, f_raw, prev.get("fiscal"))
         if cfg.get("t599u") and not refresh_daily:
+            from .blocks_gbp_v04 import net_issuance_card
             previous = (prev.get("fiscal") or {}).get("derived", {})
             for key in ("exchequer_residual_weekly", "exchequer_residual_4w", "net_treasury_financing_weekly"):
                 if key in previous:
                     blocks["fiscal"]["derived"][key] = dict(previous[key])
+            blocks["fiscal"]["derived"]["net_issuance"] = net_issuance_card(cfg, _read_hist(hist_dir, "net_issuance_private_daily"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, f_raw.get(i, []))
         ids = series_ids(cfg, "banking")

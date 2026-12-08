@@ -5,7 +5,7 @@ import csv
 import io
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 from .series import Series, clean
 
@@ -246,6 +246,24 @@ class BoeOpsProvider:
         return rows
 
 
+
+def log_dmo_rejection(raw_dir: Optional[str], url: str, body: bytes, code: int = 200) -> str:
+    """t603u: a DMO captcha / rejection page is never stored. One line only: UTC time, URL without query string, HTTP code,
+    size, short SHA-256 and REJECTED. The page (token, runner address) never reaches the repository or the logs."""
+    from urllib.parse import urlsplit
+    import hashlib
+    parts = urlsplit(url)
+    line = "%s url=%s://%s%s http=%s bytes=%d sha256=%s REJECTED" % (
+        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), parts.scheme, parts.netloc, parts.path, code, len(body),
+        hashlib.sha256(body).hexdigest()[:16])
+    if raw_dir:
+        folder = os.path.dirname(os.path.normpath(raw_dir))
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, "dmo_rejections.log"), "a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    return line
+
+
 class DmoProvider:
     """DMO XML data reports (D1A gilts in issue, D2.2D T-bill tenders) — verified 2026-09-10: XML by direct link, no bot challenge.
     Fixture mode reads fixtures/gbp/dmo_*.csv."""
@@ -265,7 +283,7 @@ class DmoProvider:
         from .providers_chf import _http, _snapshot
         if kind == "d1c":  # binary BIFF xls export (seed of redeemed gilts)
             # 2026-09-11 run #12: the export answered an HTML page ("<head><t…", xlrd: "Expected BOF record") — same bot challenge as
-            # D2.2D. Two passes (requests → Chrome ladder), BOF check, rejected body snapshotted; if both fail, the last good copy
+            # D2.2D. Two passes (requests → Chrome ladder), BOF check, rejected body NOT stored (one REJECTED line, t603u); if both fail, the last good copy
             # (logs/gbp/raw/dmo_d1c.xls, else the committed fixture) is served and labelled: D1C only changes on a redemption day.
             blob, reason = b"", ""
             for attempt in range(2):
@@ -281,7 +299,7 @@ class DmoProvider:
                     break
                 if blob:
                     reason = "non-xls answer: %r" % blob[:80]
-                    _snapshot(self.raw_dir, "dmo_d1c_rejected_%d.txt" % attempt, blob[:20000])
+                    log_dmo_rejection(self.raw_dir, DMO_D1C, blob)
                     blob = b""
                 time.sleep(5)
             if blob:
@@ -305,7 +323,7 @@ class DmoProvider:
         blob, reason = b"", ""
         # two passes: plain requests, then the Chrome-impersonating ladder (curl_cffi → curl) — 2026-09-11 the runner got a non-XML
         # answer for D2.2D right after a good D1A (same host), which looks like a bot challenge on the second request. Whatever
-        # comes back that is not the report is snapshotted (head) so the next diagnosis reads evidence, not a guess.
+        # comes back that is not the report is logged as one REJECTED line (never stored, t603u) so the next diagnosis reads evidence.
         for attempt in range(2):
             try:
                 if attempt == 0:
@@ -320,7 +338,7 @@ class DmoProvider:
                 break
             if blob:
                 reason = "non-XML DMO response"
-                _snapshot(self.raw_dir, "dmo_%s_rejected_%d.txt" % (kind, attempt), blob[:20000])
+                log_dmo_rejection(self.raw_dir, url, blob)
             time.sleep(5)
         else:
             raise ProviderError("dmo %s: not an XML data report (bot challenge or STRUCTURE CHANGE?) — %s" % (kind, reason))

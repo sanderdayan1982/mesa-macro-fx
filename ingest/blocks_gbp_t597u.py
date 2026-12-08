@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from . import series as S
 from .blocks import _CONF_DOWN, confirm_state, entry
-from .calendar_gbp import apply_osf_calendar, uk_holidays, weekly_report_lag
+from .calendar_gbp import apply_osf_calendar, uk_holidays, weekly_report_freshness, weekly_report_lag, weekly_report_publication
 from .funding_gbp import weekly_changes
 
 STATE_EN = {"CONFIRMA": "CONFIRMS", "SIN CONTRADICCIÓN": "NO CONTRADICTION",
@@ -103,7 +103,7 @@ def bank_flows(cfg, block, rates, today):
             item["calendar_status"] = item["status"] = "stale" if lag["status"] == "LAG" else "fresh"
             ref = date.fromisoformat(item["date"])
             spec = cfg["t597u"]["weekly_report_clock"]
-            item.update(published=_add_bd(ref, spec["release_business_days"], uk_holidays(cfg)).isoformat(),
+            item.update(published=weekly_report_publication(ref, cfg).isoformat(),
                         calendar_url=spec["origin"])
             if lag["status"] == "LAG":
                 item["next_publication"] = lag["published"]
@@ -153,13 +153,14 @@ def fiscal_bands(cfg, series):
 
 
 def fiscal_flow(cfg, block, today):
-    card = block["derived"].get("exchequer_residual_weekly", {})
+    derived = block["derived"]
+    card = derived.get("exchequer_residual_weekly", {})
     day = card.get("date")
-    lag = weekly_report_lag(day, today, cfg)
+    freshness = weekly_report_freshness(date.fromisoformat(day), today, cfg) if day else {}
     history = card.get("history", {})
     series = zip(history.get("dates", []), history.get("values", []))
     reading = next((row for row in fiscal_bands(cfg, series) if row["date"] == day), {})
-    complete = bool(day and lag["reference_date"] <= day <= today.isoformat())
+    complete = bool(day and day <= today.isoformat() < freshness["next_publication"])
     score = reading.get("score") if complete else None
     detail = cfg["t597u"]["layers"]["fiscal"]["A"]
     _vote(block, score, detail, "gbp_t599u_exchequer_weekly")
@@ -170,16 +171,21 @@ def fiscal_flow(cfg, block, today):
         return
     spec = cfg["t599u"]["fiscal"]
     card.update(label=spec["label_en"], label_en=spec["label_en"], label_es=spec["label_es"],
-                calendar_url=lag["origin"], partial_week=not complete)
+                calendar_url=cfg["t597u"]["weekly_report_clock"]["origin"], partial_week=not complete)
     card.pop("display_only", None)
     if reading:
         card["thresholds"] = {key: reading[key] for key in ("p20", "p80", "prior_weeks")}
+    if day:
+        four_week = derived.get("exchequer_residual_4w", {})
+        for item in (card, four_week):
+            if item.get("date") == day:
+                item.update(freshness)
+                if freshness["status"] == "stale":
+                    item["withheld_cause"] = "Weekly Report observation missing after the IADB grace period."
+                else:
+                    item.pop("withheld_cause", None)
     if complete:
-        card.update(status="fresh", calendar_status="fresh")
         block["as_of"] = day
-    elif day:
-        card.update(status="stale", calendar_status="stale", next_publication=lag["published"],
-                    withheld_cause="Incomplete Thursday–Wednesday Weekly Report identity")
 
 
 def finalize(cfg, blocks):
@@ -196,13 +202,13 @@ def finalize(cfg, blocks):
         for key in ("str_auction_result", "iltr_auction_result"):
             bank["series"].pop(key, None)
     if fiscal:
-        for key in ("net_issuance", "net_issuance_private_daily", "dmo_gilt_auction"):
+        for key in ("net_issuance_private_daily", "dmo_gilt_auction"):
             fiscal["derived"].pop(key, None)
         auction = cfg["blocks"]["fiscal"]["series"]["dmo_gilt_auction"]
         fiscal["series"]["dmo_gilt_auction"] = dict(
             entry("dmo_gilt_auction", [], auction["label"], "event", "ratio", cfg, "DMO:D2.1A"),
             origin=auction["source"], withheld_cause=auction["withheld_cause"], display_only=True)
-        for key in ("gilt_redemptions_private_next_4w", "gilt_coupons_private_next_4w", "tbill_maturities_next_4w"):
+        for key in ("net_issuance", "gilt_redemptions_private_next_4w", "gilt_coupons_private_next_4w", "tbill_maturities_next_4w"):
             if key in fiscal["derived"]:
                 fiscal["derived"][key]["display_only"] = True
         fiscal_flow(cfg, fiscal, now.date())
@@ -401,14 +407,17 @@ def narrative_slots(blocks, regime, streaks, ledger, f5, header):
     reg = regime.get("regimes", {})
     cb = N._t("Banco central", "Central bank")
     fi = N._t("Tesoro", "Treasury")
+    issuance = blocks.get("fiscal", {}).get("derived", {}).get("net_issuance", {})
+    f4 = metric("fiscal", "derived", "net_issuance", issuance) if issuance.get("status") in CURRENT else ""
+    if not f4:
+        f4 = N._t("Emisión neta de cinco sesiones sin dato disponible", "Five-session net issuance unavailable")
     return " · ".join((lead("rates", N._t("Libra esterlina", "Pound sterling")), header)), [
         line(1, "central_bank", cb, control("central_bank", "series", "reserves"),
              f"{cb} {N._reg_txt(reg.get('central_bank', {}).get('regime'))}, {N._ordinal(streaks['central_bank'], ledger, 'streaks.central_bank')}"),
         line(2, "central_bank", cb, control("central_bank", "series", "apf_gilt_stock"), control("central_bank", "series", "apf_sales_weekly")),
         line(3, "fiscal", fi, control("fiscal", "derived", "exchequer_residual_weekly"),
              f"{fi} {N._reg_txt(reg.get('fiscal', {}).get('regime'))}, {N._ordinal(streaks['fiscal'], ledger, 'streaks.fiscal')}"),
-        line(4, "fiscal", fi, control("fiscal", "derived", "net_treasury_financing_weekly"),
-             control("fiscal", "derived", "coupons_private_paid")),
+        f"F4. {f4}.",
         "F5. " + lead("rates", "") + (" · " if "rates" in latest else "") + f5.removeprefix("F5. "),
         line(6, "rates", "SONIA", control("rates", "derived", "funding_stress_5d")),
         line(7, "banking", N._t("Transmisión por precio", "Price transmission")),
