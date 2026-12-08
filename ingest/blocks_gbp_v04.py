@@ -124,6 +124,8 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str,
                           ("coupons_private_paid", "Coupons paid to private holders (+ reserves)", "DMO:D1A × APF profile"),
                           ("net_issuance_private_daily", "Net issuance to the private sector (daily; − = drain)", "derived")):
         ser = iss.get(k, [])
+        if k == "gilt_redeemed_apf" and cfg.get("t597u"):
+            ser = [(day, value) for day, value in ser if value > 0]
         D[k] = entry(k, ser, label, "daily", "ratio" if k == "tbill_cover" else unit, cfg, src, status="fresh" if ser else "unavailable")
     D["gilt_redeemed_apf"].update(frequency="event", display_only=True)
     wk = S.rolling_sum(iss.get("net_issuance_private_daily", []), 5)
@@ -136,10 +138,6 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str,
                                            status="fresh" if resid.get("exchequer_residual_weekly") else "unavailable")
     D["exchequer_residual_4w"] = entry("exchequer_residual_4w", resid.get("exchequer_residual_4w", []), "Exchequer residual, 4 weeks", "weekly", unit, cfg, status="fresh" if resid.get("exchequer_residual_4w") else "unavailable")
     E = block.get("series") or {}
-    if "dmo_gilt_auction" in E and iss.get("gilt_issued_daily"):
-        E["dmo_gilt_auction"] = entry("dmo_gilt_auction", iss["gilt_issued_daily"],
-                                      "DMO gilt issuance settled (Δ amount in issue, D1A archive)", "daily", unit, cfg,
-                                      "DMO:D1A archive", status="fresh")
     if "dmo_tbill_tender" in E and iss.get("tbill_issued"):
         E["dmo_tbill_tender"] = entry("dmo_tbill_tender", iss["tbill_issued"],
                                       "DMO T-bill tender issued (D2.2D)", "weekly", unit, cfg,

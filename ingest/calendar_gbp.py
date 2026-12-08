@@ -77,13 +77,13 @@ def event_schedules(cfg: dict, apf: dict, today: str) -> dict:
     spec = cfg["t597u"]["events"]
     route = spec["apf_sales"]
     paused = route["paused_from"] <= today
-    maturity_dates = set(spec["apf_maturities"]["verified_dates"])
-    ahead = apf.get("apf_redemptions_ahead", [])
-    maturity_dates.update(day for day, _ in ahead)
+    ahead = apf.get("apf_maturity_dates")
+    if ahead is None:
+        ahead = [day for day, value in apf.get("apf_redemptions_ahead", []) if value > 0]
     osf = osf_publications(cfg)
     return {
         "apf_auctions": {"dates": [], "verified": paused},
-        "apf_maturities": {"dates": sorted(maturity_dates), "verified": bool(ahead)},
+        "apf_maturities": {"dates": ahead, "verified": apf.get("apf_profile_verified", bool(ahead))},
         "osf_maintenance": {"dates": sorted(osf.values()), "verified": bool(osf)},
         "ctrf_activations": {"dates": spec["ctrf"]["announced_operations"], "verified": True},
     }
@@ -104,22 +104,28 @@ def apply_osf_calendar(cfg: dict, entry: dict, today: date) -> None:
         entry.update(calendar_unknown=True, calendar_unknown_en="OSF maintenance period publication schedule unavailable")
 
 
-def market_yield_clock(cfg: dict, day: str, now: datetime) -> dict:
+def market_yield_clock(cfg: dict, day: str, now: datetime, *, iadb=False) -> dict:
     spec = cfg["t597u"]["price_transmission"]
+    if iadb:
+        spec = spec["iadb_gilt"]
     london = ZoneInfo(cfg["timezone_source"])
     closed = uk_holidays(cfg)
     ref = date.fromisoformat(day)
     released = _add_bd(ref, spec["release_business_days"], closed)
     following = _add_bd(released, 1, closed)
+    grace_date = _add_bd(following, spec["margin_business_days"], closed)
     cut = time.fromisoformat(spec["release_time"])
-    deadline = datetime.combine(following, cut, london)
+    deadline = datetime.combine(grace_date, cut, london)
+    status = "stale" if now >= deadline else "fresh"
     return {
-        "calendar": "boe_yield_curve",
+        "calendar": "boe_iadb_gilt" if iadb else "boe_yield_curve",
         "calendar_url": spec["origin"],
         "published": released.isoformat(),
         "next_publication": following.isoformat(),
-        "status": "stale" if now >= deadline else "fresh",
-        "calendar_status": "stale" if now >= deadline else "fresh",
+        "next_publication_at": datetime.combine(following, cut, london).isoformat(),
+        "grace_through_at": deadline.isoformat(),
+        "status": status,
+        "calendar_status": status,
     }
 
 

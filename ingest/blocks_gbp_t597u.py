@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from . import series as S
 from .blocks import _CONF_DOWN, confirm_state, entry
 from .calendar_gbp import apply_osf_calendar, uk_holidays, weekly_report_lag
+from .funding_gbp import weekly_changes
 
 STATE_EN = {"CONFIRMA": "CONFIRMS", "SIN CONTRADICCIÓN": "NO CONTRADICTION",
             "CONTRADICE": "CONTRADICTS", "SIN DATO NUEVO": "NO NEW DATA"}
@@ -87,8 +88,7 @@ def bank_flows(cfg, block, rates, today):
     changes = []
     for key, label, rows in (("str_weekly_change", "STR outstanding change", hist[0]),
                              ("iltr_weekly_change", "ILTR outstanding change", hist[1])):
-        flows = [(cur, round(v - old, 4)) for (prev, old), (cur, v) in zip(rows, rows[1:])
-                 if (date.fromisoformat(cur) - date.fromisoformat(prev)).days == 7]
+        flows = weekly_changes(rows)
         derived[key] = entry(key, flows, label, "weekly", unit, cfg, "derived:" + ("RPWB67A" if key.startswith("str") else "RPWZ4TJ"))
         changes.append(flows)
     net = S.merge_series(S.add_series(*changes), hist[2], lambda repos, sales: round(repos - abs(sales), 4))
@@ -111,15 +111,15 @@ def bank_flows(cfg, block, rates, today):
     _vote(block, score, "Weekly settled repo and APF flows", "gbp_t597u_repo_apf")
     signals = block["signals"]
     signals["flags"] = [flag for flag in signals.get("flags", []) if flag != "REPO_DEPENDENCE_ELEVATED"]
-    pending = cfg["t597u"]["pending"]
+    approved = cfg["t597u"]["pending"]
     increases = [derived[key] for key in ("str_weekly_change", "iltr_weekly_change")]
-    jumps = [item["value"] > pending[key]["value"] for item, key in
+    jumps = [item["value"] > approved[key]["value"] for item, key in
              zip(increases, ("str_sharp_rise_m", "iltr_sharp_rise_m"))
              if item.get("value") is not None and item.get("status") in CURRENT]
     prices = [rates["derived"].get(key, {}) for key in ("overnight_minus_policy_bps", "sonia_p90_minus_policy_bps")]
     above = [item["value"] > 0 for item in prices if item.get("value") is not None and item.get("status") in CURRENT]
     signals["repo_tension_candidate"] = {"value": any(jumps) and any(above) if jumps and above else None,
-                                         "provisional": True}
+                                         "thresholds": {key: approved[key] for key in ("str_sharp_rise_m", "iltr_sharp_rise_m")}}
     derived["balance_sheet_phase"]["origin"] = cfg["t597u"]["events"]["apf_sales"]["origin"]
     derived["balance_sheet_phase"]["qt_plan_en"] = cfg["t597u"]["events"]["apf_sales"]["plan"]
     if card.get("date"):
@@ -147,12 +147,15 @@ def finalize(cfg, blocks):
     if fiscal:
         for key in ("net_issuance", "net_issuance_private_daily", "dmo_gilt_auction"):
             fiscal["derived"].pop(key, None)
+        auction = cfg["blocks"]["fiscal"]["series"]["dmo_gilt_auction"]
+        fiscal["series"]["dmo_gilt_auction"] = dict(
+            entry("dmo_gilt_auction", [], auction["label"], "event", "ratio", cfg, "DMO:D2.1A"),
+            origin=auction["source"], withheld_cause=auction["withheld_cause"], display_only=True)
         for key in ("gilt_redemptions_private_next_4w", "gilt_coupons_private_next_4w", "tbill_maturities_next_4w"):
             if key in fiscal["derived"]:
                 fiscal["derived"][key]["display_only"] = True
-        net = fiscal["derived"].get("net_treasury_financing_weekly") or {}
-        score = _sign(net["value"]) if net.get("status") in CURRENT and net.get("value") is not None and not net.get("partial_week") else None
-        _vote(fiscal, score, "Net Treasury financing on settlement", "gbp_t597u_financing_cash_weekly")
+        _vote(fiscal, None, cfg["t597u"]["layers"]["fiscal"]["A"], "gbp_t598u_financing_context")
+        fiscal["signals"].update(label="SIN DATO NUEVO", label_en="NO NEW DATA")
         for key in ("net_spending", "net_spending_yoy", "cgncr_zscore", "fiscal_flow_3m_cum", "fiscal_big_month",
                     "fiscal_regime", "fiscal_regime_score"):
             fiscal["derived"].pop(key, None)
@@ -164,9 +167,6 @@ def finalize(cfg, blocks):
             if key not in {"price_transmission", "overnight_minus_policy_bps", "ois_2y", "ois_5y", "bond_5y"}:
                 transmission["derived"].pop(key)
     if rates:
-        for key in ("bond_2y", "bond_30y", "gilt_gc_repo"):
-            rates["series"].pop(key, None)
-        rates["derived"].pop("gc_minus_policy_bps", None)
         rates["signals"]["method_tag"] = rates["method_tag"] = "gbp_t597u_funding"
     for name, block in blocks.items():
         reference_mix(cfg, name, block, now)
@@ -189,7 +189,7 @@ def price_transmission(cfg, bank, rates, curves, now):
     derived["overnight_minus_policy_bps"] = dict(rates["derived"]["overnight_minus_policy_bps"], display_only=True)
     gilt = dict(rates["series"]["bond_5y"], display_only=True)
     if gilt["date"]:
-        gilt.update(market_yield_clock(cfg, gilt["date"], now))
+        gilt.update(market_yield_clock(cfg, gilt["date"], now, iadb=True))
     derived["bond_5y"] = gilt
     inputs = [derived[key] for key in spec["inputs"]]
     history = [dict(zip(e.get("history", {}).get("dates", []), e.get("history", {}).get("values", []))) for e in inputs]
@@ -200,10 +200,19 @@ def price_transmission(cfg, bank, rates, curves, now):
         score.append((current, _sign(sum(_sign(h[prior] - h[current]) for h in history))))
     card = sonia_entry("price_transmission", score, "Price transmission", "score", cfg,
                        "derived:SONIA spread, OIS 2y, OIS 5y, IUDSNPY", now=now)
+    if card.get("date"):
+        clocks = [market_yield_clock(cfg, card["date"], now, iadb=iadb) for iadb in (False, True)]
+        deadline = max(datetime.fromisoformat(value) for value in
+                       [card["next_publication_at"], *(clock["grace_through_at"] for clock in clocks)])
+        card.update(status="stale" if now >= deadline else "fresh", calendar_status="stale" if now >= deadline else "fresh",
+                    grace_through_at=deadline.isoformat())
     if any(e.get("status") not in CURRENT for e in inputs):
         if card.get("value") is not None:
             card.update(status="stale", calendar_status="stale")
         card["withheld_cause"] = "A dated source price is unavailable"
+        due = [e["next_publication"] for e in inputs if e.get("status") not in CURRENT and e.get("next_publication")]
+        if due:
+            card["next_publication"] = min(due)
     card["level"] = "WATCH" if card.get("value") == -1 else "NORMAL" if card.get("value") is not None else "NO DATA"
     card["price_inputs"] = {key: {"date": e.get("date"), "value": e.get("value"), "level": card["level"]}
                             for key, e in zip(spec["inputs"], inputs)}
@@ -294,7 +303,7 @@ def narrative_slots(blocks, regime, streaks, ledger, f5, header):
     latest = latest_observations(blocks)
     es_labels = {
         "overnight_rate": "SONIA", "overnight_minus_policy_bps": "SONIA menos Bank Rate",
-        "gross_marketable_debt": "Deuda bruta negociable", "net_treasury_financing_weekly": "Financiación neta del Tesoro",
+        "gross_marketable_debt": "Deuda bruta negociable",
         "reserves": "Reservas bancarias", "apf_gilt_stock": "Saldo de gilts del APF", "apf_sales_weekly": "Ventas de gilts del APF",
         "exchequer_residual_weekly": "Estimación del flujo del Exchequer (residuo)",
         "coupons_private_paid": "Cupones de gilts", "funding_stress_5d": "Media de cinco sesiones de SONIA menos Bank Rate",

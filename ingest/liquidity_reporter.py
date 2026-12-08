@@ -460,6 +460,8 @@ def _build_gbp_t597u(cb, fi, rates, banking, reg, en=False):
                     "fiscal": ("net_treasury_financing_weekly", "Net Treasury financing" if en else "Financiación neta del Tesoro")}
         k, control = controls[layer]
         tally = _entry(blocks[layer], "derived", k)
+        if layer == "fiscal":
+            control = tally.get("label_en" if en else "label_es") or control
 
         def amount(r):
             value = r["value"]

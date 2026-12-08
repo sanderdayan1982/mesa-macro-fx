@@ -5,7 +5,8 @@ from datetime import date, timedelta
 from . import series as S
 from .blocks import entry
 from .calendar_gbp import uk_holidays, weekly_report_lag
-from .ops_gbp import _d21e_kind, _iso, _num
+from .ops_gbp import _d21e_kind, _iso, _num, coupon_from_name, dividend_dates
+from .quality import _next_bd
 
 
 def bill_cash(rows, today):
@@ -29,7 +30,97 @@ def bill_cash(rows, today):
     return issues, maturities, missing
 
 
-def build_weekly(cfg, rows, archive, gilt_redemptions, today):
+def accrued_interest(terms, settlement, closed, ex_dividend_days, short_first_coupon=None):
+    """Coupon per £100 and the actual/actual fraction of the DMO coupon period."""
+    coupon = coupon_from_name(terms.get("name", ""))
+    day = date.fromisoformat(settlement)
+    dates = dividend_dates(terms.get("dividend_dates", ""), f"{day.year - 1}-01-01", f"{day.year + 1}-12-31")
+    previous = max((d for d in dates if d <= settlement), default=None)
+    following = min((d for d in dates if d > settlement), default=None)
+    if coupon is None or previous is None or following is None:
+        return None
+    issued = _iso(terms.get("first_issue_date"))
+    if issued == settlement:
+        return 0.0
+    if issued and previous < issued and following != short_first_coupon:
+        return None  # The first coupon may be irregular and needs its prospectus.
+    start, end = date.fromisoformat(previous), date.fromisoformat(following)
+    accrual_start = date.fromisoformat(issued) if issued and previous < issued else start
+    ex_dividend = end
+    for _ in range(ex_dividend_days):
+        ex_dividend -= timedelta(days=1)
+        while ex_dividend.weekday() >= 5 or ex_dividend.isoformat() in closed:
+            ex_dividend -= timedelta(days=1)
+    days = (day - (end if day >= ex_dividend else accrual_start)).days
+    return days / (end - start).days * coupon / 2
+
+
+def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=()):
+    """Daily settled flows in £mn, with per-instrument reasons for withheld days."""
+    spec = cfg["t597u"]["treasury_financing"]
+    closed = uk_holidays(cfg)
+    first = min(archive)
+    terms_by_isin = dict(rows.get("gilt_terms", {}))
+    terms_by_isin.update({r["isin"]: r for r in rows.get("d1a", []) if r.get("isin")})
+    issues, redemptions = defaultdict(float), defaultdict(float)
+    missing, reported = defaultdict(list), defaultdict(set)
+    apf_cash = dict(apf_redemptions)
+    for row in rows["d21e"]:
+        day, isin = row.get("settlement"), row.get("isin")
+        if not day or not first <= day <= today:
+            continue
+        reported[day].add(isin)
+        kind = _d21e_kind(row)
+        if kind in {"cancel", "exchange"}:
+            continue
+        clean_price, nominal = _num(row.get("clean_price")), _num(row.get("nominal_m"))
+        clean_price = spec["clean_prices"].get(day, {}).get(isin, {}).get("value", clean_price)
+        terms = terms_by_isin.get(isin, {})
+        if clean_price is None or not nominal:
+            missing[day].append(f"{isin or 'unknown ISIN'}: settlement price or nominal unavailable")
+            continue
+        ratio = 1.0
+        if "index" in terms.get("type", "").lower() or "index-linked" in row.get("name", "").lower():
+            ratio = spec["index_ratios"].get(day, {}).get(isin, {}).get("value")
+            if not ratio:
+                missing[day].append(f"{isin}: official settlement-date index ratio unavailable")
+                continue
+        first_coupon = spec["short_first_coupons"].get(isin, {}).get("value")
+        accrued = accrued_interest(terms, day, closed, spec["ex_dividend_business_days"]["value"], first_coupon)
+        if accrued is None:
+            missing[day].append(f"{isin}: coupon rate or payment period unavailable")
+            continue
+        direction = 1 if kind == "buyback" else -1
+        issues[day] += direction * abs(nominal) * (clean_price + accrued) * ratio / 100
+    snapshots = sorted(d for d in archive if d <= today)
+    for previous, day in zip(snapshots, snapshots[1:]):
+        before, after = archive[previous], archive[day]
+        if _next_bd(date.fromisoformat(previous), closed).isoformat() != day:
+            continue  # The missing snapshot already prevents a complete weekly sum.
+        for isin in before.keys() - after.keys() - reported[day]:
+            terms = terms_by_isin.get(isin, {})
+            maturity = terms.get("redemption_date")
+            # D1A may remove a stock on the close before its payment date.
+            following = _next_bd(date.fromisoformat(day), closed).isoformat()
+            if maturity not in (day, following) or maturity > today:
+                missing[day].append(f"{isin}: disappearance without verified cash redemption")
+            elif (apf_maturities is None or terms.get("type") != "Conventional" or
+                  maturity in apf_maturities and maturity not in apf_cash):
+                missing[maturity].append(f"{isin}: private cash redemption unavailable")
+            else:
+                redemptions[maturity] += before[isin]
+        for isin in after.keys() - reported[day]:
+            if abs(after[isin] - before.get(isin, 0.0)) > 1e-6:
+                missing[day].append(f"{isin}: D1A nominal changed without matching D2.1E settlement")
+    for day in redemptions.keys() & apf_cash.keys():
+        if apf_cash[day] > redemptions[day]:
+            missing[day].append("APF nominal exceeds verified gilt redemptions")
+        else:
+            redemptions[day] -= apf_cash[day]
+    return issues, redemptions, missing
+
+
+def build_weekly(cfg, rows, archive, gilt_redemptions, today, *, apf_maturities=(), apf_redemptions=()):
     """Complete only if the DMO settlement feeds cover every session and all legs are cash."""
     if not archive or not rows.get("d22d") or not rows.get("d21e"):
         return []
@@ -39,18 +130,10 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today):
     latest_bill_settlement = max((_iso(r.get("issue_date")) or "" for r in rows["d22d"]), default="")
     latest_gilt_settlement = max((_iso(r.get("settlement")) or "" for r in rows["d21e"]), default="")
     settled_through = min(last, latest_bill_settlement, latest_gilt_settlement)
-    missing_gilt_cash = {
-        row["settlement"] for row in rows["d21e"]
-        if _d21e_kind(row) in {"issue", "buyback"} and row.get("settlement")
-    }
-    # The existing D1A archival reconstruction is in nominal amounts.
-    # A positive private redemption cannot be treated as a verified cash leg.
-    missing_gilt_cash.update(d for d, value in gilt_redemptions if value)
-    source_dates = {r.get("settlement") for r in rows["d21e"]}
-    snapshot_dates = sorted(archive)
-    for previous, day in zip(snapshot_dates, snapshot_dates[1:]):
-        if day not in source_dates and sum(archive[day].values()) != sum(archive[previous].values()):
-            missing_gilt_cash.add(day)
+    gilt_issues, gilt_maturities, missing_gilt_cash = gilt_cash(cfg, rows, archive, last, apf_maturities, apf_redemptions)
+    for day, value in gilt_redemptions:
+        if value and day not in gilt_maturities and day not in missing_gilt_cash:
+            missing_gilt_cash[day].append("private gilt redemption cash unavailable")
     day = date.fromisoformat(first)
     day -= timedelta(days=(day.weekday() - 3) % 7)
     closed = uk_holidays(cfg)
@@ -60,32 +143,45 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today):
         sessions = [(day + timedelta(days=i)).isoformat() for i in range(7)
                     if (day + timedelta(days=i)).weekday() < 5 and (day + timedelta(days=i)).isoformat() not in closed]
         observed = [d for d in sessions if d in archive and d <= last]
-        unpriced = sorted(set(sessions) & (missing_gilt_cash | missing_bill_cash))
+        reasons = {d: sorted(missing_gilt_cash.get(d, []) +
+                             (["Treasury bill settlement price or nominal unavailable"] if d in missing_bill_cash else []))
+                   for d in sessions if d in missing_gilt_cash or d in missing_bill_cash}
+        unpriced = sorted(reasons)
         covered = bool(sessions) and observed == sessions and close.isoformat() <= settled_through
         bill_issue = round(sum(bill_issues[d] for d in observed), 6)
         bill_maturity = round(sum(bill_maturities[d] for d in observed), 6)
+        gilt_issue = round(sum(gilt_issues[d] for d in observed), 6)
+        gilt_maturity = round(sum(gilt_maturities[d] for d in observed), 6)
         result.append({"week_start": day.isoformat(), "date": close.isoformat(), "sessions": len(observed),
                        "expected_sessions": len(sessions), "partial_week": not covered or bool(unpriced),
-                       "missing_cash_dates": unpriced, "bill_issuance_cash": bill_issue, "bill_redemptions": bill_maturity,
-                       "net_financing_cash": round(bill_issue + bill_maturity, 6) if covered and not unpriced else None})
+                       "missing_sessions": sorted(set(sessions) - set(observed)),
+                       "settlement_reports_through": settled_through, "missing_cash_dates": unpriced, "cash_issues": reasons,
+                       "bill_issuance_cash": bill_issue, "bill_redemptions": bill_maturity,
+                       "gilt_issuance_and_buyback_cash": gilt_issue, "gilt_private_redemptions": gilt_maturity,
+                       "net_financing_cash": round(gilt_issue + gilt_maturity + bill_issue + bill_maturity, 6)
+                       if covered and not unpriced else None})
         day += timedelta(days=7)
     return result
 
 
-def attach(cfg, fiscal, rows, archive, iss, weekly, policy, today):
+def attach(cfg, fiscal, rows, archive, iss, weekly, policy, today, apf_maturities=(), apf_redemptions=()):
     unit = cfg["units"]["balance_sheet"]
     source = "DMO:D2.1E,D2.2D,D1A"
     derived = fiscal["derived"]
-    windows = build_weekly(cfg, rows, archive, iss.get("gilt_redeemed_private", []), today)
+    windows = build_weekly(cfg, rows, archive, iss.get("gilt_redeemed_private", []), today,
+                           apf_maturities=apf_maturities, apf_redemptions=apf_redemptions)
     complete = [(r["date"], r["net_financing_cash"]) for r in windows if r["net_financing_cash"] is not None]
-    card = entry("net_treasury_financing_weekly", complete, "Net Treasury financing", "weekly", unit, cfg, source)
+    card = entry("net_treasury_financing_weekly", complete, "Net Treasury financing (approximation: clean + accrued)",
+                 "weekly", unit, cfg, source)
+    card.update(display_only=True, origin=cfg["t597u"]["treasury_financing"]["origin"])
     past = [row for row in windows if row["date"] <= today]
     if past:
         latest = past[-1]
         card.update(partial_week=latest["partial_week"], sessions=latest["sessions"], coverage=latest)
-        if latest["partial_week"]:
-            card.update(status="stale", calendar_status="stale",
-                        withheld_cause="DMO settlement cash or end-of-day coverage incomplete")
+        if latest["partial_week"] and complete:
+            card.update(status="reference", calendar_status="reference")
+        elif latest["partial_week"]:
+            card.update(withheld_cause="DMO settlement cash or end-of-day coverage incomplete")
     else:
         card.update(withheld_cause="DMO settlement coverage unavailable")
     derived["net_treasury_financing_weekly"] = card

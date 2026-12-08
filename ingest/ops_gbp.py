@@ -319,7 +319,7 @@ def repo_series(str_rows: List[Row], iltr_rows: List[Row], ctrf_rows: List[Row],
     return out
 
 
-def apf_series(sales_rows: List[Row], profile_rows: List[Row]) -> Dict[str, Series]:
+def apf_series(sales_rows: List[Row], profile_rows: List[Row], *, as_of: Optional[str] = None) -> dict:
     """APF sales (proceeds, − reserves at settlement) and the redemption calendar of the APF stock (nominal £mn, by gilt)."""
     sold: Dict[str, float] = defaultdict(float)
     for r in sales_rows:
@@ -329,11 +329,13 @@ def apf_series(sales_rows: List[Row], profile_rows: List[Row]) -> Dict[str, Seri
     red: Dict[str, float] = defaultdict(float)
     for r in profile_rows:
         d, n = _iso(r.get("maturity_date")), _num(r.get("nominal_bn"))
-        if d and n:
+        if d and n is not None and n > 0:
             red[d] += n * 1000.0
-    today = date.today().isoformat()
+    # Offline replays use the data vintage. Live callers pass their explicit run date.
+    today = as_of or max(sold, default=date.today().isoformat())
     return {"apf_sales_daily": _bucket({d: v for d, v in sold.items() if d <= today}),
-            "apf_redemptions_ahead": _bucket({d: v for d, v in red.items() if d > today})}
+            "apf_redemptions_ahead": _bucket({d: v for d, v in red.items() if d > today}),
+            "apf_maturity_dates": sorted(red), "apf_profile_verified": bool(profile_rows)}
 
 
 def apf_sales_buckets(rows: List[Row], sectors: dict, today: str) -> list:
@@ -463,10 +465,11 @@ def issuance_from_archive(arch: Dict[str, Dict[str, float]], redemption_by_isin:
     return {"gilt_issued_daily": _bucket(iss), "gilt_redeemed_private": _bucket(red_private), "gilt_redeemed_apf": _bucket(red_apf)}
 
 
-def gilt_calendar(d1a_rows: List[Row], apf_by_name: Dict[str, float], horizon_days: int = 365) -> Dict[str, Series]:
+def gilt_calendar(d1a_rows: List[Row], apf_by_name: Dict[str, float], horizon_days: int = 365,
+                  *, as_of: Optional[str] = None) -> Dict[str, Series]:
     """Forward calendar from the current D1A snapshot: private-held redemptions and private coupons by date (£mn)."""
-    today = date.today().isoformat()
-    end = (date.today() + timedelta(days=horizon_days)).isoformat()
+    today = as_of or max((r["date"] for r in d1a_rows if r.get("date")), default=date.today().isoformat())
+    end = (date.fromisoformat(today) + timedelta(days=horizon_days)).isoformat()
     red: Dict[str, float] = defaultdict(float)
     cpn: Dict[str, float] = defaultdict(float)
     cpn_apf: Dict[str, float] = defaultdict(float)

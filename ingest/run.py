@@ -597,7 +597,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     today = date.today().isoformat()
     days = O.business_days((date.today() - timedelta(days=_v04_window_days(a))).isoformat(), today)
     ops = O.repo_series(rows.get("str", []), rows.get("iltr", []), rows.get("ctrf", []), days)
-    apf = O.apf_series(rows.get("apf_sales", []), rows.get("apf_profile", []))
+    apf = O.apf_series(rows.get("apf_sales", []), rows.get("apf_profile", []), as_of=today)
     apf["apf_sales_buckets"] = O.apf_sales_buckets(rows.get("apf_sales", []),
                                                 cfg["t597u"]["events"]["apf_sales"]["auction_buckets"], today)
     apf_name = O.apf_holdings_by_name(rows.get("apf_profile", []))
@@ -611,9 +611,21 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             if v is not None:
                 arch[r["date"]][r["isin"]] = v
     red_by_isin = {r["isin"]: r["redemption_date"] for r in rows.get("d1a", []) if r.get("isin")}
+    # Retain D1A terms when a gilt disappears from the in-issue register.
+    terms_path = os.path.join(hist_dir, "_dmo_gilt_terms.json")
+    if not a.fixtures and rows["d1a"]:
+        terms = load_json(terms_path) or {}
+        fields = ("name", "type", "dividend_dates", "redemption_date", "first_issue_date")
+        latest_terms = {r["isin"]: {field: r[field] for field in fields} for r in rows["d1a"] if r.get("isin")}
+        rows["gilt_terms"] = terms | latest_terms
+        if rows["gilt_terms"] != terms:
+            save_json(terms_path, rows["gilt_terms"])
+        red_by_isin.update({isin: term["redemption_date"] for isin, term in rows["gilt_terms"].items()})
     apf_by_isin = {r["isin"]: apf_name.get(O._norm_name(r.get("name", "")), 0.0) for r in rows.get("d1a", [])}
     gi = O.issuance_from_archive(arch, red_by_isin, apf_by_isin, {r["isin"]: r.get("first_issue_date", "") for r in rows.get("d1a", []) if r.get("isin")})
-    cal = O.gilt_calendar(rows.get("d1a", []), apf_name)
+    # APF cash events are confirmed separately from D1A's removal of a gilt from the register.
+    gi["gilt_redeemed_apf"] = _read_hist(hist_dir, "gilt_redeemed_apf")
+    cal = O.gilt_calendar(rows.get("d1a", []), apf_name, as_of=today)
     tb = O.tbill_series(rows.get("d22d", []))
     last_settlement_snapshot = max(arch, default="")
     treasury_days = [d for d in days if d <= last_settlement_snapshot]
@@ -667,7 +679,10 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     if blocks.get("fiscal"):
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, cal, resid, reserves_w)
         from .fiscal_gbp import attach
-        attach(cfg, blocks["fiscal"], rows, arch, iss, reserves_w, _h("IUDBEDR"), today)
+        archived = (load_json(os.path.join(hist_dir, "_operation_schedules.json")) or {}).get("apf_maturities", [])
+        apf_maturities = set(archived) | set(apf["apf_maturity_dates"]) if apf["apf_profile_verified"] else None
+        attach(cfg, blocks["fiscal"], rows, arch, iss, reserves_w, _h("IUDBEDR"), today,
+               apf_maturities, gi["gilt_redeemed_apf"])
     from .calendar_gbp import event_schedules
     active_schedules = EF.british_operations(rows)
     active_schedules.update(event_schedules(cfg, apf, today))

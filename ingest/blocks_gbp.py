@@ -294,6 +294,10 @@ def sonia_entry(name: str, series: Series, label: str, unit: str, cfg: dict, *ar
 
 
 def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None, support=()) -> dict:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from .calendar_gbp import market_yield_clock
+
     b = cfg["blocks"]["rates"]
     freq = "daily"
     th = b["thresholds"]
@@ -310,6 +314,9 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None,
         else:
             E[key] = {"source_id": None, "label": sc["label"], "unit": "%", "frequency": freq, "status": "unavailable" if sc.get("status") != "derived" else "proxy", "value": None, "date": None,
                       "level": "NO DATA", "equivalence_note": sc.get("fallback") or sc.get("role") or sc.get("note", "")}
+    gilt = E["bond_5y"]
+    if gilt.get("date"):
+        gilt.update(market_yield_clock(cfg, gilt["date"], datetime.now(ZoneInfo(cfg["timezone_source"])), iadb=True))
     pol, on = raw["policy_rate"], raw["overnight_rate"]
     framework = cfg["t597u"]["operating_framework"]
     E["deposit_rate"] = dict(entry("deposit_rate", pol, "Reserve remuneration at Bank Rate", freq, "%", cfg,
@@ -337,7 +344,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None,
                                           "derived:IUDZLS9-IUDZLS6")
     D["overnight_minus_policy_bps"] = sonia_entry("overnight_minus_policy_bps", sp, "SONIA − Bank Rate", "bps", cfg, usd_analog="SOFR − IORB",
                                             z_window=30)
-    funding = F.replay(cfg, sp, support)
+    funding = F.replay(cfg, sp, support, use_approved_floor=True)
     averages = [(r["date"], r["mean5_bps"]) for r in funding if r["mean5_bps"] is not None]
     stress = sonia_entry("funding_stress_5d", averages, "SONIA − Bank Rate (5-session mean)", "bps", cfg,
                          "derived:IUDSOIA-IUDBEDR")
@@ -350,6 +357,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None,
         stress.update({k: latest[k] for k in ("era_sessions", "era_thin", "support_in_window", "p80", "p90", "p97")})
     stress["level"] = pers if stress["status"] == "fresh" and stress["value"] is not None else "NO DATA"
     stress["funding_method"] = "gbp_t597u"
+    stress["absolute_floor"] = cfg["t597u"]["pending"]["stress_abs_floor_bps"]
     stress["friction_confirmed"] = stress["level"] in ("FRICTION", "STRESS", "CRISIS")
     D["funding_stress_5d"] = stress
     D["overnight_minus_policy_bps"].update(level=stress["level"], funding_method=stress["funding_method"], friction_confirmed=stress["friction_confirmed"])
@@ -358,13 +366,12 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None,
                        "derived:IUDSOIA-IUDBEDR/OSF_WIDTH")
     if positions:
         cuts = F.band_cuts(cfg, dict(width)[positions[-1][0]])
-        band.update(level=F.band_level(positions[-1][1], cuts), thresholds=cuts, provisional=True)
+        band.update(level=F.band_level(positions[-1][1], cuts), thresholds=cuts,
+                    origin=stress["absolute_floor"]["origin"], threshold_status=stress["absolute_floor"]["status"])
     D["band_position"] = band
     D["overnight_minus_deposit_bps"] = dict(D["overnight_minus_policy_bps"], label="alias (deposit rate = Bank Rate)")
     vs_osf = S.merge_series(on, ceiling, lambda a, c: round((a - c) * 100, 4))
     D["overnight_minus_osf_bps"] = sonia_entry("overnight_minus_osf_bps", vs_osf, "SONIA − OSF ceiling", "bps", cfg, status="fresh" if vs_osf else "unavailable", z_window=30)
-    D["gc_minus_policy_bps"] = {"label": "GC repo − Bank Rate (bps)", "value": None, "status": "unavailable", "date": None, "level": "NO DATA", "unit": "bps",
-                                "equivalence_note": "no free official sterling GC series; thresholds +10/+20/+30 ready (Nov-2025 spike calibration)"}
     c = S.merge_series(raw["bond_10y"], raw["bond_5y"], lambda a, b_: round((a - b_) * 100, 2))
     D["curve_10y_5y_bps"] = entry("curve_10y_5y_bps", c, "10Y − 5Y gilt par (bps)", freq, "bps", cfg, usd_analog="10Y − 2Y (2Y not in IADB)", status="fresh" if c else "unavailable", z_window=30)
     cv = D["curve_10y_5y_bps"]["value"]

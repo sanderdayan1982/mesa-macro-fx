@@ -40,7 +40,28 @@ def apply(cfg, blocks, schedules, today):
         except (TypeError, ValueError):
             observation = None
         missed = []
-        if verified and (observation or gbp and spec.get("schedule") in ("apf_maturities", "ctrf_activations")):
+        if gbp and spec.get("schedule") == "apf_maturities":
+            history = entry.get("history") or {}
+            recorded = {day for day, value in zip(history.get("dates", []), history.get("values", []))
+                        if value is not None and value > 0}
+            if observation and entry.get("value", 0) > 0:
+                recorded.add(last)
+            missed = [day.isoformat() for day in dates if day.isoformat() not in recorded
+                      and _add_bd(day, policy["margin"]["business_days"], holidays) < today]
+            if missed:
+                entry.update(status="stale", calendar_status="stale", next_publication=min(missed),
+                             scheduled_event_overdue=True)
+            elif not recorded:
+                del blocks[block][container][key]
+            else:
+                entry.update(status="fresh", calendar_status="fresh")
+                entry.pop("next_publication", None)
+            if not verified:
+                notices[path] = dict(UNKNOWN)
+                if recorded or missed:
+                    entry.update(UNKNOWN)
+            continue
+        if verified and (observation or gbp and spec.get("schedule") == "ctrf_activations"):
             missed = [day.isoformat() for day in dates
                       if (observation is None or observation < day)
                       and (_add_bd(day, policy["margin"]["business_days"], holidays) < today if gbp
