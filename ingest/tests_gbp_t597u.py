@@ -4,13 +4,14 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .blocks_gbp import build_rates
 from .blocks_gbp_t597u import reference_mix
 from . import funding_gbp as F
-from .calendar_gbp import apply_osf_calendar, event_schedules, sonia_freshness, weekly_report_lag
+from .calendar_gbp import apply_osf_calendar, event_schedules, sonia_freshness, upcoming, weekly_report_lag
+from .fiscal_gbp import bill_cash, build_weekly
 from .event_freshness import apply
 from .run import fetch_gbp
 
@@ -123,6 +124,24 @@ class ReferenceMixTest(unittest.TestCase):
         self.assertEqual(out["b_confirmation"], "SIN DATO NUEVO")
 
 
+class TreasuryCashTest(unittest.TestCase):
+    def test_discount_and_redemption_sign(self):
+        rows = [{"issue_date": "2026-12-03", "maturity_date": "2026-12-09",
+                 "size_m": "100", "average_price_gbp": "99.5"}]
+        issue, maturity, missing = bill_cash(rows, "2026-12-09")
+        self.assertEqual((issue["2026-12-03"], maturity["2026-12-09"], missing), (-99.5, 100, set()))
+        archive = {f"2026-12-{d:02d}": {} for d in (3, 4, 7, 8, 9)}
+        sources = {"d22d": rows, "d21e": [{"settlement": "2026-11-01", "clean_price": "99"}]}
+        full = build_weekly(CFG, sources, archive, [], "2026-12-09")[-1]
+        self.assertEqual(full["net_financing_cash"], 0.5)
+        self.assertFalse(full["partial_week"])
+        self.assertEqual(full["sessions"], 5)
+        sources["d21e"] = [{"settlement": "2026-12-04", "type": "Outright", "clean_price": "99"}]
+        unpriced = build_weekly(CFG, sources, archive, [], "2026-12-09")[-1]
+        self.assertTrue(unpriced["partial_week"])
+        self.assertIsNone(unpriced["net_financing_cash"])
+
+
 class EventCalendarTest(unittest.TestCase):
     @staticmethod
     def metric(day):
@@ -143,6 +162,19 @@ class EventCalendarTest(unittest.TestCase):
         apply(CFG, blocks, schedules, date(2027, 1, 8))
         self.assertEqual(redemption["status"], "stale")
         self.assertEqual(redemption["next_publication"], "2027-01-06")
+
+    def test_december_operations_against_saved_official_calendar(self):
+        document = (Path(__file__).parent / "fixtures" / "t597u" / "boe_operations_december_2026.txt").read_text()
+        self.assertRegex(document, r"22 +Tue +STR \(Matures\s+07/01/2027")
+        now = datetime(2026, 12, 8, 9, tzinfo=timezone.utc)
+        events, notes = upcoming(CFG, {}, now)
+        self.assertIn("paused", notes["apf"]["label_en"])
+        str_dates = {e["date"] for e in events if e["title"] == "Short-Term Repo" and not e["tentative"]}
+        self.assertEqual(str_dates, {"2026-12-10", "2026-12-17", "2026-12-22"})
+        self.assertEqual(max(e["date"] for e in events), "2027-01-29")
+        mpc = next(e for e in events if e["title"].startswith("MPC decision"))
+        self.assertEqual((mpc["date"], mpc["time_wat"], mpc["tentative"]), ("2026-12-17", "13:00 WAT", True))
+        self.assertTrue(all(e["source_url"].startswith("https://") for e in events))
 
     def test_osf_release_uses_following_maintenance_period(self):
         entry = self.metric("2026-09-17")

@@ -109,19 +109,19 @@ td.num,th.num{text-align:right}td.pos{color:var(--green)}td.neg{color:var(--red)
 </head>
 <body>
 <div class="hdr">
-  <div class="hdr-left"><div class="hdr-logo">GBP</div><div><span class="hdr-title">GBP COMMAND CENTER</span><span class="hdr-sub">Sterling Monetary Framework · HM Treasury / ONS · Money & Credit · SONIA — MMT/Mosler desk</span></div></div>
+  <div class="hdr-left"><div class="hdr-logo">GBP</div><div><span class="hdr-title">GBP COMMAND CENTER</span><span class="hdr-sub">Bank of England · Treasury · Price transmission · Rates and money market</span></div></div>
   <div class="hdr-right">
-    <div id="regimePill" class="regime NONE" title="Señal: régimen general del motor (acuerdo BC/Tesoro con puertas de precio). No es calidad de datos ni confianza del modelo.">LOADING</div>
+    <div id="regimePill" class="regime NONE" title="Signal: the engine’s general regime, based on CB/Treasury agreement and price gates. Data quality and model confidence are shown separately.">LOADING</div>
     <div id="asOf" class="pill">as of —</div>
     <div id="genAt" class="pill">gen —</div>
-    <div id="confPill" class="pill" title="Calidad media de los datos (quality.system.average, 0–100): cobertura y frescura de las series. No es confianza del modelo ni probabilidad; la mesa no publica confianza numérica.">CALIDAD DATOS —</div>
-    <div id="modelPill" class="pill" title="Confianza del modelo: de qué está hecha cada pata (motor v0.3/v0.4 y verdad contable / proxy / unilateral, de data/mesa/jefe.json.completeness). Marca, no probabilidad.">MODELO —</div>
+    <div id="confPill" class="pill" title="Average data quality (quality.system.average, 0–100) measures series coverage and freshness. The desk publishes model confidence as a descriptive label.">DATA QUALITY —</div>
+    <div id="modelPill" class="pill" title="Eligible layers and publication cadence">MODEL —</div>
     <div id="wat" class="pill">WAT --:--</div>
     <button class="btn" onclick="exportJSON()">JSON</button>
     <button class="btn" onclick="loadAll()">RELOAD</button>
   </div>
 </div>
-<div class="desknav"><a class="home" href="../">⌂ MESA</a><span class="sep"></span><a href="../usd/">USD</a><a href="../eur/">EUR</a><a href="../gbp/" class="cur">GBP</a><a href="../jpy/">JPY</a><a href="../chf/">CHF</a><a href="../cad/">CAD</a><a href="../aud/">AUD</a><a href="../nzd/">NZD</a><span class="sep"></span><a href="../mesa/">ESTADO</a></div>
+<div class="desknav"><a class="home" href="../">⌂ DESK</a><span class="sep"></span><a href="../usd/">USD</a><a href="../eur/">EUR</a><a href="../gbp/" class="cur">GBP</a><a href="../jpy/">JPY</a><a href="../chf/">CHF</a><a href="../cad/">CAD</a><a href="../aud/">AUD</a><a href="../nzd/">NZD</a><span class="sep"></span><a href="../mesa/">STATUS</a></div>
 <div class="tabs" id="tabBar">
   <div class="tab active" data-tab="command">COMMAND</div>
   <div class="tab" data-tab="regime">REGIME</div>
@@ -147,7 +147,7 @@ td.num,th.num{text-align:right}td.pos{color:var(--green)}td.neg{color:var(--red)
 </div>
 <script>
 // ═══════════════════════════════════════════════════════════════════════
-// GBP COMMAND CENTER — frontend engine (reads static JSON only; no source fetches)
+// GBP COMMAND CENTER — frontend engine (t597u) (reads static JSON only; no source fetches)
 // Layer order is fixed by the desk rule: 1 central bank → 2 treasury/equivalent → 3 banking transmission → 4 rates
 // ═══════════════════════════════════════════════════════════════════════
 const CCY='gbp';
@@ -173,8 +173,6 @@ document.querySelectorAll('#tabBar .tab').forEach(t=>t.addEventListener('click',
 }));
 
 // ── formatters ──
-const fB=v=>v==null?'—':'£'+(v/1000).toFixed(1)+'bn';
-const fM=v=>v==null?'—':(v>=0?'+':'')+'£'+(v/1000).toFixed(1)+'bn';
 const fK=v=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:0});
 const fP=v=>v==null?'—':(v>0?'+':'')+Number(v).toFixed(2)+'%';
 const fBps=v=>v==null?'—':(v>0?'+':'')+Number(v).toFixed(1)+' bps';
@@ -184,233 +182,226 @@ const fN=v=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDig
 const fX=v=>v==null?'—':Number(v).toFixed(2);
 const pct=v=>v==null?'—':'p'+Math.round(v);
 const badge=(t,cls)=>`<span class="badge ${cls||t}">${t}</span>`;
-const lvlBadge=l=>badge(l||'NO DATA',(l||'NODATA').replace(' ',''));
+const lvlBadge=(vis,code)=>badge(vis||'NO DATA',String(code||vis||'NODATA').replace(/ /g,''));
+// t547u · orden expresa de Sander 6-dic-2026: el panel solo pinta los campos *_en del motor (GEN_EN de narrative.py); si falta uno sale el código
+const isCode=s=>typeof s==='string'&&/^[A-Z][A-Z0-9_ ]{1,40}$/.test(s);
+function EN(o,k){ if(!o) return ''; const v=o[k+'_en']; if(v!=null&&v!=='') return v; const c=o[k]; if(c==null||c==='') return ''; if(typeof c!=='string') return c; return isCode(c)?c:'['+k+'_en missing]'; }
 function delta(e,inv,fmt){ if(!e||e.prev_value==null||e.value==null) return '<span class="delta flat">—</span>'; const flow=!!fmt; const v=flow?e.change_abs:e.change_pct; if(v==null) return '<span class="delta flat">—</span>'; const up=inv?v<0:v>0, dn=inv?v>0:v<0; return `<span class="delta ${up?'up':dn?'down':'flat'}">${flow?(fmt(v)+' abs'):fP(v)} vs prev (${e.prev_date||''})</span>`; }
 function e(block,key){ const b=D[block]; if(!b) return null; return (b.series&&b.series[key])||(b.derived&&b.derived[key])||(b.series_v04&&b.series_v04[key])||null; }
-function shadowCard(block){ const c=D[block]&&D[block].signals&&D[block].signals.components_v04; if(!c) return ''; const f=Object.entries(c.flow||{}).map(([k,v])=>k+' '+(v>0?'+':'')+Number(v).toFixed(2)).join(' · '); const l=Object.entries(c.level||{}).map(([k,v])=>k+' '+Number(v).toFixed(2)).join(' · '); return textCard('v0.4 shadow components (not in the live regime until the replay sets the cuts)',`<div class="note"><b>flows</b> ${f||'—'}<br><b>levels</b> ${l||'—'}<br>${c.note||''}</div>`,'g12',badge('proxy')); }
-function calCard(block,key,title,sub){ const x=e(block,key); if(!x) return ''; return textCard(title,`<div class="kpi sm">${fM(x.value)}</div><div class="card-src">${sub} · ${(x.calendar||[]).map(v=>v[0].slice(5)+' '+fM(v[1])).join(' · ')}</div>`,'g3',badge(x.status)); }
-
-// ── SVG sparkline with threshold lines ──
-function spark(vals,opts={}){
-  const data=(vals||[]).map(Number).filter(Number.isFinite); if(data.length<2) return '<div style="color:var(--text3);font-size:12px;padding:6px 0">insufficient data</div>';
-  const W=opts.w||600,H=opts.h||90,PX=4,PY=10; const th=(opts.thresholds||[]).filter(t=>Number.isFinite(t.value));
-  let mn=Math.min(...data,...th.map(t=>t.value)),mx=Math.max(...data,...th.map(t=>t.value)); if(mn===mx){mn-=1;mx+=1}
-  const r=mx-mn,lo=mn-r*.08,hi=mx+r*.08,fr=hi-lo;
-  const x=i=>PX+i/(data.length-1)*(W-2*PX), y=v=>H-PY-((v-lo)/fr)*(H-2*PY);
-  let s='';
-  for(let i=0;i<3;i++){const gy=PY+i/2*(H-2*PY);s+=`<line x1="${PX}" y1="${gy}" x2="${W-PX}" y2="${gy}" stroke="rgba(255,255,255,.05)"/>`;}
-  if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PX}" y1="${y(0)}" x2="${W-PX}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3"/>`;
-  th.forEach(t=>{s+=`<line x1="${PX}" y1="${y(t.value)}" x2="${W-PX}" y2="${y(t.value)}" stroke="${t.color}" stroke-dasharray="4 4"/><text x="${W-PX-2}" y="${y(t.value)-3}" text-anchor="end" fill="${t.color}" font-size="8" font-family="JetBrains Mono" font-weight="700">${t.label}</text>`;});
-  if(opts.band){const [a,b]=opts.band;s+=`<rect x="${PX}" y="${y(b)}" width="${W-2*PX}" height="${Math.max(0,y(a)-y(b))}" fill="rgba(66,190,101,.08)"/>`;}
-  const pts=data.map((v,i)=>`${x(i)},${y(v)}`).join(' '); const col=opts.color||'var(--blue)';
-  s+=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${x(data.length-1)}" cy="${y(data[data.length-1])}" r="3" fill="${col}"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" height="${H}">${s}</svg>`;
-}
-const lvlColor=l=>l==='SAFE'?'var(--green)':l==='WATCH'?'var(--amber)':(l==='STRESS'||l==='CRISIS')?'var(--red)':'var(--blue)';
-function thLines(ent){ const t=(ent&&ent.thresholds&&ent.thresholds.levels)||{}; const out=[]; const c={WATCH:'rgba(241,194,27,.7)',STRESS:'rgba(250,77,86,.7)',CRISIS:'rgba(250,77,86,.9)',range_low:'rgba(66,190,101,.7)',range_high:'rgba(66,190,101,.7)'};
-  for(const k of Object.keys(t)) if(Number.isFinite(t[k])) out.push({value:t[k],label:k.replace('range_','')+' '+fN(t[k]),color:c[k]||'#888'}); return out; }
-
-// ── metric card ──
-function card(block,key,title,fmt,opts={}){
-  const ent=e(block,key); const span=opts.span||'g3';
-  if(!ent) return `<div class="card ${span}"><div class="card-hdr"><div class="card-title">${title}</div>${badge('unavailable')}</div><div class="kpi sm">—</div><div class="card-src">${opts.note||''}</div></div>`;
-  const lvl=ent.level||(ent.value==null?'NO DATA':''); const sig=ent.signal?badge(ent.signal):'';
-  const thr=thLines(ent); const rng=ent.thresholds&&ent.thresholds.levels&&ent.thresholds.levels.range_low!=null?[ent.thresholds.levels.range_low,ent.thresholds.levels.range_high]:null;
-  const ch=opts.nochart?'':`<div class="chart">${spark(ent.sparkline,{h:opts.h||80,color:lvlColor(lvl),thresholds:opts.nothr?[]:thr,band:rng,zero:opts.zero})}</div>`;
-  const extra=[ent.percentile!=null?`pct ${pct(ent.percentile)}`:'',ent.zscore!=null?`Z ${fZ(ent.zscore)}`:'',ent.usd_analog?`≈ ${ent.usd_analog}`:'',ent.source_id?ent.source_id:''].filter(Boolean).join(' · ');
-  return `<div class="card ${span}"><div class="card-hdr"><div><div class="card-title">${title}</div><div class="card-sub">${opts.sub||ent.label||''}</div></div><div style="text-align:right">${badge(ent.status)} ${lvl&&(lvl!=='SAFE'||opts.showlvl)?lvlBadge(lvl):''} ${sig}</div></div>
-    <div class="kpi ${opts.big?'':'sm'}">${fmt(ent.value)}</div>${delta(ent,opts.inv,opts.zero?fmt:null)}${ch}<div class="card-src">${ent.date||''} · ${extra}${ent.equivalence_note?' · '+ent.equivalence_note:''}</div></div>`;
-}
-function tripleRegimeCard(R){ const G=(R.regimes||{}); const cb=G.central_bank||{}, fi=G.fiscal||{}, g=G.general||{}; const rc=r=>r==='INJECTION'||r==='LIQUIDITY_INJECTION'?'GREEN':r==='DRAIN'||r==='LIQUIDITY_DRAIN'||r==='LIQUIDITY_SCARCITY'?'RED':r==='NO SIGNAL'||!r?'NONE':'YELLOW';
-  const v03=g.engine==='0.3'; const sg=x=>x==null?'—':(x>0?'+':'')+Number(x).toFixed(2);
-  const evTxt=r=>{const e=r.evidence||{}; return [e.injection?'INJ '+e.injection:'',e.drain?'DRAIN '+e.drain:''].filter(Boolean).join(' · ');};
-  const cutTxt=r=>r.cuts?`cuts INJ ≥ ${sg(r.cuts.injection_enter)} (exit ${sg(r.cuts.injection_exit)}) · DRAIN ≤ ${sg(r.cuts.drain_enter)} (exit ${sg(r.cuts.drain_exit)})`:'';
-  const stTxt=r=>{const s=r.state||{}; if(!s.raw) return ''; const pend=s.candidate?` · pending ${s.candidate} since ${s.candidate_since||''}${s.pending_days!=null?' ('+s.pending_days+' d)':''}`:''; return `raw ${s.raw}${pend}`;};
-  const sub=r=>v03?`as-of ${r.as_of||''} · heurística heredada del bloque: ${r.label||'—'} (no es el régimen)<br>${stTxt(r)}<br>${cutTxt(r)}<br>${evTxt(r)}`:('as-of '+(r.as_of||'')+' · heurística heredada del bloque: '+(r.label||'—'));
-  const cell=(t,r,s)=>`<div style="flex:1;min-width:200px;border:1px solid var(--border);padding:12px 14px;background:var(--panel2)"><div class="card-title" style="margin-bottom:6px">${t}</div><span class="regime ${rc(r.regime)}" style="font-size:15px;padding:7px 14px">${(r.regime||'NO DATA').replace(/_/g,' ')}</span><div class="mono" style="font-size:13px;color:var(--text2);margin-top:8px">score ${sg(r.score)} · ${s||''}</div></div>`;
-  const agree=g.rule||''; const arrow=`<div style="display:flex;align-items:center;justify-content:center;font-family:var(--font);font-size:20px;color:var(--text3);padding:0 6px">⇒</div>`;
-  const ruleV02=`<b>Rule</b> both inject → LIQUIDITY INJECTION · both drain → LIQUIDITY DRAIN · one drains and the other injects → resolved by the dual weights ${g.dual_weights?('CB '+g.dual_weights.central_bank+' / treasury '+g.dual_weights.fiscal):''} against thresholds ${g.thresholds?('+'+g.thresholds.injection+' / '+g.thresholds.drain):''} (block regime: score ≥ ${g.block_thresholds&&g.block_thresholds.injection!=null?g.block_thresholds.injection:'+0.5'} INJECTION, ≤ ${g.block_thresholds&&g.block_thresholds.drain!=null?g.block_thresholds.drain:'−0.5'} DRAIN)`;
-  const p=g.persistence||{}; const ruleV03=`<b>Rule (engine v0.3)</b> both inject → LIQUIDITY INJECTION · both drain → LIQUIDITY DRAIN · partial or conflict → NEUTRAL, labelled (agreement only${g.agreement_only===false?' off':''}) · per-block cuts calibrated on the operating era (since ${g.era_start||'—'}${g.era_weeks!=null?', '+g.era_weeks+' weeks':''}), percentile windows anchored to it · persistence ${p.entry_days!=null?p.entry_days+' d entry ('+(p.mode||'mean')+') / '+(p.exit_days||0)+' d exit':'—'} · level components weighted ${g.level_weight!=null?g.level_weight:'1.0'} · evidence labels: funding_validado · frecuencia_de_era · banda_por_diseño · provisional_era_corta · dual score ${sg(g.score)} shown for context`;
-  return textCard('Three regimes reported to the desk — central bank · treasury (or equivalent) · general',`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:stretch">${cell('1 · Central bank regime',cb,sub(cb))}${cell('2 · Treasury / fiscal regime',fi,sub(fi))}${arrow}${cell('General regime (to the desk head)',g,g.price_gate?('PRICE GATE: '+g.price_gate):agree)}</div>
-    <div class="note" style="margin-top:10px">${v03?ruleV03:ruleV02} · price gates (reserve scarcity, floor friction) override the general regime · <b>${g.calibration||''}</b> · composite heredado de 4 bloques (DESK_COMPOSITE_LEGACY, no mueve el régimen ni la píldora) ${R.weighted_score!=null?(R.weighted_score>0?'+':'')+R.weighted_score:'—'}</div>`,'g12',badge(g.regime?g.regime.replace(/_/g,' '):'—',rc(g.regime)==='GREEN'?'SAFE':rc(g.regime)==='RED'?'STRESS':'WATCH'));
-}
-function textCard(title,html,span='g6',tag=''){return `<div class="card ${span}"><div class="card-hdr"><div class="card-title">${title}</div>${tag}</div>${html}</div>`;}
-// one canonical state per block (round 2, CURSOR F-LABEL): the engine's confirmed regime + streak is the state; the block's own
-// heuristic label (signals.label, inherited from the legacy suites) is shown small and named as such, never as a regime
-function canon(b){const r=((D.regime||{}).regimes||{})[b]; if(!r) return null; const st=((D.agent||{}).streaks||{})[b]; const rc=x=>x==='INJECTION'?'GREEN':x==='DRAIN'?'RED':x==='NO SIGNAL'||!x?'NONE':'YELLOW'; return {regime:r.regime||'NO DATA', tl:rc(r.regime), streak:st, engine:r.engine==='0.4'?'v0.4':'v0.3'};}
-function layerHdr(n,title,sub,sig,cn){ const s=cn?`<span class="regime ${cn.tl}" title="régimen confirmado por el motor ${cn.engine} (estado canónico del bloque)">${cn.regime.replace(/_/g,' ')}${cn.streak?' · '+cn.streak+'.ª':''}</span>${sig?`<span class="mono" style="font-size:11px;color:var(--text3);margin-left:6px" title="señal heurística heredada del bloque (signals.label): no es el régimen">heurística: ${sig.label}</span>`:''}`:(sig?`<span class="regime ${sig.traffic_light}">${sig.label}</span>`:''); return `<div class="layer"><span class="num">${n}</span><h2>${title}</h2><span class="sub">${sub}</span><span class="lsig">${s}</span></div>`; }
-function alertsTable(list){ if(!list||!list.length) return '<div style="color:var(--text3);font-size:13px">—</div>'; return `<table><thead><tr><th>Metric</th><th class="num">Value</th><th>Level</th><th>Thresholds</th><th>Hint</th></tr></thead><tbody>${list.map(a=>`<tr><td>${a.metric}</td><td class="num">${fN(a.value)}</td><td>${lvlBadge(a.level)}</td><td class="mono" style="font-size:11px;color:var(--text2)">${a.threshold?Object.entries(a.threshold).filter(([k,v])=>v!=null).map(([k,v])=>k+' '+fN(v)).join(' · '):'—'}</td><td style="color:var(--text2)">${a.action_hint||''}</td></tr>`).join('')}</tbody></table>`; }
-
-// ═══════════════════ RENDER ═══════════════════
-// ── blotter de ocho segundos: BC confirmado + racha · Tesoro confirmado + racha · puerta de precio · general · jefe ──
-// Lee sólo los JSON publicados (regime.json canonical=confirmed y components, agent.json streaks/blocks_meta con cadencia, regime_history/regime_changelog para el cambio de la semana, data/mesa/jefe.json objeto/as-of y numerario vs USD).
-function renderBlotter(){ const el=$('blotter'); if(!el) return; const R=D.regime||{}, G=R.regimes||{}, A=D.agent||{}, S=A.streaks||{}, BM=A.blocks_meta||{}, J=D.mesa_jefe||null, C=CCY.toUpperCase(), RH=D.regime_history||{}, RC=D.regime_changelog||{};
-  const rc=x=>x==='INJECTION'||x==='LIQUIDITY_INJECTION'?'GREEN':x==='DRAIN'||x==='LIQUIDITY_DRAIN'||x==='LIQUIDITY_SCARCITY'?'RED':x==='NO SIGNAL'||!x?'NONE':'YELLOW';
-  const days=d=>{if(!d)return null;const t=(Date.now()-new Date(d+'T00:00:00Z'))/864e5;return Math.floor(t);};
-  // LAG por cadencia declarada del bloque (agent.json blocks_meta.cadence): diaria 3 d · semanal 10 d · decenal 14 d · mensual 25 d · trimestral 100 d; evento sin LAG
-  const LAGD={daily:3,weekly:10,ten_day:14,monthly:25,quarterly:100}; const CADES={daily:'diaria',weekly:'semanal',ten_day:'decenal',monthly:'mensual',quarterly:'trimestral',event:'por evento'};
-  const why=m=>{m=m||{};if(m.status!=='stale')return '';const L=m.series_loaded,E=m.series_expected;if(L!=null&&E!=null&&L<E)return `<span class="lag red" title="series no reconstruidas: ${(m.series_missing||[]).join(', ')||'—'}">INCOMPLETO ${L}/${E}</span>`;const n=(m.series_stale||[]).length;return n?`<span class="lag red" title="series stale según su cadencia: ${m.series_stale.join(', ')}">STALE ${n} serie${n>1?'s':''}</span>`:'';};
-  const lag=(asof,m)=>{m=m||{};const st=m.status,n=days(asof);if(n==null)return '';if(st==='stale')return why(m)||`<span class="lag red" title="bloque stale según source_health · as-of ${asof}">STALE</span>`;if(st==='unavailable'||st==='degraded')return `<span class="lag red" title="bloque ${st} según source_health · as-of ${asof}">${st==='unavailable'?'SIN DATO':'DEGRADADO'} ${n} d</span>`;const thr=m.cadence?LAGD[m.cadence]:10;if(thr==null)return '';return n>thr?`<span class="lag amber" title="fresco según la fuente, pero el dato es de hace ${n} días con cadencia ${CADES[m.cadence]||'no declarada (umbral semanal)'} (umbral ${thr} d) · as-of ${asof}">LAG ${n} d</span>`:'';};
-  const reg=(r,b)=>{const x=(r.confirmed||r.regime||'NO DATA');return `<span class="regime ${rc(x)}" title="régimen confirmado por el motor ${r.engine==='0.4'?'v0.4':'v0.3'} (canónico)">${x.replace(/_/g,' ')}${S[b]?' · '+S[b]+'.ª':''}</span>`;};
-  // cambio de régimen esta semana (≤ 7 d): bloques desde regime_changelog.json (replay v0.3, rejilla semanal); general desde regime_history.json (vivo)
-  const wk=d=>{const n=days((d||'').slice(0,10));return n!=null&&n>=0&&n<=7;};
-  const chgB=b=>{const s=(RC.blocks||{})[b];if(!s||!s.since||!wk(s.since))return '';const t=(s.transitions||[]).slice(-1)[0];return `<span class="lag amber" title="cambio de régimen esta semana según la reconstrucción por replay v0.3 (rejilla semanal; el día exacto del motor vivo puede diferir)">Δ ${s.since.slice(5)}${t?' '+t.old.replace(/_/g,' ')+' → '+t.new.replace(/_/g,' '):''}</span>`;};
-  const chgG=(()=>{const L=(RH.changelog||[]).filter(c=>wk(c.timestamp));if(!L.length)return '';const c=L[0];return `<span class="lag amber" title="cambio del régimen general esta semana (regime_history.json, changelog vivo · causa ${c.cause})">Δ ${c.timestamp.slice(5,10)} ${c.old.replace(/_/g,' ')} → ${c.new.replace(/_/g,' ')}</span>`;})();
-  const cbR=G.central_bank||{}, fiR=G.fiscal||{}, gR=G.general||{};
-  // qué pata movió: insumos del score con mayor |valor| (ponderado si el modo lo declara); v0.4 = componente único
-  const moved=r=>{if(r.engine==='0.4'&&r.component){const es=(r.state||{}).effective_score;return `componente ${r.component.name}${es!=null?' '+fN(es):''}`;}const cm=r.components||{};const W=cm.weights||{},lw=cm.level_weight==null?1:cm.level_weight;const L=[];Object.entries(cm.flow||{}).forEach(([k,v])=>L.push([k,v*(W[k]==null?1:W[k]),'flujo']));Object.entries(cm.level||{}).forEach(([k,v])=>L.push([k,v*(W[k]==null?1:W[k])*lw,'nivel']));L.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));return L.slice(0,2).map(x=>`${x[0].replace(/_/g,' ')} ${x[1]>0?'+':''}${fN(x[1])}`).join(' · ');};
-  const row=J&&J.ranking?J.ranking.find(x=>x.ccy===C):null, trk=J&&J.treasury&&J.treasury.ranking?J.treasury.ranking.find(x=>x.ccy===C):null, lab=J&&J.labels?J.labels[C]:null, cp=J&&J.completeness?J.completeness[C]:null;
-  const uB=J&&J.ranking?J.ranking.find(x=>x.ccy==='USD'):null, uT=J&&J.treasury&&J.treasury.ranking?J.treasury.ranking.find(x=>x.ccy==='USD'):null; const vs=(x,u)=>x&&u&&x.z!=null&&u.z!=null?(x.z-u.z):null; const sg=v=>v==null?'—':(v>0?'+':'')+fN(v);
-  const clash=trk&&fiR.engine==='0.4'&&((fiR.regime==='DRAIN'&&trk.z>0)||(fiR.regime==='INJECTION'&&trk.z<0));
-  const gate=gR.price_gate||null; const sp=(D.rates&&D.rates.derived)?Object.values(D.rates.derived).find(x=>x&&x.friction_confirmed!=null&&x.level):null;
-  const hc=cp&&cp.treasury&&(cp.treasury.proxy||cp.treasury.one_sided); const part=cp&&cp.treasury&&/^(medium-low|low)$/.test(cp.treasury.equivalence_quality||'');
-  el.innerHTML=`
-   <div class="bc"><div class="bt">BC · confirmado · <span style="text-transform:none">cinta al ${cbR.as_of?cbR.as_of.slice(5):'—'}</span></div><div class="bv">${reg(cbR,'central_bank')} ${lag(cbR.as_of,BM.central_bank)} ${chgB('central_bank')}</div><div class="bs">${moved(cbR)||'—'}${cp?' · '+cp.bc.engine+' '+cp.bc.truth:''}</div></div>
-   <div class="bc"><div class="bt">Tesoro · confirmado · <span style="text-transform:none">cinta al ${fiR.as_of?fiR.as_of.slice(5):'—'}</span></div><div class="bv">${reg(fiR,'fiscal')} ${lag(fiR.as_of,BM.fiscal)} ${chgB('fiscal')}${clash?' <span class="lag amber" title="otro reloj: la columna Tesoro del jefe (media 13 s del score v0.3) apunta al otro lado del régimen vivo v0.4; relojes distintos, no contradicción">⧗ otro reloj</span>':''}${part?' <span class="lag amber" title="cobertura parcial de la pata Tesoro: equivalencia '+cp.treasury.equivalence_quality+' (ver tabla de equivalencia en ESTADO); sólo marca, nada pondera">cobertura parcial</span>':''}</div><div class="bs">${moved(fiR)||'—'}${cp?' · '+cp.treasury.engine+' '+cp.treasury.truth:''}</div></div>
-   <div class="bc"><div class="bt">Puerta de precio</div><div class="bv">${gate?'<span class="regime RED">ACTIVA</span>':'<span class="regime NONE">INACTIVA</span>'}</div><div class="bs">${gate?gate:'confirma, no ordena'}${sp?' · spread '+sp.level+(sp.friction_confirmed?' · fricción confirmada':''):''}</div></div>
-   <div class="bc"><div class="bt">General</div><div class="bv"><span class="regime ${R.traffic_light||'NONE'}">${(gR.confirmed||R.regime||'—').replace(/_/g,' ')}</span> ${chgG}</div><div class="bs">acuerdo BC/Tesoro + puertas · ${gR.engine?'motor v'+gR.engine:''} · bloques ${R.blocks_used||0}/4${(R.flags||[]).length?' · '+R.flags.map(f=>f.replace('PHASE_','fase ').replace(/_/g,' ')).join(', '):''}</div></div>
-   <div class="bc"><div class="bt">Jefe de mesa · <span style="text-transform:none">mapa del viernes ${J&&J.as_of_friday?J.as_of_friday.slice(5):'—'}</span></div><div class="bv">${lab?`<span class="regime ${({abundante:'GREEN',escasa:'YELLOW',vulnerable:'RED'})[lab]||'NONE'}"${hc?' style="opacity:.65" title="pata Tesoro '+(cp.treasury.proxy?'proxy':'unilateral')+': etiqueta atenuada como marca visual; nada pondera el ranking"':''}>${lab}</span>`:'<span class="regime NONE">—</span>'}</div><div class="bs">${row?'BC '+row.rank+'.º Z '+fN(row.z)+(C!=='USD'&&vs(row,uB)!=null?' · vs USD '+sg(vs(row,uB)):''):'BC —'}${trk?' · Tesoro '+trk.rank+'.º Z '+fN(trk.z)+(trk.proxy?' (proxy)':'')+(C!=='USD'&&vs(trk,uT)!=null?' · vs USD '+sg(vs(trk,uT)):''):''}${C==='USD'?' · numerario':''}${J&&J.stamp?' · sello '+J.stamp:''}</div></div>`; }
-function render(){
-  const R=D.regime||{}, cb=D.central_bank, fi=D.fiscal, bk=D.banking, rt=D.rates, Q=D.quality||{};
-  try{renderBlotter();}catch(e){console.error(e);}
-  // header
-  $('regimePill').className='regime '+(R.traffic_light||'NONE'); $('regimePill').textContent=(R.regime||'NO DATA').replace(/_/g,' ');
-  $('asOf').textContent='as of '+(R.as_of||'—'); $('genAt').textContent='gen '+(R.generated_at||'').replace('T',' ').slice(0,16)+'Z';
-  const conf=(Q.system||{}).average; $('confPill').textContent='CALIDAD DATOS '+(conf==null?'—':conf); $('confPill').className='pill '+(conf>=90?'ok':conf>=70?'warn':'err');
-  (cp=>{const el=$('modelPill');if(!el)return;if(!cp){el.textContent='MODELO —';el.className='pill';return;}const leg=x=>x.engine+' '+x.truth;const notes=(((D.mesa_jefe||{}).evidence||{}).activations||[]).filter(x=>x.ccy===CCY.toUpperCase()&&x.note&&x.engine!=='v0.4'&&(x.replay_selected==='B'||!x.replay_selected)).map(x=>(x.ccy==='USD'?'':(x.block==='central_bank'?'BC ':'TESORO '))+x.note.split(';')[0].split(':')[0]).filter((v,i,a)=>a.indexOf(v)===i); el.textContent='MODELO BC '+leg(cp.bc)+' · TESORO '+leg(cp.treasury)+(notes.length?' · '+notes.join(' · '):''); el.title=el.title.split(' | ')[0]+(notes.length?' | '+notes.join(' | '):'');el.className='pill '+((cp.bc.truth==='contable'&&cp.treasury.truth==='contable')?'ok':'warn');})(D.mesa_jefe&&D.mesa_jefe.completeness&&D.mesa_jefe.completeness[CCY.toUpperCase()]);
-  const errs=(R.heartbeat||{}).errors||[]; const ageH=R.generated_at?(Date.now()-new Date(R.generated_at))/36e5:null;
-  const stale=ageH!=null&&ageH>48;
-  // a source served from its last good copy (note tagged *_last_good_copy) is a warning, not an error: the data is current, the source is blocked
-  const cleanErr=x=>{let t=String(x);for(const m of ['<!DOCTYPE','<!doctype','<html','<HTML']){const i=t.indexOf(m);if(i>=0)t=t.slice(0,i)+' [HTML omitido]';}t=t.replace(/\s+/g,' ').trim();return t.length>220?t.slice(0,219)+'…':t;};
-  const copies=errs.filter(x=>/last_good_copy/.test(x)).map(cleanErr), hard=errs.filter(x=>!/last_good_copy/.test(x)).map(cleanErr);
-  $('msg').className='msg '+(hard.length?'alert':(copies.length||stale)?'warn':'ok');
-  $('msg').textContent=hard.length?'⚠ source errors: '+hard.join(' | ')+(copies.length?' · last good copy: '+copies.join(' | '):''):copies.length?'ⓘ source blocked · last good copy served (data current): '+copies.join(' | '):stale?`⚠ data generated ${ageH.toFixed(0)}h ago — check the refresh workflow`:`All blocks loaded · regime ${R.regime} · flags ${(R.flags||[]).join(', ')||'none'}`;
-  // wire
-  const news=(D.news&&D.news.items)||[]; const _w=$('wire'); if(_w)_w.innerHTML=news.length?news.slice(0,6).map(n=>`<a href="${n.link}" target="_blank" rel="noopener">${n.title}</a>`).join(''):'no headlines (RSS disabled or offline)';
-
-  // ── EXECUTIVE HEADER ──
-  const res=e('central_bank','reserves'), spr=e('rates','overnight_minus_policy_bps'), pb=e('central_bank','policy_balance_sheet_wow_pct'), ns=e('fiscal','net_spending'), pm=e('central_bank','reserves_vs_pmrr_ceiling');
-  const resPos=res?(res.above_range?'ABOVE PMRR ceiling':res.in_range?'inside PMRR (transition zone)':'BELOW PMRR floor'):'—';
-  $('execHeader').innerHTML=`
-        <div class="card g3"><div class="card-title">Reserve balances</div><div class="kpi sm">${fB(res&&res.value)}</div>${delta(res)}<div class="card-src">${resPos} ${res?lvlBadge(res.level):''}<br>${pm&&pm.value!=null?fM(pm.value)+' vs ceiling'+(pm.weeks_to_ceiling?' · ~'+pm.weeks_to_ceiling+'w at QT pace':''):''}</div></div>
-    <div class="card g3"><div class="card-title">SONIA − Bank Rate</div><div class="kpi sm">${fBps(spr&&spr.value)}</div><div class="card-src">${spr?lvlBadge(spr.level):''} ${spr&&spr.friction_confirmed?badge('FRICTION','STRESS'):''} · floor normal −3/−5 · ${spr?pct(spr.percentile):''}</div></div>
-    <div class="card g3"><div class="card-title">Policy balance sheet Δ w/w</div><div class="kpi sm">${fP(pb&&pb.value)}</div><div class="card-src">${pb?badge(pb.signal):''} ${pb?pct(pb.percentile):''} · STR+LTR+TFSME+APF+bonds</div></div>
-    <div class="card g3"><div class="card-title">Net spending (ONS, monthly)</div><div class="kpi sm">${fM(ns&&ns.value)}</div><div class="card-src">${fi?badge(fi.signals.label,fi.signals.traffic_light==='GREEN'?'SAFE':fi.signals.traffic_light==='RED'?'STRESS':'WATCH'):''} y/y ${fM(e('fiscal','net_spending_yoy')&&e('fiscal','net_spending_yoy').value)} · CGNCR Z ${fZ(e('fiscal','cgncr_zscore')&&e('fiscal','cgncr_zscore').value)} · ${ns?badge(ns.status):''}</div></div>`;
-
-  // ── LAYERS ──
-  let L='';
-  // 1 · CENTRAL BANK
-  L+=layerHdr(1,'Central bank liquidity — Bank of England','Weekly Report B1.1.2 (Wednesday, published Thursday 15:00) · repo-led, demand-driven reserves · PMRR £365–515bn (BoE, Mar 2026)',cb&&cb.signals,canon('central_bank'));
-  L+=`<div class="grid">${card('central_bank','reserves','Reserve balances (RPWB56A)',fB,{big:true,span:'g3',showlvl:true})}${card('central_bank','policy_balance_sheet','Policy balance sheet (assets)',fB)}${card('central_bank','policy_balance_sheet_wow_pct','Policy balance sheet Δ% w/w',fP,{zero:true,nothr:true})}${card('central_bank','reserves_vs_pmrr_ceiling','Reserves − PMRR ceiling',fM,{zero:true,nothr:true,inv:false})}
-    ${card('central_bank','str_lending','Short-term repo (STR)',fB)}${card('central_bank','iltr','Indexed long-term repo (ILTR)',fB)}${card('central_bank','repo_offset','Repo offset = STR + LTR',fB,{nothr:true})}${card('central_bank','repo_dependence_ratio','Repo dependence (repo / reserves)',fX,{showlvl:true})}
-    ${card('central_bank','apf_loan','Loan to APF (QT tracker)',fB)}${card('central_bank','qt_pace','QT pace (26w avg, per week)',fM,{zero:true,showlvl:true})}${card('central_bank','tfsme','TFSME drawings (run-off)',fB)}${card('central_bank','sterling_bonds','Sterling bond holdings',fB)}
-    ${card('central_bank','ctrf','CTRF — contingent facility (stress monitor)',fB,{showlvl:true,nothr:true,zero:true})}${card('central_bank','currency_drain','Currency drain (−Δ notes)',fM,{zero:true,nothr:true})}${card('central_bank','reserves_wow_pct','Reserves Δ% w/w',fP,{zero:true})}${card('central_bank','ways_and_means','Ways & Means (HMG overdraft)',fB,{nothr:true})}
-    ${card('central_bank','fx_public_securities','FX public securities issued (liability, display only)',fB,{nothr:true})}${card('central_bank','fx_reserve_assets','FX reserve assets (display only)',fB,{nothr:true})}${card('central_bank','government_account','HMG deposits at BoE',fB,{note:'not published in the Weekly Report — see fiscal layer (ONS)'})}
-    ${card('central_bank','repo_net_daily','STR + ILTR + CTRF net flow — by operation (daily)',fM,{big:true,span:'g3',zero:true,nothr:true})}${card('central_bank','str_net_daily','STR net (+ allocated, − matured)',fM,{zero:true,nothr:true})}${card('central_bank','str_outstanding_ops','STR outstanding (from operations)',fB,{nothr:true})}${card('central_bank','iltr_outstanding_ops','ILTR outstanding (from operations)',fB,{nothr:true})}
-    ${card('central_bank','repo_net_5d','Repo net flow, 5 sessions',fM,{zero:true,nothr:true})}${calCard('central_bank','repo_maturities_next_4w','Repos maturing next 4 weeks','scheduled drain (rolled by the next operation)')}${card('central_bank','iltr_cover','ILTR cover (bids / allocated)',fX,{nothr:true})}${card('central_bank','ctrf_net_daily','CTRF net flow',fM,{zero:true,nothr:true})}
-    ${card('central_bank','apf_sales_daily','APF gilt sales settled (− reserves)',fM,{zero:true,nothr:true})}${card('central_bank','apf_sales_5d','APF sales, 5 sessions',fM,{zero:true,nothr:true})}${calCard('central_bank','apf_redemptions_next_12m','APF redemptions next 12 months','HMT → BoE, no reserve effect')}${card('central_bank','exchequer_residual_weekly','Exchequer residual (weekly identity)',fM,{zero:true,nothr:true})}
-    ${shadowCard('central_bank')}
-    ${textCard('Balance-sheet phase',`<div class="kpi sm">${e('central_bank','balance_sheet_phase')?e('central_bank','balance_sheet_phase').phase:'—'}</div><div class="card-src">${e('central_bank','balance_sheet_phase')?e('central_bank','balance_sheet_phase').note:''}</div>`,'g3',badge('info','blue'))}
-    ${textCard('Layer 1 alerts',alertsTable(cb&&cb.signals.alerts),'g12')}</div>`;
-  // 2 · TREASURY
-  L+=layerHdr(2,'HM Treasury / fiscal — ONS Public Sector Finances','Monthly (~22nd, 3-week lag) · net spending = CG expenditure − receipts (NFA flow) · CGNCR = cash requirement (issuance drain) · influence capped ±0.5',fi&&fi.signals,canon('fiscal'));
-  L+=`<div class="grid">${card('fiscal','net_spending','Net spending (exp − receipts)',fM,{zero:true,big:true,nothr:true})}${card('fiscal','net_spending_yoy','Net spending y/y',fM,{zero:true,nothr:true})}${card('fiscal','cgncr_zscore','CGNCR Z-score (24m)',fZ,{zero:true,showlvl:true})}${card('fiscal','fiscal_flow_3m_cum','Net spending 3m cumulative',fM,{zero:true,nothr:true})}
-    ${card('fiscal','cg_expenditure','CG total expenditure (MF6U)',fB)}${card('fiscal','cg_receipts','CG current receipts (ANBV)',fB)}${card('fiscal','cgncr','CGNCR (RUUW)',fM,{zero:true})}${card('fiscal','psnb_ex','PSNB ex banks (J5II)',fM,{zero:true})}
-    ${card('fiscal','interest_paid_private','Interest paid to private sector (JW2P)',fB)}${card('fiscal','psnd','Public sector net debt',fB,{note:'pending ONS code'})}${card('fiscal','dmo_gilt_auction','DMO gilt auctions (cover / tail)',fN,{note:'Phase 3: per-event parser'})}
-    ${card('fiscal','net_issuance','Net issuance to the private sector — 5 sessions (− = drain)',fM,{big:true,span:'g3',zero:true,nothr:true})}${card('fiscal','net_issuance_private_daily','Net issuance (daily, by settlement)',fM,{zero:true,nothr:true})}${card('fiscal','gilt_issued_daily','Gilts issued (Δ amount in issue, D1A archive)',fM,{nothr:true,note:'accumulates from 2026-09-10'})}${card('fiscal','gilt_redeemed_private','Private-held gilt redemptions',fM,{nothr:true,note:'accumulates from 2026-09-10'})}
-    ${card('fiscal','tbill_issued','T-bills issued (− reserves)',fM,{nothr:true})}${card('fiscal','tbill_matured','T-bills matured (+ reserves)',fM,{nothr:true})}${card('fiscal','tbill_cover','T-bill tender cover',fX,{nothr:true})}${card('fiscal','coupons_private_paid','Coupons to private holders (estimate, last 60 d)',fM,{nothr:true})}
-    ${calCard('fiscal','gilt_redemptions_private_next_4w','Private gilt redemptions next 4 weeks','scheduled injection')}${calCard('fiscal','gilt_coupons_private_next_4w','Private coupons next 4 weeks','scheduled injection')}${calCard('fiscal','tbill_maturities_next_4w','T-bill maturities next 4 weeks','scheduled injection')}${card('fiscal','exchequer_residual_4w','Exchequer residual, 4 weeks (ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes)',fM,{zero:true,nothr:true})}
-    ${shadowCard('fiscal')}
-    ${textCard('Fiscal regime',`<div class="kpi sm">${e('fiscal','fiscal_regime')?e('fiscal','fiscal_regime').regime:'—'} <span class="mono" style="font-size:14px;color:var(--text2)">score ${fX(e('fiscal','fiscal_regime_score')&&e('fiscal','fiscal_regime_score').value)}</span></div><div class="card-src">FISCAL_BIG_MONTH ${e('fiscal','fiscal_big_month')&&e('fiscal','fiscal_big_month').value?'YES':'no'} (Z ${fZ(e('fiscal','fiscal_big_month')&&e('fiscal','fiscal_big_month').zscore)}) · equivalence ${fi?fi.equivalence_quality:''}</div>`,'g3',fi?badge(fi.signals.label,fi.signals.traffic_light==='GREEN'?'SAFE':fi.signals.traffic_light==='RED'?'STRESS':'WATCH'):'')}
-    ${textCard('MMT note',`<div class="note">${e('fiscal','mmt_note')?e('fiscal','mmt_note').text:''}<br><b>Equivalence:</b> ${fi?fi.equivalence_note:''}</div>`,'g12')}</div>`;
-  // 3 · BANKING
-  L+=layerHdr(3,'Banking transmission — Money & Credit','Monthly (~1st, 1-month lag) · flows not levels · M4Lex = loans create deposits · confirmation layer, never a scarcity trigger',bk&&bk.signals);
-  L+=`<div class="grid">${card('banking','m4_lending_ex_change_z','M4Lex monthly flow',fM,{zero:true,showlvl:true,nothr:true})}${card('banking','pnfc_lending_change_z','PNFC lending flow',fM,{zero:true,showlvl:true,nothr:true})}${card('banking','lending_to_individuals_change_z','Lending to individuals flow',fM,{zero:true,showlvl:true,nothr:true})}${card('banking','secured_lending_change_z','Secured (mortgage) flow',fM,{zero:true,showlvl:true,nothr:true})}
-    ${card('banking','consumer_credit_change_z','Consumer credit flow',fM,{zero:true,showlvl:true,nothr:true})}${card('banking','household_m4_mom_pct','Household M4 (deposits) Δ% m/m',fP,{zero:true,showlvl:true,nothr:true})}${card('banking','mortgage_approvals_mom_pct','Mortgage approvals Δ% m/m',fP,{zero:true,showlvl:true,nothr:true})}${card('banking','m4_lending_ex_yoy_pct','M4Lex growth y/y',fP,{zero:true,nothr:true})}
-    ${card('banking','m4_ex','M4ex stock',fB,{nothr:true})}${card('banking','m4_lending_ex','M4Lex stock',fB,{nothr:true})}${card('banking','pnfc_lending','PNFC lending stock',fB,{nothr:true})}${card('banking','household_m4','Household M4 stock',fB,{nothr:true})}
-    ${textCard('Transmission signal',`<div class="kpi sm">${e('banking','transmission_signal')?e('banking','transmission_signal').signal:'—'}</div><div class="card-src">${e('banking','transmission_signal')?e('banking','transmission_signal').rule:''}<br>valid series ${e('banking','transmission_signal')?e('banking','transmission_signal').valid_series:'—'} · ${bk?bk.signals.detail:''}</div>`,'g6',bk?badge(bk.signals.traffic_light,bk.signals.traffic_light==='GREEN'?'SAFE':bk.signals.traffic_light==='RED'?'STRESS':bk.signals.traffic_light==='NONE'?'NODATA':'WATCH'):'')}
-    ${textCard('Layer 3 alerts',alertsTable(bk&&bk.signals.alerts),'g6')}</div>`;
-  // 4 · RATES
-  L+=layerHdr(4,'Rates & sterling money market — SONIA, gilt curve, OSF','Daily (IADB) · floor system: all reserves paid Bank Rate → SONIA normally −3/−5 bps · ≥ 0 for 3 sessions = friction · OSF ceiling = Bank Rate + 25',rt&&rt.signals);
-  L+=`<div class="grid">${card('rates','overnight_minus_policy_bps','SONIA − Bank Rate (≈ SOFR − IORB)',fBps,{big:true,showlvl:true,zero:true})}${card('rates','overnight_minus_osf_bps','SONIA − OSF ceiling',fBps,{zero:true,showlvl:true,nothr:true})}${card('rates','gc_minus_policy_bps','GC repo − Bank Rate',fBps,{note:'no free official GC series — thresholds +10/+20/+30 ready'})}${card('rates','curve_10y_5y_bps','10Y − 5Y gilt',fBps,{zero:true,showlvl:true,nothr:true})}
-    ${card('rates','policy_rate','Bank Rate (IUDBEDR)',fR,{nothr:true})}${card('rates','overnight_rate','SONIA (IUDSOIA)',fR,{nothr:true})}${card('rates','osf_ceiling','OSF lending rate (ceiling)',fR,{nothr:true})}${card('rates','policy_minus_5y_bps','Bank Rate − 5Y',fBps,{zero:true,showlvl:true,nothr:true})}
-    ${card('rates','bond_5y','5Y gilt par yield',fR,{nothr:true})}${card('rates','bond_10y','10Y gilt par yield',fR,{nothr:true})}${card('rates','bond_20y','20Y gilt par yield',fR,{nothr:true})}${card('rates','curve_20y_10y_bps','20Y − 10Y (long-end supply)',fBps,{zero:true,nothr:true})}
-    ${textCard('Layer 4 alerts',alertsTable(rt&&rt.signals.alerts),'g12')}</div>`;
-  $('layers').innerHTML=L;
-
-  // ── REGIME TAB ──
-  const sc=R.scenarios||[]; const RH=D.regime_history||{weeks:[],changelog:[]};
-  let hm='<div style="overflow-x:auto"><table class="hm"><thead><tr><th>Week</th>'+RH.weeks.map(w=>`<th>${w.week_of.slice(5)}</th>`).join('')+'</tr></thead><tbody>';
-  for(const b of ['central_bank','fiscal','banking','rates']) hm+=`<tr><td style="text-align:left;min-width:110px">${b.replace('_',' ')}</td>`+RH.weeks.map(w=>{const c=(w.cells||{})[b];return `<td class="hm-${c?c.traffic_light:'NONE'}">${c?c.score:'·'}</td>`;}).join('')+'</tr>';
-  hm+='<tr><td style="text-align:left;font-weight:800;color:var(--white)">REGIME</td>'+RH.weeks.map(w=>`<td class="hm-${w.regime==='LIQUIDITY_INJECTION'?'GREEN':w.regime==='NEUTRAL'||w.regime==='FLOOR_FRICTION'?'YELLOW':'RED'}" style="font-weight:800">${(w.regime||'').split('_').map(x=>x[0]).join('')}</td>`).join('')+'</tr></tbody></table></div>';
-  $('regimeGrid').innerHTML=`
-    ${tripleRegimeCard(R)}
-    ${textCard('Current regime',`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="regime ${R.traffic_light||'NONE'}" style="font-size:16px;padding:8px 18px">${(R.regime||'—').replace(/_/g,' ')}</span><div class="mono" style="font-size:13px;color:var(--text2)">inputs: reserves ${R.inputs&&R.inputs.reserves_level} (${R.inputs&&R.inputs.reserves_above_range?'above PMRR':R.inputs&&R.inputs.reserves_in_range?'inside PMRR':'below PMRR'}) · SONIA−Bank Rate ${R.inputs&&R.inputs.spread_level} ${fBps(R.inputs&&R.inputs.spread_bps)} · friction confirmed ${R.inputs&&R.inputs.friction_confirmed?'YES':'no'}</div></div>
-      <table style="margin-top:10px"><thead><tr><th>Block</th><th class="num">Score</th><th class="num">Weight</th><th class="num">Contribution</th></tr></thead><tbody>${Object.entries(R.block_scores||{}).map(([k,v])=>`<tr><td>${k}</td><td class="num ${v>0?'pos':v<0?'neg':''}">${fX(v)}</td><td class="num">${R.weights[k]}</td><td class="num">${fX(v*R.weights[k])}</td></tr>`).join('')}</tbody></table>
-      <div class="note" style="margin-top:10px">${Object.entries(R.rules||{}).map(([k,v])=>`<b>${k}</b>: ${v}`).join('<br>')}</div>`,'g7')}
-    ${textCard('Scenarios (liquidity-only)',`<div class="scn">${sc.map(s=>`<div class="scn-chip ${s.active?'on':'off'}" title="${s.details.map(d=>d.condition+' → '+d.met).join('\n')}">${s.active?'▲':'·'} ${s.id} ${s.name} (${s.conditions_met}/${s.total}${s.unknown?', '+s.unknown+' sin dato':''}${s.required&&s.required.length&&!s.required_met?', condición necesaria no cumplida':''})${s.active?' — '+(/RISK|BULL|BEAR|DEFENSIVE|CONSTRUCTIVE|CAUTION|SUPPORTIVE/i.test(s.bias||'')?'estado heredado (sin dirección)':s.bias):''}</div>`).join('')}</div><div class="card-src" style="margin-top:8px">hover a chip to see its conditions · price-based scenarios live in the Desk cross-market tab</div>`,'g5')}
-    ${textCard('52-week heatmap (block scores → regime)',hm,'g12')}
-    ${textCard('Regime changelog',`<div class="note" style="margin-bottom:6px"><b>Live (since the record began):</b></div>${(RH.changelog||[]).length?RH.changelog.map(c=>`<div class="alert-item INFO"><span class="alert-ts">${c.timestamp}</span><span>${c.old} → ${c.new}</span><span style="color:var(--text2)">${c.cause} · score ${c.score}</span></div>`).join(''):'<div style="color:var(--text3);font-size:13px">no regime changes recorded yet</div>'}${(RC=>RC&&RC.status==='ok'?`<div class="note" style="margin:10px 0 6px"><b>Reconstrucción por replay v0.3</b> (${RC.first} → ${RC.last}, ${RC.weeks} semanas de era): en cada bloque, régimen actual y desde cuándo, cambios en la era, racha media y semanas sostenidas por la histéresis (el score estaba dentro de la banda salida–entrada: un motor sin memoria habría cambiado).</div><table><thead><tr><th>Bloque</th><th>Motor hoy</th><th>Régimen</th><th>Desde</th><th>Semanas</th><th>Cambios</th><th>Racha media</th><th>Sostenidas por histéresis</th><th>Últimos cambios</th></tr></thead><tbody>${Object.entries(RC.blocks).map(([b,s])=>`<tr><td>${({central_bank:'BC',fiscal:'Tesoro',general:'General'})[b]||b}</td><td>${s.engine_today||'acuerdo'}</td><td>${(s.current||'—').replace(/_/g,' ')}</td><td>${s.since||'—'}</td><td>${s.weeks_in_current??'—'}</td><td>${s.switches??'—'}</td><td>${s.mean_spell_weeks??'—'} s</td><td>${s.hysteresis_band_weeks??'—'}</td><td style="white-space:normal;color:var(--text2)">${(s.transitions||[]).slice(-4).map(t=>t.date+' '+t.old.replace(/_/g,' ')+' → '+t.new.replace(/_/g,' ')).join(' · ')||'—'}</td></tr>`).join('')}</tbody></table><div class="card-src">${RC.source} · ${RC.deviation}</div>`:'<div class="card-src" style="margin-top:8px">reconstrucción por replay no disponible (regime_changelog.json pendiente de refresco)</div>')(D.regime_changelog)}`,'g12')}`;
-
-  // ── ALERTS TAB ──
-  const AL=(D.alerts&&D.alerts.alerts)||[]; const act=AL.filter(a=>a.status==='active'), resd=AL.filter(a=>a.status!=='active').slice(-20).reverse();
-  $('alertsGrid').innerHTML=textCard(`Active alerts (${act.length})`,act.length?act.map(a=>`<div class="alert-item ${a.severity}"><span class="alert-ts">${a.timestamp}</span><span class="alert-sev" style="color:${a.severity==='CRITICAL'?'var(--red)':a.severity==='WARNING'?'var(--amber)':'var(--blue)'}">${a.severity}</span><span>${a.message}</span><span style="color:var(--text2)">${fN(a.value)} ${a.level||''}</span></div>`).join(''):'<div style="color:var(--text3)">none</div>','g12')
-    +textCard('Resolved (last 20)',resd.length?resd.map(a=>`<div class="alert-item INFO" style="opacity:.55"><span class="alert-ts">${a.resolved_at||a.timestamp}</span><span class="alert-sev">RESOLVED</span><span>${a.message}</span></div>`).join(''):'<div style="color:var(--text3)">—</div>','g12')
-    +textCard('Threshold framework (from config, resolved to numbers)',`<table><thead><tr><th>Metric</th><th>Method</th><th>Window</th><th>Levels (resolved)</th><th>Now</th></tr></thead><tbody>${['central_bank.reserves','central_bank.reserves_wow_pct','central_bank.repo_dependence_ratio','central_bank.qt_pace','central_bank.policy_balance_sheet_wow_pct','rates.overnight_minus_policy_bps','rates.curve_10y_5y_bps','rates.policy_minus_5y_bps','fiscal.cgncr_zscore','fiscal.net_spending_yoy'].map(p=>{const [b,k]=p.split('.');const x=e(b,k);if(!x)return '';const t=x.thresholds||{};return `<tr><td>${p}</td><td>${t.method||'—'}</td><td>${t.window||'—'}${t.n?' (n='+t.n+')':''}</td><td class="mono" style="font-size:11px;color:var(--text2)">${t.levels?Object.entries(t.levels).filter(([k,v])=>v!=null).map(([k,v])=>k+' '+fN(v)).join(' · '):'—'}</td><td>${fN(x.value)} ${lvlBadge(x.level)} ${x.percentile!=null?pct(x.percentile):''}</td></tr>`;}).join('')}</tbody></table>`,'g12');
-
-  // ── AGENT TAB (daily_log · plantilla 1.0 · jefe de mesa · puerta anti-invención) ──
-  const A=D.agent; const take=A&&A.operator_takeaway; const DL=A&&A.daily_log; const G=A&&A.gate; const JF=A&&A.jefe;
-  if(A&&DL){
-    const gateTag=G?badge(G.pass?'PUERTA: PASA':'PUERTA: RETENIDO',G.pass?'SAFE':'STRESS'):'';
-    const streaks=A.streaks?Object.entries(A.streaks).map(([k,v])=>k.replace('central_bank','BC').replace('fiscal','Tesoro')+' '+v+'.ª').join(' · '):'';
-    const fr=['F1','F2','F3','F4','F5','F6','F7'].map(k=>`<div style="margin:6px 0"><span class="mono" style="color:var(--text2)">${k}</span> ${(DL[k]||'').replace(/^F\d\.\s*/,'')}</div>`).join('');
-    const rk=JF&&JF.ranking?`<table><thead><tr><th>#</th><th>Divisa</th><th>Δ13 s reservas % stock</th><th>Z</th><th>sem. ant.</th><th>hace 4 s</th></tr></thead><tbody>${JF.ranking.map(r=>`<tr${r.ccy===A.currency?' style="font-weight:600"':''}><td>${r.rank}</td><td>${r.ccy}</td><td>${fN(r.d13_pct)}</td><td>${fN(r.z)}</td><td>${r.rank_prev_week??'—'}</td><td>${r.rank_4w_ago??'—'}</td></tr>`).join('')}</tbody></table><div class="card-src">viernes ${JF.as_of_friday} · ${JF.label} · ${JF.low_dispersion?'dispersión transversal baja':'dispersión normal'} (σ semanal ${fN(JF.sigma_week)} · p20 era ${fN(JF.sigma_week_p20_era)})</div><div class="card-src">sello del ranking ${JF.stamp||'—'} · ${(M=>!M||!M.stamp||!JF.stamp?'ranking vigente no comprobable (data/mesa/jefe.json no disponible)':M.stamp===JF.stamp?'coincide con el vigente en ESTADO':'<span style="color:var(--amber)">anterior al vigente en ESTADO (sello '+M.stamp+', generado '+(M.generated_at||'—').slice(0,16).replace('T',' ')+'Z); manda ESTADO</span>')(D.mesa_jefe)}</div><div class="card-src">${(t=>t?'Tesoro '+t.rank+'.º de '+JF.treasury.n+(t.proxy?' (proxy)':'')+' · V13 '+fN(t.v13)+' · Z '+fN(t.z)+' · viernes '+JF.treasury.as_of_friday+' · '+JF.treasury.label:'Tesoro: no calculable')(JF.treasury&&JF.treasury.ranking?JF.treasury.ranking.find(r=>r.ccy===A.currency):null)} · etiqueta: <span style="color:${({abundante:'var(--green)',escasa:'var(--amber)',vulnerable:'var(--red)'})[JF.labels&&JF.labels[A.currency]]||'var(--text3)'}">${(JF.labels&&JF.labels[A.currency])||'—'}</span>${JF.low_dispersion&&JF.labels_tercile?' (retenida por compresión transversal; terciles: '+JF.labels_tercile[A.currency]+')':''}</div>`:'<div class="note">ranking no calculable</div>';
-    $('agentGrid').innerHTML=(A.liquidity_bulletin&&(A.liquidity_bulletin.cb_message||A.liquidity_bulletin.treasury_message)?textCard('Boletín operativo de liquidez MMT (Banco Central y Tesoro)',`<div class="take"><b>BC:</b> ${A.liquidity_bulletin.cb_message||'—'}<br><br><b>Tesoro (MMT):</b> ${A.liquidity_bulletin.treasury_message||'—'}</div><div class="card-src">Prioridad de frescura: 1.º Diaria → 2.º Semanal → 3.º Mensual · as-of ${A.as_of||'—'}</div>`,'g12',badge('MMT FLOW','SAFE')):'')+textCard('daily_log — '+(A.header||''),`<div class="take">${A.published===false?'<b>'+A.narrative+'</b>':fr}</div><div class="card-src">plantilla ${A.template||''} · hash ${A.hash||''} · rachas: ${streaks} · degradado: ${(A.degraded||[]).join('; ')||'ninguno'}</div>`,'g8',badge((A.regime||'').replace(/_/g,' '),'blue')+gateTag)
-      +textCard('Jefe de mesa — BC y Tesoro en paralelo',rk,'g4')
-      +textCard('Cierre del modelo (2–3 líneas, sin cifras)',`<div class="take">${Array.isArray(take)?take.map(t=>'▸ '+t).join('<br>'):(take||'— pendiente: el cierre lo escribe el agente sobre este daily_log; el motor no lo redacta')}</div><div class="card-src">prohibiciones: ${(A.prohibitions||[]).join(' · ')}</div>`,'g8')
-      +textCard('Puerta anti-invención',`<div class="note">${G?(G.checked||[]).join(' · '):'—'}<br>${G&&G.failures&&G.failures.length?'<b>fallos:</b> '+G.failures.join('; '):'sin fallos'}</div><div class="card-src">números trazados ${(A.numbers||[]).length} · verbos ${(A.verbs||[]).length} · siglas expandidas ${(A.glossary_used||[]).length}</div>`,'g4');
-  } else {
-    $('agentGrid').innerHTML=A?textCard('Currency Agent narrative — '+(A.generated_at||''),`<div class="take">${(A.narrative||'').replace(/\n/g,'<br>')}</div>`,'g8',badge(A.regime||'','blue'))
-      +textCard('Operator takeaway',`<div class="take">${Array.isArray(take)?take.map(t=>'▸ '+t).join('<br>'):(take||'—')}</div>`,'g4')
-      :textCard('daily_log',`<div class="note">No <b>agent.json</b> yet — the engine writes it after each refresh (template 1.0). Engine reading right now: <b>${(R.regime||'—').replace(/_/g,' ')}</b> · flags ${(R.flags||[]).join(', ')||'none'}</div>`,'g12');
+// t546u: una serie en quality.json «retenidas» (bloque+clave) no genera tarjeta; vuelve sola cuando deja de estar retenida
+function held(block,key){ return (((D.quality||{}).retenidas)||[]).some(r=>r&&r.bloque===block&&r.clave===key); }
+// ── t550u: per-card history chart (own SVG, no libraries). Data: ent.history (real dated prints) + ent.chart (momentum/trend from config charts) ──
+const CH_TIER=k=>{const u=String(k).toUpperCase(); return /^WATCH|^VIGIL/.test(u)?1:/^FRIC/.test(u)?2:/^STRESS|^ESTR/.test(u)?3:/^CRISIS/.test(u)?4:0;};
+const CH_FILL={1:'rgba(241,194,27,.10)',2:'rgba(255,140,40,.12)',3:'rgba(250,77,86,.13)',4:'rgba(250,77,86,.24)'};
+const CH_MOM={GAINING:'var(--red)',FADING:'var(--amber)',TURNING:'var(--blue)',FLAT:'var(--text3)'};
+function chBands(ent){ const lv=(ent.thresholds&&ent.thresholds.levels)||{}, le=(ent.thresholds&&ent.thresholds.levels_en)||{};
+  const t=Object.keys(lv).filter(k=>CH_TIER(k)&&Number.isFinite(lv[k])).map(k=>({k,tier:CH_TIER(k),v:lv[k],label:(le[k]||(/^[A-Za-z0-9_]+$/.test(k)?k:'[levels_en missing]'))})).sort((a,b)=>a.tier-b.tier);
+  if(!t.length) return {bands:[],dir:0};
+  let dir=t.length>1?Math.sign(t[t.length-1].v-t[0].v):0;
+  if(!dir){ const cur=Number(ent.value); const inTier=CH_TIER(ent.level||'')>=t[0].tier; dir=Number.isFinite(cur)?((cur>=t[0].v)===inTier?1:-1):1; }
+  return {bands:t,dir}; }
+function chText(k){ const t=(D&&D.central_bank&&D.central_bank.chart_text_en)||{}; return t[k]||('['+k+' missing]'); }
+// t554u: every chart text is HTML at 10 px real size (not SVG text, which the viewBox scaled down); positions in % of the real width
+const CH_TXT='font-family:JetBrains Mono,monospace;font-size:10px;line-height:12px;white-space:nowrap';
+function chAxis(items){ return `<div class="hc-axis" style="position:relative;height:13px;${CH_TXT};color:var(--text3)">${items.map(([p,a,t])=>`<span class="axis hc-t" style="position:absolute;left:${p}%;transform:translateX(${a==='start'?0:a==='end'?-100:-50}%)">${t}</span>`).join('')}</div>`; }
+function hchart(ent,opts={}){
+  const h=ent.history||{}, dates=h.dates||[], vals=(h.values||[]).map(v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v)); const n=vals.length; const fin=vals.filter(v=>v!=null); const brk=(()=>{const t=dates.map(d=>Date.parse(String(d).slice(0,10))),d=[],b=new Set();for(let i=1;i<t.length;i++) if(isFinite(t[i])&&isFinite(t[i-1])) d.push((t[i]-t[i-1])/864e5);if(d.length<2) return b; const s=d.slice().sort((a,c)=>a-c),m=s[Math.floor(s.length/2)],lim=m<=1.5?7:m<=8?11:m<=35?42:m<=100?110:m*1.6;for(let i=1;i<t.length;i++) if(isFinite(t[i])&&isFinite(t[i-1])&&(t[i]-t[i-1])/864e5>lim) b.add(i); return (ent.chart&&ent.chart.event_series)?new Set():b;})(); if(n<1||!fin.length) return `<div class="hc-t" style="${CH_TXT};color:var(--text3);padding:6px 0">${chText('CHART_NO_DATA')}</div>`;
+  const c=ent.chart||{}, tr=Array.isArray(c.trend)?c.trend.map(Number):[]; const {bands,dir}=chBands(ent); const lowB=chLowBands(ent);
+  const W=600,H=opts.h||110,PL=4,PR=4,PT=6,PB=6; const all=fin.concat(tr,bands.map(b=>b.v),lowB.map(b=>b.v)); let mn=Math.min(...all),mx=Math.max(...all); if(mn===mx){mn-=1;mx+=1}
+  const r=mx-mn,lo=mn-r*.08,hi=mx+r*.08; const PW=W-PL-PR, WT=tr.length?PW*.14:0, WH=PW-WT;
+  const x=i=>n<2&&!tr.length?PL+PW/2:(i<=n-1?PL+(n<2?0:i/(n-1)*WH):PL+WH+(i-(n-1))/tr.length*WT), y=v=>H-PB-((v-lo)/(hi-lo))*(H-PT-PB);
+  let s=''; const top=PT,bot=H-PB, leg=[];
+  bands.forEach((b,i)=>{ const nx=bands[i+1]; const y1=y(b.v), y2=nx?y(nx.v):(dir>0?top:bot); const a=Math.min(y1,y2), z=Math.max(y1,y2); const ln=CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)');
+    s+=`<rect class="band" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${ln}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+    leg.push(`<span class="bandlabel hc-t" style="color:var(--text2)"><span style="display:inline-block;width:10px;height:8px;background:${ln};margin-right:3px"></span>${b.label} ${fN(b.v)}</span>`); });
+  lowB.forEach((b,i)=>{ const nx=lowB[i+1]; const y1=y(b.v), y2=nx?y(nx.v):bot; const a=Math.min(y1,y2), z=Math.max(y1,y2); const ln=CH_FILL[b.tier].replace(/[.0-9]+\)$/,'.8)');
+    s+=`<rect class="band band-low" data-level="${b.k}" x="${PL}" y="${a}" width="${PW}" height="${Math.max(0,z-a)}" fill="${CH_FILL[b.tier]}"/><line x1="${PL}" y1="${y1}" x2="${PL+PW}" y2="${y1}" stroke="${ln}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+    leg.push(`<span class="bandlabel hc-t" style="color:var(--text2)"><span style="display:inline-block;width:10px;height:8px;background:${ln};margin-right:3px"></span>${b.label} ${Number(b.v).toFixed(2).replace('-','−')}</span>`); });
+  const lv=(ent.thresholds&&ent.thresholds.levels)||{}; if(Number.isFinite(lv.range_low)&&Number.isFinite(lv.range_high)) s+=`<rect x="${PL}" y="${y(lv.range_high)}" width="${PW}" height="${Math.max(0,y(lv.range_low)-y(lv.range_high))}" fill="rgba(66,190,101,.08)"/>`;
+  if(opts.zero&&lo<0&&hi>0) s+=`<line x1="${PL}" y1="${y(0)}" x2="${PL+PW}" y2="${y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
+  if(WT) s+=`<rect x="${PL+WH}" y="${PT}" width="${WT}" height="${H-PT-PB}" fill="rgba(255,255,255,.04)"/>`;
+  const col=opts.color||'var(--blue)'; const SG=k=>{const g=[[]]; for(let i=k;i<n;i++){ if(vals[i]==null){ if(g[g.length-1].length) g.push([]); continue; } if(i>k&&brk.has(i)&&g[g.length-1].length) g.push([]); g[g.length-1].push(x(i)+','+y(vals[i])); } return g.filter(a=>a.length); };const drw=(g,cls,w,c,o)=>g.map(a=>a.length>1?`<polyline class="${cls}" points="${a.join(' ')}" fill="none" stroke="${c}"${o} stroke-width="${w}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:`<line class="${cls} one" x1="${a[0].split(',')[0]}" y1="${a[0].split(',')[1]}" x2="${a[0].split(',')[0]}" y2="${a[0].split(',')[1]}" stroke="${c}"${o} stroke-width="${w*2.4}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');const ngap=vals.filter(v=>v==null).length+brk.size; s+=drw(SG(0),'seg',1.4,col,''); if(ngap) s+=`<desc data-gaps="${ngap}">gaps</desc>`;
+  const k0=Math.max(0,n-5); s+=drw(SG(k0),'last5',2.4,'#fff',' stroke-opacity=".9"');
+  if(tr.length) s+=`<polyline class="trend" points="${[fin[fin.length-1]].concat(tr).map((v,i)=>x(n-1+i)+','+y(v)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
+  for(let i=k0;i<n;i++) if(vals[i]!=null) s+=`<line class="last5pt" x1="${x(i)}" y1="${y(vals[i])}" x2="${x(i)}" y2="${y(vals[i])}" stroke="${i===n-1?col:'#fff'}" stroke-width="${i===n-1?8:5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  for(const marker of (ent.markers||[])){
+    if(marker.date<dates[0]||marker.date>dates[n-1]) continue;
+    const i=dates.findIndex(d=>d>=marker.date);
+    if(i>=0) s+=`<line class="era-marker" data-date="${escapeHTML(marker.date)}" x1="${x(i)}" x2="${x(i)}" y1="${PT}" y2="${H-PB}" stroke="var(--gold)" stroke-dasharray="3 3"><title>${escapeHTML(marker.label_en)}</title></line>`;
   }
-
-  // ── CALENDAR ──
-  const C=D.calendar||{upcoming:[]};
-  $('calGrid').innerHTML=textCard('Upcoming releases & events (operator tz '+(C.timezone_operator||'')+' · '+(C.wat_offset_note||'')+')',C.upcoming.map(i=>`<div class="cal-item"><span class="cal-date">${i.date||'rolling'}</span><span style="flex:1">${i.title}</span><span class="mono" style="font-size:12px;color:var(--text2)">${i.time_local||''}</span><span class="cal-imp ${i.impact}">${i.impact}</span><span class="mono" style="font-size:12px;color:${i.days_until!=null&&i.days_until<=2?'var(--red)':'var(--text2)'}">${i.days_until!=null?(i.days_until===0?'today':i.days_until+'d'):''}</span></div>`).join(''),'g12');
-
-  // ── HISTORY ──
-  function histTable(block,cols,fmts,n){ const b=D[block]; if(!b||!b.history||!b.history.dates) return '—'; const h=b.history; const idx=h.dates.map((d,i)=>i).slice(-n).reverse(); return `<div style="overflow:auto;max-height:420px"><table><thead><tr><th>Date</th>${cols.map(c=>`<th class="num">${c}</th>`).join('')}</tr></thead><tbody>${idx.map(i=>`<tr><td>${h.dates[i]}</td>${cols.map((c,j)=>{const v=(h.rows[c]||[])[i];return `<td class="num ${c.includes('pct')||c.includes('flow')||c.includes('impact')?(v>0?'pos':v<0?'neg':''):''}">${fmts[j](v)}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`; }
-  $('histGrid').innerHTML=textCard('Central bank — weekly (52w)',histTable('central_bank',['reserves','policy_balance_sheet','repo_offset','apf_loan','policy_balance_sheet_wow_pct','qt_pace'],[fB,fB,fB,fB,fP,fM],52),'g6')
-    +textCard('Rates — daily (60d)',histTable('rates',['overnight_minus_policy_bps','overnight_minus_osf_bps','curve_10y_5y_bps','policy_minus_5y_bps','bond_10y'],[fBps,fBps,fBps,fBps,fR],60),'g6')
-    +textCard('Fiscal — monthly (36m)',histTable('fiscal',['net_spending','net_spending_yoy','cg_expenditure','cg_receipts','cgncr','psnb_ex'],[fM,fM,fB,fB,fM,fM],36),'g6')
-    +textCard('Banking — monthly (24m)',histTable('banking',['m4_lending_ex_change','pnfc_lending_change','lending_to_individuals_change','household_m4','mortgage_approvals'],[fM,fM,fM,fB,fK],24),'g6')
-    +textCard('Signal log (central bank)',`<div style="max-height:300px;overflow:auto">${((cb&&cb.history.signal_log)||[]).slice().reverse().map(s=>`<div class="ops"><span>${s.date}</span><span style="color:var(--white)">${s.label}</span><span>${s.score}</span><span>${s.note||''}</span></div>`).join('')}</div>`,'g12');
-
-  // ── SYSTEM ──
-  const qs=Q.series||{}; const RV=(D.revisions&&D.revisions.revisions)||[]; const OP=(D.oplog&&D.oplog.entries)||[];
-  $('sysGrid').innerHTML=textCard(`Data quality — system confidence ${conf==null?'—':conf}/100`,`<div class="card-src" style="margin-bottom:6px">above 90: ${(Q.system||{}).abv90} · below 70: ${(Q.system||{}).blw70} · lowest: ${(Q.system||{}).lowest?(Q.system.lowest.series+' ('+Q.system.lowest.score+')'):'—'} · errors: ${(Q.errors||[]).join(', ')||'none'}</div><div style="max-height:380px;overflow:auto"><table><thead><tr><th>Series</th><th>Freshness</th><th>Last date</th><th class="num">Age (d)</th><th class="num">Confidence</th><th>Outlier</th></tr></thead><tbody>${Object.entries(qs).map(([k,v])=>`<tr><td>${k}</td><td>${badge(v.freshness)}</td><td>${v.last_valid_date||'—'}</td><td class="num">${v.age_days==null?'—':v.age_days}</td><td class="num">${v.confidence.score} <span class="badge ${v.confidence.tier==='HIGH'?'SAFE':v.confidence.tier==='MEDIUM'?'WATCH':'STRESS'}">${v.confidence.tier}</span></td><td>${v.latest_outlier?'⚠ MAD':''}</td></tr>`).join('')}</tbody></table></div>`,'g7')
-    +(Object.keys(Q.event_calendars||{}).length?textCard('Operations calendar',Object.entries(Q.event_calendars).map(([path,status])=>`<div class="card-src">${e(path.split('.')[0],path.split('.').pop())?.label_en||path} · ${status.calendar_unknown_en}</div>`).join(''),'g12'):'')+textCard('Source health per block',`<table><thead><tr><th>Block</th><th>Status</th><th class="num">Loaded</th><th>Equivalence</th><th>as of</th><th>generated</th></tr></thead><tbody>${['central_bank','fiscal','banking','rates'].map(b=>{const x=D[b];if(!x)return `<tr><td>${b}</td><td>${badge('unavailable')}</td><td colspan=4>file missing</td></tr>`;return `<tr><td>${b}</td><td>${badge(x.source_health.status)}</td><td class="num">${x.source_health.series_loaded}/${x.source_health.series_expected}</td><td>${x.equivalence_quality||'—'}</td><td>${x.as_of||'—'}</td><td class="mono" style="font-size:11px">${(x.generated_at||'').slice(0,16)}</td></tr>`;}).join('')}</tbody></table>
-      <div class="note" style="margin-top:10px"><b>Status taxonomy</b> fresh ≤1.5× period · stale ≤3× · proxy = documented equivalent · degraded = gaps/erratic · unavailable = shown as —, never hidden.<br><b>Config</b> ${R.config_version||''} · schema ${cb?cb.schema_version:''} · lane ${(R.heartbeat||{}).lane||''}${(R.heartbeat||{}).backfill?' (backfill)':''}</div>`,'g5')
-    +textCard('Revisions detected (source restated a published value)',RV.length?`<table><thead><tr><th>Detected</th><th>Series</th><th>Date</th><th class="num">Old</th><th class="num">New</th><th class="num">Δ</th><th class="num">Δ%</th></tr></thead><tbody>${RV.map(r=>`<tr><td>${(r.detected_at||'').slice(0,10)}</td><td>${r.series}</td><td>${r.date}</td><td class="num">${fN(r.old_value)}</td><td class="num">${fN(r.new_value)}</td><td class="num">${fN(r.delta)}</td><td class="num">${fN(r.delta_pct)}%</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--text3);font-size:13px">no revisions detected</div>','g6')
-    +textCard('Operator log',`<div style="max-height:320px;overflow:auto">${OP.slice(0,60).map(o=>`<div class="ops"><span>${(o.timestamp||'').replace('T',' ').slice(0,16)}</span><span style="color:var(--gold)">${o.type}</span><span style="color:var(--white)">${o.category}</span><span>${JSON.stringify(o.details||{}).slice(0,140)}</span></div>`).join('')||'<div style="color:var(--text3);font-size:13px">—</div>'}</div>`,'g6')
-    +textCard('Methodology',`<div class="note"><b>Policy balance sheet</b> = STR (RPWB67A) + long-term ops (RPWB69A = ILTR + CTRF) + TFSME (RPWZOQ4) + loan to APF (RPWZ4TM) + sterling bonds (RPWZ4TL). It is NOT "Net Liquidity": the Weekly Report has no HMG deposits line, so the USD WALCL − TGA − RRP construct is not buildable weekly. Currency (notes RPWB55A) is outside money: shown as autonomous drain, not subtracted.<br><b>Reserves</b> = RPWB56A. Primary threshold = PMRR £365–515bn (BoE Bank Insights, 27 Mar 2026); inside the range = transition zone, never stress by itself; no rolling percentile on the level (non-stationary under QT).<br><b>Stress spread</b> = SONIA (IUDSOIA) − Bank Rate (IUDBEDR). Floor system: all reserves remunerated at Bank Rate, SONIA normally −3/−5 bps. ≥ −1 = early flag; ≥ +3 for 3 sessions = STRESS; ≥ +10 = CRISIS; OSF ceiling = Bank Rate + 25. Quantity of repo never escalates alone: REPO_DEPENDENCE_STRESS needs price confirmation.<br><b>Fiscal</b> = ONS PSF: net spending = CG expenditure (MF6U) − receipts (ANBV) is the NFA flow; CGNCR (RUUW) is the cash requirement (issuance drain), Z over 24 months; monthly with a 3-week lag, contribution capped ±0.5.<br><b>Banking</b> = Money & Credit flows (RPMB58Q M4Lex, LPMVWNQ PNFC, LPMBZ2C individuals, LPMVVHR household M4, LPMVTVX approvals): z-scores of flows; confirmation layer.<br><b>Regime</b> weights CB 0.45 · rates 0.35 · fiscal 0.10 · banking 0.10 (approved 2026-09-08, to be recalibrated with live history); LIQUIDITY_SCARCITY = reserves below PMRR floor AND spread ≥ STRESS; FLOOR_FRICTION = reserves ample AND SONIA ≥ Bank Rate for 3 sessions. Flags: QT_ACCELERATION, REPO_DEPENDENCE_HEALTHY/STRESS, CTRF_ACTIVE, FISCAL_BIG_MONTH, PHASE_QT.<br><b>Ingestion</b> BoE IADB CSV in batched sequential requests (verified batch, ≥ 2.5 s apart, never parallel; HTML answer = degraded, last good JSON kept as stale); ONS JSON API; GitHub Actions → JSON in git → Netlify static.</div>`,'g12');
-  // WAT clock
-  const wat=new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Malabo',hour:'2-digit',minute:'2-digit'}); const ldn=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});
-  const _ldn=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'}),_ny=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}); $('wat').textContent='LDN '+_ldn+' · NY '+_ny+' · WAT '+wat;
+  const mid=Math.floor((n-1)/2), pc=i=>(x(i)/W*100).toFixed(2);
+  const ax=n>2?[[pc(0),'start',dates[0]],[pc(mid),'middle',dates[mid]],[pc(n-1),tr.length?'middle':'end',dates[n-1]]]:n>1?[[pc(0),'start',dates[0]],[pc(n-1),tr.length?'middle':'end',dates[n-1]]]:[[pc(0),'middle',dates[0]]];
+  const last=`<span class="lastval hc-t" style="color:${col};font-weight:700">● ${fN(fin[fin.length-1])} · ${dates[n-1]||''}${ngap?' · gaps = no datum':''}</span>`;
+  const trl=tr.length?`<span class="hc-t" style="color:var(--text3)"><span style="letter-spacing:-1px">- - </span><span class="trend-label">${c.trend_label_en||chText('CHART_TREND_LABEL')}</span></span>`:'';
+  const pill=c.momentum?`<span class="badge mom" data-momentum="${c.momentum}" style="color:${CH_MOM[c.momentum]||'var(--text3)'};border-color:currentColor" title="${chText('CHART_MOMENTUM_TITLE')}">${c.momentum_en||c.momentum}</span>`:'';
+  return `${pill}<svg class="hchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" style="display:block">${s}</svg>${chAxis(ax)}<div class="hc-legend" style="display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;${CH_TXT}">${last}${trl}${leg.join('')}</div>`; }
+function barsChart(cal,opts={}){ const pts=(cal||[]).filter(v=>Array.isArray(v)&&Number.isFinite(Number(v[1]))); if(!pts.length) return `<div class="hc-t" style="${CH_TXT};color:var(--text3);padding:6px 0">${chText('CHART_NO_DATES')}</div><svg class="hchart bars" viewBox="0 0 600 4" preserveAspectRatio="none" width="100%" height="4"></svg>`;
+  const W=600,H=opts.h||80,PT=4,P=6; const mx=Math.max(...pts.map(v=>Math.abs(Number(v[1])))) || 1; const bw=(W-2*P)/pts.length; const fm=opts.fmt||fM;
+  let s=''; pts.forEach((v,i)=>{ const hh=Math.max(1,Math.abs(Number(v[1]))/mx*(H-PT)); s+=`<rect class="bar" x="${P+i*bw+bw*.15}" y="${H-hh}" width="${bw*.7}" height="${hh}" fill="var(--blue)" opacity=".75"/>`; });
+  const many=pts.length>6; const pc=i=>((P+i*bw+bw*.5)/W*100).toFixed(2);
+  const lab=many?[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>[pc(i),'middle',pts[i][0]]):pts.map((v,i)=>[pc(i),'middle',String(v[0]).slice(5)]);
+  const vals=many?'':`<div class="hc-axis" style="position:relative;height:13px;${CH_TXT};color:var(--text2)">${pts.map((v,i)=>`<span class="hc-t" style="position:absolute;left:${pc(i)}%;transform:translateX(-50%)">${fm(Number(v[1]))}</span>`).join('')}</div>`;
+  return `<svg class="hchart bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" style="display:block">${s}</svg>${chAxis(lab.map(([p,a,t])=>[p,a,t]))}${vals}`; }
+// GBP command center.
+// t578u: low side of a two-sided band (floor leak): keys *_low with their levels_en label, ordered from the anchor downwards
+function chLowBands(ent){ const th=ent.thresholds||{}, lv=th.levels||{}, le=th.levels_en||{}; if(!th.two_sided) return [];
+  return Object.keys(lv).filter(k=>/_low$/.test(k)&&Number.isFinite(lv[k])).map(k=>({k,tier:/watch/i.test(k)?1:3,v:lv[k],label:le[k]||k})).sort((a,b)=>b.v-a.v); }
+const layerNames={central_bank:'Central bank',fiscal:'Treasury',banking:'Price transmission',rates:'Rates and money market'};
+const B_STATE={'CONFIRMA':'CONFIRMS','SIN CONTRADICCIÓN':'NO CONTRADICTION','CONTRADICE':'CONTRADICTS','SIN DATO NUEVO':'NO NEW DATA'};
+const DIR={INYECTA:'INJECTION',DRENA:'DRAIN',ESTABLE:'STABLE'};
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const metricLevel=e=>e.level_en||({NORMAL:'NORMAL',FRICTION:'FRICTION','NO DATA':'',WATCH:'WATCH',STRESS:'STRESS',CRISIS:'CRISIS','FLOOR LEAK':'FLOOR LEAK','FLOOR LEAK WATCH':'FLOOR LEAK WATCH'}[e.level]||'');
+const freshness=s=>s==='reference'?'REFERENCE':'FRESH';
+function sterling(bn){
+  const tn=Math.abs(bn)>=1000, digits=tn?2:1;
+  return '£'+(tn?bn/1000:bn).toLocaleString('en-GB',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(tn?' tn':' bn');
 }
-
-function exportJSON(){ const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='GBP_CC_audit_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
-
-async function loadAll(){
-  $('msg').className='msg info'; $('msg').textContent='Loading…';
-  const results=await Promise.allSettled(FILES.map(f=>getJSON(f)));
-  D={}; results.forEach((r,i)=>{ D[FILES[i]]=r.status==='fulfilled'?r.value:null; });
-  D.mesa_jefe=await tfetch(DATA_ROOT+'data/mesa/jefe.json'+VQ,6000).then(r=>r.ok?r.json():null).catch(()=>null)||await fetch('../data/mesa/jefe.json'+VQ,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null); // verdad única del jefe (sello)
-  if(!D.regime&&!D.central_bank){ $('msg').className='msg alert'; $('msg').textContent='No data files found under '+BASE+' — run the ingestion workflow first.'; return; }
-  try{ render(); }catch(err){ $('msg').className='msg alert'; $('msg').textContent='Render error: '+err.message; console.error(err); }
+function format(value,unit){
+  if(value==null||!Number.isFinite(value)) return '';
+  if(unit==='GBP millions') return sterling(value/1000);
+  if(unit==='GBP billions') return sterling(value);
+  if(unit==='%') return fR(value);
+  return unit==='bps'?fBps(value):fN(value);
 }
-loadAll(); setInterval(()=>{if(!document.hidden)loadAll();},15*60*1000);
+const cleanText=value=>escapeHTML(String(value??'').replace(/\b(SAFE|STALE|DEGRADED|PROXY)\b/gi,term=>term.toUpperCase()==='SAFE'?'NORMAL':''));
+const fmtDateTime=v=>String(v||'').slice(0,16).replace('T',' ');
+function textCard(title,html,span='g6'){
+  return `<div class="card ${span}"><div class="card-hdr"><div class="card-title">${escapeHTML(title)}</div></div>${html}</div>`;
+}
+function table(headers,rows){
+  if(!rows.length) return '<div class="note">None</div>';
+  return `<div style="overflow:auto"><table><thead><tr>${headers.map(x=>`<th>${escapeHTML(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${escapeHTML(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function refreshBusinessDays(generated, calendar, now=new Date()){
+  if(!generated||!calendar?.daily_utc) return null;
+  const first=new Date(generated), day=new Date(first);
+  if(!Number.isFinite(+day)) return null;
+  const [h,m]=calendar.daily_utc.split(':').map(Number);
+  day.setUTCHours(h,m,0,0);
+  day.setUTCDate(day.getUTCDate()+1);
+  const closed=new Set(calendar.holidays||[]);
+  let count=0;
+  while(day<=now){
+    if(day.getUTCDay()%6!==0&&!closed.has(day.toISOString().slice(0,10))) count++;
+    day.setUTCDate(day.getUTCDate()+1);
+  }
+  return count;
+}
+function eventBars(e){
+  const grouped=new Map();
+  const calendar=e.calendar;
+  if(Array.isArray(calendar)&&calendar.length) return barsChart(calendar,{fmt:fN});
+  for(const row of e.scheduled||[]){
+    const d=row.maturity_date||row.settlement_date||row.date;
+    if(d) grouped.set(d,(grouped.get(d)||0)+1);
+  }
+  return grouped.size?barsChart([...grouped].sort().slice(0,12),{fmt:fN}):'';
+}
+function metricCard(block,key,e){
+  if(!['fresh','reference'].includes(e.status)||held(block,key)||key==='b_confirmation'||key==='direction_a') return '';
+  const label=escapeHTML(e.label_en||e.label);
+  const level=metricLevel(e);
+  const details=[e.date&&'Reference date '+e.date,e.published&&'Publication '+e.published,e.scheduled_publication&&'Release schedule '+e.scheduled_publication,e.settlement_date&&'Settlement '+e.settlement_date,
+                 e.iadb_publication_due_at&&'IADB deadline '+fmtDateTime(e.iadb_publication_due_at)+' London',
+                 e.b_confirmation_en].filter(Boolean);
+  const levels=e.thresholds?.levels||{};
+  const textThresholds=Object.entries(levels).filter(([,v])=>typeof v==='string')
+    .map(([k,v])=>escapeHTML(k==='SAFE'?'NORMAL':k)+' '+escapeHTML(v)).join(' · ');
+  const limits=e.markers?.map(m=>`<a href="${escapeHTML(m.url)}">${escapeHTML(m.date+' · '+m.label_en)}</a>`).join('<br>')||'';
+  const review=e.review_due?`<div class="card-src">Era review at ${e.review_due.min_sessions} sessions · about ${escapeHTML(e.review_due.estimated)}</div>`:'';
+  const chart=e.history&&!e.data_version?`<div class="chart" data-chart="history">${hchart(e,{zero:e.unit==='bps'||key==='band_position'})}</div>`:'';
+  const prices=e.price_inputs?table(['Price input','Reference date','Value'],Object.entries(e.price_inputs)
+    .map(([key,row])=>[D.banking?.derived?.[key]?.label_en||key,row.date,format(row.value,D.banking?.derived?.[key]?.unit)])):'';
+  const weekly=e.coverage?table(['Observed sessions','Expected sessions','Week complete'],
+    [[e.coverage.sessions,e.coverage.expected_sessions,e.coverage.partial_week?'No':'Yes']]):'';
+  const value=e.value==null?'':format(e.value,e.unit);
+  return `<article class="card ${e.observations||e.auctions||e.scheduled?'g6':'g3'}" data-metric="${block}.${key}">
+    <div class="card-hdr"><div class="card-title">${label}</div>
+    <div>${badge(freshness(e.status))} ${level?lvlBadge(level,level):''}</div></div>
+    ${value?`<div class="kpi sm">${escapeHTML(value)}</div>`:''}
+    <div class="card-src">${escapeHTML(details.join(' · '))}</div>${chart}
+    ${textThresholds?`<div class="note">${textThresholds}</div>`:''}${review}${limits?`<div class="card-src">${limits}</div>`:''}
+    ${chart?'':eventBars(e)}${weekly}${prices}</article>`;
+}
+function render(){
+  const r=D.regime||{}, q=D.quality||{}, a=D.agent||{}, g=r.regimes||{};
+  const label=g.general?.confirmed_en||r.regime_en||(g.general?.confirmed||r.regime||'NO SIGNAL').replaceAll('_',' ');
+  const asOf=r.as_of||'';
+  const days=refreshBusinessDays(r.generated_at,q.refresh_calendar);
+  $('regimePill').textContent=label;
+  $('regimePill').className='regime '+(r.traffic_light||'NONE');
+  $('asOf').textContent=asOf?'As of '+asOf:'';
+  $('genAt').textContent=r.generated_at?'Updated '+fmtDateTime(r.generated_at)+' UTC':'';
+  $('confPill').textContent='DATA QUALITY '+(q.system?.average??'—');
+  $('modelPill').textContent=(r.blocks_used??0)+' OF 4 LAYERS';
+  $('wat').textContent='LONDON '+new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});
+  $('msg').className=days>1?'msg alert':'msg info';
+  $('msg').textContent=days>1?`Data generated ${days} business refresh days ago`:'';
+  const latest=a.liquidity_bulletin_en?.latest||{};
+  $('execHeader').innerHTML=Object.entries(latest).map(([block,row])=>{
+    const deltaText=[5,20].flatMap(n=>row[`change_${n}_sessions`]==null?[]:[n+' sessions '+format(row[`change_${n}_sessions`],row.unit)]).join(' · ');
+    return textCard(layerNames[block],`<div class="card-sub">${escapeHTML(row.label_en)} · ${escapeHTML(row.date)}</div>
+      <div class="kpi sm">${escapeHTML(format(row.value,row.unit))}</div><div class="card-src">${escapeHTML(deltaText)}</div>`,'g3');
+  }).join('');
+  $('layers').innerHTML=Object.entries(layerNames).map(([block,title])=>{
+    const b=D[block]||{}, signals=b.signals||{}, mix=signals.mix||{};
+    const entries={...(b.series||{}),...(b.derived||{})};
+    const confirmation=signals.b_confirmation_en||'NO NEW DATA';
+    return `<h2 class="layer-title">${title}</h2><div class="note">A · ${DIR[mix.a_direction]||'NO DATA'} · B · ${confirmation}${signals.flags?.some(f=>f.endsWith('_DIVERGENTE'))?' · DIVERGENT':''}</div>
+      <div class="grid">${Object.entries(entries).map(([k,entry])=>metricCard(block,k,entry)).join('')}</div>`;
+  }).join('');
+  const layers=Object.entries(layerNames).map(([b,name])=>{
+    const s=D[b]?.signals||{}, mix=s.mix||{};
+    return [name,g[b]?.confirmed||DIR[mix.a_direction],D[b]?.as_of,s.score,B_STATE[s.b_confirmation],({alta:'High',media:'Medium',baja:'Low'})[s.confidence]];
+  });
+  $('regimeGrid').innerHTML=textCard('Confirmed regime',`<div class="kpi sm">${escapeHTML(label)}</div>`+
+    table(['Layer','Direction','Observation','Score','Reference','Confidence'],layers),'g12')
+    +textCard('Scenarios',table(['Scenario','Matched','Conditions'],(r.scenarios||[]).map(x=>[x.name,x.active?'Yes':'No',x.met??''])),'g12');
+  const alerts=D.alerts?.alerts||[];
+  $('alertsGrid').innerHTML=textCard('Alerts',table(['Date','Layer','Metric','Severity','State'],alerts.map(x=>{
+    const [b,k]=(x.metric||'').split('.');
+    return [fmtDateTime(x.timestamp),layerNames[b],e(b,k)?.label_en||k,x.severity,x.status];
+  })),'g12');
+  const log=Object.entries(a.daily_log_en||{});
+  $('agentGrid').innerHTML=textCard('Daily log',log.map(([,line])=>`<p class="note">${cleanText(line)}</p>`).join(''),'g12')
+    +textCard('Liquidity bulletin',`<p class="note">${cleanText(a.liquidity_bulletin_en?.cb_message)}</p><p class="note">${cleanText(a.liquidity_bulletin_en?.treasury_message)}</p>`+table(['Layer','Series','Observation','Value'],Object.entries(latest).map(([b,x])=>[layerNames[b],x.label_en,x.date,format(x.value,x.unit)])),'g12');
+  const events=D.calendar?.upcoming||[];
+  $('calGrid').innerHTML=textCard('Upcoming releases and operations',table(['Date','London','WAT','Event','Settlement','Status','Source'],
+    events.map(x=>[x.date,x.time_local,x.time_wat,x.title_en||x.title,x.settlement_date,x.tentative?'Tentative':'Confirmed',x.source_url]))
+    +Object.values(D.calendar?.schedule_notes||{}).map(x=>`<p class="note"><a href="${escapeHTML(x.source_url)}">${escapeHTML(x.label_en)}</a></p>`).join(''),'g12');
+  $('histGrid').innerHTML=Object.entries(layerNames).map(([b,name])=>{
+    const series={...(D[b]?.series||{}),...(D[b]?.derived||{})};
+    const rows=Object.entries(series).filter(([,x])=>!x.data_version).flatMap(([,x])=>(x.history?.dates||[]).slice(-5).map((d,i,ds)=>[(x.label_en||x.label),d,format(x.history.values[x.history.values.length-ds.length+i],x.unit)]));
+    return textCard(name,table(['Series','Observation','Value'],rows));
+  }).join('');
+  $('sysGrid').innerHTML=textCard('Withheld series',table(['Series','Layer','Latest observation','Expected publication','Excluded since','Reason'],
+    (q.retenidas||[]).map(x=>[x.serie_en||x.clave,layerNames[x.bloque],x.ultimo_dato,x.debia_publicarse,x.fuera_del_voto_desde,x.causa_en])),'g12')
+    +textCard('Quality checks',table(['Date','Finding'],(q.checks||[]).map(x=>[x.date,x.cause_en])),'g6')
+    +textCard('Framework',`<p class="note">${cleanText(D.central_bank?.signals?.repo_led)}</p><p class="note">Discount Window Facility has no daily or weekly observation.</p><p class="note">Ways and Means is a fixed facility balance. The Weekly Report does not publish an Exchequer cash account.</p>`,'g6')
+    +textCard('Operations calendars',table(['Series','Finding'],Object.entries(q.event_calendars||{}).map(([key,x])=>[key,x.calendar_unknown_en])),'g6')
+    ;
+}
+function exportJSON(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
+  a.download='GBP_CC_audit_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+async function loadAll(force=false){
+  const files=['central_bank','fiscal','banking','rates','regime','calendar','quality','alerts','agent'];
+  const data=await Promise.all(files.map(file=>getJSON(file,force)));
+  D=Object.fromEntries(files.map((file,i)=>[file,data[i]]));
+  if(!D.regime){
+    $('msg').textContent='GBP data could not be loaded.';
+    $('regimePill').textContent='NO SIGNAL';
+    return;
+  }
+  render();
+}
+loadAll();
+setInterval(()=>{if(!document.hidden) loadAll();},15*60*1000);
+
 </script>
 </body>
 </html>

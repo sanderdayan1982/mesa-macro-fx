@@ -473,7 +473,7 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     blocks: Dict[str, dict] = {k: v for k, v in prev.items() if v}
     src = cfg["sources"]
     raw_dir = os.path.join(ROOT, "logs", "gbp", "raw") if not a.fixtures else None
-    iadb = IadbProvider(src["boe_iadb"]["base_url"], fixtures_dir=a.fixtures, raw_dir=raw_dir)
+    iadb = IadbProvider(src["boe_iadb"]["base_url"], fixtures_dir=a.fixtures, raw_dir=raw_dir, attempts=1)
     ons = OnsProvider(src["ons_api"]["base_url"], fixtures_dir=a.fixtures)
     refresh_daily = a.lane in ("daily", "weekly", "all")
     lanes = ["weekly", "daily", "monthly"] if a.lane == "all" else [a.lane]
@@ -529,9 +529,35 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"), support)
     if "monthly" in lanes or (a.backfill and "weekly" in lanes):
         blocks["banking"] = BG.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
-    from .blocks_gbp_t597u import finalize
+    from .blocks_gbp_t597u import finalize, price_transmission
+    if refresh_daily and blocks.get("banking") and blocks.get("rates"):
+        from zoneinfo import ZoneInfo
+        curves = _gbp_ois(cfg, a, hist_dir, errors)
+        price_transmission(cfg, blocks["banking"], blocks["rates"], curves, datetime.now(ZoneInfo(cfg["timezone_source"])))
     finalize(cfg, blocks)
     return blocks
+
+
+def _gbp_ois(cfg: dict, a, hist_dir: str, errors: List[str]) -> Dict[str, Series]:
+    from .providers_gbp import fetch_ois
+
+    spec = cfg["t597u"]["price_transmission"]
+    keys = ["ois_2y", "ois_5y"]
+    prices = {key: [] for key in keys}
+    if not a.fixtures:
+        urls = [spec["archive_url"], spec["latest_url"]] if a.backfill else [spec["latest_url"]]
+        for url in urls:
+            try:
+                batch = fetch_ois(url, spec["origin"])
+            except Exception as exc:
+                errors.append(f"boe_ois: {exc}")
+                continue
+            for key in keys:
+                prices[key].extend(batch[key])
+        prices = _merge_hist(hist_dir, prices, keys)
+        for key in keys:
+            append_history_csv(os.path.join(hist_dir, f"{key}.csv"), key, prices[key])
+    return prices
 
 
 def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, errors: List[str]) -> Series:
@@ -552,7 +578,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "boe_ops", "kind": kind, "error": str(e)})
         if not a.fixtures:
             _t.sleep(2.5)
-    for kind in ("d1a", "d22d", "d21e", "d1c"):  # d21e/d1c: seed of the gilt series before the D1A archive
+    for kind in ("d1a", "d22d", "d21e"):
         try:
             rows[kind] = dmo.fetch(kind)
         except (ProviderError, Exception) as e:
@@ -561,9 +587,12 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "dmo_xml", "kind": kind, "error": str(e)})
         if not a.fixtures:
             _t.sleep(2.5)
-    for note in dmo.fallbacks:  # last good copy served: visible as a source error, never silent
-        errors.append(note)
-        E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "dmo_xml", "kind": "d1c", "error": note})
+    if a.fixtures:
+        rows["d1c"] = dmo.fetch("d1c")
+    else:
+        # D1C is an historical seed. The live export is blocked by the DMO challenge.
+        d1c_seed = os.path.join(raw_dir, "dmo_d1c.xls")
+        rows["d1c"] = O.parse_d1c_xls(open(d1c_seed, "rb").read()) if os.path.exists(d1c_seed) else []
     from datetime import date, timedelta
     today = date.today().isoformat()
     days = O.business_days((date.today() - timedelta(days=_v04_window_days(a))).isoformat(), today)
@@ -633,9 +662,14 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
         V4.enrich_central_bank(cb, cfg, ops, apf, resid)
     if blocks.get("fiscal"):
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, cal, resid, reserves_w)
+        from .fiscal_gbp import attach
+        attach(cfg, blocks["fiscal"], rows, arch, iss, reserves_w, _h("IUDBEDR"), today)
     from .calendar_gbp import event_schedules
     active_schedules = EF.british_operations(rows)
     active_schedules.update(event_schedules(cfg, apf, today))
+    for kind in ("str", "iltr"):
+        official = cfg["t597u"]["calendar"][kind]
+        active_schedules[kind] = {"dates": sorted(set(active_schedules[kind]["dates"]) | set(official)), "verified": True}
     if cb:
         cb["_operation_schedules"] = active_schedules
     for k in ("str_net_daily", "str_outstanding_ops", "iltr_net_daily", "iltr_outstanding_ops", "repo_net_daily"):
@@ -2861,6 +2895,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     today = date.today()
     schedules = EF.keep_announcements(os.path.join(hist_dir, "_operation_schedules.json"), schedules, today)
     unknown_calendars = EF.apply(cfg, blocks, schedules, today)
+    if ccy == "gbp":
+        if blocks.get("central_bank") is not None and schedules:
+            blocks["central_bank"]["event_schedules"] = schedules
+        financing = blocks.get("fiscal", {}).pop("_financing_validation", [])
+        if financing and not a.fixtures:
+            save_json(os.path.join(hist_dir, "_treasury_financing_coverage.json"), {"weeks": financing})
 
     # ── quality (system-wide) ──
     per: Dict[str, dict] = {}
@@ -2873,7 +2913,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
     if ccy == "gbp":
-        from .calendar_gbp import weekly_report_lag
+        from .calendar_gbp import uk_holidays, weekly_report_lag
+        quality["refresh_calendar"] = {"daily_utc": "10:30", "holidays": sorted(uk_holidays(cfg))}
         bank = blocks.get("central_bank", {}).get("series", {})
         quality["weekly_report"] = weekly_report_lag(bank.get("reserves", {}).get("date"), today, cfg)
     if ccy == "jpy":
@@ -2960,10 +3001,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     PC.publish(cfg, blocks, quality, ROOT, ccy, gated)
     # ── write outputs ──
     for bname, blk in blocks.items():
+        if ccy == "gbp":
+            blk["generated_at"] = quality["generated_at"]
         save_json(os.path.join(data_dir, "%s.json" % bname), blk)
     save_json(os.path.join(data_dir, "calendar.json"), E.build_calendar(cfg, blocks))
     save_json(os.path.join(data_dir, "quality.json"), quality)
-    save_json(os.path.join(data_dir, "regime.json"), {"currency": cfg["currency"], "generated_at": E.now_iso(), "as_of": as_of, "config_version": cfg["config_version"],
+    save_json(os.path.join(data_dir, "regime.json"), {"currency": cfg["currency"], "generated_at": quality["generated_at"] if ccy == "gbp" else E.now_iso(), "as_of": as_of, "config_version": cfg["config_version"],
                                                        **regime, "scenarios": scenarios, "heartbeat": {"lane": a.lane, "backfill": a.backfill, "errors": errors}})
     save_json(os.path.join(data_dir, "news.json"), {"generated_at": E.now_iso(), "items": news})
     save_json(alerts_path, {"generated_at": E.now_iso(), "alerts": alerts})
@@ -2989,7 +3032,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         E.log_event(oplog, "AGENT_DAILY_LOG_ERROR", "system", {"error": str(e)})
         print("daily_log error: %s" % e)
     # ── Telegram (config/notify.json): one message per transition; dry run without secrets ──
-    if ccy != "jpy" and (ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true"):
+    if ccy not in ("jpy", "gbp") and (ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true"):
         try:
             from . import notify as NT
             nres = NT.run_events(ccy, ROOT)
@@ -3001,6 +3044,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
+    if ccy == "gbp":
+        from . import charts as CH
+        CH.annotate_data_dir(data_dir, cfg)
     if (ccy == "jpy" or ccy == "chf" and cfg.get("t569u")) and not a.fixtures:
         from . import charts as CH
         CH.annotate_data_dir(data_dir, cfg)

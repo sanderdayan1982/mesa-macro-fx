@@ -102,3 +102,90 @@ def apply_osf_calendar(cfg: dict, entry: dict, today: date) -> None:
                  published=published, next_publication=next_release)
     if next_release is None:
         entry.update(calendar_unknown=True, calendar_unknown_en="OSF maintenance period publication schedule unavailable")
+
+
+def market_yield_clock(cfg: dict, day: str, now: datetime) -> dict:
+    spec = cfg["t597u"]["price_transmission"]
+    london = ZoneInfo(cfg["timezone_source"])
+    closed = uk_holidays(cfg)
+    ref = date.fromisoformat(day)
+    released = _add_bd(ref, spec["release_business_days"], closed)
+    following = _add_bd(released, 1, closed)
+    cut = time.fromisoformat(spec["release_time"])
+    deadline = datetime.combine(following, cut, london)
+    return {
+        "calendar": "boe_yield_curve",
+        "calendar_url": spec["origin"],
+        "published": released.isoformat(),
+        "next_publication": following.isoformat(),
+        "status": "stale" if now >= deadline else "fresh",
+        "calendar_status": "stale" if now >= deadline else "fresh",
+    }
+
+
+def upcoming(cfg, schedules, now):
+    from calendar import monthrange
+
+    london = ZoneInfo(cfg["timezone_source"])
+    operator = ZoneInfo(cfg["timezone_operator"])
+    today = now.astimezone(london).date()
+    month = (today.replace(day=28) + timedelta(days=4)).replace(day=1)
+    end = month.replace(day=monthrange(month.year, month.month)[1])
+    t = cfg["t597u"]
+    plan = t["calendar"]
+    closed = uk_holidays(cfg)
+    rows = []
+
+    def add(day, title, kind, origin, at=None, tentative=False, **meta):
+        if today <= day <= end:
+            item = {"date": day.isoformat(), "title": title, "title_en": title, "type": kind,
+                    "impact": "HIGH" if kind == "central_bank" else "MEDIUM",
+                    "source_url": origin, "days_until": (day - today).days, "tentative": tentative, **meta}
+            if at:
+                local = datetime.combine(day, time.fromisoformat(at), london)
+                item["time_local"] = local.strftime("%H:%M London")
+                item["time_wat"] = local.astimezone(operator).strftime("%H:%M WAT")
+            rows.append(item)
+
+    for d in cfg["calendar"]["mpc_decision_dates_2026"] + cfg["calendar"]["mpc_decision_dates_2027_provisional"]:
+        title = "MPC decision, Summary and minutes"
+        if d in cfg["calendar"]["mpc_mpr_dates_2026"]:
+            title += " and Monetary Policy Report"
+        add(date.fromisoformat(d), title, "central_bank", plan["mpc_origin"], "12:00", tentative=True)
+    for d, settle in plan["iltr"].items():
+        add(date.fromisoformat(d), "Indexed Long-Term Repo", "central_bank", plan["iltr_origin"], settlement_date=settle)
+    for d, maturity in plan["str"].items():
+        add(date.fromisoformat(d), "Short-Term Repo", "central_bank", plan["str_origin"],
+            settlement_date=d, maturity_date=maturity)
+    ons = t["reference_releases"]["ons_psf"]
+    for day in ons["dates"].values():
+        add(date.fromisoformat(day), "ONS Public Sector Finances", "fiscal",
+            plan["ons"].get(day, ons["origin"]), ons["time"])
+    for day in schedules.get("bill_tender", {}).get("dates", []):
+        add(date.fromisoformat(day), "DMO Treasury bill tender", "fiscal", plan["bill_origin"])
+    for day in schedules.get("bill_maturity", {}).get("dates", []):
+        add(date.fromisoformat(day), "Treasury bill maturities", "fiscal", plan["bill_origin"])
+    for day in schedules.get("apf_maturities", {}).get("dates", []):
+        add(date.fromisoformat(day), "APF gilt maturities", "central_bank", t["events"]["apf_maturities"]["origin"])
+    day = today
+    while day <= end:
+        key = day.isoformat()
+        if key in closed:
+            add(day, "UK bank holiday", "holiday", cfg["calendar"]["uk_bank_holidays_source"])
+        elif day.weekday() < 5:
+            clock = t["sonia_clock"]
+            add(day, "SONIA benchmark publication", "rates", clock["origin"], clock["benchmark"]["time"])
+            add(day, "SONIA availability deadline in IADB", "rates", clock["origin"], clock["iadb"]["time"])
+            if day.weekday() == 3:
+                add(day, "BoE Weekly Report (Wednesday positions)", "central_bank", plan["weekly_origin"],
+                    tentative=key in plan["tentative_weekly"])
+                if key > plan["str_verified_through"] and key not in plan["str"]:
+                    add(day, "Short-Term Repo", "central_bank", t["funding"]["operations_origin"],
+                        tentative=True, settlement_date=key)
+        day += timedelta(days=1)
+    notice = t["events"]["apf_sales"]
+    return sorted(rows, key=lambda row: (row["date"], row.get("time_local", ""), row["title"])), {
+        "apf": {"label_en": "No operations scheduled (paused, Market Notice 17-Sep-2026)", "source_url": notice["origin"]},
+        "dmo": {"label_en": "Future gilt auctions and bill tenders pending DMO calendar access",
+                "source_url": plan["bill_origin"]},
+    }

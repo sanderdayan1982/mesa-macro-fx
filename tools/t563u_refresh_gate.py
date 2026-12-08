@@ -36,7 +36,7 @@ sys.path.insert(0, ROOT)
 from ingest import texts_en as TE  # noqa: E402
 from ingest import narrative as N  # noqa: E402
 
-EN_PANELS = ("cad", "aud", "nzd", "chf", "jpy")   # monedas cuya anotación inglesa está activa (ingest/run.py)
+EN_PANELS = ("cad", "aud", "nzd", "chf", "jpy", "gbp")   # monedas cuya anotación inglesa está activa (ingest/run.py)
 SKIP_FILES = ("news.json", "oplog.json", "notify_state.json", "revisions.json")
 ENTRY_SECTIONS = ("series", "derived", "series_v04")
 MISSING_RX = re.compile(r"_en missing|LABEL_EN MISSING", re.I)
@@ -168,7 +168,7 @@ def annotation_pass(data_dir: str, ccy: str) -> list:
 
 # t590u: los tests que fallaron en main tras el CAD de las 21:30Z del 7-dic, por moneda (los dos comunes cubren cad y aud)
 PANEL_TESTS = {"cad": "tests_cad_t531u_panel", "aud": "tests_aud_t536u_panel", "nzd": "tests_nzd_t557u_panel",
-               "chf": "tests_chf_t569u_panel", "jpy": "tests_jpy_t581u_panel"}
+               "chf": "tests_chf_t569u_panel", "jpy": "tests_jpy_t581u_panel", "gbp": "tests_gbp_t597u_panel"}
 COMMON_TESTS = {"tests_t537u_idempotencia": ("cad", "aud"), "tests_t548u_en": ("cad", "aud")}
 
 

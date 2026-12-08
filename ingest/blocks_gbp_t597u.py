@@ -1,10 +1,11 @@
 """GBP daily/weekly readings and monthly or maintenance-period controls."""
 from datetime import date, datetime
+from .quality import _add_bd
 from zoneinfo import ZoneInfo
 
 from . import series as S
 from .blocks import _CONF_DOWN, confirm_state, entry
-from .calendar_gbp import apply_osf_calendar, weekly_report_lag
+from .calendar_gbp import apply_osf_calendar, uk_holidays, weekly_report_lag
 
 STATE_EN = {"CONFIRMA": "CONFIRMS", "SIN CONTRADICCIÓN": "NO CONTRADICTION",
             "CONTRADICE": "CONTRADICTS", "SIN DATO NUEVO": "NO NEW DATA"}
@@ -93,13 +94,34 @@ def bank_flows(cfg, block, rates, today):
     net = S.merge_series(S.add_series(*changes), hist[2], lambda repos, sales: round(repos - abs(sales), 4))
     card = entry("repo_apf_net_weekly", net, "STR and ILTR net change less APF sales", "weekly", unit, cfg,
                  "derived:RPWB67A,RPWZ4TJ,YWWZOG2")
-    for item in (*refs, card, derived["str_weekly_change"], derived["iltr_weekly_change"]):
+    weekly_items = [item for item in series.values() if item.get("frequency") == "weekly"]
+    weekly_items.extend(item for item in derived.values() if item.get("frequency") == "weekly")
+    for item in (*weekly_items, card):
         if item.get("date"):
             lag = weekly_report_lag(item["date"], today, cfg)
             item["calendar_status"] = item["status"] = "stale" if lag["status"] == "LAG" else "fresh"
+            ref = date.fromisoformat(item["date"])
+            spec = cfg["t597u"]["weekly_report_clock"]
+            item.update(published=_add_bd(ref, spec["release_business_days"], uk_holidays(cfg)).isoformat(),
+                        calendar_url=spec["origin"])
+            if lag["status"] == "LAG":
+                item["next_publication"] = lag["published"]
     derived["repo_apf_net_weekly"] = card
     score = _sign(card["value"]) if card.get("status") in CURRENT and card.get("value") is not None else None
     _vote(block, score, "Weekly settled repo and APF flows", "gbp_t597u_repo_apf")
+    signals = block["signals"]
+    signals["flags"] = [flag for flag in signals.get("flags", []) if flag != "REPO_DEPENDENCE_ELEVATED"]
+    pending = cfg["t597u"]["pending"]
+    increases = [derived[key] for key in ("str_weekly_change", "iltr_weekly_change")]
+    jumps = [item["value"] > pending[key]["value"] for item, key in
+             zip(increases, ("str_sharp_rise_m", "iltr_sharp_rise_m"))
+             if item.get("value") is not None and item.get("status") in CURRENT]
+    prices = [rates["derived"].get(key, {}) for key in ("overnight_minus_policy_bps", "sonia_p90_minus_policy_bps")]
+    above = [item["value"] > 0 for item in prices if item.get("value") is not None and item.get("status") in CURRENT]
+    signals["repo_tension_candidate"] = {"value": any(jumps) and any(above) if jumps and above else None,
+                                         "provisional": True}
+    derived["balance_sheet_phase"]["origin"] = cfg["t597u"]["events"]["apf_sales"]["origin"]
+    derived["balance_sheet_phase"]["qt_plan_en"] = cfg["t597u"]["events"]["apf_sales"]["plan"]
     if card.get("date"):
         block["as_of"] = card["date"]
     for key in ("overnight_minus_policy_bps", "sonia_p90_minus_policy_bps", "sonia_p10_minus_policy_bps",
@@ -118,7 +140,16 @@ def finalize(cfg, blocks):
         bank["series"].pop("government_account", None)
         bank["series"].pop("ways_and_means", None)
         bank["series"].pop("dwf_usage", None)
+        for key in ("str_outstanding_ops", "iltr_outstanding_ops"):
+            bank["derived"].pop(key, None)
+        for key in ("str_auction_result", "iltr_auction_result"):
+            bank["series"].pop(key, None)
     if fiscal:
+        for key in ("net_issuance", "net_issuance_private_daily", "dmo_gilt_auction"):
+            fiscal["derived"].pop(key, None)
+        for key in ("gilt_redemptions_private_next_4w", "gilt_coupons_private_next_4w", "tbill_maturities_next_4w"):
+            if key in fiscal["derived"]:
+                fiscal["derived"][key]["display_only"] = True
         net = fiscal["derived"].get("net_treasury_financing_weekly") or {}
         score = _sign(net["value"]) if net.get("status") in CURRENT and net.get("value") is not None and not net.get("partial_week") else None
         _vote(fiscal, score, "Net Treasury financing on settlement", "gbp_t597u_financing_cash_weekly")
@@ -133,6 +164,156 @@ def finalize(cfg, blocks):
             if key not in {"price_transmission", "overnight_minus_policy_bps", "ois_2y", "ois_5y", "bond_5y"}:
                 transmission["derived"].pop(key)
     if rates:
+        for key in ("bond_2y", "bond_30y", "gilt_gc_repo"):
+            rates["series"].pop(key, None)
+        rates["derived"].pop("gc_minus_policy_bps", None)
         rates["signals"]["method_tag"] = rates["method_tag"] = "gbp_t597u_funding"
     for name, block in blocks.items():
         reference_mix(cfg, name, block, now)
+    annotate_entries(cfg, blocks)
+
+
+def price_transmission(cfg, bank, rates, curves, now):
+    """Compare all four prices on the same reference dates."""
+    from .calendar_gbp import market_yield_clock
+    from .blocks_gbp import sonia_entry
+
+    derived = bank["derived"]
+    spec = cfg["t597u"]["price_transmission"]
+    for key, tenor in (("ois_2y", 2), ("ois_5y", 5)):
+        card = entry(key, curves.get(key, []), f"GBP OIS spot yield ({tenor} years)", "daily", "%", cfg,
+                     spec["latest_url"])
+        if card["date"]:
+            card.update(reference_date=card["date"], **market_yield_clock(cfg, card["date"], now))
+        derived[key] = card
+    derived["overnight_minus_policy_bps"] = dict(rates["derived"]["overnight_minus_policy_bps"], display_only=True)
+    gilt = dict(rates["series"]["bond_5y"], display_only=True)
+    if gilt["date"]:
+        gilt.update(market_yield_clock(cfg, gilt["date"], now))
+    derived["bond_5y"] = gilt
+    inputs = [derived[key] for key in spec["inputs"]]
+    history = [dict(zip(e.get("history", {}).get("dates", []), e.get("history", {}).get("values", []))) for e in inputs]
+    common = sorted(set.intersection(*(set(h) for h in history)))
+    score = []
+    for prior, current in zip(common, common[1:]):
+        # A sign is dimensionless, so percentage points and basis points need no scale conversion.
+        score.append((current, _sign(sum(_sign(h[prior] - h[current]) for h in history))))
+    card = sonia_entry("price_transmission", score, "Price transmission", "score", cfg,
+                       "derived:SONIA spread, OIS 2y, OIS 5y, IUDSNPY")
+    if any(e.get("status") not in CURRENT for e in inputs):
+        if card.get("value") is not None:
+            card.update(status="stale", calendar_status="stale")
+        card["withheld_cause"] = "A dated source price is unavailable"
+    card["level"] = "WATCH" if card.get("value") == -1 else "NORMAL" if card.get("value") is not None else "NO DATA"
+    card["price_inputs"] = {key: {"date": e.get("date"), "value": e.get("value"), "level": card["level"]}
+                            for key, e in zip(spec["inputs"], inputs)}
+    derived["price_transmission"] = card
+    bank["as_of"] = max((e["date"] for e in inputs if e.get("date") and e.get("status") in CURRENT), default=bank["as_of"])
+
+
+def latest_observations(blocks):
+    """Newest dated numeric daily observation per layer, with slower controls if needed."""
+    candidates = {}
+    preferred = {
+        "central_bank": {"overnight_minus_policy_bps", "repo_apf_net_weekly"},
+        "fiscal": {"net_treasury_financing_weekly", "gross_marketable_debt"},
+        "banking": {"price_transmission", "ois_2y"},
+        "rates": {"overnight_rate", "funding_stress_5d"},
+    }
+    for name, block in blocks.items():
+        entries = [(section, key, item) for section in ("series", "derived") for key, item in block.get(section, {}).items()
+                   if item.get("status") in CURRENT | {"reference"} and item.get("date") and not item.get("display_only")
+                   and isinstance(item.get("value"), (int, float)) and not isinstance(item["value"], bool)]
+        if entries:
+            candidates[name] = max(entries, key=lambda row: (row[2].get("frequency") == "daily",
+                                    row[2].get("status") != "reference", row[2]["date"], row[1] in preferred.get(name, set())))
+    return candidates
+
+
+def annotate_entries(cfg, blocks):
+    for block in blocks.values():
+        for section in ("series", "derived"):
+            for key, item in block.get(section, {}).items():
+                translated = cfg["t597u"]["labels_es"].get(key)
+                if translated:
+                    item.setdefault("label_es", translated)
+                if item.get("label"):
+                    item.setdefault("label_en", item["label"])
+                if item.get("level") == "SAFE":
+                    item["level_en"] = "NORMAL"
+                if item.get("age_days") is not None:
+                    item["age_days"] = max(0, item["age_days"])
+    rates = (blocks.get("rates") or {}).get("derived", {})
+    band = rates.get("band_position")
+    if band and band.get("thresholds") and not band["thresholds"].get("two_sided"):
+        band["thresholds"] = {"levels": band["thresholds"], "two_sided": True, "direction": "higher_worse",
+                              "levels_en": {"floor_leak_low": "FLOOR LEAK", "floor_leak_watch_low": "FLOOR LEAK WATCH",
+                                            "watch": "WATCH", "stress": "STRESS"}}
+
+
+def narrative_slots(blocks, regime, streaks, ledger, f5, header):
+    from . import narrative as N
+
+    latest = latest_observations(blocks)
+    es_labels = {
+        "overnight_rate": "SONIA", "overnight_minus_policy_bps": "SONIA menos Bank Rate",
+        "gross_marketable_debt": "Deuda bruta negociable", "net_treasury_financing_weekly": "Financiación neta del Tesoro",
+        "reserves": "Reservas bancarias", "apf_gilt_stock": "Saldo de gilts del APF", "apf_sales_weekly": "Ventas de gilts del APF",
+        "exchequer_residual_weekly": "Estimación del flujo del Exchequer (residuo)",
+        "coupons_private_paid": "Cupones de gilts", "funding_stress_5d": "Media de cinco sesiones de SONIA menos Bank Rate",
+        "price_transmission": "Transmisión por precio", "ois_2y": "OIS GBP a dos años", "ois_5y": "OIS GBP a cinco años",
+        "bond_5y": "Gilt a cinco años",
+    }
+
+    def value(item, field, raw):
+        unit = item.get("unit")
+        if unit in ("GBP millions", "GBP billions"):
+            bn = raw / 1000 if unit == "GBP millions" else raw
+            scale, tag, decimals = (1000, " tn", 2) if abs(bn) >= 1000 else (1, " bn", 1)
+            return "£" + ledger.num(bn / scale, field, "money", tag.strip(), decimals) + tag
+        kind, suffix = {"bps": ("bps", " bp"), "%": ("rate", "%")}.get(unit, ("ratio", ""))
+        return ledger.num(raw, field, kind, unit or "") + suffix
+
+    def metric(name, section, key, item, delta=False):
+        if not item.get("date") or not isinstance(item.get("value"), (int, float)):
+            return ""
+        field = f"{name}.{section}.{key}"
+        label = N._t(es_labels.get(key, item.get("label_es", item.get("label", key))), item.get("label_en", item.get("label", key)))
+        ledger.structural.append(label)
+        parts = [f"{label} {value(item, field + '.value', item['value'])} ({item['date']})"]
+        if delta and item.get("frequency") == "daily":
+            for n, period in ((5, N._t("cinco sesiones", "five sessions")), (20, N._t("veinte sesiones", "twenty sessions"))):
+                change = N._delta(item, n)
+                if change is not None:
+                    parts.append(f"Δ {period} {value(item, field + f'.delta_{n}', change)}")
+        return " · ".join(parts)
+
+    def lead(name, fallback):
+        return metric(name, *latest[name], delta=True) if name in latest else fallback
+
+    def control(name, section, key):
+        item = (blocks.get(name) or {}).get(section, {}).get(key) or {}
+        if item.get("status") in CURRENT | {"reference"}:
+            text = metric(name, section, key, item)
+            if text:
+                return N._t("Control ", "Control ") + text
+        return ""
+
+    def line(slot, name, fallback, *rest):
+        return f"F{slot}. " + " · ".join(x for x in [lead(name, fallback), *rest] if x) + "."
+
+    reg = regime.get("regimes", {})
+    cb = N._t("Banco central", "Central bank")
+    fi = N._t("Tesoro", "Treasury")
+    return " · ".join((lead("rates", N._t("Libra esterlina", "Pound sterling")), header)), [
+        line(1, "central_bank", cb, control("central_bank", "series", "reserves"),
+             f"{cb} {N._reg_txt(reg.get('central_bank', {}).get('regime'))}, {N._ordinal(streaks['central_bank'], ledger, 'streaks.central_bank')}"),
+        line(2, "central_bank", cb, control("central_bank", "series", "apf_gilt_stock"), control("central_bank", "series", "apf_sales_weekly")),
+        line(3, "fiscal", fi, control("fiscal", "derived", "exchequer_residual_weekly"),
+             f"{fi} {N._reg_txt(reg.get('fiscal', {}).get('regime'))}, {N._ordinal(streaks['fiscal'], ledger, 'streaks.fiscal')}"),
+        line(4, "fiscal", fi, control("fiscal", "derived", "net_treasury_financing_weekly"),
+             control("fiscal", "derived", "coupons_private_paid")),
+        "F5. " + lead("rates", "") + (" · " if "rates" in latest else "") + f5.removeprefix("F5. "),
+        line(6, "rates", "SONIA", control("rates", "derived", "funding_stress_5d")),
+        line(7, "banking", N._t("Transmisión por precio", "Price transmission")),
+    ]

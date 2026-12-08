@@ -419,9 +419,10 @@ class IadbProvider:
     MIN_GAP_S = 2.5
 
     def __init__(self, base_url: str = "https://www.bankofengland.co.uk/boeapps/iadb/fromshowcolumns.asp", fixtures_dir: Optional[str] = None,
-                 raw_dir: Optional[str] = None):
+                 raw_dir: Optional[str] = None, attempts: int = 3):
         self.base, self.fixtures_dir, self.raw_dir = base_url, fixtures_dir, raw_dir
         self._last = 0.0
+        self.attempts = attempts
 
     @staticmethod
     def _fmt(d: str) -> str:  # 2026-09-08 -> 08/Sep/2026
@@ -439,7 +440,7 @@ class IadbProvider:
         url = ("%s?csv.x=yes&Datefrom=%s&Dateto=%s&SeriesCodes=%s&CSVF=%s&UsingCodes=Y&VPD=Y&VFD=N"
                % (self.base, self._fmt(date_from), self._fmt(date_to), ",".join(codes), "TT" if titles else "TN"))
         last_err: Optional[Exception] = None
-        for i in range(3):
+        for i in range(self.attempts):
             try:
                 r = requests.get(url, headers=UA, timeout=60)
                 self._last = time.time()
@@ -457,7 +458,8 @@ class IadbProvider:
                 last_err = e
                 if "invalid code" in str(e):
                     break  # deterministic: do not hammer the WAF
-                time.sleep(3 * (i + 1) + (0.5 * i))
+                if i + 1 < self.attempts or self.attempts != 1:
+                    time.sleep(3 * (i + 1) + (0.5 * i))
         raise ProviderError("iadb %s: %s" % (codes[0], last_err))
 
     @staticmethod

@@ -223,6 +223,7 @@ def parse_d22d_xml(text: str) -> List[Row]:
                 far = sdd.find("far")
                 out.append({"tender_date": td, "maturity_type": mt, "maturity_date": md, "issue_date": (sdd.get("ISSUE_DATE") or "")[:10],
                             "size_m": sdd.get("SIZE_MILLIONS", ""), "cover": far.get("COVER", "") if far is not None else "",
+                            "average_price_gbp": far.get("AVERAGE_PRICE_GBP", "") if far is not None else "",
                             "avg_yield": far.get("AVERAGE_YIELD_PERCENT", "") if far is not None else "", "tail_bp": far.get("YIELD_TAIL_BP", "") if far is not None else ""})
     return out
 
