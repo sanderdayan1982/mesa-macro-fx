@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-08T15:12:40+00:00",
+ "generated_at": "2026-12-08T17:49:25+00:00",
  "as_of": "2026-12-08",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily cash statement (DTS analog) in New Zealand. Daily footprint = desk derivation autonomous_flow_daily (Layer 1); weekly = NZDM tender results (issuance drain on T+3 settlement) and the monthly tender schedule (known drain dates); monthly = R3 Crown settlement accounts (14th) and D10 government cash influence (end of following month); Treasury monthly financial statements ~6 weeks lag = confirmation. Weight 0.15 | v0.2: NZDM HTML result pages at 14:35 NZT (T-bills T+1, bonds T+3) are the primary weekly source; residual daily flow is coincident/noisy with a reconciliation band",
@@ -5631,18 +5631,17 @@
    "unit": "NZD millions (display: bn = 10^9)",
    "frequency": "weekly",
    "status": "fresh",
-   "value": 2212.541,
-   "date": "2026-12-04",
-   "prev_value": -1953.273,
-   "prev_date": "2026-11-27",
-   "change_abs": 4165.814,
-   "change_pct": 213.2735,
-   "zscore": 0.4818,
+   "value": -979.615,
+   "date": "2026-12-07",
+   "prev_value": 2212.541,
+   "prev_date": "2026-12-04",
+   "change_abs": -3192.156,
+   "change_pct": -144.2756,
+   "zscore": -0.5383,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    2411.195,
     1833.0,
     -2170.0,
     3227.0,
@@ -5693,7 +5692,8 @@
     -99.684,
     416.19,
     -1953.273,
-    2212.541
+    2212.541,
+    -979.615
    ],
    "high_low": {
     "high": 8100.788,
@@ -5701,12 +5701,11 @@
     "low": -7966.914,
     "low_date": "2026-01-16"
    },
-   "age_days": 4,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2025-12-12",
      "2025-12-19",
      "2025-12-26",
      "2026-01-02",
@@ -5757,10 +5756,10 @@
      "2026-11-13",
      "2026-11-20",
      "2026-11-27",
-     "2026-12-04"
+     "2026-12-04",
+     "2026-12-07"
     ],
     "values": [
-     2411.195,
      1833.0,
      -2170.0,
      3227.0,
@@ -5811,15 +5810,16 @@
      -99.684,
      416.19,
      -1953.273,
-     2212.541
+     2212.541,
+     -979.615
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-14",
-   "calendar": "nzd_fiscal_week",
-   "calendar_url": "https://www.rbnz.govt.nz/statistics/series/reserve-bank/standing-facilities",
-   "calendar_label": "NZD · flujo fiscal semanal completo (D12, D3, NZDM)",
-   "published": "2026-12-07",
+   "next_publication": "2026-12-09",
+   "calendar": "rbnz_daily_t1",
+   "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
+   "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
+   "published": "2026-12-08",
    "formula_en": "ΔESAS − ΔOMO book − (− bond and bill issuance + market bond and bill maturities) − RBNZ LGFA sales cash effect − RBNZ repurchases, by settlement date",
    "aproximada": true,
    "etiqueta_aproximacion": "aproximación",
@@ -5827,23 +5827,23 @@
    "validacion": "",
    "label_en": "Weekly implied fiscal flow (+ injects / − drains) · approximation",
    "etiqueta": "flujo fiscal implícito · aproximación",
-   "partial_week": false,
-   "sessions": 5,
+   "partial_week": true,
+   "sessions": 1,
    "sessions_expected": 5,
-   "votes": true,
-   "week_partial": false,
-   "week_label": "semana completa · 5 sesiones",
-   "week_label_en": "complete week · 5 sessions",
+   "votes": false,
+   "week_partial": true,
+   "week_label": "semana incompleta · 1 de 5 sesiones · no vota",
+   "week_label_en": "partial week · 1 of 5 sessions · does not vote",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
    "unit_en": "NZD millions (display: bn = 10^9)",
-   "calendar_label_en": "NZD · completed weekly fiscal flow (D12, D3, NZDM)",
+   "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "etiqueta_en": "implied fiscal flow · approximation",
    "estado_en": "FRESH",
    "chart": {
     "momentum": "TURNING",
-    "noise_min": 1950.82,
+    "noise_min": 2145.4725,
     "readings": 5,
     "trend": null,
     "momentum_en": "TURNING"
@@ -7635,17 +7635,16 @@
    "frequency": "weekly",
    "status": "fresh",
    "value": 211548.0,
-   "date": "2026-12-04",
-   "prev_value": 211318.0,
-   "prev_date": "2026-11-27",
-   "change_abs": 230.0,
-   "change_pct": 0.1088,
-   "zscore": 1.1159,
+   "date": "2026-12-07",
+   "prev_value": 211548.0,
+   "prev_date": "2026-12-04",
+   "change_abs": 0.0,
+   "change_pct": 0.0,
+   "zscore": 1.0523,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    198317.0,
     198417.0,
     198417.0,
     198538.0,
@@ -7696,6 +7695,7 @@
     210918.0,
     211118.0,
     211318.0,
+    211548.0,
     211548.0
    ],
    "high_low": {
@@ -7704,12 +7704,11 @@
     "low": 197223.0,
     "low_date": "2026-05-15"
    },
-   "age_days": 4,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2025-12-12",
      "2025-12-19",
      "2025-12-26",
      "2026-01-02",
@@ -7760,10 +7759,10 @@
      "2026-11-13",
      "2026-11-20",
      "2026-11-27",
-     "2026-12-04"
+     "2026-12-04",
+     "2026-12-07"
     ],
     "values": [
-     198317.0,
      198417.0,
      198417.0,
      198538.0,
@@ -7814,15 +7813,16 @@
      210918.0,
      211118.0,
      211318.0,
+     211548.0,
      211548.0
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-08",
+   "next_publication": "2026-12-09",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-07",
+   "published": "2026-12-08",
    "anchor": "2026-11-30",
    "aproximada": true,
    "etiqueta_aproximacion": "aproximación",
@@ -7839,15 +7839,11 @@
    "origin_en": "t561u point 2 (Sander, 6-Dec-2026): 3.6 NZGBs outstanding (weekly) stays ACTIVE. It is worse than the reference (change correlation 0.9533 versus 0.988) only because RBNZ LSAP holdings are now subtracted from maturities (conceptual correction approved in t559u point 1); direction stays at 69/69 and MAE is 0.28 %",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
-    "noise_min": 200.0,
+    "momentum": "TURNING",
+    "noise_min": 222.5,
     "readings": 5,
-    "trend": [
-     211745.0,
-     211942.0,
-     212139.0
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "b_confirmation": {
@@ -7924,7 +7920,7 @@
    "score_flows_only": 0.0,
    "mode_en": "sum"
   },
-  "detail": "flujo fiscal implícito 4 semanas 575.774 m (umbral ±2117.1) · semana 2212.541 m",
+  "detail": "flujo fiscal implícito 4 semanas 575.774 m (umbral ±2117.1) · semana -979.615 m",
   "alerts": [
    {
     "metric": "govt_cash_influence_residual_4w",
@@ -8138,7 +8134,7 @@
   },
   "label_es": "NEUTRAL",
   "label_en": "NEUTRAL",
-  "detail_en": "implied fiscal flow 4 weeks 575.774 m (threshold ±2117.1) · week 2212.541 m",
+  "detail_en": "implied fiscal flow 4 weeks 575.774 m (threshold ±2117.1) · week -979.615 m",
   "confidence_en": "high",
   "b_confirmation_en": "NO CONTRADICTION"
  },
@@ -9598,10 +9594,10 @@
     "label_en": "INJECTION"
    },
    {
-    "date": "2026-09-30",
-    "label": "INJECTION",
-    "score": 0.5,
-    "label_en": "INJECTION"
+    "date": "2026-10-30",
+    "label": "NEUTRAL",
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
