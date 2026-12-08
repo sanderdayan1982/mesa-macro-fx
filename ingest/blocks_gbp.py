@@ -297,8 +297,8 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
         sid = sc.get("id")
         if sid:
             raw[key] = _ser(data, sc)
-            if key == "overnight_rate":
-                E[key] = sonia_entry(key, raw[key], sc["label"], "%", cfg, sid, sc.get("usd_analog"))
+            if key == "overnight_rate" or sc.get("calendar") == "boe_sonia_iadb":
+                E[key] = sonia_entry(key, raw[key], sc["label"], sc.get("unit", "%"), cfg, sid, sc.get("usd_analog"))
             else:
                 E[key] = entry(key, raw[key], sc["label"], freq, "%", cfg, sid, sc.get("usd_analog"))
         else:
@@ -310,7 +310,18 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     osf = [(d, round(v + 0.25, 4)) for d, v in pol]
     E["osf_ceiling"] = entry("osf_ceiling", osf, "OSF lending rate = Bank Rate + 25bp (reference ceiling)", freq, "%", cfg, "derived:IUDBEDR+0.25", "Primary credit rate", status="proxy")
     D: Dict[str, dict] = {}
-    sp = S.merge_series(on, pol, lambda a, c: round((a - c) * 100, 2))
+    sp = S.merge_series(on, pol, lambda a, c: round((a - c) * 100, 4))
+    for key in ("sonia_p10", "sonia_p25", "sonia_p75", "sonia_p90"):
+        if key in raw:
+            metric = key + "_minus_policy_bps"
+            data = S.merge_series(raw[key], pol, lambda a, c: round((a - c) * 100, 4))
+            D[metric] = sonia_entry(metric, data, E[key]["label"] + " − Bank Rate", "bps", cfg,
+                                    f"derived:{E[key]['source_id']}-IUDBEDR")
+    dispersion = S.merge_series(raw.get("sonia_p90", []), raw.get("sonia_p10", []),
+                                lambda high, low: round((high - low) * 100, 4))
+    D["sonia_dispersion_bps"] = sonia_entry("sonia_dispersion_bps", dispersion,
+                                          "SONIA dispersion (90th − 10th percentile)", "bps", cfg,
+                                          "derived:IUDZLS9-IUDZLS6")
     D["overnight_minus_policy_bps"] = sonia_entry("overnight_minus_policy_bps", sp, "SONIA − Bank Rate", "bps", cfg, usd_analog="SOFR − IORB",
                                             status="fresh" if sp else "unavailable", spec=th["overnight_minus_policy_bps"], prev_level=pl.get("overnight_minus_policy_bps"), z_window=30)
     absr = th["overnight_minus_policy_bps"]["secondary_absolute"]

@@ -25,6 +25,18 @@ class SoniaClockTest(unittest.TestCase):
         spread = output["derived"]["overnight_minus_policy_bps"]
         self.assertEqual((spread["reference_date"], spread["value"]), ("2026-11-04", -2.0))
 
+    def test_distribution_prices_and_volume_on_reference_day(self):
+        day = "2026-12-03"
+        prices = {"IUDSOIA": 3.986, "IUDBEDR": 4, "IUDZLS6": 3.95, "IUDZLS7": 3.97,
+                  "IUDZLS8": 3.99, "IUDZLS9": 4, "IUDZLT2": 75000}
+        rates = build_rates(CFG, {code: [(day, value)] for code, value in prices.items()})
+        self.assertEqual(rates["derived"]["sonia_dispersion_bps"]["value"], 5)
+        self.assertEqual(rates["derived"]["sonia_p10_minus_policy_bps"]["value"], -5)
+        self.assertEqual(rates["derived"]["sonia_p90_minus_policy_bps"]["value"], 0)
+        self.assertEqual(rates["series"]["sonia_volume"]["unit"], "GBP millions")
+        for key in ("sonia_p10", "sonia_p25", "sonia_p75", "sonia_p90", "sonia_volume"):
+            self.assertEqual(rates["series"][key]["reference_date"], day)
+
     def test_benchmark_and_iadb_clocks_skip_uk_holidays(self):
         last = date(2026, 12, 23)
         before = sonia_freshness(last, datetime.fromisoformat("2026-12-30T09:59:59+00:00"), CFG)
@@ -67,6 +79,9 @@ class WeeklyReportTest(unittest.TestCase):
             blocks = fetch_gbp(CFG, args, {}, directory, str(Path(directory) / "oplog.json"), [])
         self.assertEqual([call.args[0][0] for call in batch.call_args_list], ["IUDBEDR", "RPWB56A"])
         self.assertEqual(blocks["central_bank"]["series"]["reserves"]["date"], "2026-12-02")
+        daily, weekly = (call.args[0] for call in batch.call_args_list)
+        self.assertTrue({"IUDZLS6", "IUDZLS7", "IUDZLS8", "IUDZLS9", "IUDZLT2"} <= set(daily))
+        self.assertTrue({"YWWB9T9", "YWWZOG2"} <= set(weekly))
 
 
 if __name__ == "__main__":
