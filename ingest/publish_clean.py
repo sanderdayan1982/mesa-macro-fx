@@ -78,6 +78,8 @@ def vote_gate(cfg: dict, blocks: Dict[str, dict]) -> List[dict]:
             sg = b["signals"]
             sg["vote_gate"] = {"withheld": [x["key"] for x in bad], "previous_label": sg.get("label")}
             sg.update({"traffic_light": "NONE", "score": None, "label": "SIN DATO NUEVO"})
+            if cfg.get("currency") == "GBP":
+                sg["label_en"] = "NO NEW DATA"
             out.append({"block": bname, "inputs": bad})
     return out
 
@@ -254,6 +256,20 @@ def publish(cfg: dict, blocks: Dict[str, dict], quality: dict, root: str, ccy: s
     quality["retenidas"] = retenidas(withheld, gated, prev_q.get("retenidas"), (quality.get("generated_at") or "")[:10])
     quality["vote_gate"] = gated
     annotate_withholding_en(quality, cfg)
+    if ccy == "gbp":
+        layers = {"central_bank": "Central bank", "fiscal": "Treasury", "banking": "Price transmission", "rates": "Rates"}
+        by_key = {}
+        for row in withheld:
+            cause = ("Latest expected publication is overdue." if row["status"] == "stale"
+                     else "No admissible observation from the source.")
+            if row["cause"] and row["cause"].isascii() and not row["cause"].startswith("estado "):
+                cause = row["cause"]
+            row.update(label_en=row.get("label_en") or row["label"] or row["key"], cause_en=row.get("cause_en") or cause)
+            by_key[row["block"], row["key"]] = row
+        for row in quality["retenidas"]:
+            item = by_key.get((row["bloque"], row["clave"]), {})
+            row.update(serie_en=item.get("label_en", row["clave"]), capa_en=layers[row["bloque"]],
+                       causa_en=item.get("cause_en", "A current input for the layer is unavailable."))
     if ccy == "jpy":
         from .blocks_jpy_t581u import LAYER_EN
         for w in withheld:

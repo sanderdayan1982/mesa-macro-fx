@@ -53,13 +53,13 @@
    "query": "?csv.x=yes&Datefrom=DD/Mon/YYYY&Dateto=DD/Mon/YYYY&SeriesCodes=A,B,C&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N",
    "date_format": "%d %b %Y",
    "verified": "2026-09-08 via in-app browser",
-   "rate_limit_rule": "Akamai bot manager: ONE request per lane with all codes batched, identifiable User-Agent, >=2 s between requests, never parallel; an unknown code fails the whole request",
+   "rate_limit_rule": "One request per group of codes; identifiable User-Agent; at least 2.5 seconds between requests; sequential only.",
    "robots_note": "boeapps is disallowed for generic crawlers; the IADB is the BoE's own programmatic export — use a named User-Agent and low frequency",
    "batches": {
-    "weekly_verified": "RPWB56A,RPWB55A,RPWB72A,RPWB67A,RPWB69A,RPWZ4TJ,RPWZ4TK,RPWZ4TL,RPWZ4TM,RPWZOQ4,RPWZ4TN,RPWB59A,YWMB84C,YWMB85C",
-    "daily_verified": "IUDBEDR,IUDSOIA,IUDSNPY,IUDMNPY,IUDLNPY,XUDLUSS,XUDLERS",
-    "monthly_verified": "RPMB53Q,RPMB54Q,RPMB57Q,RPMB58Q,LPMBZ2A,LPMBZ2C,LPMVTVJ,LPMVTVX,LPMB3PS,LPMBC57,LPMVWNQ,LPMVVHR,LPMAUYN",
-    "rule": "one request per batch, CSVF=TT for descriptions on backfill, TN thereafter; ≥2 s between batches; an invalid code returns HTML (text/html) for the whole batch → mark degraded and bisect"
+    "weekly_verified": "RPWB56A,RPWB55A,RPWB72A,RPWB67A,RPWB69A,RPWZ4TJ,RPWZ4TK,RPWZ4TL,RPWZ4TM,RPWZOQ4,RPWZ4TN,RPWB59A,YWMB84C,YWMB85C,YWWB9T9,YWWZOG2",
+    "daily_verified": "IUDBEDR,IUDSOIA,IUDSNPY,IUDMNPY,IUDLNPY,XUDLUSS,XUDLERS,IUDZLS6,IUDZLS7,IUDZLS8,IUDZLS9,IUDZLT2",
+    "monthly_verified": "RPMB53Q,RPMB54Q,RPMB57Q,RPMB58Q,LPMBZ2A,LPMBZ2C,LPMVTVJ,LPMVTVX,LPMB3PS,LPMBC57,LPMVWNQ,LPMVVHR,LPMAUYN,CFMBJ95,CFMBJ82",
+    "rule": "One request per batch; CSVF=TT for code verification; at least 2.5 seconds between batches."
    },
    "max_codes_per_request": "unknown (DeepSeek claims 300, unverified); use 20–30 and test incrementally; 75 parallel triggered Akamai",
    "hardening": [
@@ -173,10 +173,8 @@
    "as_of_weekday": "wednesday",
    "release": {
     "weekday": "thursday",
-    "time_local": "09:30",
     "tz": "Europe/London",
-    "iadb_update": "monday",
-    "verify_on_first_run": true
+    "iadb_update": "see t597u.weekly_report_clock"
    },
    "equivalence_quality": "high",
    "equivalence_note": "Sterling reserve balance liabilities of the Bank of England (IADB RPWB56A, weekly Wednesday, Bank Return). Reserves of all SMF participants; excludes notes, the APF loan (asset side) and government deposits (Ways and Means, separate line). WRESBAL analogue since the 2022-11 STR/ILTR framework.",
@@ -343,6 +341,8 @@
      ],
      "note": "BoE's own FX bonds; not sterling liquidity"
     },
+    "apf_gilt_stock": {"id": "YWWB9T9", "label": "APF gilt stock", "freq": "weekly"},
+    "apf_sales_weekly": {"id": "YWWZOG2", "label": "APF gilt sales (weekly)", "freq": "weekly"},
     "osf_deposit_usage": {
      "id": "YWMB85C",
      "label": "Operational Standing Facility — deposit, average outstanding by maintenance period",
@@ -401,7 +401,9 @@
     "reserves": {
      "method": "absolute_primary",
      "direction": "low_is_risk",
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "primary_absolute": {
+      "origin": "Inherited GBP configuration, 3a2bc9cb31; see this range’s BoE survey source",
       "boc_target_range": [
        365000,
        515000
@@ -427,6 +429,7 @@
      "percentile_note": "NO rolling percentile on the reserves LEVEL (non-stationary under QT). Percentiles only on stationary transforms: reserves_wow_pct, spreads."
     },
     "net_liquidity_wow_pct": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "risk_on_above": "p85",
@@ -441,6 +444,7 @@
      }
     },
     "reserves_wow_pct": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "direction": "low_is_risk",
@@ -452,6 +456,7 @@
      }
     },
     "repo_offset": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "secondary_absolute": {
@@ -473,6 +478,7 @@
      "origin": "v0.2.1: 26-week average weekly Δ APF vs announced £70bn/yr (≈ −1,346/w); WATCH ×1.25, STRESS ×1.75"
     },
     "repo_dependence_ratio": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "156w",
      "watch_above": "p80",
@@ -531,17 +537,14 @@
      "usd_analog": "interest outlays",
      "verified": "last 2026-07 = 10268"
     },
-    "psnd": {
-     "id": null,
-     "label": "Public sector net debt (PSND ex) £bn",
-     "status": "pending",
-     "note": "JW2P is interest paid, NOT debt — do not relabel"
-    },
+    "psnd": {"id": "HF6W", "label": "Public sector net debt excluding public sector banks", "unit": "GBP billions", "freq": "monthly", "verified": "2026-12-08 ONS PUSF data"},
     "dmo_gilt_auction": {
      "id": null,
-     "label": "DMO gilt auction: nominal, bid-to-cover, tail (bp), avg yield, settlement date",
-     "status": "pending",
-     "source": "dmo.gov.uk per-event CSV/HTML",
+     "label": "DMO gilt auctions (bid-to-cover and tail)",
+     "status": "unavailable",
+     "source": "https://www.dmo.gov.uk/data/datareport?reportCode=D2.1A",
+     "withheld_cause": "fuente bloqueada por captcha (DMO)",
+     "withheld_cause_en": "source blocked by CAPTCHA (DMO)",
      "freq": "event"
     },
     "dmo_tbill_tender": {
@@ -582,11 +585,13 @@
    },
    "thresholds": {
     "cgncr_zscore": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "absolute",
      "normal_within": 1.0,
      "extraordinary_above": 2.0
     },
     "net_spending_yoy": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "percentile",
      "window": "60m",
      "injection_above": "p80",
@@ -748,11 +753,8 @@
      "unit": "GBP_mn",
      "table": "A2.2.1"
     },
-    "new_lending_effective_rate": {
-     "id": null,
-     "label": "Effective rate on new lending (IUM/CFM family)",
-     "status": "pending"
-    }
+    "new_lending_effective_rate": {"id": "CFMBJ95", "label": "Effective interest rate on new household mortgage advances", "freq": "monthly", "unit": "%", "verified": "2026-12-08 IADB CSVF=TT"},
+    "new_pnfc_effective_rate": {"id": "CFMBJ82", "label": "Effective interest rate on new PNFC other loans", "freq": "monthly", "unit": "%", "verified": "2026-12-08 IADB CSVF=TT"}
    },
    "derived": {
     "mom_pct": {
@@ -774,6 +776,7 @@
    },
    "thresholds": {
     "mom_pct": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "zscore",
      "notable_above": 1.0,
      "extraordinary_above": 2.0
@@ -838,36 +841,22 @@
      "verified": "2026-09-08 IADB CSVF=TT description + value",
      "last": "5.5699 (2026-09-03)"
     },
-    "bond_2y": {
-     "id": null,
-     "label": "2Y par yield — NOT in IADB par-yield family (5/10/20 only)",
-     "status": "unavailable",
-     "fallback": "curve slope uses 10Y − 5Y and 5Y − Bank Rate"
-    },
-    "bond_30y": {
-     "id": null,
-     "label": "30Y par yield — not in IADB",
-     "status": "unavailable"
-    },
-    "gilt_gc_repo": {
-     "id": null,
-     "label": "Sterling GC repo rate (overnight)",
-     "status": "pending",
-     "source": "no free official series known; BoE/vendor — mark unavailable rather than estimate",
-     "role": "funding stress: GC − Bank Rate"
-    },
-    "sonia_volume": {
-     "id": null,
-     "label": "SONIA volume / dispersion",
-     "status": "pending",
-     "source": "IADB / SONIA release"
-    },
+    "sonia_p10": {"id": "IUDZLS6", "label": "SONIA 10th percentile", "calendar": "boe_sonia_iadb"},
+    "sonia_p25": {"id": "IUDZLS7", "label": "SONIA 25th percentile", "calendar": "boe_sonia_iadb"},
+    "sonia_p75": {"id": "IUDZLS8", "label": "SONIA 75th percentile", "calendar": "boe_sonia_iadb"},
+    "sonia_p90": {"id": "IUDZLS9", "label": "SONIA 90th percentile", "calendar": "boe_sonia_iadb"},
+    "sonia_volume": {"id": "IUDZLT2", "label": "SONIA transaction volume", "unit": "GBP millions", "calendar": "boe_sonia_iadb"},
     "osf_ceiling": {
      "id": null,
-     "label": "OSF lending rate = Bank Rate + 25bp",
+     "label": "OSF lending rate",
      "status": "derived",
-     "formula": "policy_rate + 0.25",
-     "role": "reference ceiling: SONIA or GC above OSF = real stress"
+     "formula": "policy_rate + t597u.operating_framework.osf_offsets / 100"
+    },
+    "osf_floor": {
+     "id": null,
+     "label": "OSF deposit rate",
+     "status": "derived",
+     "formula": "policy_rate - t597u.operating_framework.osf_offsets / 100"
     }
    },
    "derived": {
@@ -877,54 +866,24 @@
      "role": "PRIMARY stress spread (Bank Rate is paid on all reserves = floor)",
      "note": "normally negative (SONIA a few bp below Bank Rate); stress = closing toward 0 or crossing above"
     },
-    "curve_10y_2y_bps": {
-     "formula": "(bond_10y - bond_2y_or_5y)*100"
+    "curve_10y_5y_bps": {
+     "formula": "(bond_10y - bond_5y)*100"
     },
-    "policy_minus_2y_bps": {
-     "formula": "(policy_rate - bond_2y_or_5y)*100",
+    "policy_minus_5y_bps": {
+     "formula": "(policy_rate - bond_5y)*100",
      "note": "positive = market prices cuts"
     }
    },
    "thresholds": {
-    "overnight_minus_policy_bps": {
-     "method": "percentile",
-     "window": "750d",
-     "watch_above": "p80",
-     "stress_above": "p90",
-     "crisis_above": "p97",
-     "hysteresis": {
-      "exit_on": "p70/p80/p90"
-     },
-     "secondary_absolute": {
-      "watch": -1,
-      "stress": 3,
-      "crisis": 10,
-      "origin": "BoE floor framework; asymmetric (SONIA normally −3/−5bp). v4.3 |x| 5/15 symmetric was wrong. Reviewers: −1bp too sensitive as trigger → early flag only; ≥0 persistent = friction",
-      "persistence": {
-       "watch": "informational early flag (single print)",
-       "stress_and_above": "3 consecutive sessions OR weekly mean",
-       "exclude_dates": [
-        "quarter_end",
-        "tax_receipt_days",
-        "large_gilt_settlement"
-       ]
-      }
-     }
-    },
-    "gc_minus_policy_bps": {
-     "method": "absolute",
-     "watch": 10,
-     "stress": 20,
-     "crisis": 30,
-     "origin": "Nov-2025 gilt repo spike ~+30bp handled with record STR (Saporta); status pending until a GC source exists"
-    },
     "curve_10y_5y_bps": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "absolute",
      "deep_inversion_below": -50,
      "inverted_below": 0,
      "flat_below": 25
     },
     "policy_minus_5y_bps": {
+     "origin": "Inherited GBP configuration, 3a2bc9cb31",
      "method": "absolute",
      "normal_below": 10,
      "elevated_below": 30,
@@ -965,8 +924,7 @@
    "BALANCE_SHEET_PHASE": "QT while qt_pace < 0",
    "QT_ACCELERATION": "abs(qt_pace) > announced APF reduction pace (annual remit / 52) × 1.25; needs apf_loan verified",
    "REPO_DEPENDENCE_HEALTHY": "repo_dependence_ratio >= WATCH AND overnight_minus_policy_bps < 0",
-   "REPO_DEPENDENCE_STRESS": "repo_dependence_ratio >= WATCH AND (overnight_minus_policy_bps >= 0 persistent OR gc_minus_policy_bps >= STRESS OR osf_lending_usage > 0)",
-   "GILT_SUPPLY_STRESS": "DMO auction tail >= p90 (156 events) OR bid-to-cover < 1.5 (pending DMO source)",
+   "REPO_DEPENDENCE_STRESS": "repo_dependence_ratio >= WATCH AND (overnight_minus_policy_bps >= 0 persistent OR osf_lending_usage > 0)",
    "FISCAL_BIG_MONTH": "abs(net_spending z-score 24m) >= 2 (sign matters more than weight)"
   },
   "min_blocks_for_signal": 2,
@@ -975,8 +933,8 @@
    "method": "after >=26 weeks of live data: grid over weights, score by agreement with price-confirmed stress episodes (SONIA−Bank Rate ≥ 0, GC spikes) and false-positive rate; changes logged in regime changelog",
    "owner": "operator + agent"
   },
-  "stress_spread_metric": "rates.overnight_minus_policy_bps",
-  "qt_announced_pace_per_week": -1346,
+  "stress_spread_metric": "rates.funding_stress_5d",
+  "historical_qt_announced_pace_per_week": -1346,
   "qt_announced_pace_note": "£70bn/yr APF reduction (Sep-2025 MPC) / 52 ≈ £1.35bn/w; re-set after the Sep-2026 MPC decision",
   "dual": {
    "version": "0.3",
@@ -996,11 +954,13 @@
     "fiscal": 0.4
    },
    "general_thresholds": {
+    "origin": "GBP v0.3 replay of 9-Sep-2026, f7cf117a8b",
     "injection": 0.5,
     "drain": -0.5
    },
    "block_thresholds": {
     "central_bank": {
+     "origin": "GBP v0.3 replay of 9-Sep-2026, f7cf117a8b",
      "injection_enter": 0.665,
      "injection_exit": 0.5,
      "drain_enter": -0.165,
@@ -1013,6 +973,7 @@
      "rule": "era p80/p20 (exit p67/p33) of the 7-day mean score, nearest attainable, exit after 0 days inside"
     },
     "fiscal": {
+     "origin": "GBP v0.3 design band, f7cf117a8b",
      "injection_enter": 0.5,
      "injection_exit": 0.5,
      "drain_enter": -0.5,
@@ -1032,6 +993,7 @@
    "status": "provisional — per-currency thresholds pending (desk rule 2026-09-09)",
    "rule": "three regimes per currency: central_bank (block score), fiscal (block score), general = agreement (both inject → LIQUIDITY_INJECTION, both drain → LIQUIDITY_DRAIN); a conflict is resolved by the dual-weighted score against general_thresholds; price gates (LIQUIDITY_SCARCITY, FLOOR_FRICTION) override the general regime",
    "block_thresholds": {
+    "origin": "Desk rule of 9-Sep-2026, 3a2bc9cb31",
     "injection": 0.5,
     "drain": -0.5
    },
@@ -1040,6 +1002,7 @@
     "fiscal": 0.4
    },
    "general_thresholds": {
+    "origin": "Desk rule of 9-Sep-2026, 3a2bc9cb31",
     "injection": 0.5,
     "drain": -0.5
    }
@@ -1113,6 +1076,8 @@
    "2026-11-05",
    "2026-12-17"
   ],
+  "uk_bank_holidays_source": "https://www.gov.uk/bank-holidays",
+  "uk_bank_holidays_2025": ["2025-12-25", "2025-12-26"],
   "uk_bank_holidays_2026": [
    "2026-01-01",
    "2026-04-03",
@@ -1122,6 +1087,9 @@
    "2026-08-31",
    "2026-12-25",
    "2026-12-28"
+  ],
+  "uk_bank_holidays_2027": [
+   "2027-01-01"
   ],
   "decision_time": "12:00 Europe/London",
   "fiscal_seasonality": {
@@ -1145,7 +1113,7 @@
    "2027-12-16"
   ],
   "mpc_source": "bankofengland.co.uk/monetary-policy/upcoming-mpc-dates (verified 2026-09-08)",
-  "weekly_report_release": "Thursday 15:00 London (data as of Wednesday); IADB updated same day",
+  "weekly_report_release": "Thursday (Wednesday reference date); IADB may follow the web edition",
   "ons_psf_release": "~20th–22nd each month 07:00 London",
   "money_credit_release": "~1st business day of the month 09:30 London (data for month-2)"
  },
@@ -1228,14 +1196,14 @@
    },
    {
     "id": "sonia_at_floor",
-    "metric": "rates.overnight_minus_policy_bps",
-    "when": "level == WATCH",
+    "metric": "rates.funding_stress_5d",
+    "when": "level == FRICTION",
     "severity": "WARNING",
     "category": "funding"
    },
    {
     "id": "sonia_stress",
-    "metric": "rates.overnight_minus_policy_bps",
+    "metric": "rates.funding_stress_5d",
     "when": "level >= STRESS",
     "severity": "CRITICAL",
     "category": "funding"
@@ -1256,8 +1224,8 @@
    },
    {
     "id": "fiscal_drain",
-    "metric": "fiscal.net_spending_yoy",
-    "when": "<= drain",
+    "metric": "fiscal.net_treasury_financing_weekly",
+    "when": "< 0",
     "severity": "WARNING",
     "category": "fiscal"
    },
@@ -1270,8 +1238,8 @@
    },
    {
     "id": "transmission_break",
-    "metric": "banking.transmission_signal",
-    "when": "== RED",
+    "metric": "banking.price_transmission",
+    "when": "level >= WATCH",
     "severity": "WARNING",
     "category": "transmission"
    },
@@ -1295,13 +1263,6 @@
     "when": ">= 0",
     "severity": "CRITICAL",
     "category": "funding"
-   },
-   {
-    "id": "osf_lending_used",
-    "metric": "central_bank.osf_lending_usage",
-    "when": "> 0",
-    "severity": "WARNING",
-    "category": "emergency"
    }
   ]
  },
@@ -1313,10 +1274,10 @@
     "name": "GBP Reserve Scarcity Approach",
     "bias": "RESERVE SCARCITY",
     "min": 2,
-    "required": ["rates.overnight_minus_policy_bps level >= WATCH"],
+    "required": ["rates.funding_stress_5d level >= FRICTION"],
     "conditions": [
      "central_bank.reserves level >= WATCH",
-     "rates.overnight_minus_policy_bps level >= WATCH",
+     "rates.funding_stress_5d level >= FRICTION",
      "central_bank.reserves_wow_pct <= p20"
     ]
    },
@@ -1327,7 +1288,7 @@
     "min": 2,
     "conditions": [
      "central_bank.repo_offset >= p80",
-     "rates.overnight_minus_policy_bps level == SAFE",
+     "rates.funding_stress_5d level == NORMAL",
      "central_bank.reserves level == SAFE"
     ]
    },
@@ -1347,9 +1308,9 @@
     "name": "Funding Stress",
     "bias": "FUNDING STRESS",
     "min": 2,
-    "required": ["rates.overnight_minus_policy_bps level >= STRESS"],
+    "required": ["rates.funding_stress_5d level >= STRESS"],
     "conditions": [
-     "rates.overnight_minus_policy_bps level >= STRESS",
+     "rates.funding_stress_5d level >= STRESS",
      "central_bank.reserves level >= STRESS",
      "central_bank.ltr_lending >= p97"
     ]
@@ -1362,8 +1323,7 @@
     "required": ["regime.fiscal == INJECTION"],
     "conditions": [
      "regime.fiscal == INJECTION",
-     "fiscal.net_spending_yoy >= injection",
-     "fiscal.cgncr_zscore >= 1",
+     "fiscal.b_confirmation == CONFIRMA",
      "central_bank.reserves_wow_pct >= p80"
     ]
    },
@@ -1373,9 +1333,8 @@
     "bias": "TRANSMISSION BREAK",
     "min": 2,
     "conditions": [
-     "banking.transmission_signal == RED",
-     "banking.pnfc_lending mom_pct zscore <= -1",
-     "banking.household_deposits mom_pct zscore <= -1"
+     "banking.price_transmission level >= WATCH",
+     "banking.b_confirmation == CONTRADICE"
     ]
    }
   ]
@@ -1426,6 +1385,399 @@
   "Phase 3: B2.2 monthly public sector deposits as government_account proxy; PSND ONS code",
   "Sep-2026 MPC (17 Sep): re-set qt_announced_pace_per_week from the new APF remit"
  ],
+ "t597u": {
+  "origin": "actas/ORDEN_ENZO_GBP_t597u.md and actas/ORDEN_ENZO_GBP_PROXIES.md",
+  "funding": {
+   "era_start": {"value": "2025-12-08", "origin": "https://www.bankofengland.co.uk/markets/market-notices/2025/december/update-to-lending-and-deposit-spread-of-operational-standing-facility-market-notice-8-dec-2025"},
+   "window": {"value": 5, "origin": "t580u §2.2 · https://www.bankofengland.co.uk/markets/sonia-benchmark"},
+   "min_sessions": {"value": 120, "origin": "t580u §2.2 · IADB IUDSOIA−IUDBEDR, 2025-12-08 to 2026-12-03, n=251"},
+   "percentiles": {"value": {"p80": 80, "p90": 90, "p97": 97}, "origin": "t580u §2.2 · IADB IUDSOIA−IUDBEDR, 2025-12-08 to 2026-12-03, n=251"},
+   "friction_floor_bps": {"value": 0, "origin": "t580u §2.2 · https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"},
+   "operations_origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools",
+   "osf_limitation": "OSF usage is published by maintenance period. It cannot date discretionary support to a five-session window.",
+   "repo_led": "STR supplies reserves on demand at Bank Rate with full allotment. A high STR balance alone is routine. A sharp increase in STR or ILTR plus SONIA or the 90th percentile above Bank Rate is evidence of tension."
+  },
+  "pending": {
+   "stress_abs_floor_bps": {"value": 0, "origin": "Decisión de Sander del 8-dic-2026 (t598u)", "status": "aprobado"},
+   "upper_watch_bps": {"value": -0.995, "origin": "Decisión de Sander del 8-dic-2026 (t598u)", "status": "aprobado"},
+   "lower_watch_bps": {"value": -2.69, "origin": "Decisión de Sander del 8-dic-2026 (t598u)", "status": "aprobado"},
+   "str_sharp_rise_m": {"value": 8312.64, "origin": "Decisión de Sander del 8-dic-2026 (t598u)", "status": "aprobado"},
+   "iltr_sharp_rise_m": {"value": 3654.42, "origin": "Decisión de Sander del 8-dic-2026 (t598u)", "status": "aprobado"},
+   "lower_leak_bps": {"value": -3.98, "origin": "Decisión de Sander del 8-dic-2026 (t598u)", "status": "aprobado"}
+  },
+  "labels_es": {
+   "overnight_rate": "SONIA",
+   "policy_rate": "Tipo oficial del Banco de Inglaterra",
+   "deposit_rate": "Remuneración de reservas al tipo oficial",
+   "osf_ceiling": "Tipo de préstamo del OSF",
+   "osf_floor": "Tipo de depósito del OSF",
+   "sonia_p10": "Percentil 10 de SONIA",
+   "sonia_p25": "Percentil 25 de SONIA",
+   "sonia_p75": "Percentil 75 de SONIA",
+   "sonia_p90": "Percentil 90 de SONIA",
+   "sonia_volume": "Volumen de transacciones SONIA",
+   "sonia_dispersion_bps": "Dispersión de SONIA",
+   "overnight_minus_policy_bps": "SONIA menos Bank Rate",
+   "funding_stress_5d": "Media de cinco sesiones de SONIA menos Bank Rate",
+   "band_position": "Posición de SONIA en la banda",
+   "reserves": "Reservas bancarias",
+   "str_weekly_change": "Variación semanal del STR vivo",
+   "iltr_weekly_change": "Variación semanal del ILTR vivo",
+   "repo_apf_net_weekly": "Neto semanal de STR, ILTR y ventas APF",
+   "apf_gilt_stock": "Saldo de gilts del APF",
+   "apf_sales_weekly": "Ventas semanales de gilts del APF",
+   "osf_lending_usage": "Uso del préstamo OSF por periodo de mantenimiento",
+   "osf_deposit_usage": "Uso del depósito OSF por periodo de mantenimiento",
+   "exchequer_residual_weekly": "Estimación del flujo del Exchequer (residuo)",
+   "net_treasury_financing_weekly": "Financiación neta del Tesoro (aproximación: precio limpio + corrido)",
+   "gross_marketable_debt": "Deuda bruta negociable",
+   "interest_on_reserves": "Intereses sobre reservas (estimación, cálculo propio)",
+   "gilt_redeemed_apf": "Vencimientos de gilts en poder del APF",
+   "price_transmission": "Transmisión por precio",
+   "ois_2y": "Curva OIS de la libra a dos años",
+   "ois_5y": "Curva OIS de la libra a cinco años",
+   "new_lending_effective_rate": "Tipo efectivo de las hipotecas nuevas",
+   "new_pnfc_effective_rate": "Tipo efectivo de los nuevos préstamos a sociedades no financieras"
+  },
+  "calendar": {
+   "mpc_origin": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+   "weekly_origin": "https://www.bankofengland.co.uk/weekly-report/balance-sheet-and-weekly-report",
+   "str_origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/sterling-monetary-framework/calendar-of-open-market-operations.pdf",
+   "iltr_origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/information-for-participants",
+   "bill_origin": "https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D2.2D",
+   "ons": {
+    "2026-12-22": "https://www.ons.gov.uk/releases/publicsectorfinancesuknovember2026",
+    "2027-01-22": "https://www.ons.gov.uk/releases/publicsectorfinancesukdecember2026"
+   },
+   "str_verified_through": "2026-12-31",
+   "tentative_weekly": [
+    "2026-12-24",
+    "2026-12-31"
+   ],
+   "str": {
+    "2026-12-10": "2026-12-17",
+    "2026-12-17": "2026-12-22",
+    "2026-12-22": "2027-01-07"
+   },
+   "iltr": {
+    "2026-12-08": "2026-12-10",
+    "2026-12-15": "2026-12-17",
+    "2027-01-05": "2027-01-07",
+    "2027-01-12": "2027-01-14",
+    "2027-01-19": "2027-01-21",
+    "2027-01-26": "2027-01-28"
+   }
+  },
+  "price_transmission": {
+   "origin": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "latest_url": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip",
+   "archive_url": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/oisddata.zip",
+   "release_business_days": 1,
+   "release_time": "12:00",
+   "margin_business_days": 1,
+   "iadb_gilt": {
+    "origin": "https://www.bankofengland.co.uk/boeapps/database/Help.asp",
+    "release_business_days": 1,
+    "release_time": "10:00",
+    "margin_business_days": 1,
+    "margin_origin": "t598u §3.2 · BoE IADB Help gives a 1–2 UK business day range for daily rates."
+   },
+   "inputs": ["overnight_minus_policy_bps", "ois_2y", "ois_5y", "bond_5y"]
+  },
+  "treasury_financing": {
+   "index_ratios": {
+    "2026-10-07": {"GB00BT7HZZ68": {"value": 1.07343, "origin": "https://www.dmo.gov.uk/media/rp0pl2s2/pr290926.pdf"}},
+    "2026-10-23": {"GB00BNNGP551": {"value": 1.43348, "origin": "https://www.dmo.gov.uk/media/f5metidf/pr151026.pdf"}},
+    "2026-11-25": {"GB00BT7J0134": {"value": 1.07665, "origin": "https://www.dmo.gov.uk/media/a25fpqeh/prosp251126.pdf"}}
+   },
+   "clean_prices": {
+    "2026-09-09": {"GB00BT7J0241": {"value": 93.806, "origin": "https://www.dmo.gov.uk/media/a0sirgel/pr080926.pdf"}},
+    "2026-09-11": {"GB00BWBR1P52": {"value": 99.466, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-09-16": {"GB00B6460505": {"value": 86.516, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}, "GB00BLPK7227": {"value": 90.427, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}},
+    "2026-09-23": {"GB00BWGDRG14": {"value": 98.953, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-09-30": {"GB00BWBR1N39": {"value": 96.154, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-10-07": {"GB00BT7HZZ68": {"value": 93.960, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-10-08": {"GB00BMBL1G81": {"value": 94.761, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}, "GB00BMGR2809": {"value": 80.497, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}},
+    "2026-10-14": {"GB00BMF9LF76": {"value": 72.676, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}},
+    "2026-10-15": {"GB00BWBR1P52": {"value": 98.959, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-10-21": {"GB00BWBR1N39": {"value": 95.914, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-10-23": {"GB00BNNGP551": {"value": 95.270, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-10-28": {"GB00BWGDRG14": {"value": 98.077, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-10-30": {"GB00BMGR2809": {"value": 80.691, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}},
+    "2026-11-04": {"GB00BVP99905": {"value": 94.919, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-11-11": {"GB00BT7J0241": {"value": 97.618, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-11-12": {"GB00BMBL1G81": {"value": 95.230, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}},
+    "2026-11-13": {"GB00BVP99780": {"value": 95.341, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-11-18": {"GB00BVP99897": {"value": 96.684, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-11-20": {"GB00BLPK7227": {"value": 91.227, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}},
+    "2026-11-25": {"GB00BT7J0134": {"value": 88.799, "origin": "https://www.dmo.gov.uk/media/2axe4sdp/pr241126.pdf"}},
+    "2026-12-02": {"GB00BWGDRG14": {"value": 98.525, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}},
+    "2026-12-04": {"GB00BMGR2809": {"value": 81.418, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9"}},
+    "2026-12-09": {"GB00BWBR1N39": {"value": 98.025, "origin": "https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A"}}
+   },
+   "dmo_controls": {
+    "2026-09-09": {"GB00BT7J0241": {"trade_date": "2026-09-08", "kind": "syndication", "value": 3979, "origin": "ingest/fixtures/t601u/pr061126.pdf"}},
+    "2026-09-11": {"GB00BWBR1P52": {"trade_date": "2026-09-10", "kind": "auction", "value": 4973.30, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-09-16": {"GB00B6460505": {"trade_date": "2026-09-15", "kind": "tender", "value": 648.87, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}, "GB00BLPK7227": {"trade_date": "2026-09-15", "kind": "tender", "value": 1130.34, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}},
+    "2026-09-23": {"GB00BWGDRG14": {"trade_date": "2026-09-22", "kind": "auction", "value": 5469.86, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-09-30": {"GB00BWBR1N39": {"trade_date": "2026-09-29", "kind": "auction", "value": 5108.18, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-10-07": {"GB00BT7HZZ68": {"trade_date": "2026-10-06", "kind": "auction", "value": 1260.74, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-10-08": {"GB00BMBL1G81": {"trade_date": "2026-10-07", "kind": "tender", "value": 1421.42, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}, "GB00BMGR2809": {"trade_date": "2026-10-07", "kind": "tender", "value": 804.97, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}},
+    "2026-10-14": {"GB00BMF9LF76": {"trade_date": "2026-10-13", "kind": "tender", "value": 363.38, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}},
+    "2026-10-15": {"GB00BWBR1P52": {"trade_date": "2026-10-14", "kind": "auction", "value": 4947.96, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-10-21": {"GB00BWBR1N39": {"trade_date": "2026-10-20", "kind": "auction", "value": 4076.34, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-10-23": {"GB00BNNGP551": {"trade_date": "2026-10-22", "kind": "auction", "value": 1478.24, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-10-28": {"GB00BWGDRG14": {"trade_date": "2026-10-27", "kind": "auction", "value": 4413.47, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-10-30": {"GB00BMGR2809": {"trade_date": "2026-10-29", "kind": "tender", "value": 806.91, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}},
+    "2026-11-04": {"GB00BVP99905": {"trade_date": "2026-11-03", "kind": "auction", "value": 3084.88, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-11-11": {"GB00BT7J0241": {"trade_date": "2026-11-10", "kind": "auction", "value": 976.18, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-11-12": {"GB00BMBL1G81": {"trade_date": "2026-11-11", "kind": "tender", "value": 952.30, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}},
+    "2026-11-13": {"GB00BVP99780": {"trade_date": "2026-11-12", "kind": "auction", "value": 3813.64, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-11-18": {"GB00BVP99897": {"trade_date": "2026-11-17", "kind": "auction", "value": 3142.23, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-11-20": {"GB00BLPK7227": {"trade_date": "2026-11-19", "kind": "tender", "value": 1140.34, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}},
+    "2026-11-25": {"GB00BT7J0134": {"trade_date": "2026-11-24", "kind": "syndication", "value": 3578, "origin": "ingest/fixtures/t601u/remit_2026-08-12.pdf;ingest/fixtures/t601u/remit_2026-12-03.pdf"}},
+    "2026-12-02": {"GB00BWGDRG14": {"trade_date": "2026-12-01", "kind": "auction", "value": 4679.95, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}},
+    "2026-12-04": {"GB00BMGR2809": {"trade_date": "2026-12-03", "kind": "tender", "value": 1017.72, "origin": "ingest/fixtures/t601u/D2.1PROF9.pdf"}},
+    "2026-12-09": {"GB00BWBR1N39": {"trade_date": "2026-12-08", "kind": "auction", "value": 3921.00, "origin": "ingest/fixtures/t601u/D2.1A.pdf"}}
+   },
+   "control_tolerances": {
+    "auction_and_tender_m": 1,
+    "syndication_pct": 0.25,
+    "origin": "Decisión de Sander del 8-dic-2026 (t602u)"
+   },
+   "control_text": {
+    "method_en": "own calculation · DMO method (GBP_21)",
+    "method_es": "cálculo propio · método DMO (GBP_21)",
+    "formula_url": "https://www.dmo.gov.uk/media/gxraurqc/yldeqns_v1.pdf",
+    "control_en": "official control",
+    "control_es": "control oficial",
+    "commission_note_en": "probable placement commission, not published",
+    "commission_note_es": "probable comisión de colocación, no publicada",
+    "syndication_note_en": "systematic difference ~0.2 %, probable placement commission (not published)",
+    "syndication_note_es": "diferencia sistemática ~0,2 %, probable comisión de colocación (no publicada)"
+   },
+   "short_first_coupons": {
+    "GB00BWBR1P52": {"value": "2026-11-22", "origin": "https://www.dmo.gov.uk/media/mh2pkmjz/prosp030926.pdf"}
+   },
+   "ex_dividend_business_days": {"value": 7, "origin": "https://www.dmo.gov.uk/responsibilities/gilt-market/about-gilts/"},
+   "origin": "actas/ORDEN_ENZO_GBP_t598u.md §2"
+  },
+  "reference_mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "origin": "Order GBP_PROXIES, 2026-12-05 · https://www.bankofengland.co.uk/statistics/tables"
+  },
+  "layers": {
+   "central_bank": {
+    "A": "Sign of weekly Δ STR + Δ ILTR − APF sales, dated to Weekly Report Wednesday.",
+    "references": {
+     "osf_lending_usage": 1,
+     "osf_deposit_usage": -1
+    },
+    "flag": "BANCO_CENTRAL_DIVERGENTE",
+    "origin": "https://www.bankofengland.co.uk/weekly-report/balance-sheet-and-weekly-report"
+   },
+   "fiscal": {
+    "A": "Exchequer flow to reserves from the fixed Thursday–Wednesday Weekly Report identity, with prior-era p20/p80 bands.",
+    "references": {
+     "cgncr": -1,
+     "cg_expenditure": 1,
+     "cg_receipts": -1,
+     "psnb_ex": 1,
+     "interest_paid_private": 1,
+     "psnd": -1
+    },
+    "flag": "FISCAL_DIVERGENTE",
+    "origin": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/latest"
+   },
+   "banking": {
+    "A": "Majority of directions in SONIA less Bank Rate, GBP OIS 2y, GBP OIS 5y and 5y gilt. Rising prices of funding tighten transmission.",
+    "references": {
+     "m4_ex": 1,
+     "m4_ex_change": 1,
+     "m4_lending_ex": 1,
+     "m4_lending_ex_change": 1,
+     "lending_to_individuals": 1,
+     "lending_to_individuals_change": 1,
+     "secured_lending_change": 1,
+     "mortgage_approvals": 1,
+     "consumer_credit_change": 1,
+     "pnfc_lending": 1,
+     "pnfc_lending_change": 1,
+     "household_m4": 1,
+     "m4_total": 1,
+     "new_lending_effective_rate": -1,
+     "new_pnfc_effective_rate": -1
+    },
+    "flag": "TRANSMISION_DIVERGENTE",
+    "origin": "https://www.bankofengland.co.uk/statistics/yield-curves"
+   },
+   "rates": {
+    "A": "Common five-session SONIA funding and the existing gilt context. No slow rate series specified in the order.",
+    "references": {},
+    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
+   }
+  },
+  "reference_releases": {
+   "ons_psf": {
+    "origin": "https://www.ons.gov.uk/releasecalendar",
+    "time": "07:00",
+    "dates": {
+     "2026-09": "2026-10-21",
+     "2026-10": "2026-11-20",
+     "2026-11": "2026-12-22",
+     "2026-12": "2027-01-22"
+    }
+   },
+   "money_credit": {
+    "origin": "https://www.bankofengland.co.uk/statistics/tables",
+    "time": "09:30",
+    "dates": {
+     "2026-09": "2026-10-29",
+     "2026-10": "2026-11-30",
+     "2026-11": "2027-01-05",
+     "2026-12": "2027-02-01"
+    }
+   },
+   "effective_rates": {
+    "origin": "https://www.bankofengland.co.uk/statistics/details/further-details-about-effective-interest-rates-data",
+    "time": "09:30",
+    "dates": {
+     "2026-09": "2026-10-29",
+     "2026-10": "2026-11-30",
+     "2026-11": "2027-01-05",
+     "2026-12": "2027-02-01"
+    }
+   }
+  },
+  "events": {
+   "apf_sales": {
+    "paused_from": "2026-09-17",
+    "bucket_origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/june/apf-gilt-sales-market-notice-19-june-2026",
+    "auction_buckets": {"2026-07-20": "Medium", "2026-07-27": "Short", "2026-08-10": "Medium", "2026-08-17": "Short", "2026-09-14": "Short"},
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026",
+    "qt_mpc_origin": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/september-2026",
+    "plan": "£368bn of monetary policy holdings to zero by end-2034; average £46bn a year, including £20bn annual sales once resumed. Market auctions paused."
+   },
+   "apf_maturities": {
+    "origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/asset-purchase-facility/table-for-website.xlsx"
+   },
+   "osf": {
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools",
+    "schedule_origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/sterling-monetary-framework/calendar-of-open-market-operations.pdf",
+    "release_wednesday": 3,
+    "period_starts": [
+     "2025-12-18",
+     "2026-02-05",
+     "2026-03-19",
+     "2026-04-30",
+     "2026-06-18",
+     "2026-07-30",
+     "2026-09-17",
+     "2026-11-05",
+     "2026-12-17",
+     "2027-02-04"
+    ]
+   },
+   "ctrf": {
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools",
+    "announced_operations": [],
+    "zero_if_empty": "BoE activation requires a Market Notice and RPWZ4TK publishes outstanding balances, including observed weekly zeros. The operation series remains sparse."
+   },
+   "discretionary_operations": {}
+  },
+  "operating_framework": {
+   "reserve_remuneration": {
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "osf_offsets": {
+    "from": "2025-12-08",
+    "previous_bps": 25,
+    "current_bps": 15,
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2025/december/update-to-lending-and-deposit-spread-of-operational-standing-facility-market-notice-8-dec-2025"
+   }
+  },
+  "weekly_report_clock": {
+   "reference_weekday": 2,
+   "release_business_days": 1,
+   "iadb_margin_business_days": 1,
+   "origin": "https://www.bankofengland.co.uk/weekly-report/2026/2-december-2026 · Thursday 3 December release for Wednesday 2 December. One UK business day of IADB margin under order t597u §1.1."
+  },
+  "sonia_clock": {
+   "timezone": "Europe/London",
+   "benchmark": {"business_days": 1, "time": "09:00"},
+   "iadb": {"business_days": 2, "time": "10:00"},
+   "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
+  }
+ },
+ "t599u": {
+  "fiscal": {
+   "label_en": "Exchequer flow to reserves (weekly identity, approximation)",
+   "label_es": "Flujo del Exchequer a las reservas (identidad semanal, aproximación)",
+   "era_start": {"value": "2025-12-08", "origin": "Decisión de Sander del 8-dic-2026 (t599u)"},
+   "percentiles": {"value": {"p20": 20, "p80": 80}, "origin": "Decisión de Sander del 8-dic-2026 (t599u)"},
+   "min_observations": {"value": 20, "origin": "ingest.thresholds.signal_band · existing two-sided band minimum"}
+  },
+  "d1a_materiality_m": {"value": 1, "origin": "Decisión de Sander del 8-dic-2026 (t599u)"}
+ },
+ "publish_rule": {
+  "allowed_states": ["FRESCA", "REFERENCIA"],
+  "order": "t580u §2.10 and t597u",
+  "vote_inputs": {
+   "central_bank": ["repo_apf_net_weekly"],
+   "fiscal": ["exchequer_residual_weekly"],
+   "banking": ["price_transmission"],
+   "rates": ["funding_stress_5d"]
+  }
+ },
+ "charts": {
+  "history_len": {"daily": 160, "weekly": 104, "monthly": 60, "event": 104, "default": 90},
+  "origin": "t580u §2.12 and observed GBP series history",
+  "event_series": {
+   "central_bank.series.apf_gilt_sales_by_bucket": {
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "reason_en": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_daily": {
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "reason_en": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_5d": {
+    "reason": "Rolling five-session cash sales at settlement. APF auctions paused.",
+    "reason_en": "Rolling five-session cash sales at settlement. APF auctions paused.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.series.osf_lending_usage": {
+    "reason": "OSF lending average published on the third Wednesday of the following maintenance period.",
+    "reason_en": "OSF lending average published on the third Wednesday of the following maintenance period.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.series.osf_deposit_usage": {
+    "reason": "OSF deposit average published on the third Wednesday of the following maintenance period.",
+    "reason_en": "OSF deposit average published on the third Wednesday of the following maintenance period.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.derived.ctrf_net_daily": {
+    "reason": "CTRF only operates after activation by a BoE Market Notice.",
+    "reason_en": "CTRF only operates after activation by a BoE Market Notice.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "fiscal.derived.gilt_redeemed_apf": {
+    "reason": "APF gilt portfolio maturities follow the official maturity profile.",
+    "reason_en": "APF gilt portfolio maturities follow the official maturity profile.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/asset-purchase-facility/table-for-website.xlsx"
+   }
+  }
+ },
  "event_freshness": {
   "origin": "t567u · DMO D1A, D2.1E, D2.2D y hojas oficiales de resultados STR / ILTR del BoE",
   "margin": {
@@ -1434,6 +1786,44 @@
   },
   "holidays": "uk_bank_holidays",
   "series": {
+   "central_bank.derived.str_net_daily": {"schedule": "str", "reason": "STR operation settlements are scheduled", "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"},
+   "central_bank.derived.iltr_net_daily": {"schedule": "iltr", "reason": "ILTR operation settlements are scheduled", "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"},
+   "central_bank.derived.iltr_cover": {"schedule": "iltr", "reason": "ILTR results are published for scheduled operations", "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/information-for-participants"},
+   "central_bank.series.apf_gilt_sales_by_bucket": {
+    "schedule": "apf_auctions",
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_daily": {
+    "schedule": "apf_auctions",
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_5d": {
+    "schedule": "apf_auctions",
+    "reason": "Rolling five-session cash sales at settlement. APF auctions paused.",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.series.osf_lending_usage": {
+    "schedule": "osf_maintenance",
+    "reason": "OSF lending average published on the third Wednesday of the following maintenance period.",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.series.osf_deposit_usage": {
+    "schedule": "osf_maintenance",
+    "reason": "OSF deposit average published on the third Wednesday of the following maintenance period.",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.derived.ctrf_net_daily": {
+    "schedule": "ctrf_activations",
+    "reason": "CTRF only operates after activation by a BoE Market Notice.",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "fiscal.derived.gilt_redeemed_apf": {
+    "schedule": "apf_maturities",
+    "reason": "APF gilt portfolio maturities follow the official maturity profile.",
+    "origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/asset-purchase-facility/table-for-website.xlsx"
+   },
    "central_bank.series.iltr_auction_result": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
     "origin": "blocks.central_bank · t567u",
@@ -1463,11 +1853,6 @@
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
     "origin": "blocks.fiscal · t567u",
     "schedule": "bill_maturity"
-   },
-   "fiscal.series.dmo_gilt_auction": {
-    "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
-    "origin": "blocks.fiscal · t567u",
-    "schedule": "gilt_issue"
    },
    "fiscal.series.dmo_tbill_tender": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",

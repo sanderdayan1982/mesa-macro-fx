@@ -302,32 +302,32 @@ class DmoProvider:
                 raise ProviderError("dmo d1c: no rows parsed (STRUCTURE CHANGE?)")
             return rows
         url = {"d1a": DMO_D1A, "d22d": DMO_D22D, "d21e": DMO_D21E}[kind]
-        txt, reason = "", ""
+        blob, reason = b"", ""
         # two passes: plain requests, then the Chrome-impersonating ladder (curl_cffi → curl) — 2026-09-11 the runner got a non-XML
         # answer for D2.2D right after a good D1A (same host), which looks like a bot challenge on the second request. Whatever
         # comes back that is not the report is snapshotted (head) so the next diagnosis reads evidence, not a guess.
         for attempt in range(2):
             try:
                 if attempt == 0:
-                    txt = _http(url, timeout=180)
+                    blob = _http(url, timeout=180, binary=True)
                 else:
                     from .providers_nzd import _http as _ladder
-                    txt = _ladder(url, timeout=120, retries=2)
+                    blob = _ladder(url, timeout=120, retries=2, binary=True)
             except Exception as e:  # noqa
                 reason = str(e)
-                txt = ""
-            if txt and "<Data" in txt[:2000] and "ErrorDetails" not in txt[:500]:
+                blob = b""
+            if b"<Data" in blob[:2000] and b"ErrorDetails" not in blob[:500]:
                 break
-            if txt:
-                reason = "non-XML answer: %r" % txt.strip()[:120]
-                _snapshot(self.raw_dir, "dmo_%s_rejected_%d.txt" % (kind, attempt), txt[:20000].encode("utf-8", errors="replace"))
+            if blob:
+                reason = "non-XML DMO response"
+                _snapshot(self.raw_dir, "dmo_%s_rejected_%d.txt" % (kind, attempt), blob[:20000])
             time.sleep(5)
         else:
             raise ProviderError("dmo %s: not an XML data report (bot challenge or STRUCTURE CHANGE?) — %s" % (kind, reason))
-        _snapshot(self.raw_dir, "dmo_%s.xml" % kind, txt.encode("utf-8"))
-        rows = {"d1a": parse_d1a_xml, "d22d": parse_d22d_xml, "d21e": parse_d21e_xml}[kind](txt)
+        rows = {"d1a": parse_d1a_xml, "d22d": parse_d22d_xml, "d21e": parse_d21e_xml}[kind](blob)
         if not rows:
             raise ProviderError("dmo %s: no rows parsed" % kind)
+        _snapshot(self.raw_dir, "dmo_%s.xml" % kind, blob)
         return rows
 
 
@@ -419,9 +419,10 @@ class IadbProvider:
     MIN_GAP_S = 2.5
 
     def __init__(self, base_url: str = "https://www.bankofengland.co.uk/boeapps/iadb/fromshowcolumns.asp", fixtures_dir: Optional[str] = None,
-                 raw_dir: Optional[str] = None):
+                 raw_dir: Optional[str] = None, attempts: int = 3):
         self.base, self.fixtures_dir, self.raw_dir = base_url, fixtures_dir, raw_dir
         self._last = 0.0
+        self.attempts = attempts
 
     @staticmethod
     def _fmt(d: str) -> str:  # 2026-09-08 -> 08/Sep/2026
@@ -439,7 +440,7 @@ class IadbProvider:
         url = ("%s?csv.x=yes&Datefrom=%s&Dateto=%s&SeriesCodes=%s&CSVF=%s&UsingCodes=Y&VPD=Y&VFD=N"
                % (self.base, self._fmt(date_from), self._fmt(date_to), ",".join(codes), "TT" if titles else "TN"))
         last_err: Optional[Exception] = None
-        for i in range(3):
+        for i in range(self.attempts):
             try:
                 r = requests.get(url, headers=UA, timeout=60)
                 self._last = time.time()
@@ -457,7 +458,8 @@ class IadbProvider:
                 last_err = e
                 if "invalid code" in str(e):
                     break  # deterministic: do not hammer the WAF
-                time.sleep(3 * (i + 1) + (0.5 * i))
+                if i + 1 < self.attempts or self.attempts != 1:
+                    time.sleep(3 * (i + 1) + (0.5 * i))
         raise ProviderError("iadb %s: %s" % (codes[0], last_err))
 
     @staticmethod

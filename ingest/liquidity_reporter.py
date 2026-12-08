@@ -437,6 +437,55 @@ def _build_eur(cb: dict, fi: dict, reg: dict) -> dict:
     return _bulletin(reg, cb_msg, fi_msg, ex_d, gd_d, _direction(ex_chg), _direction(gd_wow, invert=True))
 
 
+def _build_gbp_t597u(cb, fi, rates, banking, reg, en=False):
+    from .blocks_gbp_t597u import latest_observations
+
+    blocks = {"central_bank": cb, "fiscal": fi, "rates": rates, "banking": banking}
+    latest = {}
+    for layer, (section, key, item) in latest_observations(blocks).items():
+        latest[layer] = {"label_en": item.get("label_en", item.get("label")), "key": key, "date": item["date"],
+                         "value": item["value"], "unit": item.get("unit")}
+        for n in (5, 20):
+            if item.get("frequency") == "daily":
+                latest[layer][f"change_{n}_sessions"] = _chg(blocks[layer], section, key, n)
+    verbs = ({"INJECTION": "injects", "DRAIN": "drains", "NEUTRAL": "is neutral"} if en else
+             {"INJECTION": "inyecta", "DRAIN": "drena", "NEUTRAL": "queda neutral"})
+    gap = "no data" if en else "sin dato"
+    regimes = reg.get("regimes", {})
+    messages = []
+    for layer, label in (("central_bank", "BoE"), ("fiscal", "Treasury" if en else "Tesoro")):
+        state = regimes.get(layer, {}).get("confirmed")
+        row = latest.get(layer, {})
+        controls = {"central_bank": ("repo_apf_net_weekly", "Net STR, ILTR and APF" if en else "Neto STR, ILTR y APF"),
+                    "fiscal": ("net_treasury_financing_weekly", "Net Treasury financing" if en else "Financiación neta del Tesoro")}
+        k, control = controls[layer]
+        tally = _entry(blocks[layer], "derived", k)
+        if layer == "fiscal":
+            control = tally.get("label_en" if en else "label_es") or control
+
+        def amount(r):
+            value = r["value"]
+            num = _en_num if en else _es_num
+            unit = r.get("unit")
+            if unit in ("GBP millions", "GBP billions"):
+                bn = value / 1000 if unit == "GBP millions" else value
+                return (num(bn / 1000, 2, signed=True) + " tn GBP" if abs(bn) >= 1000 else
+                        num(bn, 1, signed=True) + " bn GBP")
+            return f"{num(value, 2, signed=True)} {unit or ''}".strip()
+
+        parts = [f"{label} {verbs[state]}" if state in verbs else label]
+        if row:
+            parts.append(f"{row['label_en']} {amount(row)} ({row['date']})")
+        else:
+            parts.append(gap)
+        if tally.get("value") is not None and row.get("key") != k:
+            parts.append(f"{control} {amount(tally)} ({tally['date']})")
+        messages.append(" · ".join(parts))
+    info = _bulletin(reg, *messages, latest.get("central_bank", {}).get("date"),
+                     latest.get("fiscal", {}).get("date"), None, None)
+    return dict(info, latest=latest)
+
+
 def _build_gbp(cb: dict, fi: dict, reg: dict) -> dict:
     res_v = _val(cb, "series", "reserves")
     res_d = _dt(cb, "series", "reserves")
@@ -839,12 +888,16 @@ BUILDERS_EN = {"cad": _build_cad_en, "aud": _build_aud_en}
 def build_en_for_ccy(ccy: str, root: str = ROOT) -> Optional[dict]:
     """t547u: liquidity_bulletin_en (solo CAD y AUD): los mensajes del boletín en inglés, con las mismas entradas que el español."""
     c = ccy.lower()
-    if c not in BUILDERS_EN:
+    if c not in BUILDERS_EN and c != "gbp":
         return None
     d = os.path.join(root, "data", c)
     cb = _rj(os.path.join(d, "central_bank.json")) or {}
     fi = _rj(os.path.join(d, "fiscal.json")) or {}
     reg = _rj(os.path.join(d, "regime.json")) or {}
+    if c == "gbp":
+        rt = _rj(os.path.join(d, "rates.json")) or {}
+        bk = _rj(os.path.join(d, "banking.json")) or {}
+        return _build_gbp_t597u(cb, fi, rt, bk, reg, en=True)
     return BUILDERS_EN[c](cb, fi, reg)
 
 
@@ -855,7 +908,12 @@ def build_for_ccy(ccy: str, root: str = ROOT, write_agent: bool = True) -> dict:
     fi = _rj(os.path.join(d, "fiscal.json")) or {}
     reg = _rj(os.path.join(d, "regime.json")) or {}
     R = reg.get("regimes") or {}
-    info = BUILDERS[c](cb, fi, reg)
+    if c == "gbp" and cb.get("method_tag") == "gbp_t597u_repo_apf":
+        rt = _rj(os.path.join(d, "rates.json")) or {}
+        bk = _rj(os.path.join(d, "banking.json")) or {}
+        info = _build_gbp_t597u(cb, fi, rt, bk, reg)
+    else:
+        info = BUILDERS[c](cb, fi, reg)
     bulletin = {
         "ccy": c.upper(),
         "flag": FLAGS.get(c, ""),

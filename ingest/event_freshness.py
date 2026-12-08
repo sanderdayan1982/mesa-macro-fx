@@ -20,6 +20,11 @@ def apply(cfg, blocks, schedules, today):
         entry = ((blocks.get(block) or {}).get(container) or {}).get(key)
         if not isinstance(entry, dict):
             continue
+        gbp = cfg.get("currency") == "GBP"
+        if gbp and entry.get("reference_period") == "maintenance_period":
+            if entry.get("calendar_unknown"):
+                notices[path] = dict(UNKNOWN)
+            continue
         entry.pop("scheduled_event_overdue", None)
         for field in UNKNOWN:
             entry.pop(field, None)
@@ -28,16 +33,41 @@ def apply(cfg, blocks, schedules, today):
             dates = [date.fromisoformat(day) for day in schedule.get("dates", [])]
         except (TypeError, ValueError):
             dates = []
-        verified = bool(dates) and schedule.get("verified")
+        verified = schedule.get("verified") if gbp else bool(dates) and schedule.get("verified")
         last = entry.get("date")
         try:
             observation = date.fromisoformat(last)
         except (TypeError, ValueError):
             observation = None
         missed = []
-        if verified and observation:
+        if gbp and spec.get("schedule") == "apf_maturities":
+            history = entry.get("history") or {}
+            recorded = {day for day, value in zip(history.get("dates", []), history.get("values", []))
+                        if value is not None and value > 0}
+            if observation and entry.get("value", 0) > 0:
+                recorded.add(last)
+            missed = [day.isoformat() for day in dates if day.isoformat() not in recorded
+                      and _add_bd(day, policy["margin"]["business_days"], holidays) < today]
+            if missed:
+                entry.update(status="stale", calendar_status="stale", next_publication=min(missed),
+                             scheduled_event_overdue=True)
+            elif not recorded:
+                del blocks[block][container][key]
+            else:
+                entry.update(status="fresh", calendar_status="fresh")
+                entry.pop("next_publication", None)
+            if not verified:
+                notices[path] = dict(UNKNOWN)
+                if recorded or missed:
+                    entry.update(UNKNOWN)
+            continue
+        if verified and (observation or gbp and spec.get("schedule") == "ctrf_activations"):
             missed = [day.isoformat() for day in dates
-                      if observation < day and _add_bd(day, policy["margin"]["business_days"], holidays) <= today]
+                      if (observation is None or observation < day)
+                      and (_add_bd(day, policy["margin"]["business_days"], holidays) < today if gbp
+                           else _add_bd(day, policy["margin"]["business_days"], holidays) <= today)]
+        if gbp and missed and observation is None:
+            entry.update(status="stale", calendar_status="stale", next_publication=min(missed), scheduled_event_overdue=True)
         if not verified:
             entry.update(UNKNOWN)
             notices[path] = dict(UNKNOWN)

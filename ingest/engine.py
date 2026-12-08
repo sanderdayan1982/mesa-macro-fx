@@ -23,7 +23,7 @@ def _get(blocks: Dict[str, dict], path: str):
 
 
 def _entry_rank(entry: dict, level: str) -> int:
-    if entry.get("funding_method") == "jpy_t581u":
+    if entry.get("funding_method") in ("jpy_t581u", "gbp_t597u"):
         level = {"NORMAL": "SAFE", "FRICTION": "WATCH"}.get(level, level)
     return LEVEL_RANK[level]
 
@@ -472,7 +472,7 @@ def build_calendar(cfg: dict, blocks: Dict[str, dict]) -> dict:
     now = datetime.now(timezone.utc)
     items = []
     if cfg.get("currency") == "GBP":
-        return _calendar_gbp(cfg, cal, now)
+        return _calendar_gbp(cfg, cal, now, blocks)
     if cfg.get("currency") == "AUD":
         return _calendar_aud(cfg, cal, now)
     if cfg.get("currency") == "JPY":
@@ -522,28 +522,14 @@ def log_event(path: str, etype: str, category: str, details: dict, keep: int = 5
     json.dump(log, open(path, "w"), indent=1)
 
 
-def _calendar_gbp(cfg: dict, cal: dict, now: datetime) -> dict:
-    items = []
-    for d in cal.get("mpc_decision_dates_2026", []) + cal.get("mpc_decision_dates_2027_provisional", []):
-        items.append({"date": d, "title": "MPC decision" + (" + Monetary Policy Report" if d in cal.get("mpc_mpr_dates_2026", []) else ""), "type": "central_bank", "impact": "HIGH", "time_local": cal.get("decision_time", "12:00 London")})
-    d = now.date()
-    while d.weekday() != 3:
-        d += timedelta(days=1)
-    items.append({"date": d.isoformat(), "title": "BoE Weekly Report B1.1.2 (data as of Wednesday)", "type": "central_bank", "impact": "HIGH", "time_local": "15:00 London"})
-    items.append({"date": (now.date() + timedelta(days=1)).isoformat(), "title": "SONIA + gilt par yields (daily, IADB)", "type": "rates", "impact": "MEDIUM", "time_local": "09:00 / 16:00 London"})
-    y, m = now.year, now.month
-    ons = datetime(y, m, 22).date() if now.day <= 22 else datetime(y + (m == 12), m % 12 + 1, 22).date()
-    items.append({"date": ons.isoformat(), "title": "ONS Public Sector Finances (monthly, ~3-week lag)", "type": "fiscal", "impact": "MEDIUM", "time_local": "07:00 London"})
-    mc = datetime(y + (m == 12), m % 12 + 1, 1).date()
-    items.append({"date": mc.isoformat(), "title": "BoE Money & Credit (monthly)", "type": "banking", "impact": "LOW", "time_local": "09:30 London"})
-    for h in cal.get("uk_bank_holidays_2026", []):
-        items.append({"date": h, "title": "UK bank holiday", "type": "holiday", "impact": "LOW", "time_local": ""})
-    upcoming = sorted([i for i in items if (i["date"] or "9999") >= now.date().isoformat()], key=lambda x: x["date"] or "9999")
-    for i in upcoming:
-        if i["date"]:
-            i["days_until"] = (datetime.strptime(i["date"], "%Y-%m-%d").date() - now.date()).days
-    return {"currency": cfg["currency"], "block": "calendar", "generated_at": now_iso(), "timezone_operator": cfg.get("timezone_operator"),
-            "wat_offset_note": "London = WAT in winter (GMT), WAT−1h in summer (BST)", "upcoming": upcoming[:40], "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
+def _calendar_gbp(cfg: dict, cal: dict, now: datetime, blocks: dict) -> dict:
+    from .calendar_gbp import upcoming
+    rows, notes = upcoming(cfg, blocks.get("central_bank", {}).get("event_schedules", {}), now)
+    return {"currency": cfg["currency"], "block": "calendar", "generated_at": now_iso(),
+            "timezone_operator": cfg["timezone_operator"],
+            "wat_offset_note": "London = WAT − 1 hour in winter and the same time in summer",
+            "upcoming": rows, "schedule_notes": notes,
+            "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 

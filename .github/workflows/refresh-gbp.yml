@@ -59,6 +59,10 @@ jobs:
         run: python -m ingest.tests_v04 --ccy gbp || echo "::warning::v0.4 self-checks failed (see step log)"
       - name: Anti-invention gate (daily_log)
         run: python -m ingest.gate --ccy gbp || echo "::warning::daily_log withheld by the anti-invention gate (see data/gbp/agent.json)"
+      - name: Install Chromium for the GBP panel gate
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
       - name: Publish gate (t563u · 0 label_en missing, 0 undefined, 0 Spanish in _en)
         id: pubgate
         run: |

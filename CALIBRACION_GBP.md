@@ -40,3 +40,28 @@ Los bid-to-cover de gilts cambiaron de nivel con el nuevo marco de subastas: med
 ## Corrección conjunta (v2, tras la triangulación)
 
 Con la corrección de Benjamini–Hochberg sobre las 32 pruebas B de las ocho divisas y el block-bootstrap de 8 semanas por autocorrelación (`calibration/B_fdr.md`): el Tesoro a 12 semanas conserva q = 0,009 con los p-valores brutos pero sube a q = 0,35 con el bootstrap (p bootstrap 0,067). La validación de funding de la GBP pasa a **sugerencia con signo correcto**, no a prueba: la etiqueta del config será `frecuencia_de_era` con nota de funding, no `funding_validado`.
+
+## t597u–t599u · Referencias y señales por capa
+
+| Capa | A, diaria o semanal | B, cambio desde el dato anterior |
+|---|---|---|
+| Banco central | Signo de Δ STR + Δ ILTR − ventas del APF en el Weekly Report | Préstamo OSF con signo positivo, depósito OSF con signo negativo |
+| Tesoro | `exchequer_residual_weekly` en semana fija jueves–miércoles, con p20/p80 de semanas anteriores de la era. | RUUW, ingresos y PSND ex con signo negativo. Gasto, PSNB ex e intereses privados con signo positivo. |
+| Banca | Mayoría de cambios de SONIA − Bank Rate, OIS 2y/5y y gilt 5y. Un aumento del coste del dinero endurece la transmisión | Las trece series de Money & Credit con signo positivo. Los tipos efectivos CFMBJ95 y CFMBJ82 con signo negativo |
+| Tipos | Media SONIA − Bank Rate de cinco sesiones. FRICTION por encima del p80 previo y de 0 pb. STRESS requiere el suelo, p97 previo, el dato diario sobre p80 y apoyo discrecional observado | Sin referencia lenta especificada en la orden |
+
+La puntuación mezcla 0,85 de A y 0,15 del signo mayoritario de B cuando B está al día con su calendario. El empate es estable. Fuera de calendario, A conserva el 100%. Una contradicción baja un grado la confianza y se publica con la bandera de la capa. La dirección de A se conserva. Pesos entre capas de 0,45, 0,35, 0,10 y 0,10 para banco central, tipos, Tesoro y banca respectivamente.
+
+La era de financiación comienza el 8-dic-2025 con el techo de préstamo del OSF a Bank Rate +15 pb. La banda divide cada offset por esos 15 pb. La **Decisión de Sander del 8-dic-2026 (t598u)** aprueba STRESS desde +0 pb sobre SONIA publicada, WATCH alto desde −0,995 pb, FLOOR LEAK WATCH por debajo de −2,69 pb y FLOOR LEAK desde −3,98 pb inclusive hacia abajo. El suelo STRESS se aplica a la media móvil y al dato de SONIA del día en la entrada de la lectura que vota, con las demás condiciones del método común. Los seis controles dan 0 en las 251 sesiones hasta el 3-dic. [Validación de la era](validation/gbp_t597u_era.json)
+
+Los saltos de STR e ILTR quedan fijos en £8,31264bn y £3,65442bn con el mismo origen y estado aprobado. Son p97 de 52 diferencias semanales hasta el 2-dic. La reproducción cronológica calcula las comparaciones solo con datos anteriores a cada semana y registra por separado el corte aprobado. [Validación de saltos](validation/gbp_t598u_repo_jumps.md)
+
+### t599u · Flujo del Exchequer y conciliación
+
+**Flujo del Exchequer a las reservas (identidad semanal, aproximación)** / **Exchequer flow to reserves (weekly identity, approximation)** = ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes. RPWB55A ya corrige el drenaje de billetes al despejar la identidad. Un flujo negativo drena. La semana exige saldos observados para todas las piernas en ambos miércoles. Los p20/p80 usan rangos empíricos en semanas completas previas, con fecha de referencia desde el 8-dic-2025. Se requieren 20 observaciones previas, el mínimo de la banda bilateral del motor. El método `gbp_t599u_exchequer_weekly` inicia el reloj con la primera lectura válida.
+
+Al 2-dic el flujo es −210 M£, p20 −2.716 M£, p80 +2.181 M£ y 51 semanas previas. La capa queda NEUTRAL, con A 0 y puntuación mixta +0,15. El régimen general de la captura queda NEUTRAL tanto con capa vacía como con capa nueva. El recuento de días de la era queda en PARADA por falta de una reproducción diaria verificable de BC, banca y tipos. [Reproducción fiscal](validation/gbp_t599u_fiscal_regime_replay.csv)
+
+**Net Treasury financing (approximation: clean + accrued)** sigue como contexto sin voto, por liquidación y con signo de reservas. El informe DMO al 3-dic registra 184.073 M£ de efectivo acumulado por sector. El efectivo calculado localmente tiene cobertura desde el 9-sep, frente al inicio del ejercicio el 1-abr. El tender del 3-dic se incluye en el informe y liquidó el 4-dic. El cierre comparable queda en PARADA. Fiscal flow ex financing sigue diferido. [Remit DMO](https://www.dmo.gov.uk/dmo_static_reports/currentremit.pdf) · [Conciliación](validation/gbp_t599u_remit_reconciliation.csv)
+
+El D1A del 21-oct se anota «unexplained −0,096 M£ in D1A amount in issue (GB00BSQNRC93), immaterial». Se publica la semana sin asignar efectivo a esa diferencia. Hasta 1 M£ de diferencias sin explicar por gilt y semana se anota, por encima se retiene. El test v0.4 GBP pasa 16/16 con ±0,01 M£ por cada una de las tres operaciones de letras del 4-sep, por «redondeo del precio medio en D2.2D». [Conciliación D1A](validation/gbp_t599u_d1a_reconciliation.csv) · [Acta t599u](actas/ACTA_GBP_PROXIES_20261205.md#t599u--decisión-del-8-dic-2026)

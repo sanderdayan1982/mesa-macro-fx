@@ -223,6 +223,7 @@ def parse_d22d_xml(text: str) -> List[Row]:
                 far = sdd.find("far")
                 out.append({"tender_date": td, "maturity_type": mt, "maturity_date": md, "issue_date": (sdd.get("ISSUE_DATE") or "")[:10],
                             "size_m": sdd.get("SIZE_MILLIONS", ""), "cover": far.get("COVER", "") if far is not None else "",
+                            "average_price_gbp": far.get("AVERAGE_PRICE_GBP", "") if far is not None else "",
                             "avg_yield": far.get("AVERAGE_YIELD_PERCENT", "") if far is not None else "", "tail_bp": far.get("YIELD_TAIL_BP", "") if far is not None else ""})
     return out
 
@@ -318,7 +319,7 @@ def repo_series(str_rows: List[Row], iltr_rows: List[Row], ctrf_rows: List[Row],
     return out
 
 
-def apf_series(sales_rows: List[Row], profile_rows: List[Row]) -> Dict[str, Series]:
+def apf_series(sales_rows: List[Row], profile_rows: List[Row], *, as_of: Optional[str] = None) -> dict:
     """APF sales (proceeds, − reserves at settlement) and the redemption calendar of the APF stock (nominal £mn, by gilt)."""
     sold: Dict[str, float] = defaultdict(float)
     for r in sales_rows:
@@ -328,11 +329,28 @@ def apf_series(sales_rows: List[Row], profile_rows: List[Row]) -> Dict[str, Seri
     red: Dict[str, float] = defaultdict(float)
     for r in profile_rows:
         d, n = _iso(r.get("maturity_date")), _num(r.get("nominal_bn"))
-        if d and n:
+        if d and n is not None and n > 0:
             red[d] += n * 1000.0
-    today = date.today().isoformat()
+    # Offline replays use the data vintage. Live callers pass their explicit run date.
+    today = as_of or max(sold, default=date.today().isoformat())
     return {"apf_sales_daily": _bucket({d: v for d, v in sold.items() if d <= today}),
-            "apf_redemptions_ahead": _bucket({d: v for d, v in red.items() if d > today})}
+            "apf_redemptions_ahead": _bucket({d: v for d, v in red.items() if d > today}),
+            "apf_maturity_dates": sorted(red), "apf_profile_verified": bool(profile_rows)}
+
+
+def apf_sales_buckets(rows: List[Row], sectors: dict, today: str) -> list:
+    """Official auction categories joined to cash settlement proceeds in the BoE workbook."""
+    totals = defaultdict(float)
+    for row in rows:
+        operation = row.get("operation_date")
+        settlement = _iso(row.get("settlement_date"))
+        value = _num(row.get("allocated_proceeds_m"))
+        if operation in sectors and settlement and settlement <= today and value is not None:
+            totals[operation, settlement] -= value
+    return [
+        {"operation_date": operation, "settlement_date": settlement, "bucket": sectors[operation], "cash_m": round(value, 4)}
+        for (operation, settlement), value in sorted(totals.items())
+    ]
 
 
 def apf_holdings_by_name(profile_rows: List[Row]) -> Dict[str, float]:
@@ -447,10 +465,11 @@ def issuance_from_archive(arch: Dict[str, Dict[str, float]], redemption_by_isin:
     return {"gilt_issued_daily": _bucket(iss), "gilt_redeemed_private": _bucket(red_private), "gilt_redeemed_apf": _bucket(red_apf)}
 
 
-def gilt_calendar(d1a_rows: List[Row], apf_by_name: Dict[str, float], horizon_days: int = 365) -> Dict[str, Series]:
+def gilt_calendar(d1a_rows: List[Row], apf_by_name: Dict[str, float], horizon_days: int = 365,
+                  *, as_of: Optional[str] = None) -> Dict[str, Series]:
     """Forward calendar from the current D1A snapshot: private-held redemptions and private coupons by date (£mn)."""
-    today = date.today().isoformat()
-    end = (date.today() + timedelta(days=horizon_days)).isoformat()
+    today = as_of or max((r["date"] for r in d1a_rows if r.get("date")), default=date.today().isoformat())
+    end = (date.fromisoformat(today) + timedelta(days=horizon_days)).isoformat()
     red: Dict[str, float] = defaultdict(float)
     cpn: Dict[str, float] = defaultdict(float)
     cpn_apf: Dict[str, float] = defaultdict(float)
@@ -654,20 +673,31 @@ def splice(before: Series, after: Series, cut: str) -> Series:
 
 
 # ───────────────────────── Exchequer residual (weekly identity on the Weekly Report) ─────────────────────────
-def exchequer_residual_weekly(h: Dict[str, Series]) -> Dict[str, Series]:
+def exchequer_residual_weekly(h: Dict[str, Series], *, fixed_weeks: bool = False) -> Dict[str, Series]:
     """ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes on the Wednesday dates of the Weekly Report (£mn).
     h keys: reserves, str, ltr, apf, tfsme, wm, notes."""
     def diff(s: Series) -> Dict[str, float]:
         s = clean(s)
+        if fixed_weeks:
+            levels = dict(s)
+            deltas = {}
+            for day, value in s:
+                current = date.fromisoformat(day)
+                previous = (current - timedelta(days=7)).isoformat()
+                if current.weekday() == 2 and previous in levels:
+                    deltas[day] = value - levels[previous]
+            return deltas
         return {s[i][0]: s[i][1] - s[i - 1][1] for i in range(1, len(s))}
     dR, dS, dL, dA, dT, dW, dN = (diff(h.get(k, [])) for k in ("reserves", "str", "ltr", "apf", "tfsme", "wm", "notes"))
     out = []
     for d in sorted(dR):
         if d in dS and d in dL and d in dA and d in dN:
+            if fixed_weeks and (d not in dT or d not in dW):
+                continue
             out.append((d, round(dR[d] - dS[d] - dL[d] - dA[d] - dT.get(d, 0.0) - dW.get(d, 0.0) + dN[d], 3)))
     res = clean(out)
     cum4 = []
     for i in range(len(res)):
-        if i >= 3:
+        if i >= 3 and (not fixed_weeks or date.fromisoformat(res[i][0]) - date.fromisoformat(res[i - 3][0]) == timedelta(weeks=3)):
             cum4.append((res[i][0], round(sum(v for _, v in res[i - 3:i + 1]), 3)))
     return {"exchequer_residual_weekly": res, "exchequer_residual_4w": cum4}

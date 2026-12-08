@@ -1602,7 +1602,11 @@ def build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jefe
     if live_jpy:
         spec = {**spec, "govt_control": True, "issuance": {**spec["issuance"], "reserve_signed": True}}
     if lang == "en":
-        spec = {**spec, **SPEC_EN[ccy]}
+        if ccy == "gbp":
+            spec = {**spec, "fiscal": {**spec["fiscal"], "week": ("fiscal", "derived", "exchequer_residual_weekly",
+                                                                  "weekly Exchequer flow estimate")}}
+        else:
+            spec = {**spec, **SPEC_EN[ccy]}
     if live_jpy:
         windows = ("completed week", "4 complete weeks", "13 complete weeks") if lang == "en" else (
             "semana completa", "4 semanas completas", "13 semanas completas")
@@ -1631,6 +1635,11 @@ def _build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jef
          f4_issuance(ccy, blocks, L, spec)]
     f5, glabel = f5_regime(ccy, regime, streaks["general"], L, spec)
     F += [f5, f6_price(ccy, blocks, L, spec), f7_jefe(ccy, jefe, L, spec)]
+    if ccy == "gbp" and blocks.get("rates", {}).get("method_tag") == "gbp_t597u_funding":
+        from .blocks_gbp_t597u import narrative_slots
+        L = Ledger()
+        f5, glabel = f5_regime(ccy, regime, streaks["general"], L, spec)
+        head, F = narrative_slots(blocks, regime, streaks, L, f5, head)
     gl = {**spec["glossary"], **unit_glossary}  # units are expanded at first use like any sigla («mm» = mil millones, never millones)
     text = expand_acronyms("\n".join([head] + F), gl, L)
     lines = text.split("\n")
@@ -1719,6 +1728,7 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
         except Exception as e:  # never break ingestion because of the ranking
             jefe = {"status": "unavailable", "reason": "jefe error: %s" % e}
     out = build(ccy, blocks, regime, prev, jefe, cal, al)
+    live_gbp = ccy == "gbp" and blocks.get("rates", {}).get("method_tag") == "gbp_t597u_funding"
     try:
         from . import liquidity_reporter as LR
         if ccy != "chf":
@@ -1737,7 +1747,7 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
     if not out["published"]:  # deployment condition: a failed gate withholds the text, the failures stay visible
         out["narrative_withheld"] = out["narrative"]
         out["narrative"] = "daily_log retenido por la puerta anti-invención: " + "; ".join(out["gate"]["failures"])
-    if ccy in SPEC_EN:  # t547u: gemela inglesa para el panel (campos *_en aparte); la española no cambia
+    if ccy in SPEC_EN or live_gbp:  # t547u: gemela inglesa para el panel (campos *_en aparte); la española no cambia
         out.update(english_twin(ccy, blocks, regime, prev, jefe, cal, al))
     if ccy == "chf":
         from .blocks_chf_t569u import annotate_agent
@@ -1745,11 +1755,18 @@ def run(ccy: str, root: str = ROOT, jefe: Optional[dict] = None, write: bool = T
     if ccy == "jpy":
         from .blocks_jpy_t581u import annotate_agent
         annotate_agent(out, blocks, regime)
+    if live_gbp:
+        from . import liquidity_reporter as LR
+        out["liquidity_bulletin_en"] = LR.build_en_for_ccy(ccy, root=root)
+        out["reference_confirmation"] = {name: {key: block["signals"].get(key) for key in
+                                          ("b_confirmation", "b_confirmation_en", "mix", "confidence", "flags")}
+                                         for name, block in blocks.items()}
+        out["repo_led"] = blocks.get("central_bank", {}).get("signals", {}).get("repo_led")
     if write:
         p = os.path.join(root, "data", ccy, "agent.json")
         with open(p, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1, ensure_ascii=False)
-        if ccy == "jpy" or (ccy == "chf" and os.environ.get("GITHUB_ACTIONS") != "true"):
+        if ccy == "jpy" or live_gbp or (ccy == "chf" and os.environ.get("GITHUB_ACTIONS") != "true"):
             return out
         try:
             from . import liquidity_reporter as LR

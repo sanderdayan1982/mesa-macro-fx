@@ -80,7 +80,15 @@ def main_gbp() -> int:
     red = dict(cal["gilt_redemptions_private_ahead"])
     check(abs(red.get("2026-10-22", 0) - (33660.598 - 5742.8)) < 0.01, "private-held redemption of the 0 3/8% 2026 = amount in issue − APF nominal", fails)
     tb = G.tbill_series(rd("dmo_tbill_tenders_D22D.csv"))
-    check(dict(tb["tbill_issued"]).get("2026-09-07") == 4500.0, "T-bills issued 2026-09-07 = 4 500 (1m+3m+6m tenders of 2026-09-04)", fails)
+    # ±0,01 M£ por operación: redondeo del precio medio en D2.2D
+    tenders = [row for row in rd("dmo_tbill_tenders_D22D.csv") if row["issue_date"] == "2026-09-07"]
+    expected = {"1 Month": 500.0, "3 Months": 2000.0, "6 Months": 2000.0}
+    by_operation = {row["maturity_type"]: dict(G.tbill_series([row])["tbill_issued"]).get("2026-09-07") for row in tenders}
+    check(len(tenders) == 3 and all(row["tender_date"] == "2026-09-04" for row in tenders)
+          and by_operation.keys() == expected.keys()
+          and all(by_operation[term] is not None and abs(by_operation[term] - amount) <= 0.01 for term, amount in expected.items())
+          and dict(tb["tbill_issued"]).get("2026-09-07") == round(sum(by_operation.values()), 3),
+          "T-bills issued 2026-09-07 = 4 500 (1m+3m+6m tenders of 2026-09-04)", fails)
     arch = {"2026-09-08": {"A": 100.0, "B": 50.0}, "2026-09-09": {"A": 103.0, "C": 7.0, "D": 9.0}}
     gi = G.issuance_from_archive(arch, {"B": "2026-09-09"}, {"B": 20.0}, {"C": "2026-09-09", "D": "2020-01-01"})
     check(dict(gi["gilt_issued_daily"]).get("2026-09-09") == 10.0 and dict(gi["gilt_redeemed_private"]).get("2026-09-09") == 30.0 and dict(gi["gilt_redeemed_apf"]).get("2026-09-09") == 20.0, "D1A archive: Δ issue + new gilt = issuance (old gilt missing before ≠ issuance); vanished gilt = redemption split private/APF", fails)

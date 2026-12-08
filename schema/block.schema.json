@@ -3,6 +3,8 @@
   "$id": "mesa-macro/block.schema.json",
   "title": "Mesa Macro FX \u2014 per-currency block data file (data/{ccy}/{block}.json)",
   "type": "object",
+  "if": {"required": ["currency"], "properties": {"currency": {"const": "GBP"}}},
+  "else": {"properties": {"signals": {"properties": {"score": {"type": "number"}}}}},
   "required": [
     "currency",
     "block",
@@ -140,7 +142,7 @@
           ]
         },
         "score": {
-          "type": "number",
+          "type": ["number", "null"],
           "minimum": -2,
           "maximum": 2
         },

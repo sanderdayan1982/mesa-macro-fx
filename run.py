@@ -439,7 +439,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     today = date.today().isoformat()
     days = O.business_days((date.today() - timedelta(days=_v04_window_days(a))).isoformat(), today)
     ops = O.repo_series(rows.get("str", []), rows.get("iltr", []), rows.get("ctrf", []), days)
-    apf = O.apf_series(rows.get("apf_sales", []), rows.get("apf_profile", []))
+    apf = O.apf_series(rows.get("apf_sales", []), rows.get("apf_profile", []), as_of=today)
     apf_name = O.apf_holdings_by_name(rows.get("apf_profile", []))
     # D1A archive (append-only; gilt issuance = Δ amount in issue between snapshots)
     d1a_path = os.path.join(hist_dir, "dmo_gilts_in_issue.csv")
@@ -453,7 +453,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     red_by_isin = {r["isin"]: r["redemption_date"] for r in rows.get("d1a", []) if r.get("isin")}
     apf_by_isin = {r["isin"]: apf_name.get(O._norm_name(r.get("name", "")), 0.0) for r in rows.get("d1a", [])}
     gi = O.issuance_from_archive(arch, red_by_isin, apf_by_isin, {r["isin"]: r.get("first_issue_date", "") for r in rows.get("d1a", []) if r.get("isin")})
-    cal = O.gilt_calendar(rows.get("d1a", []), apf_name)
+    cal = O.gilt_calendar(rows.get("d1a", []), apf_name, as_of=today)
     tb = O.tbill_series(rows.get("d22d", []))
     tb["tbill_issued"], tb["tbill_matured"] = O._dense(tb["tbill_issued"], days), O._dense(tb["tbill_matured"], days)  # true sessions for 5-day sums
     # coupons paid in the last 60 days: estimated from the current snapshot (amounts barely change between coupon date and today)

@@ -468,13 +468,14 @@ def _merge_group_rows(path: str, fresh: List[dict]) -> List[dict]:
 
 
 def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[str]) -> Dict[str, dict]:
-    """GBP lanes: weekly (Weekly Report + rates), daily (rates), monthly (ONS fiscal + Money & Credit).
+    """GBP lanes: weekly and daily (Weekly Report + rates), monthly (ONS fiscal + Money & Credit).
     IADB rule: one batched request per lane, verified batch first, >= 2.5 s apart, never parallel."""
     blocks: Dict[str, dict] = {k: v for k, v in prev.items() if v}
     src = cfg["sources"]
     raw_dir = os.path.join(ROOT, "logs", "gbp", "raw") if not a.fixtures else None
-    iadb = IadbProvider(src["boe_iadb"]["base_url"], fixtures_dir=a.fixtures, raw_dir=raw_dir)
+    iadb = IadbProvider(src["boe_iadb"]["base_url"], fixtures_dir=a.fixtures, raw_dir=raw_dir, attempts=1)
     ons = OnsProvider(src["ons_api"]["base_url"], fixtures_dir=a.fixtures)
+    refresh_daily = a.lane in ("daily", "weekly", "all")
     lanes = ["weekly", "daily", "monthly"] if a.lane == "all" else [a.lane]
     today = E.now_iso()[:10]
     from datetime import date, timedelta
@@ -492,13 +493,12 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             got = _merge_hist(hist_dir, got, ids)  # always merge: a failed batch keeps the last good history (stale, never synthetic)
         return got
 
-    if "weekly" in lanes or "daily" in lanes:
+    if refresh_daily:
         ids = series_ids(cfg, "rates") + [cfg["desk_exports"]["gbpusd"]["id"], cfg["desk_exports"]["eurgbp_inv"]["id"]]
         r_raw = _iadb(ids, 3 * 365 + 30, 30, "daily")
-        blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, r_raw.get(i, []))
-    if "weekly" in lanes:
+    if refresh_daily:
         ids = series_ids(cfg, "central_bank")
         cb_raw = _iadb(ids, 6 * 365 + 30, 60, "weekly")
         blocks["central_bank"] = BG.build_central_bank(cfg, cb_raw, prev.get("central_bank"))
@@ -515,20 +515,57 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         if not a.fixtures:
             f_raw = _merge_hist(hist_dir, f_raw, ids)
         blocks["fiscal"] = BG.build_fiscal(cfg, f_raw, prev.get("fiscal"))
+        if cfg.get("t599u") and not refresh_daily:
+            previous = (prev.get("fiscal") or {}).get("derived", {})
+            for key in ("exchequer_residual_weekly", "exchequer_residual_4w", "net_treasury_financing_weekly"):
+                if key in previous:
+                    blocks["fiscal"]["derived"][key] = dict(previous[key])
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, f_raw.get(i, []))
         ids = series_ids(cfg, "banking")
         bk_raw = _iadb(ids, 10 * 365, 120, "monthly")
-        blocks["banking"] = BG.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, bk_raw.get(i, []))
     # ── v0.4 · operation-level sources (daily + weekly lanes): BoE XLSX by operation, DMO D1A/D2.2D, APF, Exchequer residual ──
-    if "daily" in lanes or "weekly" in lanes:
-        _gbp_v04(cfg, a, blocks, hist_dir, oplog, errors)
+    if refresh_daily:
+        from .funding_gbp import support_days
+        ctrf_flows = _gbp_v04(cfg, a, blocks, hist_dir, oplog, errors)
+        support = support_days(cb_raw.get("RPWZ4TK", []), ctrf_flows, cfg["t597u"]["events"]["discretionary_operations"])
+        blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"), support)
+    if "monthly" in lanes or (a.backfill and "weekly" in lanes):
+        blocks["banking"] = BG.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
+    from .blocks_gbp_t597u import finalize, price_transmission
+    if refresh_daily and blocks.get("banking") and blocks.get("rates"):
+        from zoneinfo import ZoneInfo
+        curves = _gbp_ois(cfg, a, hist_dir, errors)
+        price_transmission(cfg, blocks["banking"], blocks["rates"], curves, datetime.now(ZoneInfo(cfg["timezone_source"])))
+    finalize(cfg, blocks)
     return blocks
 
 
-def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, errors: List[str]) -> None:
+def _gbp_ois(cfg: dict, a, hist_dir: str, errors: List[str]) -> Dict[str, Series]:
+    from .providers_gbp import fetch_ois
+
+    spec = cfg["t597u"]["price_transmission"]
+    keys = ["ois_2y", "ois_5y"]
+    prices = {key: [] for key in keys}
+    if not a.fixtures:
+        urls = [spec["archive_url"], spec["latest_url"]] if a.backfill else [spec["latest_url"]]
+        for url in urls:
+            try:
+                batch = fetch_ois(url, spec["origin"])
+            except Exception as exc:
+                errors.append(f"boe_ois: {exc}")
+                continue
+            for key in keys:
+                prices[key].extend(batch[key])
+        prices = _merge_hist(hist_dir, prices, keys)
+        for key in keys:
+            append_history_csv(os.path.join(hist_dir, f"{key}.csv"), key, prices[key])
+    return prices
+
+
+def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, errors: List[str]) -> Series:
     """GBP v0.4 (CAMBIOS G1–G5). Blocks enriched in place; live scores untouched."""
     from .providers import BoeOpsProvider, DmoProvider
     from . import ops_gbp as O
@@ -546,7 +583,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "boe_ops", "kind": kind, "error": str(e)})
         if not a.fixtures:
             _t.sleep(2.5)
-    for kind in ("d1a", "d22d", "d21e", "d1c"):  # d21e/d1c: seed of the gilt series before the D1A archive
+    for kind in ("d1a", "d22d", "d21e"):
         try:
             rows[kind] = dmo.fetch(kind)
         except (ProviderError, Exception) as e:
@@ -555,14 +592,19 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "dmo_xml", "kind": kind, "error": str(e)})
         if not a.fixtures:
             _t.sleep(2.5)
-    for note in dmo.fallbacks:  # last good copy served: visible as a source error, never silent
-        errors.append(note)
-        E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "dmo_xml", "kind": "d1c", "error": note})
+    if a.fixtures:
+        rows["d1c"] = dmo.fetch("d1c")
+    else:
+        # D1C is an historical seed. The live export is blocked by the DMO challenge.
+        d1c_seed = os.path.join(raw_dir, "dmo_d1c.xls")
+        rows["d1c"] = O.parse_d1c_xls(open(d1c_seed, "rb").read()) if os.path.exists(d1c_seed) else []
     from datetime import date, timedelta
     today = date.today().isoformat()
     days = O.business_days((date.today() - timedelta(days=_v04_window_days(a))).isoformat(), today)
     ops = O.repo_series(rows.get("str", []), rows.get("iltr", []), rows.get("ctrf", []), days)
-    apf = O.apf_series(rows.get("apf_sales", []), rows.get("apf_profile", []))
+    apf = O.apf_series(rows.get("apf_sales", []), rows.get("apf_profile", []), as_of=today)
+    apf["apf_sales_buckets"] = O.apf_sales_buckets(rows.get("apf_sales", []),
+                                                cfg["t597u"]["events"]["apf_sales"]["auction_buckets"], today)
     apf_name = O.apf_holdings_by_name(rows.get("apf_profile", []))
     # D1A archive (append-only; gilt issuance = Δ amount in issue between snapshots)
     d1a_path = os.path.join(hist_dir, "dmo_gilts_in_issue.csv")
@@ -574,17 +616,31 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             if v is not None:
                 arch[r["date"]][r["isin"]] = v
     red_by_isin = {r["isin"]: r["redemption_date"] for r in rows.get("d1a", []) if r.get("isin")}
+    # Retain D1A terms when a gilt disappears from the in-issue register.
+    terms_path = os.path.join(hist_dir, "_dmo_gilt_terms.json")
+    if not a.fixtures and rows["d1a"]:
+        terms = load_json(terms_path) or {}
+        fields = ("name", "type", "dividend_dates", "redemption_date", "first_issue_date")
+        latest_terms = {r["isin"]: {field: r[field] for field in fields} for r in rows["d1a"] if r.get("isin")}
+        rows["gilt_terms"] = terms | latest_terms
+        if rows["gilt_terms"] != terms:
+            save_json(terms_path, rows["gilt_terms"])
+        red_by_isin.update({isin: term["redemption_date"] for isin, term in rows["gilt_terms"].items()})
     apf_by_isin = {r["isin"]: apf_name.get(O._norm_name(r.get("name", "")), 0.0) for r in rows.get("d1a", [])}
     gi = O.issuance_from_archive(arch, red_by_isin, apf_by_isin, {r["isin"]: r.get("first_issue_date", "") for r in rows.get("d1a", []) if r.get("isin")})
-    cal = O.gilt_calendar(rows.get("d1a", []), apf_name)
+    # APF cash events are confirmed separately from D1A's removal of a gilt from the register.
+    gi["gilt_redeemed_apf"] = _read_hist(hist_dir, "gilt_redeemed_apf")
+    cal = O.gilt_calendar(rows.get("d1a", []), apf_name, as_of=today)
     tb = O.tbill_series(rows.get("d22d", []))
-    tb["tbill_issued"], tb["tbill_matured"] = O._dense(tb["tbill_issued"], days), O._dense(tb["tbill_matured"], days)  # true sessions for 5-day sums
+    last_settlement_snapshot = max(arch, default="")
+    treasury_days = [d for d in days if d <= last_settlement_snapshot]
+    tb["tbill_issued"], tb["tbill_matured"] = O._dense(tb["tbill_issued"], treasury_days), O._dense(tb["tbill_matured"], treasury_days)  # true sessions for 5-day sums
     # coupons paid in the last 60 days: estimated from the current snapshot (amounts barely change between coupon date and today)
     cp_paid = O.coupons_paid_recent(rows.get("d1a", []), apf_name, 60)
     iss = dict(gi)
     iss.update(tb)
     iss["coupons_private_paid"] = cp_paid
-    iss["net_issuance_private_daily"] = O.net_issuance_private(gi["gilt_issued_daily"], gi["gilt_redeemed_private"], tb["tbill_issued"], tb["tbill_matured"], cp_paid, days)
+    iss["net_issuance_private_daily"] = O.net_issuance_private(gi["gilt_issued_daily"], gi["gilt_redeemed_private"], tb["tbill_issued"], tb["tbill_matured"], cp_paid, treasury_days)
     # Seed before the first D1A archive snapshot (ADJUDICACION_GBP_EMISION.md, "Diseño del seed GBP"): D2.1E issuance by settlement,
     # D1C gross redemptions, rule coupons on the back-solved private outstanding, D2.2D bills (full history). Strictly before the
     # first snapshot; from that date the archive path above rules untouched. Deterministic → re-runs are idempotent on the CSVs.
@@ -620,14 +676,27 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             if hk:
                 iss[k] = hk
     resid = O.exchequer_residual_weekly({"reserves": _h("RPWB56A"), "str": _h("RPWB67A"), "ltr": _h("RPWB69A"), "apf": _h("RPWZ4TM"),
-                                         "tfsme": _h("RPWZOQ4"), "wm": _h("RPWB72A"), "notes": _h("RPWB55A")})
+                                         "tfsme": _h("RPWZOQ4"), "wm": _h("RPWB72A"), "notes": _h("RPWB55A")},
+                                        fixed_weeks=bool(cfg.get("t599u")))
     cb = blocks.get("central_bank")
     reserves_w: Series = _h("RPWB56A")
     if cb:
         V4.enrich_central_bank(cb, cfg, ops, apf, resid)
     if blocks.get("fiscal"):
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, cal, resid, reserves_w)
-        blocks["fiscal"]["_operation_schedules"] = EF.british_operations(rows)
+        from .fiscal_gbp import attach
+        archived = (load_json(os.path.join(hist_dir, "_operation_schedules.json")) or {}).get("apf_maturities", [])
+        apf_maturities = set(archived) | set(apf["apf_maturity_dates"]) if apf["apf_profile_verified"] else None
+        attach(cfg, blocks["fiscal"], rows, arch, iss, reserves_w, _h("IUDBEDR"), today,
+               apf_maturities, gi["gilt_redeemed_apf"])
+    from .calendar_gbp import event_schedules
+    active_schedules = EF.british_operations(rows)
+    active_schedules.update(event_schedules(cfg, apf, today))
+    for kind in ("str", "iltr"):
+        official = cfg["t597u"]["calendar"][kind]
+        active_schedules[kind] = {"dates": sorted(set(active_schedules[kind]["dates"]) | set(official)), "verified": True}
+    if cb:
+        cb["_operation_schedules"] = active_schedules
     for k in ("str_net_daily", "str_outstanding_ops", "iltr_net_daily", "iltr_outstanding_ops", "repo_net_daily"):
         append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ops.get(k, []))
     append_history_csv(os.path.join(hist_dir, "apf_sales_daily.csv"), "apf_sales_daily", apf.get("apf_sales_daily", []))
@@ -636,6 +705,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     append_history_csv(os.path.join(hist_dir, "exchequer_residual_weekly.csv"), "exchequer_residual_weekly", resid.get("exchequer_residual_weekly", []))
     E.log_event(oplog, "GBP_V04", "system", {"rows": {k: len(v) for k, v in rows.items()}, "d1a_snapshots": len(arch),
                                              "residual_last": resid["exchequer_residual_weekly"][-1] if resid.get("exchequer_residual_weekly") else None})
+    return ops["ctrf_net_daily"]
 
 
 def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[str]) -> Dict[str, dict]:
@@ -2850,6 +2920,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     today = date.today()
     schedules = EF.keep_announcements(os.path.join(hist_dir, "_operation_schedules.json"), schedules, today)
     unknown_calendars = EF.apply(cfg, blocks, schedules, today)
+    if ccy == "gbp":
+        if blocks.get("central_bank") is not None and schedules:
+            blocks["central_bank"]["event_schedules"] = schedules
+        financing = blocks.get("fiscal", {}).pop("_financing_validation", [])
+        if financing and not a.fixtures:
+            save_json(os.path.join(hist_dir, "_treasury_financing_coverage.json"), {"weeks": financing})
 
     # ── quality (system-wide) ──
     per: Dict[str, dict] = {}
@@ -2861,6 +2937,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    if ccy == "gbp":
+        from .calendar_gbp import uk_holidays, weekly_report_lag
+        quality["refresh_calendar"] = {"daily_utc": "10:30", "holidays": sorted(uk_holidays(cfg))}
+        bank = blocks.get("central_bank", {}).get("series", {})
+        quality["weekly_report"] = weekly_report_lag(bank.get("reserves", {}).get("date"), today, cfg)
+        quality["checks"] = blocks.get("fiscal", {}).get("financing_control_breaches", [])
     if ccy == "jpy":
         from .ops_jpy import holidays as jp_holidays
         quality["refresh_calendar"] = {"daily_utc": "02:30", "holidays": sorted(jp_holidays(cfg))}
@@ -2944,11 +3026,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     # t514u: publication rule FRESCA / REFERENCIA (withheld series only in quality.json; v0.4 shadow out of the bots' JSONs)
     PC.publish(cfg, blocks, quality, ROOT, ccy, gated)
     # ── write outputs ──
+    if ccy == "gbp":
+        from .blocks_gbp_t597u import annotate_states
+        annotate_states(regime)
+        for block in blocks.values():
+            annotate_states(block)
     for bname, blk in blocks.items():
+        if ccy == "gbp":
+            blk["generated_at"] = quality["generated_at"]
         save_json(os.path.join(data_dir, "%s.json" % bname), blk)
     save_json(os.path.join(data_dir, "calendar.json"), E.build_calendar(cfg, blocks))
     save_json(os.path.join(data_dir, "quality.json"), quality)
-    save_json(os.path.join(data_dir, "regime.json"), {"currency": cfg["currency"], "generated_at": E.now_iso(), "as_of": as_of, "config_version": cfg["config_version"],
+    save_json(os.path.join(data_dir, "regime.json"), {"currency": cfg["currency"], "generated_at": quality["generated_at"] if ccy == "gbp" else E.now_iso(), "as_of": as_of, "config_version": cfg["config_version"],
                                                        **regime, "scenarios": scenarios, "heartbeat": {"lane": a.lane, "backfill": a.backfill, "errors": errors}})
     save_json(os.path.join(data_dir, "news.json"), {"generated_at": E.now_iso(), "items": news})
     save_json(alerts_path, {"generated_at": E.now_iso(), "alerts": alerts})
@@ -2974,7 +3063,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         E.log_event(oplog, "AGENT_DAILY_LOG_ERROR", "system", {"error": str(e)})
         print("daily_log error: %s" % e)
     # ── Telegram (config/notify.json): one message per transition; dry run without secrets ──
-    if ccy != "jpy" and (ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true"):
+    if ccy not in ("jpy", "gbp") and (ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true"):
         try:
             from . import notify as NT
             nres = NT.run_events(ccy, ROOT)
@@ -2986,6 +3075,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
+    if ccy == "gbp":
+        from . import charts as CH
+        CH.annotate_data_dir(data_dir, cfg)
     if (ccy == "jpy" or ccy == "chf" and cfg.get("t569u")) and not a.fixtures:
         from . import charts as CH
         CH.annotate_data_dir(data_dir, cfg)

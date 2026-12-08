@@ -83,13 +83,14 @@ and change `CCY`. The engine, thresholds, quality, alerts and schema are shared.
 - Phase 2 CAD flagship: **this repo**. Pending: StatCan credit tables, auction net issuance, RG archive backfill on first live run.
 - Phase 3 GBP → AUD → JPY → CHF → NZD → USD → EUR (all eight live). Next: per-currency calibration of the dual thresholds (regime.dual). Phase 4 agents (`data/<ccy>/agent.json`). Phase 5 Desk / Cross-Market.
 
-## GBP Command Center (config/gbp.json v0.2.1)
+## GBP Command Center (t597u)
 
-- Sources: Bank of England IADB CSV (Weekly Report B1.1.2, Money & Credit, daily rates/FX) and ONS Public Sector Finances JSON. No manual ingest, no FRED, no Blobs.
-- Layers: 1 Bank of England (reserves vs PMRR £365–515bn, Policy Balance Sheet, STR/ILTR, APF QT pace, CTRF) → 2 HM Treasury / ONS (net spending = expenditure − receipts, CGNCR Z) → 3 Money & Credit flows (M4Lex, PNFC, individuals, household M4, approvals) → 4 SONIA − Bank Rate (floor, persistence rule), OSF ceiling, 5/10/20Y gilt curve.
-- Lanes: `.github/workflows/refresh-gbp.yml` — weekly Thu 15:30 UTC, daily 10:30 UTC, monthly 22nd + 2nd, backfill on the 1st. One batched IADB request per lane, ≥ 2.5 s apart, never parallel; a non-CSV answer marks the batch degraded and keeps the last good JSON.
-- Offline test: `python -m ingest.run --ccy gbp --lane all --backfill --fixtures fixtures/gbp --no-rss && python -m ingest.validate --ccy gbp`
-- Netlify: second site from the same repo (publish ".", e.g. `gbp-command-center`), dashboard at `/gbp/`.
+- Bank of England. Weekly reserves and STR and ILTR balances are from the IADB Weekly Report batch. The weekly vote uses the two repo stock changes and APF sales. YWWB9T9 and YWWZOG2 cover APF holdings and weekly sales. OSF usage is a maintenance-period reference. RPWZ4TK is the published weekly CTRF balance.
+- Treasury. The DMO feeds provide debt stocks, priced Treasury bill tenders and the gilt settlement history. A complete cash financing week can vote. The Exchequer identity residual, scheduled coupons, reserve-interest calculation and APF maturities are context. ONS PUSF cash requirement, expenditure, receipts, borrowing, interest and debt form reference B.
+- Banking. Daily price transmission uses the SONIA spread, sterling spot OIS at two and five years and the IADB five-year gilt yield. Money & Credit and the CFMBJ95 and CFMBJ82 effective rates are monthly reference B.
+- Rates. IADB SONIA (IUDSOIA), its four distribution percentiles (IUDZLS6–9) and volume (IUDZLT2) retain their reference dates. Spreads match Bank Rate by date. Funding uses the five-session mean and the documented OSF era. The provisional two-sided band and stress floor are recorded in `config/gbp.json` and `validation/gbp_t597u_era.json`.
+- Refresh. Both daily and weekly lanes download the daily and Weekly Report batches. The monthly lane refreshes ONS and BoE references. Requests are sequential and at least 2.5 seconds apart. The seven-tab English panel is built by `python -m tools.panel_src.build_gbp_panel`.
+- Checks and sources. Run `python -m ingest.tests_gbp_t597u` and `python tools/t563u_refresh_gate.py --ccy gbp --run-tests`. See `CALIBRACION_GBP.md` and `actas/ACTA_GBP_PROXIES_20261205.md`.
 
 ## AUD Command Center (config/aud.json, t526u / t529u)
 

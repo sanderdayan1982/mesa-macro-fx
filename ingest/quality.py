@@ -315,6 +315,9 @@ def freshness(last_date: Optional[str], frequency: str, cfg: dict, now: Optional
         return {"status": "unavailable", "age_days": None}
     last = datetime.strptime(last_date, "%Y-%m-%d").date()
     age = (now.date() - last).days
+    if cfg.get("currency") == "GBP" and calendar == "boe_sonia_iadb":
+        from .calendar_gbp import sonia_freshness
+        return sonia_freshness(last, now, cfg)
     if calendar == "weekly_friday":
         return {"status": weekly_friday_freshness(last, now.date()), "age_days": age}
     if calendar in OFFICIAL_CALENDARS:
@@ -379,6 +382,10 @@ def evaluate_series(name: str, series: Series, frequency: str, cfg: dict, z_thre
     for k in ("next_publication", "calendar", "calendar_url", "calendar_label", "published"):
         if fr.get(k):
             out[k] = fr[k]
+    if cfg.get("currency") == "GBP" and calendar == "boe_sonia_iadb":
+        for key in ("benchmark_publication_at", "iadb_publication_due_at", "next_publication_at"):
+            if key in fr:
+                out[key] = fr[key]
     return out
 
 
