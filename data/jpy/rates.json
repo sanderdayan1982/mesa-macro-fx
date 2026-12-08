@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.2.4",
- "generated_at": "2026-12-07T23:10:11+00:00",
+ "generated_at": "2026-12-07T23:55:44+00:00",
  "as_of": "2026-12-07",
  "equivalence_quality": "high",
  "equivalence_note": "TONA daily (avg/high/low/volume), collateralized and term call daily, full JGB curve daily from the MoF. Floor system: TONA sits 2-3 bp BELOW IOER by construction.",
@@ -425,6 +425,7 @@
    "calendar_status": "fresh",
    "equivalence_note": "BoJ Time-Series API publishes call rates with a 2-business-day lag (verified 2026-09-08 22:22 JST: last value 09-04); the desk splices the BoJ call-market summary (fcall, T-1) for the latest sessions until the API catches up",
    "label_en": "TONA — uncollateralized O/N call, average",
+   "published": "2026-12-08",
    "level_en": "NORMAL",
    "estado": "FRESCA",
    "chart": {
@@ -848,6 +849,7 @@
    },
    "calendar_status": "fresh",
    "label_en": "Tona high",
+   "published": "2026-12-08",
    "level_en": "NORMAL",
    "estado": "FRESCA",
    "chart": {
@@ -1270,6 +1272,7 @@
    },
    "calendar_status": "fresh",
    "label_en": "Tona low",
+   "published": "2026-12-08",
    "level_en": "NORMAL",
    "estado": "FRESCA",
    "chart": {
@@ -1287,18 +1290,17 @@
    "unit": "JPY 100m (display: tn = 10^12)",
    "frequency": "daily",
    "status": "fresh",
-   "value": 35304.0,
-   "date": "2026-12-03",
-   "prev_value": 35704.0,
-   "prev_date": "2026-12-02",
-   "change_abs": -400.0,
-   "change_pct": -1.1203,
-   "zscore": 0.2486,
+   "value": 34897.0,
+   "date": "2026-12-04",
+   "prev_value": 35304.0,
+   "prev_date": "2026-12-03",
+   "change_abs": -407.0,
+   "change_pct": -1.1528,
+   "zscore": 0.0489,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    46177.0,
     46290.0,
     43916.0,
     44254.0,
@@ -1349,7 +1351,8 @@
     34484.0,
     34370.0,
     35704.0,
-    35304.0
+    35304.0,
+    34897.0
    ],
    "high_low": {
     "high": 55072.0,
@@ -1357,12 +1360,11 @@
     "low": 31944.0,
     "low_date": "2026-10-30"
    },
-   "age_days": 4,
+   "age_days": 3,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-04-08",
      "2026-04-09",
      "2026-04-10",
      "2026-04-13",
@@ -1521,10 +1523,10 @@
      "2026-11-30",
      "2026-12-01",
      "2026-12-02",
-     "2026-12-03"
+     "2026-12-03",
+     "2026-12-04"
     ],
     "values": [
-     40603.0,
      38402.0,
      34979.0,
      32823.0,
@@ -1683,20 +1685,25 @@
      34484.0,
      34370.0,
      35704.0,
-     35304.0
+     35304.0,
+     34897.0
     ]
    },
    "calendar_status": "fresh",
    "label_en": "Uncollateralized O/N call volume (100m yen)",
-   "published": "2026-12-07",
+   "published": "2026-12-08",
    "level_en": "NORMAL",
    "estado": "FRESCA",
    "chart": {
-    "momentum": "TURNING",
-    "noise_min": 585.5,
+    "momentum": null,
+    "noise_min": 571.5,
     "readings": 5,
-    "trend": null,
-    "momentum_en": "TURNING"
+    "trend": [
+     35073.0,
+     35249.0,
+     35425.0
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
   "collateralized_on": {
@@ -9449,6 +9456,7 @@
    },
    "label_en": "Funding conditions · TONA minus policy rate, 5 sessions",
    "label_es": "Condiciones de financiación · TONA menos tipo oficial, 5 sesiones",
+   "final_due": "2026-12-04",
    "estado": "FRESCA",
    "chart": {
     "momentum": "FLAT",
@@ -17061,16 +17069,6 @@
   },
   "signal_log": [
    {
-    "date": "2026-11-12",
-    "label": "FLOOR FRICTION",
-    "score": 0.0
-   },
-   {
-    "date": "2026-11-12",
-    "label": "FLOOR FRICTION",
-    "score": 0.0
-   },
-   {
     "date": "2026-11-13",
     "label": "FLOOR FRICTION",
     "score": -0.25
@@ -17637,6 +17635,16 @@
    },
    {
     "date": "2026-12-03",
+    "label": "CORRIDOR CALM",
+    "score": 0.75
+   },
+   {
+    "date": "2026-12-04",
+    "label": "CORRIDOR CALM",
+    "score": 0.75
+   },
+   {
+    "date": "2026-12-04",
     "label": "CORRIDOR CALM",
     "score": 0.75
    },

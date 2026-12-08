@@ -123,12 +123,26 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
         ("jx", "treasury_provisional_daily", "prov", "provisional"),
         ("jp", "treasury_projection_daily", "proj", "projection"),
     ):
+        # t588u: the label says what the figure is: «provisional» or «BoJ projection»
+        shown = "BoJ projection" if version == "projection" else version
         rec = daily.get("preview", {}).get(kind)
         if rec and rec[tag].get("treasury") is not None:
             day = rec["date"]
-            D[key] = entry(key, [(day, rec[tag]["treasury"])], f"Treasury and others ({version})", "daily", unit, cfg, f"boj:juq {kind}")
+            D[key] = entry(key, [(day, rec[tag]["treasury"])], f"Treasury and others ({shown})", "daily", unit, cfg, f"boj:juq {kind}")
             D[key].update(data_version=version, display_only=True, age_days=max(0, D[key].get("age_days") or 0),
                           scheduled_publication=daily_release_at(day, kind, cfg))
+    # t588u: when the jx file of a day carries both the BoJ projection (予想, column F) and the provisional result (速報,
+    # column G), Treasury surprise = provisional − BoJ projection. Context only: display_only, never votes.
+    jx = daily.get("preview", {}).get("jx")
+    if jx and jx["prov"].get("treasury") is not None and jx["proj"].get("treasury") is not None:
+        day = jx["date"]
+        surprise = jx["prov"]["treasury"] - jx["proj"]["treasury"]
+        D["treasury_surprise_daily"] = entry("treasury_surprise_daily", [(day, surprise)],
+                                             "Treasury surprise (provisional − BoJ projection; context, no vote)", "daily", unit, cfg, "boj:juq jx")
+        D["treasury_surprise_daily"].update(data_version="provisional", display_only=True, context_only=True,
+                                            provisional=jx["prov"]["treasury"], boj_projection=jx["proj"]["treasury"],
+                                            age_days=max(0, D["treasury_surprise_daily"].get("age_days") or 0),
+                                            scheduled_publication=daily_release_at(day, "jx", cfg))
     if "treasury_projection_daily" in D:
         block["series"]["treasury_funds_projection"] = D.pop("treasury_projection_daily")
     # MoF net issuance by issue date, net of the BoJ's holdings (mei)
@@ -152,16 +166,17 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
     D["net_issuance_private_5d"] = entry("net_issuance_private_5d", n5, "MoF net issuance to the private sector, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if n5 else "unavailable",
                                          equivalence_note="J3: decomposition of the Treasury flow — never summed with 財政等要因 (identity, round 1)")
     resid = S.merge_series(real, nd, lambda a, b: round(a - b, 1))
-    residual_en = "Unexplained Treasury flow (residual — NOT an estimate of FX intervention)"
+    # t593u · decisión de Sander 8-dic-2026: mismo nombre que en el AUD (#42). Valor sin cambios (factor Tesoro − emisión neta del MoF
+    # al sector privado); el id interno se mantiene. Contexto, sin voto (votes: false). La advertencia de intervención retirada en t581u
+    # pasa a la nota (equivalence_note), para que ningún JSON del JPY publicado contenga «intervention» fuera de la serie oficial del MoF.
+    residual_en = "Fiscal flow ex financing (receipts − payments, excl. debt issuance and redemptions)"
     D["treasury_ex_issuance_daily"] = entry("treasury_ex_issuance_daily", resid, residual_en, "daily", unit, cfg, "derived")
     D["treasury_ex_issuance_daily"].update(
-        label_en=residual_en, label_es="Flujo del Tesoro no explicado (residual — NO es una estimación de intervención en divisas)",
-        display_only=True, equivalence_note="Treasury and others includes flows of foreign monetary authorities")
-    fiscal_ex_debt = S.merge_series(real, nd, lambda treasury, net: round(treasury + net, 3))
-    D["fiscal_ex_debt_daily"] = entry("fiscal_ex_debt_daily", fiscal_ex_debt,
-                                      "Fiscal flow excluding debt (desk calculation)", "daily", unit, cfg, "derived")
-    D["fiscal_ex_debt_daily"].update(label_es="Fiscal sin deuda (estimación propia)", display_only=True,
-                                    formula="Treasury and others − (gross settled issuance − maturities)")
+        label_en=residual_en, label_es="Flujo fiscal sin financiación (ingresos − pagos, sin emisión ni amortizaciones de deuda)",
+        display_only=True, context_only=True, votes=False, role="contexto (no vota)",
+        equivalence_note="Treasury and others includes flows of foreign monetary authorities")
+    # t594u · orden de Sander 8-dic-2026: fiscal_ex_debt_daily (= factor Tesoro + emisión neta) sumaba la emisión en vez de restarla y la
+    # contaba dos veces; queda retirada. El saldo fiscal puro es treasury_ex_issuance_daily = factor Tesoro − emisión neta (signo de la mesa).
     D["jgb_redemptions_net_next_12m"] = _cal_card("JGB redemptions next 12 months — NET of BoJ holdings (mei)", ni.get("jgb_redemptions_net_ahead", []), unit, 365, 6,
                                                   note="gross %s" % round(sum(v for _, v in ni.get("jgb_redemptions_gross_ahead", [])), 0))
     D["jgb_coupons_net_next_4w"] = _cal_card("JGB coupons next 4 weeks — NET of BoJ holdings", ni.get("jgb_coupons_net_ahead", []), unit)

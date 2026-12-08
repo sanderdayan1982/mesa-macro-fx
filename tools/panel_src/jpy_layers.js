@@ -8,7 +8,10 @@ const DIR={INYECTA:'INJECTION',DRENA:'DRAIN',ESTABLE:'STABLE'};
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const metricLevel=e=>e.level_en||({NORMAL:'NORMAL',FRICTION:'FRICTION','NO DATA':'',WATCH:'WATCH',STRESS:'STRESS',CRISIS:'CRISIS','FLOOR LEAK':'FLOOR LEAK','FLOOR LEAK WATCH':'FLOOR LEAK WATCH'}[e.level]||'');
 const freshness=s=>s==='reference'?'REFERENCE':'FRESH';
-const format=(value,unit)=>unit==='%'?fR(value):unit==='bps'?fBps(value):String(unit).startsWith('JPY 100m')?(value==null?'':fN(value/10000)+' tn JPY'):unit==='JPY billion'?(value==null?'':fN(value)+' billion JPY'):fN(value);
+// t587u/t588u: one rule for the bulletin and the panel. Below ¥1,000 bn → bn with 1 decimal; from ¥1,000 bn → tn with 2 decimals.
+const fYen=(bn)=>{ if(bn==null||!Number.isFinite(Number(bn))) return ''; const v=Number(bn), tn=Math.abs(v)>=1000;
+  return '¥'+(tn?v/1000:v).toLocaleString('en-US',{minimumFractionDigits:tn?2:1,maximumFractionDigits:tn?2:1})+(tn?' tn':' bn'); };
+const format=(value,unit)=>unit==='%'?fR(value):unit==='bps'?fBps(value):String(unit).startsWith('JPY 100m')?(value==null?'':fYen(Number(value)/10)):unit==='JPY billion'?(value==null?'':fYen(value)):fN(value);
 const cleanText=value=>escapeHTML(String(value??'').replace(/\b(SAFE|STALE|DEGRADED|PROXY)\b/gi,term=>term.toUpperCase()==='SAFE'?'NORMAL':''));
 const fmtDateTime=v=>String(v||'').slice(0,16).replace('T',' ');
 function textCard(title,html,span='g6'){
