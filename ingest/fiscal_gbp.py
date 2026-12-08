@@ -32,7 +32,7 @@ def bill_cash(rows, today):
 
 
 def accrued_interest(terms, settlement, closed, ex_dividend_days, short_first_coupon=None):
-    """Coupon per £100 and the actual/actual fraction of the DMO coupon period."""
+    """Accrued interest per £100 under DMO GBP_21 §2 and its Appendix III reference."""
     coupon = coupon_from_name(terms.get("name", ""))
     day = date.fromisoformat(settlement)
     dates = dividend_dates(terms.get("dividend_dates", ""), f"{day.year - 1}-01-01", f"{day.year + 1}-12-31")
@@ -43,17 +43,28 @@ def accrued_interest(terms, settlement, closed, ex_dividend_days, short_first_co
     issued = _iso(terms.get("first_issue_date"))
     if issued == settlement:
         return 0.0
-    if issued and previous < issued and following != short_first_coupon:
+    first_coupon_date = _iso(terms.get("first_coupon_date")) or short_first_coupon
+    if issued and previous < issued and not first_coupon_date:
         return None  # The first coupon may be irregular and needs its prospectus.
     start, end = date.fromisoformat(previous), date.fromisoformat(following)
     accrual_start = date.fromisoformat(issued) if issued and previous < issued else start
-    ex_dividend = end
+    period_days = (end - start).days
+    if first_coupon_date and following < first_coupon_date:
+        # The first quasi-coupon date passes without a payment or an ex-dividend period.
+        return (day - accrual_start).days / period_days * coupon / 2
+    record_date = end
     for _ in range(ex_dividend_days):
-        ex_dividend -= timedelta(days=1)
-        while ex_dividend.weekday() >= 5 or ex_dividend.isoformat() in closed:
-            ex_dividend -= timedelta(days=1)
-    days = (day - (end if day >= ex_dividend else accrual_start)).days
-    return days / (end - start).days * coupon / 2
+        record_date -= timedelta(days=1)
+        while record_date.weekday() >= 5 or record_date.isoformat() in closed:
+            record_date -= timedelta(days=1)
+    if day > record_date:
+        return (day - end).days / period_days * coupon / 2
+    fraction = (day - accrual_start).days / period_days
+    if first_coupon_date == following and issued and issued < previous:
+        # Carry the interest earned before the unpaid quasi-coupon date of a long first coupon.
+        prior = date.fromisoformat(max(d for d in dates if d < previous))
+        fraction += (start - date.fromisoformat(issued)).days / (start - prior).days
+    return fraction * coupon / 2
 
 
 def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=(), *, reconciliation_notes=None):
@@ -76,8 +87,10 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=(), 
         kind = _d21e_kind(row)
         if kind in {"cancel", "exchange"}:
             continue
-        clean_price, nominal = _num(row.get("clean_price")), _num(row.get("nominal_m"))
-        clean_price = spec["clean_prices"].get(day, {}).get(isin, {}).get("value", clean_price)
+        # D2.1E supplies nominal and a fallback price. Prefer the published AAP or reoffer.
+        published = spec["clean_prices"].get(day, {}).get(isin, {})
+        clean_price = _num(published.get("value", row.get("clean_price")))
+        nominal = _num(row.get("nominal_m"))
         terms = terms_by_isin.get(isin, {})
         if clean_price is None or not nominal:
             missing[day].append(f"{isin or 'unknown ISIN'}: settlement price or nominal unavailable")

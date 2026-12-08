@@ -354,3 +354,121 @@ El efectivo propio se obtiene de `ingest.fiscal_gbp.gilt_cash` con D2.1E, D1A y 
 El remit archivado del 12-ago registra 111.142 M£ acumulados y el del 3-dic registra 184.073 M£. La diferencia de 72.931 M£ incluye tres operaciones previas al 9-sep. D2.1A publica 3.985,67 M£ para el 18-ago, 4.823,21 M£ para el 25-ago y 853,22 M£ para el 3-sep, con las PAOF que se ejercieron. Descontados esos 9.662,10 M£, el tramo comparable del remit queda en 63.268,90 M£. [Remit archivado del 12-ago](https://web.archive.org/web/20260812170545id_/https://dmo.gov.uk/dmo_static_reports/currentremit.pdf) · [Remit del 3-dic](https://www.dmo.gov.uk/dmo_static_reports/currentremit.pdf) · [DMO D2.1A](https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1A)
 
 Las 24 operaciones propias suman 63.657,158948 M£ en signo de ventas. Incluyen 1.018,694973 M£ del tender del 3-dic liquidado el 4-dic. La diferencia al restar el efectivo propio del remit ajustado es −388,258948 M£. En la base del DMO, los resultados de subastas y tenders suman 55.711,22 M£ en el tramo. Al añadir 7.557 M£ de sindicaciones según la diferencia de acumulados se obtienen 63.268,22 M£, a 0,68 M£ del remit ajustado. Los remits expresan los acumulados al millón. El efectivo propio incorpora corrido y utiliza la precisión de los precios disponibles en el motor. En el tender final D2.1PROF9 publica 1.017,72 M£ a un precio medio de 81,418 y el remit muestra 1.018 M£. [Resultados de tenders del DMO](https://dmo.gov.uk/umbraco/surface/PDFReport/GetDataExport?reportCode=D2.1PROF9) · [Aviso del 3-dic](https://www.dmo.gov.uk/media/fhkjonwn/031226conventional.pdf)
+
+## t601u · Parte limpia de la financiación GBP
+
+**PARADA en el punto 1.** Las 22 subastas y tenders cumplen el redondeo operación por operación. Las dos sindicaciones exceden sus tolerancias, y el total limpio supera en **14,939651535300 M£** los resultados de la tarea D y en **14,259651535300 M£** el remit ajustado. El límite del tramo es 1 M£ en ambas comparaciones. [CSV de las 24 operaciones](../validation/gbp_t601u_clean_part.csv)
+
+Se reproduce el tramo de la tarea D desde la liquidación del 9-sep hasta el tender negociado el 3-dic y liquidado el 4-dic. La primera sindicación se negoció el 8-sep y se liquidó el 9-sep. Se usa el nominal de D2.1E, incluidas las adjudicaciones vía PAOF, y el precio de aceptación o emisión a tres decimales, disponible para los 24 casos. El efectivo limpio es nominal × precio / 100, multiplicado por el ratio de liquidación en los tres indexados. La tolerancia de precio es nominal × 0,0005 / 100 con el mismo ratio para compararla en efectivo. Una fila cumple si la diferencia cabe en esa tolerancia o en la del importe. El CSV registra ambas tolerancias y el limpio previo a la indexación. [D2.1E archivado](../logs/gbp/raw/dmo_d21e.xml) · [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) · [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf)
+
+| Operación | Liquidación | ISIN | Nominal (M£) | Precio limpio | Ratio | Limpio (M£) | DMO (M£) | Diferencia (M£) | Tolerancia (M£) | Fuente |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 2026-09-08 | 2026-09-09 | GB00BT7J0241 | 4250 | 93,806 | 1 | 3986,755 | 3979 | **+7,755** | 0,5 | [Aviso 8-sep](../ingest/fixtures/t600u/pr080926.pdf) · [Resumen 6-nov](../ingest/fixtures/t601u/pr061126.pdf) |
+| 2026-09-10 | 2026-09-11 | GB00BWBR1P52 | 5000 | 99,466 | 1 | 4973,3 | 4973,30 | 0,00 | 0,025 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-09-15 | 2026-09-16 | GB00B6460505 | 750 | 86,516 | 1 | 648,87 | 648,87 | 0,00 | 0,005 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-09-15 | 2026-09-16 | GB00BLPK7227 | 1250 | 90,427 | 1 | 1130,3375 | 1130,34 | −0,0025 | 0,00625 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-09-22 | 2026-09-23 | GB00BWGDRG14 | 5527,749 | 98,953 | 1 | 5469,87346797 | 5469,86 | +0,01346797 | 0,027638745 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-09-29 | 2026-09-30 | GB00BWBR1N39 | 5312,5 | 96,154 | 1 | 5108,18125 | 5108,18 | +0,00125 | 0,0265625 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-10-06 | 2026-10-07 | GB00BT7HZZ68 | 1250 | 93,960 | 1,07343 | 1260,7435350 | 1260,74 | +0,0035350 | 0,0067089375 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) · [Ratio de liquidación](../ingest/fixtures/t601u/pr290926.pdf) |
+| 2026-10-07 | 2026-10-08 | GB00BMBL1G81 | 1500 | 94,761 | 1 | 1421,415 | 1421,42 | −0,005 | 0,0075 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-10-07 | 2026-10-08 | GB00BMGR2809 | 1000 | 80,497 | 1 | 804,97 | 804,97 | 0,00 | 0,005 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-10-13 | 2026-10-14 | GB00BMF9LF76 | 500 | 72,676 | 1 | 363,38 | 363,38 | 0,00 | 0,005 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-10-14 | 2026-10-15 | GB00BWBR1P52 | 5000 | 98,959 | 1 | 4947,95 | 4947,96 | −0,01 | 0,025 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-10-20 | 2026-10-21 | GB00BWBR1N39 | 4250 | 95,914 | 1 | 4076,345 | 4076,34 | +0,005 | 0,02125 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-10-22 | 2026-10-23 | GB00BNNGP551 | 1082,425 | 95,270 | 1,43348 | 1478,242272940300 | 1478,24 | +0,002272940300 | 0,00775817294500 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) · [Ratio de liquidación](../ingest/fixtures/t601u/pr151026.pdf) |
+| 2026-10-27 | 2026-10-28 | GB00BWGDRG14 | 4500 | 98,077 | 1 | 4413,465 | 4413,47 | −0,005 | 0,0225 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-10-29 | 2026-10-30 | GB00BMGR2809 | 1000 | 80,691 | 1 | 806,91 | 806,91 | 0,00 | 0,005 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-11-03 | 2026-11-04 | GB00BVP99905 | 3250 | 94,919 | 1 | 3084,8675 | 3084,88 | −0,0125 | 0,01625 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-11-10 | 2026-11-11 | GB00BT7J0241 | 1000 | 97,618 | 1 | 976,18 | 976,18 | 0,00 | 0,005 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-11-11 | 2026-11-12 | GB00BMBL1G81 | 1000 | 95,230 | 1 | 952,3 | 952,30 | 0,00 | 0,005 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-11-12 | 2026-11-13 | GB00BVP99780 | 4000 | 95,341 | 1 | 3813,64 | 3813,64 | 0,00 | 0,02 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-11-17 | 2026-11-18 | GB00BVP99897 | 3250 | 96,684 | 1 | 3142,23 | 3142,23 | 0,00 | 0,01625 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-11-19 | 2026-11-20 | GB00BLPK7227 | 1250 | 91,227 | 1 | 1140,3375 | 1140,34 | −0,0025 | 0,00625 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+| 2026-11-24 | 2026-11-25 | GB00BT7J0134 | 3750 | 88,799 | 1,07665 | 3585,204125625 | 3578 | **+7,204125625** | 1 | [Aviso 24-nov](../ingest/fixtures/t600u/pr241126.pdf) · [Remit 12-ago](../ingest/fixtures/t601u/remit_2026-08-12.pdf) · [Remit 3-dic](../ingest/fixtures/t601u/remit_2026-12-03.pdf) · [Ratio de liquidación](../ingest/fixtures/t601u/prosp251126.pdf) |
+| 2026-12-01 | 2026-12-02 | GB00BWGDRG14 | 4750 | 98,525 | 1 | 4679,9375 | 4679,95 | −0,0125 | 0,02375 | [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) |
+| 2026-12-03 | 2026-12-04 | GB00BMGR2809 | 1250 | 81,418 | 1 | 1017,725 | 1017,72 | +0,005 | 0,00625 | [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) |
+
+| Comparación | Limpio (M£) | Referencia DMO (M£) | Diferencia (M£) |
+|---|---:|---:|---:|
+| Subastas y tenders | 55.711,200525910300 | 55.711,22 | −0,019474089700 |
+| Sindicaciones | 7.571,959125625 | 7.557 | +14,959125625 |
+| Total frente a resultados | 63.283,159651535300 | 63.268,22 | +14,939651535300 |
+| Total frente al remit ajustado | 63.283,159651535300 | 63.268,90 | +14,259651535300 |
+
+El DMO cuantifica los ingresos del 8-sep en 3.979 M£ en el resumen del 6-nov, redondeado al millón. Al precio de 93,806 el cálculo limpio da 3.986,755 M£, con un exceso de 7,755 M£ sobre 0,5 M£ de tolerancia. Para el 24-nov, los acumulados indexados de los dos remits dan 8.352 − 4.774 = 3.578 M£, con hasta 1 M£ de tolerancia por diferencia de cifras redondeadas. El precio de 88,799 y el ratio de 1,07665 dan 3.585,204125625 M£, con un exceso de 7,204125625 M£. Los avisos redondean los ingresos a 4,0 y 3,6 miles de M£. Se usan las cifras al millón que componen exactamente la referencia de la tarea D. [Resumen del 6-nov](https://www.dmo.gov.uk/media/ulidjxuz/pr061126.pdf) · [Aviso del 8-sep](../ingest/fixtures/t600u/pr080926.pdf) · [Aviso del 24-nov](../ingest/fixtures/t600u/pr241126.pdf)
+
+Las dos circulares prevén el pago de una comisión a los colocadores y remiten su importe al contrato de suscripción. El National Loans Fund documenta la deducción de estas comisiones del producto bruto al contabilizar el coste amortizado. Las fuentes consultadas no publican la comisión de cada operación ni un puente exacto de los precios de emisión a los importes del remit. Los 14,959125625 M£ de diferencia en las sindicaciones quedan sin imputar. [Circular del 8-sep, §§26–28](../ingest/fixtures/t601u/prosp080926b.pdf) · [Circular del 25-nov, §§36–38](../ingest/fixtures/t601u/prosp251126.pdf) · [Nota 10 de las cuentas del National Loans Fund](https://assets.publishing.service.gov.uk/media/6af5ecc6b237843d9987424e/National_Loans_Fund_Account_2025-26.pdf#page=45)
+
+| Conciliación vía (a) | Importe (M£) |
+|---|---:|
+| Remit del 3-dic | 184.073 |
+| Remit archivado del 12-ago | 111.142 |
+| Incremento entre cortes | 72.931 |
+| Resta de la subasta del 18-ago | −3.985,67 |
+| Resta de la subasta del 25-ago | −4.823,21 |
+| Resta de la subasta del 3-sep | −853,22 |
+| Remit ajustado del tramo | 63.268,90 |
+
+Los dos cortes y los tres importes del puente constan en las fuentes de la tarea D. Para el tender final, el aviso confirma 81,418 y liquidación el 4-dic. [Remit del 12-ago](../ingest/fixtures/t601u/remit_2026-08-12.pdf) · [Remit del 3-dic](../ingest/fixtures/t601u/remit_2026-12-03.pdf) · [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) · [Aviso del tender](../ingest/fixtures/t601u/031226conventional.pdf)
+
+En E, la parada se registró antes de cambiar el motor. E2 continúa ese trabajo y mantiene la conciliación de las dos sindicaciones en PARADA. Los PDF de fórmulas y ejemplos se localizaron en el DMO y sus copias de Wayback coinciden byte a byte. La financiación neta sigue como contexto sin voto. [GBP_21](../ingest/fixtures/t601u/GBP_21.pdf) · [GBP_22](../ingest/fixtures/t601u/GBP_22.pdf) · [Índice de fórmulas y ejemplos del DMO](https://dmo.gov.uk/publications/gilt-market/formulae-and-examples/)
+
+## t601u · E2 · Corrido y efectivo de liquidación
+
+El motor aplica los 24 precios de la tabla de parte limpia, con clave de fecha de liquidación e ISIN. Las subastas usan el precio medio aceptado de D2.1A, los tenders el de D2.1PROF9 y las sindicaciones los precios de reoferta de sus avisos. D2.1E aporta el nominal, incluida la PAOF, y queda como fuente de precio de respaldo fuera de las operaciones con precio publicado incorporado a la configuración. [Configuración GBP](../config/gbp.json) · [D2.1A](../ingest/fixtures/t601u/D2.1A.pdf) · [D2.1PROF9](../ingest/fixtures/t601u/D2.1PROF9.pdf) · [Aviso del 8-sep](../ingest/fixtures/t600u/pr080926.pdf) · [Aviso del 24-nov](../ingest/fixtures/t600u/pr241126.pdf)
+
+GBP_21 §2 y nota 8 definen el corrido actual/actual por £100. Se multiplica el dividendo por `t/s` hasta la fecha de registro inclusive, y por `(t/s) − 1` después. `t` cuenta días naturales desde el cupón anterior y `s` es la duración del periodo. El motor pasa a corrido negativo después del séptimo día hábil anterior al cupón. Para un primer cupón corto, el cómputo arranca en la emisión. Para uno largo, se acumula la fracción de cada periodo teórico hasta el primer pago y, en el tramo ex-dividendo, se calcula el saldo hasta el pago con signo negativo. Para los indexados a tres meses, el ratio oficial de la fecha de liquidación se aplica al limpio y al corrido reales. [GBP_21, §2 y nota 8](../ingest/fixtures/t601u/GBP_21.pdf#page=18) · [Cambios de convenciones, apéndice III](https://www.dmo.gov.uk/media/cp1linix/convention_changes.pdf#page=12) · [DMO, fórmulas e indexación](https://www.dmo.gov.uk/media/334d05fo/yldeqns_v4.pdf#page=18)
+
+Se reproducen los tres ejemplos y las 214 filas diarias de GBP_22 a los decimales publicados. Estos valores son £ por £100 nominal. [GBP_22, pág. 5](../ingest/fixtures/t601u/GBP_22.pdf#page=5)
+
+| Liquidación del ejemplo | Convención | Corrido DMO | Corrido del motor |
+|---|---|---:|---:|
+| 1999-05-29 | Primer periodo teórico | 0,362637 | 0,362637 |
+| 1999-09-07 | Segundo periodo teórico | 2,019186 | 2,019186 |
+| 1999-11-26 | Fecha de registro | 3,330661 | 3,330661 |
+| 1999-11-27 | Primer día ex-dividendo | −0,16393 | −0,16393 |
+| 1999-12-06 | Ex-dividendo | −0,016393 | −0,016393 |
+| 1999-12-07 | Pago del cupón | 0 | 0 |
+
+La tabla muestra el efectivo en M£ con signo de venta, liquidaciones del 9-sep al 4-dic. Los totales se calculan antes de redondear las cifras de la tabla. [CSV del corrido](../validation/gbp_t601u_accrued_part.csv)
+
+| Operación | Liquidación | ISIN | Limpio (M£) | Corrido (M£) | Total (M£) | Estado de la parte limpia |
+|---|---|---|---:|---:|---:|---|
+| 2026-09-08 | 2026-09-09 | GB00BT7J0241 | 3.986,755000 | 24,830163 | 4.011,585163 | **PARADA** |
+| 2026-09-10 | 2026-09-11 | GB00BWBR1P52 | 4.973,300000 | 0,000000 | 4.973,300000 | OK |
+| 2026-09-15 | 2026-09-16 | GB00B6460505 | 648,870000 | 8,796107 | 657,666107 | OK |
+| 2026-09-15 | 2026-09-16 | GB00BLPK7227 | 1.130,337500 | 0,798234 | 1.131,135734 | OK |
+| 2026-09-22 | 2026-09-23 | GB00BWGDRG14 | 5.469,873468 | 11,299818 | 5.481,173286 | OK |
+| 2026-09-29 | 2026-09-30 | GB00BWBR1N39 | 5.108,181250 | 42,929475 | 5.151,110725 | OK |
+| 2026-10-06 | 2026-10-07 | GB00BT7HZZ68 | 1.260,743535 | 0,625488 | 1.261,369023 | OK |
+| 2026-10-07 | 2026-10-08 | GB00BMBL1G81 | 1.421,415000 | 0,351562 | 1.421,766562 | OK |
+| 2026-10-07 | 2026-10-08 | GB00BMGR2809 | 804,970000 | 0,468750 | 805,438750 | OK |
+| 2026-10-13 | 2026-10-14 | GB00BMF9LF76 | 363,380000 | −0,437158 | 362,942842 | OK |
+| 2026-10-14 | 2026-10-15 | GB00BWBR1P52 | 4.947,950000 | 21,365489 | 4.969,315489 | OK |
+| 2026-10-20 | 2026-10-21 | GB00BWBR1N39 | 4.076,345000 | 46,166780 | 4.122,511780 | OK |
+| 2026-10-22 | 2026-10-23 | GB00BNNGP551 | 1.478,242273 | 0,390017 | 1.478,632290 | OK |
+| 2026-10-27 | 2026-10-28 | GB00BWGDRG14 | 4.413,465000 | 29,321478 | 4.442,786478 | OK |
+| 2026-10-29 | 2026-10-30 | GB00BMGR2809 | 806,910000 | 0,618207 | 807,528207 | OK |
+| 2026-11-03 | 2026-11-04 | GB00BVP99905 | 3.084,867500 | 24,083218 | 3.108,950718 | OK |
+| 2026-11-10 | 2026-11-11 | GB00BT7J0241 | 976,180000 | 15,044158 | 991,224158 | OK |
+| 2026-11-11 | 2026-11-12 | GB00BMBL1G81 | 952,300000 | 0,353261 | 952,653261 | OK |
+| 2026-11-12 | 2026-11-13 | GB00BVP99780 | 3.813,640000 | 30,538674 | 3.844,178674 | OK |
+| 2026-11-17 | 2026-11-18 | GB00BVP99897 | 3.142,230000 | 51,002038 | 3.193,232038 | OK |
+| 2026-11-19 | 2026-11-20 | GB00BLPK7227 | 1.140,337500 | 1,902174 | 1.142,239674 | OK |
+| 2026-11-24 | 2026-11-25 | GB00BT7J0134 | 3.585,204126 | 13,383771 | 3.598,587896 | **PARADA** |
+| 2026-12-01 | 2026-12-02 | GB00BWGDRG14 | 4.679,937500 | 52,190953 | 4.732,128453 | OK |
+| 2026-12-03 | 2026-12-04 | GB00BMGR2809 | 1.017,725000 | 1,069973 | 1.018,794973 | OK |
+
+| Grupo | Limpio (M£) | Corrido (M£) | Total (M£) | Resultados DMO (M£) | Limpio menos DMO (M£) |
+|---|---:|---:|---:|---:|---:|
+| 22 subastas y tenders | 55.711,200526 | 338,878695 | 56.050,079221 | 55.711,22 | −0,019474 |
+| 2 sindicaciones en PARADA | 7.571,959126 | 38,213934 | 7.610,173059 | 7.557,00 | +14,959126 |
+| Total | 63.283,159652 | 377,092628 | 63.660,252280 | 63.268,22 | +14,939652 |
+
+El corrido de **377,092628 M£** cubre el **96,95 %** de los 388,938948 M£ de la comparación original. El residual original de 11,846319 M£ era la suma de −2,857807 M£ en la parte limpia de subastas y tenders y +14,704126 M£ en la de sindicaciones. Los precios corregidos aumentan el limpio en 3,093332 M£. El nuevo total con corrido supera al DMO en 392,032280 M£. Después del corrido, quedan **14,939652 M£** de diferencia limpia, con −0,019474 M£ del redondeo de las 22 subastas y tenders y +14,959126 M£ de las dos sindicaciones. El corrido de estas últimas es 24,830163 M£ el 9-sep y 13,383771 M£ el 25-nov. Sus diferencias limpias de +7,755 y +7,204126 M£ siguen en PARADA para Sander, sin imputación.
+
+La prueba de la vía (a) reproduce 184.073 − 111.142 − 9.662,10 = **63.268,90 M£**, frente a **63.268,22 M£** por resultados y acumulados del DMO. Los 0,68 M£ caben en el redondeo de los remits. Las dos sindicaciones entran en esta comparación por las cifras de los remits. [Remit 12-ago](../ingest/fixtures/t601u/remit_2026-08-12.pdf) · [Remit 3-dic](../ingest/fixtures/t601u/remit_2026-12-03.pdf) · [Tests de t601u](../ingest/tests_gbp_t601u.py)
+
+La reproducción local de la captura del 8-dic deja la financiación neta de la semana al 2-dic en −4.651,971841 M£. La financiación neta sigue como contexto sin voto.
+
+`validate` y los gates narrativo y de publicación pasan en Python 3.13 y 3.11. El único `CHECK` en 1 de cada smoke es `tests_gbp_t598u`. Su aserción del 11-sep-2026 espera corrido negativo en la fecha de registro, donde la fórmula del DMO da +1,8804347826 £ por £100. El test existente se conservó y los tests de identidad de copias congeladas pasan. [Aserción de t598u](../ingest/tests_gbp_t598u.py#L128) · [Convención del DMO](https://www.dmo.gov.uk/responsibilities/gilt-market/about-gilts/)
