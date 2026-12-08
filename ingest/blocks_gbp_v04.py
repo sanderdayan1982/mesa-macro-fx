@@ -6,6 +6,7 @@ from typing import Dict, Optional
 from . import series as S
 from .series import Series
 from .blocks import entry
+from .calendar_gbp import uk_holidays
 from .scoring import Comps
 
 
@@ -32,8 +33,19 @@ def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dic
         D[k] = entry(k, ser, label, "daily", "ratio" if k == "iltr_cover" else unit, cfg, src, status="fresh" if ser else "unavailable")
     D["repo_maturities_next_4w"] = _cal_card("STR/ILTR/CTRF maturing in the next 4 weeks (scheduled drain)", ops.get("repo_maturities_ahead", []), unit)
     D["apf_redemptions_next_12m"] = _cal_card("APF gilt redemptions in the next 12 months (HMT → BoE, no reserve effect; refinancing need)", apf.get("apf_redemptions_ahead", []), unit, 365, 6)
-    a5 = S.rolling_sum(apf.get("apf_sales_daily", []), 5)
-    D["apf_sales_5d"] = entry("apf_sales_5d", a5, "APF sales, 5 sessions", "daily", unit, cfg, status="fresh" if a5 else "unavailable")
+    sales = apf.get("apf_sales_daily", [])
+    amounts = dict(sales)
+    closed = uk_holidays(cfg)
+    a5 = []
+    for day, _ in sales:
+        session = date.fromisoformat(day)
+        trailing = [day]
+        while len(trailing) < cfg["t597u"]["funding"]["window"]["value"]:
+            session -= timedelta(days=1)
+            if session.weekday() < 5 and session.isoformat() not in closed:
+                trailing.append(session.isoformat())
+        a5.append((day, round(sum(amounts.get(d, 0) for d in trailing), 4)))
+    D["apf_sales_5d"] = entry("apf_sales_5d", a5, "APF sales, 5 sessions", "event", unit, cfg, "BoE:gilt-sales-time-series.xlsx", status="fresh" if a5 else "unavailable")
     r5 = S.rolling_sum(ops.get("repo_net_daily", []), 5)
     D["repo_net_5d"] = entry("repo_net_5d", r5, "Repo net flow, 5 sessions", "daily", unit, cfg, status="fresh" if r5 else "unavailable")
     D["exchequer_residual_weekly"] = entry("exchequer_residual_weekly", resid.get("exchequer_residual_weekly", []),
@@ -42,6 +54,9 @@ def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dic
                                            equivalence_note="Exchequer + unobserved clients (foreign central banks, CCPs); cleaned per ADJUDICACION_METRICAS_GBP.md 4b")
     D["exchequer_residual_4w"] = entry("exchequer_residual_4w", resid.get("exchequer_residual_4w", []), "Exchequer residual, 4 weeks", "weekly", unit, cfg, status="fresh" if resid.get("exchequer_residual_4w") else "unavailable")
     E = block.get("series") or {}
+    for key in ("apf_sales_daily", "ctrf_net_daily"):
+        D[key]["frequency"] = "event"
+    D["ctrf_net_daily"]["zero_if_empty"] = cfg["t597u"]["events"]["ctrf"]["zero_if_empty"]
     if "government_account" in E and resid.get("exchequer_residual_weekly"):
         E["government_account"] = entry("government_account", resid["exchequer_residual_weekly"],
                                         "HMG Exchequer residual at BoE (weekly identity ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes)",
@@ -57,7 +72,7 @@ def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dic
                                          "BoE:indexed-long-term-repo-omos-by-operation.xlsx", status="fresh")
     if "apf_gilt_sales_by_bucket" in E and apf.get("apf_sales_daily"):
         E["apf_gilt_sales_by_bucket"] = entry("apf_gilt_sales_by_bucket", apf["apf_sales_daily"],
-                                              "APF gilt sales settled (− reserves, proceeds)", "daily", unit, cfg,
+                                              "APF gilt sales settled (− reserves, proceeds)", "event", unit, cfg,
                                               "BoE:gilt-sales-time-series.xlsx", status="fresh")
     if "source_health" in block and E:
         block["source_health"]["series_loaded"] = sum(1 for v in E.values() if v.get("value") is not None)
@@ -91,6 +106,7 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str,
                           ("net_issuance_private_daily", "Net issuance to the private sector (daily; − = drain)", "derived")):
         ser = iss.get(k, [])
         D[k] = entry(k, ser, label, "daily", "ratio" if k == "tbill_cover" else unit, cfg, src, status="fresh" if ser else "unavailable")
+    D["gilt_redeemed_apf"].update(frequency="event", display_only=True)
     wk = S.rolling_sum(iss.get("net_issuance_private_daily", []), 5)
     D["net_issuance"] = entry("net_issuance", wk, "Net issuance to the private sector, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if wk else "unavailable",
                               equivalence_note="v0.4: gilts (D1A Δ amount in issue) + T-bills − private redemptions − T-bill maturities − private coupons; gilt history starts with the archive (2026-09-10)")

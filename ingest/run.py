@@ -525,7 +525,7 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     if refresh_daily:
         from .funding_gbp import support_days
         ctrf_flows = _gbp_v04(cfg, a, blocks, hist_dir, oplog, errors)
-        support = support_days(cb_raw.get("RPWZ4TK", []), ctrf_flows)
+        support = support_days(cb_raw.get("RPWZ4TK", []), ctrf_flows, cfg["t597u"]["events"]["discretionary_operations"])
         blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"), support)
     if "monthly" in lanes or (a.backfill and "weekly" in lanes):
         blocks["banking"] = BG.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
@@ -631,7 +631,11 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
         V4.enrich_central_bank(cb, cfg, ops, apf, resid)
     if blocks.get("fiscal"):
         V4.enrich_fiscal(blocks["fiscal"], cfg, iss, cal, resid, reserves_w)
-        blocks["fiscal"]["_operation_schedules"] = EF.british_operations(rows)
+    from .calendar_gbp import event_schedules
+    active_schedules = EF.british_operations(rows)
+    active_schedules.update(event_schedules(cfg, apf, today))
+    if cb:
+        cb["_operation_schedules"] = active_schedules
     for k in ("str_net_daily", "str_outstanding_ops", "iltr_net_daily", "iltr_outstanding_ops", "repo_net_daily"):
         append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, ops.get(k, []))
     append_history_csv(os.path.join(hist_dir, "apf_sales_daily.csv"), "apf_sales_daily", apf.get("apf_sales_daily", []))

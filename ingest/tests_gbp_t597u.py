@@ -9,7 +9,8 @@ from pathlib import Path
 
 from .blocks_gbp import build_rates
 from . import funding_gbp as F
-from .calendar_gbp import sonia_freshness, weekly_report_lag
+from .calendar_gbp import apply_osf_calendar, event_schedules, sonia_freshness, weekly_report_lag
+from .event_freshness import apply
 from .run import fetch_gbp
 
 
@@ -95,6 +96,36 @@ class FundingTest(unittest.TestCase):
         self.assertEqual([F.band_level(x, cuts) for x in (lower, lower + 0.001, watch, upper, stress)],
                          ["FLOOR LEAK", "FLOOR LEAK WATCH", "NORMAL", "WATCH", "STRESS"])
         self.assertEqual(F.band_level(-1.99 / 15, cuts), "NORMAL")
+
+
+class EventCalendarTest(unittest.TestCase):
+    @staticmethod
+    def metric(day):
+        return {"date": day, "value": 12, "status": "stale", "calendar_status": "stale"}
+
+    def test_apf_pause_and_future_maturity(self):
+        sale = self.metric("2026-09-15")
+        redemption = self.metric("2026-10-22")
+        blocks = {"central_bank": {"derived": {"apf_sales_daily": sale}},
+                  "fiscal": {"derived": {"gilt_redeemed_apf": redemption}}}
+        schedules = event_schedules(CFG, {"apf_redemptions_ahead": [("2027-01-06", 100)]}, "2026-12-08")
+        notices = apply(CFG, blocks, schedules, date(2026, 12, 8))
+        self.assertEqual(notices, {})
+        self.assertEqual(sale["status"], "fresh")
+        self.assertEqual(redemption["status"], "fresh")
+        apply(CFG, blocks, schedules, date(2027, 1, 7))
+        self.assertEqual(redemption["status"], "fresh")
+        apply(CFG, blocks, schedules, date(2027, 1, 8))
+        self.assertEqual(redemption["status"], "stale")
+        self.assertEqual(redemption["next_publication"], "2027-01-06")
+
+    def test_osf_release_uses_following_maintenance_period(self):
+        entry = self.metric("2026-09-17")
+        apply_osf_calendar(CFG, entry, date(2026, 12, 8))
+        self.assertEqual(entry["status"], "reference")
+        self.assertEqual(entry["calendar_status"], "fresh")
+        self.assertEqual(entry["published"], "2026-11-25")
+        self.assertEqual(entry["next_publication"], "2027-01-06")
 
 
 class StandingFacilitiesTest(unittest.TestCase):

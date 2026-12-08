@@ -5,12 +5,15 @@
   4 rates         — SONIA − Bank Rate (floor system: normally negative; ≥ 0 persistent = friction), 5/10/20Y par curve
 Config: config/gbp.json v0.2.x (triangulated 2026-09-08)."""
 from __future__ import annotations
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from typing import Dict, List, Optional
 from . import series as S
 from . import funding_gbp as F
 from .series import Series
 from .thresholds import classify, signal_band
 from .quality import evaluate_series
+from .calendar_gbp import apply_osf_calendar
 from .scoring import Comps
 from .blocks import entry, clamp_status, _prev_levels, _alert, _base as _base0, _health
 
@@ -60,6 +63,9 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     pl = _prev_levels(prev)
     th = b.get("thresholds", {})
     E = _entries(cfg, "central_bank", data, freq, unit, pl, th)
+    today = datetime.now(ZoneInfo(cfg["timezone_source"])).date()
+    for key in ("osf_lending_usage", "osf_deposit_usage"):
+        apply_osf_calendar(cfg, E[key], today)
     raw = {k: _ser(data, sc) for k, sc in b["series"].items()}
     res, notes = raw["reserves"], raw["notes_in_circulation"]
     # Policy Balance Sheet = STR + long-term ops + TFSME + APF loan + sterling bonds (all reserve-creating assets)
@@ -111,7 +117,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     # flags (orthogonal)
     flags: List[str] = []
     if ctrf and ctrf > 0:
-        flags.append("CTRF_ACTIVE")
+        flags.append("CTRF_ACTIVA")
     rd_lvl = D["repo_dependence_ratio"].get("level")
     if rd_lvl in ("WATCH", "STRESS", "CRISIS"):
         flags.append("REPO_DEPENDENCE_ELEVATED")  # engine upgrades to *_STRESS only with price confirmation

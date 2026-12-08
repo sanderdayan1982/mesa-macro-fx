@@ -1428,6 +1428,44 @@
    "lower_watch_bps": {"value": -2.69, "origin": "IADB IUDSOIA−IUDBEDR, 2025-12-08 to 2026-12-03 (n=251): observed minimum −2.69 bp; watch strictly below.", "status": "PENDIENTE DE DECISIÓN DE SANDER"},
    "lower_leak_bps": {"value": -3.98, "origin": "IADB IUDSOIA−IUDBEDR, 2025-12-08 to 2026-12-03 (n=251): twice the median −1.99 bp, analogous to t583u.", "status": "PENDIENTE DE DECISIÓN DE SANDER"}
   },
+  "events": {
+   "apf_sales": {
+    "paused_from": "2026-09-17",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026",
+    "qt_mpc_origin": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/september-2026",
+    "plan": "£368bn of monetary policy holdings to zero by end-2034; average £46bn a year, including £20bn annual sales once resumed. Market auctions paused."
+   },
+   "apf_maturities": {
+    "origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/asset-purchase-facility/table-for-website.xlsx",
+    "october_origin": "https://www.bankofengland.co.uk/speech/2026/september/dave-ramsden-speech-on-quantitative-tightening",
+    "verified_dates": [
+     "2026-10-22"
+    ]
+   },
+   "osf": {
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools",
+    "schedule_origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/sterling-monetary-framework/calendar-of-open-market-operations.pdf",
+    "release_wednesday": 3,
+    "period_starts": [
+     "2025-12-18",
+     "2026-02-05",
+     "2026-03-19",
+     "2026-04-30",
+     "2026-06-18",
+     "2026-07-30",
+     "2026-09-17",
+     "2026-11-05",
+     "2026-12-17",
+     "2027-02-04"
+    ]
+   },
+   "ctrf": {
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools",
+    "announced_operations": [],
+    "zero_if_empty": "BoE activation requires a Market Notice and RPWZ4TK publishes outstanding balances, including observed weekly zeros. The operation series remains sparse."
+   },
+   "discretionary_operations": {}
+  },
   "operating_framework": {
    "reserve_remuneration": {
     "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
@@ -1452,6 +1490,54 @@
    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
   }
  },
+ "charts": {
+  "history_len": {"daily": 160, "weekly": 104, "monthly": 60, "event": 104, "default": 90},
+  "origin": "t580u §2.12 and observed GBP series history",
+  "event_series": {
+   "central_bank.series.apf_gilt_sales_by_bucket": {
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "reason_en": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_daily": {
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "reason_en": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_5d": {
+    "reason": "Rolling five-session cash sales at settlement. APF auctions paused.",
+    "reason_en": "Rolling five-session cash sales at settlement. APF auctions paused.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.series.osf_lending_usage": {
+    "reason": "OSF lending average published on the third Wednesday of the following maintenance period.",
+    "reason_en": "OSF lending average published on the third Wednesday of the following maintenance period.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.series.osf_deposit_usage": {
+    "reason": "OSF deposit average published on the third Wednesday of the following maintenance period.",
+    "reason_en": "OSF deposit average published on the third Wednesday of the following maintenance period.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.derived.ctrf_net_daily": {
+    "reason": "CTRF only operates after activation by a BoE Market Notice.",
+    "reason_en": "CTRF only operates after activation by a BoE Market Notice.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "fiscal.derived.gilt_redeemed_apf": {
+    "reason": "APF gilt portfolio maturities follow the official maturity profile.",
+    "reason_en": "APF gilt portfolio maturities follow the official maturity profile.",
+    "kind": "scheduled_operation",
+    "origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/asset-purchase-facility/table-for-website.xlsx"
+   }
+  }
+ },
  "event_freshness": {
   "origin": "t567u · DMO D1A, D2.1E, D2.2D y hojas oficiales de resultados STR / ILTR del BoE",
   "margin": {
@@ -1460,6 +1546,41 @@
   },
   "holidays": "uk_bank_holidays",
   "series": {
+   "central_bank.series.apf_gilt_sales_by_bucket": {
+    "schedule": "apf_auctions",
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_daily": {
+    "schedule": "apf_auctions",
+    "reason": "APF auctions paused (Market Notice 17-Sep-2026).",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.derived.apf_sales_5d": {
+    "schedule": "apf_auctions",
+    "reason": "Rolling five-session cash sales at settlement. APF auctions paused.",
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2026/asset-purchase-facility-gilt-sales-market-notice-17-september-2026"
+   },
+   "central_bank.series.osf_lending_usage": {
+    "schedule": "osf_maintenance",
+    "reason": "OSF lending average published on the third Wednesday of the following maintenance period.",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.series.osf_deposit_usage": {
+    "schedule": "osf_maintenance",
+    "reason": "OSF deposit average published on the third Wednesday of the following maintenance period.",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "central_bank.derived.ctrf_net_daily": {
+    "schedule": "ctrf_activations",
+    "reason": "CTRF only operates after activation by a BoE Market Notice.",
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "fiscal.derived.gilt_redeemed_apf": {
+    "schedule": "apf_maturities",
+    "reason": "APF gilt portfolio maturities follow the official maturity profile.",
+    "origin": "https://www.bankofengland.co.uk/-/media/boe/files/markets/asset-purchase-facility/table-for-website.xlsx"
+   },
    "central_bank.series.iltr_auction_result": {
     "reason": "Lectura de subasta, liquidación o vencimiento; la fecha depende de la operación.",
     "origin": "blocks.central_bank · t567u",

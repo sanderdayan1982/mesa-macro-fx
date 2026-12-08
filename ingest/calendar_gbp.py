@@ -58,3 +58,47 @@ def weekly_report_lag(last: str | None, today: date, cfg: dict) -> dict:
         "latest_iadb_observation": last,
         "origin": clock["origin"],
     }
+
+
+def osf_publications(cfg: dict) -> dict[str, str]:
+    """Observations are labelled by the start of the maintenance period."""
+    spec = cfg["t597u"]["events"]["osf"]
+    result = {}
+    for previous, following in zip(spec["period_starts"], spec["period_starts"][1:]):
+        start = date.fromisoformat(following)
+        first_wednesday = start + timedelta(days=(2 - start.weekday()) % 7)
+        published = first_wednesday + timedelta(weeks=spec["release_wednesday"] - 1)
+        result[previous] = published.isoformat()
+    return result
+
+
+def event_schedules(cfg: dict, apf: dict, today: str) -> dict:
+    """An explicit BoE pause is a readable calendar with no scheduled auctions."""
+    spec = cfg["t597u"]["events"]
+    route = spec["apf_sales"]
+    paused = route["paused_from"] <= today
+    maturity_dates = set(spec["apf_maturities"]["verified_dates"])
+    ahead = apf.get("apf_redemptions_ahead", [])
+    maturity_dates.update(day for day, _ in ahead)
+    osf = osf_publications(cfg)
+    return {
+        "apf_auctions": {"dates": [], "verified": paused},
+        "apf_maturities": {"dates": sorted(maturity_dates), "verified": bool(ahead)},
+        "osf_maintenance": {"dates": sorted(osf.values()), "verified": bool(osf)},
+        "ctrf_activations": {"dates": spec["ctrf"]["announced_operations"], "verified": True},
+    }
+
+
+def apply_osf_calendar(cfg: dict, entry: dict, today: date) -> None:
+    releases = osf_publications(cfg)
+    day = entry.get("date")
+    entry.update(role="reference_monthly", layer_block="B", display_only=True,
+                 reference_period="maintenance_period", origin=cfg["t597u"]["events"]["osf"]["origin"])
+    if day is None:
+        return
+    published = releases.get(day)
+    next_release = min((d for ref, d in releases.items() if ref > day), default=None)
+    entry.update(status="reference", calendar_status="fresh" if next_release and today.isoformat() <= next_release else "stale",
+                 published=published, next_publication=next_release)
+    if next_release is None:
+        entry.update(calendar_unknown=True, calendar_unknown_en="OSF maintenance period publication schedule unavailable")
