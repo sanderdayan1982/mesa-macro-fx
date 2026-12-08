@@ -3,13 +3,13 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-08T10:27:42+00:00",
+ "generated_at": "2026-12-08T12:07:11+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily/weekly Exchequer account is published in machine-readable form (DMO daily cash flow is PDF). ONS Public Sector Finances give central government cash requirement, expenditure and receipts monthly (~3-week lag). Gilt/T-bill issuance from DMO by event (pending).",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 6,
+  "series_loaded": 7,
   "series_expected": 6,
   "last_fetch_ok": true,
   "errors": [],
@@ -1959,6 +1959,60 @@
     "readings": 5,
     "trend": null,
     "momentum_en": "TURNING"
+   }
+  },
+  "gilt_redeemed_apf": {
+   "source_id": "DMO:D1A archive × APF profile",
+   "label": "APF-held gilt redemptions (HMT → BoE, no reserve effect)",
+   "usd_analog": null,
+   "unit": "GBP millions",
+   "frequency": "event",
+   "status": "fresh",
+   "value": 5742.8,
+   "date": "2026-10-22",
+   "prev_value": null,
+   "prev_date": null,
+   "change_abs": null,
+   "change_pct": null,
+   "zscore": null,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    5742.8
+   ],
+   "high_low": {
+    "high": 5742.8,
+    "high_date": "2026-10-22",
+    "low": 5742.8,
+    "low_date": "2026-10-22"
+   },
+   "age_days": 47,
+   "confidence": 70,
+   "latest_outlier": false,
+   "history": {
+    "dates": [
+     "2026-10-22"
+    ],
+    "values": [
+     5742.8
+    ]
+   },
+   "calendar_status": "fresh",
+   "display_only": true,
+   "label_es": "Vencimientos de gilts en poder del APF",
+   "label_en": "APF-held gilt redemptions (HMT → BoE, no reserve effect)",
+   "level_en": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "chart": {
+    "momentum": null,
+    "noise_min": null,
+    "readings": 5,
+    "trend": null,
+    "event_series": true,
+    "event_kind": "scheduled_operation",
+    "event_reason_en": "APF gilt portfolio maturities follow the official maturity profile."
    }
   },
   "tbill_issued": {
@@ -4095,6 +4149,117 @@
     "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
+  "net_treasury_financing_weekly": {
+   "source_id": "DMO:D2.1E,D2.2D,D1A",
+   "label": "Net Treasury financing (approximation: clean + accrued)",
+   "usd_analog": null,
+   "unit": "GBP millions",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": -4651.971841,
+   "date": "2026-12-02",
+   "prev_value": -4661.92734,
+   "prev_date": "2026-11-25",
+   "change_abs": 9.9555,
+   "change_pct": 0.2135,
+   "zscore": -0.2843,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    -6199.897893,
+    -4919.212916,
+    -4588.27357,
+    -2190.899737,
+    -3515.337645,
+    -10016.375598,
+    21072.309164,
+    -2850.364183,
+    -914.055609,
+    -7911.396085,
+    -4661.92734,
+    -4651.971841
+   ],
+   "high_low": {
+    "high": 21072.309164,
+    "high_date": "2026-10-28",
+    "low": -10016.375598,
+    "low_date": "2026-10-21"
+   },
+   "age_days": 6,
+   "confidence": 100,
+   "latest_outlier": false,
+   "history": {
+    "dates": [
+     "2026-09-16",
+     "2026-09-23",
+     "2026-09-30",
+     "2026-10-07",
+     "2026-10-14",
+     "2026-10-21",
+     "2026-10-28",
+     "2026-11-04",
+     "2026-11-11",
+     "2026-11-18",
+     "2026-11-25",
+     "2026-12-02"
+    ],
+    "values": [
+     -6199.897893,
+     -4919.212916,
+     -4588.27357,
+     -2190.899737,
+     -3515.337645,
+     -10016.375598,
+     21072.309164,
+     -2850.364183,
+     -914.055609,
+     -7911.396085,
+     -4661.92734,
+     -4651.971841
+    ]
+   },
+   "calendar_status": "fresh",
+   "display_only": true,
+   "origin": "actas/ORDEN_ENZO_GBP_t598u.md §2",
+   "method_en": "own calculation · DMO method (GBP_21)",
+   "method_es": "cálculo propio · método DMO (GBP_21)",
+   "partial_week": false,
+   "sessions": 5,
+   "coverage": {
+    "week_start": "2026-11-26",
+    "date": "2026-12-02",
+    "sessions": 5,
+    "expected_sessions": 5,
+    "partial_week": false,
+    "missing_sessions": [],
+    "settlement_reports_through": "2026-12-07",
+    "missing_cash_dates": [],
+    "cash_issues": {},
+    "d1a_notes": {},
+    "bill_issuance_cash": -5419.838388,
+    "bill_redemptions": 5499.995,
+    "gilt_issuance_and_buyback_cash": -4732.128453,
+    "gilt_private_redemptions": 0.0,
+    "net_financing_cash": -4651.971841
+   },
+   "label_es": "Financiación neta del Tesoro (aproximación: precio limpio + corrido)",
+   "label_en": "Net Treasury financing (approximation: clean + accrued)",
+   "level_en": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "chart": {
+    "momentum": null,
+    "noise_min": 1302.5614425,
+    "readings": 5,
+    "trend": [
+     -5387.080546,
+     -6122.18925,
+     -6857.297955
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
+  },
   "gross_marketable_debt": {
    "source_id": "DMO:D1A TOTAL_AMOUNT_IN_ISSUE + live D2.2D bills",
    "label": "Gross marketable debt",
@@ -4650,171 +4815,6 @@
    "state_en": "NO CONTRADICTION",
    "label_en": "Reference confirmation",
    "estado": "REFERENCIA"
-  },
-  "gilt_redeemed_apf": {
-   "source_id": "DMO:D1A archive × APF profile",
-   "label": "APF-held gilt redemptions (HMT → BoE, no reserve effect)",
-   "usd_analog": null,
-   "unit": "GBP millions",
-   "frequency": "event",
-   "status": "fresh",
-   "value": 5742.8,
-   "date": "2026-10-22",
-   "prev_value": null,
-   "prev_date": null,
-   "change_abs": null,
-   "change_pct": null,
-   "zscore": null,
-   "percentile": null,
-   "window": null,
-   "level": "SAFE",
-   "sparkline": [
-    5742.8
-   ],
-   "high_low": {
-    "high": 5742.8,
-    "high_date": "2026-10-22",
-    "low": 5742.8,
-    "low_date": "2026-10-22"
-   },
-   "age_days": 47,
-   "confidence": 70,
-   "latest_outlier": false,
-   "history": {
-    "dates": [
-     "2026-10-22"
-    ],
-    "values": [
-     5742.8
-    ]
-   },
-   "calendar_status": "fresh",
-   "display_only": true,
-   "label_es": "Vencimientos de gilts en poder del APF",
-   "label_en": "APF-held gilt redemptions (HMT → BoE, no reserve effect)",
-   "level_en": "NORMAL",
-   "estado": "FRESCA",
-   "level_es": "NORMAL",
-   "chart": {
-    "momentum": null,
-    "noise_min": null,
-    "readings": 5,
-    "trend": null,
-    "event_series": true,
-    "event_kind": "scheduled_operation",
-    "event_reason_en": "APF gilt portfolio maturities follow the official maturity profile."
-   }
-  },
-  "net_treasury_financing_weekly": {
-   "source_id": "DMO:D2.1E,D2.2D,D1A",
-   "label": "Net Treasury financing (approximation: clean + accrued)",
-   "usd_analog": null,
-   "unit": "GBP millions",
-   "frequency": "weekly",
-   "status": "fresh",
-   "value": -4651.971841,
-   "date": "2026-12-02",
-   "prev_value": -4661.92734,
-   "prev_date": "2026-11-25",
-   "change_abs": 9.9555,
-   "change_pct": 0.2135,
-   "zscore": -0.2843,
-   "percentile": null,
-   "window": null,
-   "level": "SAFE",
-   "sparkline": [
-    -6199.897893,
-    -4919.212916,
-    -4588.27357,
-    -2190.899737,
-    -3515.337645,
-    -10016.375598,
-    21072.309164,
-    -2850.364183,
-    -914.055609,
-    -7911.396085,
-    -4661.92734,
-    -4651.971841
-   ],
-   "high_low": {
-    "high": 21072.309164,
-    "high_date": "2026-10-28",
-    "low": -10016.375598,
-    "low_date": "2026-10-21"
-   },
-   "age_days": 6,
-   "confidence": 100,
-   "latest_outlier": false,
-   "history": {
-    "dates": [
-     "2026-09-16",
-     "2026-09-23",
-     "2026-09-30",
-     "2026-10-07",
-     "2026-10-14",
-     "2026-10-21",
-     "2026-10-28",
-     "2026-11-04",
-     "2026-11-11",
-     "2026-11-18",
-     "2026-11-25",
-     "2026-12-02"
-    ],
-    "values": [
-     -6199.897893,
-     -4919.212916,
-     -4588.27357,
-     -2190.899737,
-     -3515.337645,
-     -10016.375598,
-     21072.309164,
-     -2850.364183,
-     -914.055609,
-     -7911.396085,
-     -4661.92734,
-     -4651.971841
-    ]
-   },
-   "calendar_status": "fresh",
-   "display_only": true,
-   "origin": "actas/ORDEN_ENZO_GBP_t598u.md §2",
-   "method_en": "own calculation · DMO method (GBP_21)",
-   "method_es": "cálculo propio · método DMO (GBP_21)",
-   "partial_week": false,
-   "sessions": 5,
-   "coverage": {
-    "week_start": "2026-11-26",
-    "date": "2026-12-02",
-    "sessions": 5,
-    "expected_sessions": 5,
-    "partial_week": false,
-    "missing_sessions": [],
-    "settlement_reports_through": "2026-12-07",
-    "missing_cash_dates": [],
-    "cash_issues": {},
-    "d1a_notes": {},
-    "bill_issuance_cash": -5419.838388,
-    "bill_redemptions": 5499.995,
-    "gilt_issuance_and_buyback_cash": -4732.128453,
-    "gilt_private_redemptions": 0.0,
-    "net_financing_cash": -4651.971841
-   },
-   "label_es": "Financiación neta del Tesoro (aproximación: precio limpio + corrido)",
-   "label_en": "Net Treasury financing (approximation: clean + accrued)",
-   "level_en": "NORMAL",
-   "estado": "FRESCA",
-   "level_es": "NORMAL",
-   "chart": {
-    "momentum": null,
-    "noise_min": 1302.5614425,
-    "readings": 5,
-    "trend": [
-     -5387.080546,
-     -6122.18925,
-     -6857.297955
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
-   }
   }
  },
  "signals": {
@@ -4873,8 +4873,8 @@
    "b_direction": "INYECTA"
   },
   "confidence": "alta",
-  "label_en": "NEUTRAL",
-  "label_es": "NEUTRAL"
+  "label_es": "NEUTRAL",
+  "label_en": "NEUTRAL"
  },
  "history": {
   "dates": [
@@ -5308,22 +5308,13 @@
     "date": "2026-10-31",
     "label": "NEUTRAL",
     "score": 0.0
+   },
+   {
+    "date": "2026-10-31",
+    "label": "NEUTRAL",
+    "score": 0.0
    }
   ]
- },
- "method_tag": "gbp_t599u_exchequer_weekly",
- "sin_dato_nuevo": [
-  "DMO gilt auctions (bid-to-cover and tail)"
- ],
- "chart_text_en": {
-  "CHART_GAINING": "GAINING",
-  "CHART_FADING": "FADING",
-  "CHART_TURNING": "TURNING",
-  "CHART_FLAT": "FLAT",
-  "CHART_TREND_LABEL": "trend if unchanged — not a forecast",
-  "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
-  "CHART_NO_DATA": "insufficient data",
-  "CHART_NO_DATES": "no scheduled dates in the window"
  },
  "financing_operations": [
   {
@@ -5739,5 +5730,19 @@
    "control_breach": false
   }
  ],
- "financing_control_breaches": []
+ "financing_control_breaches": [],
+ "method_tag": "gbp_t599u_exchequer_weekly",
+ "sin_dato_nuevo": [
+  "DMO gilt auctions (bid-to-cover and tail)"
+ ],
+ "chart_text_en": {
+  "CHART_GAINING": "GAINING",
+  "CHART_FADING": "FADING",
+  "CHART_TURNING": "TURNING",
+  "CHART_FLAT": "FLAT",
+  "CHART_TREND_LABEL": "trend if unchanged — not a forecast",
+  "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
+  "CHART_NO_DATA": "insufficient data",
+  "CHART_NO_DATES": "no scheduled dates in the window"
+ }
 }
