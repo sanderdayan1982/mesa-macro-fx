@@ -45,6 +45,13 @@ def revisions() -> List[dict]:
     return list(_REVISIONS)
 
 
+def resolve(name: str) -> List[dict]:
+    """A regressed source made whole by its official backup (t611u §1.1.5): the held state clears by itself."""
+    gone = [ev for ev in _EVENTS if ev.get("name") == name]
+    _EVENTS[:] = [ev for ev in _EVENTS if ev.get("name") != name]
+    return gone
+
+
 def _day_es(day: str) -> str:
     d = date.fromisoformat(day[:10])
     return "%d-%s" % (d.day, MONTHS_ES[d.month - 1])
