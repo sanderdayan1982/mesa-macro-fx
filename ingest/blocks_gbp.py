@@ -282,8 +282,8 @@ def _persistent_level(vals: List[float], abs_spec: dict, n: int = 3) -> str:
     return lvl
 
 
-def sonia_entry(name: str, series: Series, label: str, unit: str, cfg: dict, *args, **kwargs) -> dict:
-    q = evaluate_series(name, series, "daily", cfg, calendar="boe_sonia_iadb")
+def sonia_entry(name: str, series: Series, label: str, unit: str, cfg: dict, *args, now=None, **kwargs) -> dict:
+    q = evaluate_series(name, series, "daily", cfg, now=now, calendar="boe_sonia_iadb")
     result = entry(name, series, label, "daily", unit, cfg, *args, quality=q, **kwargs)
     if result["date"]:
         result["reference_date"] = result["date"]

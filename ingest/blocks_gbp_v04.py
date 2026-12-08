@@ -17,6 +17,23 @@ def _cal_card(label: str, ahead: Series, unit: str, days: int = 28, n: int = 8) 
             "status": "fresh" if ahead else "unavailable", "date": date.today().isoformat(), "calendar": sel[:n]}
 
 
+def apf_sales_window(cfg: dict, sales: Series) -> Series:
+    """Sum UK sessions backward from each observed settlement in the APF results file."""
+    amounts = dict(sales)
+    closed = uk_holidays(cfg)
+    length = cfg["t597u"]["funding"]["window"]["value"]
+    output = []
+    for day, _ in sales:
+        session = date.fromisoformat(day)
+        trailing = [day]
+        while len(trailing) < length:
+            session -= timedelta(days=1)
+            if session.weekday() < 5 and session.isoformat() not in closed:
+                trailing.append(session.isoformat())
+        output.append((day, round(sum(amounts.get(d, 0) for d in trailing), 4)))
+    return output
+
+
 def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dict[str, Series], resid: Dict[str, Series]) -> dict:
     unit = cfg["units"]["balance_sheet"]
     D = block["derived"]
@@ -34,18 +51,14 @@ def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dic
     D["repo_maturities_next_4w"] = _cal_card("STR/ILTR/CTRF maturing in the next 4 weeks (scheduled drain)", ops.get("repo_maturities_ahead", []), unit)
     D["apf_redemptions_next_12m"] = _cal_card("APF gilt redemptions in the next 12 months (HMT → BoE, no reserve effect; refinancing need)", apf.get("apf_redemptions_ahead", []), unit, 365, 6)
     sales = apf.get("apf_sales_daily", [])
-    amounts = dict(sales)
-    closed = uk_holidays(cfg)
-    a5 = []
-    for day, _ in sales:
-        session = date.fromisoformat(day)
-        trailing = [day]
-        while len(trailing) < cfg["t597u"]["funding"]["window"]["value"]:
-            session -= timedelta(days=1)
-            if session.weekday() < 5 and session.isoformat() not in closed:
-                trailing.append(session.isoformat())
-        a5.append((day, round(sum(amounts.get(d, 0) for d in trailing), 4)))
-    D["apf_sales_5d"] = entry("apf_sales_5d", a5, "APF sales, 5 sessions", "event", unit, cfg, "BoE:gilt-sales-time-series.xlsx", status="fresh" if a5 else "unavailable")
+    if cfg.get("t597u"):
+        a5 = apf_sales_window(cfg, sales)
+        freq = "event"
+    else:
+        a5, freq = S.rolling_sum(sales, 5), "daily"
+    D["apf_sales_5d"] = entry("apf_sales_5d", a5, "APF sales, 5 sessions", freq, unit, cfg,
+                             "BoE:gilt-sales-time-series.xlsx" if cfg.get("t597u") else None,
+                             status="fresh" if a5 else "unavailable")
     r5 = S.rolling_sum(ops.get("repo_net_daily", []), 5)
     D["repo_net_5d"] = entry("repo_net_5d", r5, "Repo net flow, 5 sessions", "daily", unit, cfg, status="fresh" if r5 else "unavailable")
     D["exchequer_residual_weekly"] = entry("exchequer_residual_weekly", resid.get("exchequer_residual_weekly", []),
@@ -54,9 +67,10 @@ def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dic
                                            equivalence_note="Exchequer + unobserved clients (foreign central banks, CCPs); cleaned per ADJUDICACION_METRICAS_GBP.md 4b")
     D["exchequer_residual_4w"] = entry("exchequer_residual_4w", resid.get("exchequer_residual_4w", []), "Exchequer residual, 4 weeks", "weekly", unit, cfg, status="fresh" if resid.get("exchequer_residual_4w") else "unavailable")
     E = block.get("series") or {}
-    for key in ("apf_sales_daily", "ctrf_net_daily"):
-        D[key]["frequency"] = "event"
-    D["ctrf_net_daily"]["zero_if_empty"] = cfg["t597u"]["events"]["ctrf"]["zero_if_empty"]
+    if cfg.get("t597u"):
+        for key in ("apf_sales_daily", "ctrf_net_daily"):
+            D[key]["frequency"] = "event"
+        D["ctrf_net_daily"]["zero_if_empty"] = cfg["t597u"]["events"]["ctrf"]["zero_if_empty"]
     if "government_account" in E and resid.get("exchequer_residual_weekly"):
         E["government_account"] = entry("government_account", resid["exchequer_residual_weekly"],
                                         "HMG Exchequer residual at BoE (weekly identity ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes)",
@@ -72,8 +86,13 @@ def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dic
                                          "BoE:indexed-long-term-repo-omos-by-operation.xlsx", status="fresh")
     if "apf_gilt_sales_by_bucket" in E and apf.get("apf_sales_daily"):
         E["apf_gilt_sales_by_bucket"] = entry("apf_gilt_sales_by_bucket", apf["apf_sales_daily"],
-                                              "APF gilt sales settled (− reserves, proceeds)", "event", unit, cfg,
+                                              "APF gilt sales settled (− reserves, proceeds)", freq, unit, cfg,
                                               "BoE:gilt-sales-time-series.xlsx", status="fresh")
+        bucket_rows = apf.get("apf_sales_buckets", [])
+        if bucket_rows:
+            E["apf_gilt_sales_by_bucket"].update(label="APF gilt sales by announced maturity sector",
+                                                bucket_sales=bucket_rows,
+                                                bucket_origin=cfg["t597u"]["events"]["apf_sales"]["bucket_origin"])
     if "source_health" in block and E:
         block["source_health"]["series_loaded"] = sum(1 for v in E.values() if v.get("value") is not None)
     C = Comps(cfg, "mean2")

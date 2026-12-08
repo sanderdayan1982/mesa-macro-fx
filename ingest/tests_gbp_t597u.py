@@ -8,7 +8,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .blocks_gbp import build_rates
-from .blocks_gbp_t597u import reference_mix
+from .blocks_gbp_t597u import annotate_states, price_transmission, reference_mix
+from .liquidity_reporter import _build_gbp_t597u
 from . import funding_gbp as F
 from .calendar_gbp import apply_osf_calendar, event_schedules, sonia_freshness, upcoming, weekly_report_lag
 from .fiscal_gbp import bill_cash, build_weekly
@@ -100,6 +101,37 @@ class FundingTest(unittest.TestCase):
         self.assertEqual(F.band_level(-1.99 / 15, cuts), "NORMAL")
 
 
+class TransmissionTest(unittest.TestCase):
+    def test_observed_prices_vote_only_by_common_reference_date(self):
+        now = datetime(2026, 12, 8, 9, 30, tzinfo=timezone.utc)
+        days = ["2026-12-02", "2026-12-03", "2026-12-04"]
+        spread = {"date": days[1], "value": -1.0, "status": "fresh",
+                  "label": "SONIA − Bank Rate", "history": {"dates": days[:2], "values": [-2, -1]}}
+        gilt = {"date": days[-1], "value": 4.8, "status": "fresh", "label": "5-year gilt",
+                "history": {"dates": days, "values": [4.5, 4.6, 4.8]}}
+        rates = {"series": {"bond_5y": gilt}, "derived": {"overnight_minus_policy_bps": spread}}
+        bank = {"as_of": days[0], "derived": {}}
+        curves = {"ois_2y": list(zip(days, [3.8, 3.9, 4.0])), "ois_5y": list(zip(days, [4.0, 4.1, 4.2]))}
+        price_transmission(CFG, bank, rates, curves, now)
+        vote = bank["derived"]["price_transmission"]
+        self.assertEqual((vote["date"], vote["value"], vote["status"]), (days[1], -1, "fresh"))
+
+
+class StateLabelsTest(unittest.TestCase):
+    def test_dynamic_state_twins_follow_engine_codes(self):
+        obj = {"regimes": {"central_bank": {"confirmed": "INJECTION", "state": {"raw": "INJECTION"}}},
+               "derived": {"funding_stress_5d": {"label_es": "Financiación", "level": "NORMAL"}}}
+        annotate_states(obj)
+        self.assertEqual(obj["regimes"]["central_bank"]["confirmed_es"], "INYECCIÓN")
+        obj["regimes"]["central_bank"]["confirmed"] = "DRAIN"
+        metric = obj["derived"]["funding_stress_5d"]
+        metric["level"] = "FRICTION"
+        annotate_states(obj)
+        self.assertEqual(obj["regimes"]["central_bank"]["confirmed_es"], "DRENAJE")
+        self.assertEqual(metric["level_es"], "FRICCIÓN")
+        self.assertEqual(metric["label_es"], "Financiación")
+
+
 class ReferenceMixTest(unittest.TestCase):
     def reference(self, change, now):
         item = {"date": "2026-10-31", "source_id": "HF6W", "status": "fresh", "change_abs": change}
@@ -125,18 +157,30 @@ class ReferenceMixTest(unittest.TestCase):
 
 
 class TreasuryCashTest(unittest.TestCase):
+    def test_bulletin_keeps_the_cash_sign(self):
+        fiscal = {"derived": {"net_treasury_financing_weekly": {
+            "date": "2026-12-02", "value": -800, "unit": "GBP millions", "status": "fresh",
+            "frequency": "weekly", "label_en": "Net Treasury financing"
+        }}}
+        reg = {"regimes": {"fiscal": {"confirmed": "DRAIN"}}}
+        bulletin = _build_gbp_t597u({}, fiscal, {}, {}, reg, en=True)
+        self.assertEqual(bulletin["latest"]["fiscal"]["value"], -800)
+        self.assertIn("Treasury drains", bulletin["treasury_message"])
+        self.assertIn("−0.8 bn GBP", bulletin["treasury_message"])
+
     def test_discount_and_redemption_sign(self):
         rows = [{"issue_date": "2026-12-03", "maturity_date": "2026-12-09",
                  "size_m": "100", "average_price_gbp": "99.5"}]
         issue, maturity, missing = bill_cash(rows, "2026-12-09")
         self.assertEqual((issue["2026-12-03"], maturity["2026-12-09"], missing), (-99.5, 100, set()))
         archive = {f"2026-12-{d:02d}": {} for d in (3, 4, 7, 8, 9)}
-        sources = {"d22d": rows, "d21e": [{"settlement": "2026-11-01", "clean_price": "99"}]}
+        sources = {"d22d": rows + [{"issue_date": "2026-12-10", "maturity_date": "2027-01-10", "size_m": "10"}],
+                   "d21e": [{"settlement": "2026-12-10", "type": "Cancellation"}]}
         full = build_weekly(CFG, sources, archive, [], "2026-12-09")[-1]
         self.assertEqual(full["net_financing_cash"], 0.5)
         self.assertFalse(full["partial_week"])
         self.assertEqual(full["sessions"], 5)
-        sources["d21e"] = [{"settlement": "2026-12-04", "type": "Outright", "clean_price": "99"}]
+        sources["d21e"].append({"settlement": "2026-12-04", "type": "Outright", "clean_price": "99"})
         unpriced = build_weekly(CFG, sources, archive, [], "2026-12-09")[-1]
         self.assertTrue(unpriced["partial_week"])
         self.assertIsNone(unpriced["net_financing_cash"])

@@ -336,6 +336,21 @@ def apf_series(sales_rows: List[Row], profile_rows: List[Row]) -> Dict[str, Seri
             "apf_redemptions_ahead": _bucket({d: v for d, v in red.items() if d > today})}
 
 
+def apf_sales_buckets(rows: List[Row], sectors: dict, today: str) -> list:
+    """Official auction categories joined to cash settlement proceeds in the BoE workbook."""
+    totals = defaultdict(float)
+    for row in rows:
+        operation = row.get("operation_date")
+        settlement = _iso(row.get("settlement_date"))
+        value = _num(row.get("allocated_proceeds_m"))
+        if operation in sectors and settlement and settlement <= today and value is not None:
+            totals[operation, settlement] -= value
+    return [
+        {"operation_date": operation, "settlement_date": settlement, "bucket": sectors[operation], "cash_m": round(value, 4)}
+        for (operation, settlement), value in sorted(totals.items())
+    ]
+
+
 def apf_holdings_by_name(profile_rows: List[Row]) -> Dict[str, float]:
     """{normalised gilt name: APF nominal £mn} for the private-share split of redemptions and coupons"""
     out: Dict[str, float] = {}

@@ -36,6 +36,9 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today):
     last = min(today, max(archive))
     first = min(archive)
     bill_issues, bill_maturities, missing_bill_cash = bill_cash(rows["d22d"], last)
+    latest_bill_settlement = max((_iso(r.get("issue_date")) or "" for r in rows["d22d"]), default="")
+    latest_gilt_settlement = max((_iso(r.get("settlement")) or "" for r in rows["d21e"]), default="")
+    settled_through = min(last, latest_bill_settlement, latest_gilt_settlement)
     missing_gilt_cash = {
         row["settlement"] for row in rows["d21e"]
         if _d21e_kind(row) in {"issue", "buyback"} and row.get("settlement")
@@ -43,6 +46,11 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today):
     # The existing D1A archival reconstruction is in nominal amounts.
     # A positive private redemption cannot be treated as a verified cash leg.
     missing_gilt_cash.update(d for d, value in gilt_redemptions if value)
+    source_dates = {r.get("settlement") for r in rows["d21e"]}
+    snapshot_dates = sorted(archive)
+    for previous, day in zip(snapshot_dates, snapshot_dates[1:]):
+        if day not in source_dates and sum(archive[day].values()) != sum(archive[previous].values()):
+            missing_gilt_cash.add(day)
     day = date.fromisoformat(first)
     day -= timedelta(days=(day.weekday() - 3) % 7)
     closed = uk_holidays(cfg)
@@ -53,7 +61,7 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today):
                     if (day + timedelta(days=i)).weekday() < 5 and (day + timedelta(days=i)).isoformat() not in closed]
         observed = [d for d in sessions if d in archive and d <= last]
         unpriced = sorted(set(sessions) & (missing_gilt_cash | missing_bill_cash))
-        covered = bool(sessions) and observed == sessions and close.isoformat() <= last
+        covered = bool(sessions) and observed == sessions and close.isoformat() <= settled_through
         bill_issue = round(sum(bill_issues[d] for d in observed), 6)
         bill_maturity = round(sum(bill_maturities[d] for d in observed), 6)
         result.append({"week_start": day.isoformat(), "date": close.isoformat(), "sessions": len(observed),

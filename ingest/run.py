@@ -598,6 +598,8 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     days = O.business_days((date.today() - timedelta(days=_v04_window_days(a))).isoformat(), today)
     ops = O.repo_series(rows.get("str", []), rows.get("iltr", []), rows.get("ctrf", []), days)
     apf = O.apf_series(rows.get("apf_sales", []), rows.get("apf_profile", []))
+    apf["apf_sales_buckets"] = O.apf_sales_buckets(rows.get("apf_sales", []),
+                                                cfg["t597u"]["events"]["apf_sales"]["auction_buckets"], today)
     apf_name = O.apf_holdings_by_name(rows.get("apf_profile", []))
     # D1A archive (append-only; gilt issuance = Δ amount in issue between snapshots)
     d1a_path = os.path.join(hist_dir, "dmo_gilts_in_issue.csv")
@@ -613,13 +615,15 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     gi = O.issuance_from_archive(arch, red_by_isin, apf_by_isin, {r["isin"]: r.get("first_issue_date", "") for r in rows.get("d1a", []) if r.get("isin")})
     cal = O.gilt_calendar(rows.get("d1a", []), apf_name)
     tb = O.tbill_series(rows.get("d22d", []))
-    tb["tbill_issued"], tb["tbill_matured"] = O._dense(tb["tbill_issued"], days), O._dense(tb["tbill_matured"], days)  # true sessions for 5-day sums
+    last_settlement_snapshot = max(arch, default="")
+    treasury_days = [d for d in days if d <= last_settlement_snapshot]
+    tb["tbill_issued"], tb["tbill_matured"] = O._dense(tb["tbill_issued"], treasury_days), O._dense(tb["tbill_matured"], treasury_days)  # true sessions for 5-day sums
     # coupons paid in the last 60 days: estimated from the current snapshot (amounts barely change between coupon date and today)
     cp_paid = O.coupons_paid_recent(rows.get("d1a", []), apf_name, 60)
     iss = dict(gi)
     iss.update(tb)
     iss["coupons_private_paid"] = cp_paid
-    iss["net_issuance_private_daily"] = O.net_issuance_private(gi["gilt_issued_daily"], gi["gilt_redeemed_private"], tb["tbill_issued"], tb["tbill_matured"], cp_paid, days)
+    iss["net_issuance_private_daily"] = O.net_issuance_private(gi["gilt_issued_daily"], gi["gilt_redeemed_private"], tb["tbill_issued"], tb["tbill_matured"], cp_paid, treasury_days)
     # Seed before the first D1A archive snapshot (ADJUDICACION_GBP_EMISION.md, "Diseño del seed GBP"): D2.1E issuance by settlement,
     # D1C gross redemptions, rule coupons on the back-solved private outstanding, D2.2D bills (full history). Strictly before the
     # first snapshot; from that date the archive path above rules untouched. Deterministic → re-runs are idempotent on the CSVs.
@@ -3000,6 +3004,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     # t514u: publication rule FRESCA / REFERENCIA (withheld series only in quality.json; v0.4 shadow out of the bots' JSONs)
     PC.publish(cfg, blocks, quality, ROOT, ccy, gated)
     # ── write outputs ──
+    if ccy == "gbp":
+        from .blocks_gbp_t597u import annotate_states
+        annotate_states(regime)
+        for block in blocks.values():
+            annotate_states(block)
     for bname, blk in blocks.items():
         if ccy == "gbp":
             blk["generated_at"] = quality["generated_at"]

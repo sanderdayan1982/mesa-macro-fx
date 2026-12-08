@@ -68,6 +68,8 @@ function metricCard(block,key,e){
   const chart=e.history&&!e.data_version?`<div class="chart" data-chart="history">${hchart(e,{zero:e.unit==='bps'||key==='band_position'})}</div>`:'';
   const prices=e.price_inputs?table(['Price input','Reference date','Value'],Object.entries(e.price_inputs)
     .map(([key,row])=>[D.banking?.derived?.[key]?.label_en||key,row.date,format(row.value,D.banking?.derived?.[key]?.unit)])):'';
+  const buckets=e.bucket_sales?table(['Settlement','Sector','Cash'],e.bucket_sales
+    .map(row=>[row.settlement_date,row.bucket,sterling(row.cash_m/1000)])):'';
   const weekly=e.coverage?table(['Observed sessions','Expected sessions','Week complete'],
     [[e.coverage.sessions,e.coverage.expected_sessions,e.coverage.partial_week?'No':'Yes']]):'';
   const value=e.value==null?'':format(e.value,e.unit);
@@ -77,7 +79,7 @@ function metricCard(block,key,e){
     ${value?`<div class="kpi sm">${escapeHTML(value)}</div>`:''}
     <div class="card-src">${escapeHTML(details.join(' · '))}</div>${chart}
     ${textThresholds?`<div class="note">${textThresholds}</div>`:''}${review}${limits?`<div class="card-src">${limits}</div>`:''}
-    ${chart?'':eventBars(e)}${weekly}${prices}</article>`;
+    ${chart?'':eventBars(e)}${weekly}${prices}${buckets}</article>`;
 }
 function render(){
   const r=D.regime||{}, q=D.quality||{}, a=D.agent||{}, g=r.regimes||{};

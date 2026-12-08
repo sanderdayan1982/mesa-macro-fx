@@ -199,7 +199,7 @@ def price_transmission(cfg, bank, rates, curves, now):
         # A sign is dimensionless, so percentage points and basis points need no scale conversion.
         score.append((current, _sign(sum(_sign(h[prior] - h[current]) for h in history))))
     card = sonia_entry("price_transmission", score, "Price transmission", "score", cfg,
-                       "derived:SONIA spread, OIS 2y, OIS 5y, IUDSNPY")
+                       "derived:SONIA spread, OIS 2y, OIS 5y, IUDSNPY", now=now)
     if any(e.get("status") not in CURRENT for e in inputs):
         if card.get("value") is not None:
             card.update(status="stale", calendar_status="stale")
@@ -228,6 +228,43 @@ def latest_observations(blocks):
             candidates[name] = max(entries, key=lambda row: (row[2].get("frequency") == "daily",
                                     row[2].get("status") != "reference", row[2]["date"], row[1] in preferred.get(name, set())))
     return candidates
+
+
+def annotate_states(node, parent=None):
+    """Add dynamic twins beside the engine codes using the common dictionaries."""
+    from . import narrative as N
+
+    if isinstance(node, list):
+        for item in node:
+            annotate_states(item, parent)
+        return
+    if not isinstance(node, dict):
+        return
+    common_levels_es = dict(N.LEVEL_ES_SERIES, NORMAL="NORMAL", FRICTION="FRICCIÓN",
+                            **{"FLOOR LEAK": "FUGA DEL SUELO", "FLOOR LEAK WATCH": "VIGILANCIA DE FUGA DEL SUELO"})
+    common_levels_en = dict(N.LEVEL_EN_SERIES, NORMAL="NORMAL", FRICTION="FRICTION",
+                            **{"FLOOR LEAK": "FLOOR LEAK", "FLOOR LEAK WATCH": "FLOOR LEAK WATCH"})
+    for key, value in list(node.items()):
+        pair = None
+        if key in {"regime", "raw_regime", "confirmed"} or parent == "state" and key in {"raw", "candidate"}:
+            pair = (N.REGIME_ES, N.REGIME_EN)
+        elif key in {"level", "reserves_level", "spread_level"}:
+            pair = (common_levels_es, common_levels_en)
+        elif key == "phase":
+            pair = (N.PHASE_ES, N.PHASE_EN)
+        elif key == "signal":
+            pair = (N.SIGNAL_ES, N.SIGNAL_EN)
+        elif key == "label" and parent == "signals":
+            pair = (N.REGIME_ES | {"FLOOR INTACT": "SUELO ESTABLE", "FLOOR FRICTION": "FRICCIÓN DE SUELO",
+                                   "FUNDING STRESS": "ESTRÉS DE FINANCIACIÓN", "SIN DATO NUEVO": "SIN DATO NUEVO"},
+                    N.REGIME_EN | {"FLOOR INTACT": "FLOOR INTACT", "FLOOR FRICTION": "FLOOR FRICTION",
+                                   "FUNDING STRESS": "FUNDING STRESS", "SIN DATO NUEVO": "NO NEW DATA"})
+        if pair and isinstance(value, str):
+            for suffix, mapping in zip(("_es", "_en"), pair):
+                if value in mapping:
+                    node[key + suffix] = mapping[value]
+        if isinstance(value, (dict, list)) and not key.endswith(("_en", "_es")):
+            annotate_states(value, key)
 
 
 def annotate_entries(cfg, blocks):
