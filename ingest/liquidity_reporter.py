@@ -519,6 +519,41 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
     return _bulletin(reg, cb_msg, fi_msg, res_d, ga_d, _direction(res_chg), _direction(ga_chg, invert=True))
 
 
+def _cad_split(fi: dict, lang: str = "es"):
+    """t595u (CAD): principal and coupons apart, desk sign (− = drain) as fiscal.json, plus the daily residual as context.
+    Returns (text, freshest date of the quoted figures) or None when the split is not in the JSON (older inputs keep the old text)."""
+    pv = _val(fi, "derived", "net_issuance_principal_5d")
+    if pv is None:
+        return None
+    cv = _val(fi, "derived", "bond_coupons_net_5d")
+    rv = _val(fi, "derived", "fiscal_flow_ex_financing_daily")
+    num = _es_num if lang == "es" else _en_num
+    u = "mm" if lang == "es" else "bn"
+
+    def amt(v):
+        return "%sC$%s %s" % ("−" if v < 0 else "+" if v > 0 else "", num(_div(v, 1000.0, absolute=True), 2), u)
+
+    def eff(v):
+        if lang == "es":
+            return " (drena)" if v < 0 else " (inyecta)" if v > 0 else ""
+        return " (drains)" if v < 0 else " (injects)" if v > 0 else ""
+    pd_ = _dt(fi, "derived", "net_issuance_principal_5d")
+    if lang == "es":
+        t = "emisión neta de principal en 5 sesiones: %s%s (%s)" % (amt(pv), eff(pv), pd_)
+        if cv is not None:
+            t += "; cupones (intereses del Estado = gasto público) en 5 sesiones: %s%s" % (amt(cv), eff(cv))
+        if rv is not None:
+            t += "; flujo fiscal sin financiación (residuo: impuestos − gasto; contexto, sin voto) del %s: %s%s" % (_dt(fi, "derived", "fiscal_flow_ex_financing_daily"), amt(rv), eff(rv))
+    else:
+        t = "net issuance of principal over 5 sessions: %s%s (%s)" % (amt(pv), eff(pv), pd_)
+        if cv is not None:
+            t += "; coupons (government interest = public spending) over 5 sessions: %s%s" % (amt(cv), eff(cv))
+        if rv is not None:
+            t += "; fiscal flow ex financing (residual: taxes − spending; context, no vote) on %s: %s%s" % (_dt(fi, "derived", "fiscal_flow_ex_financing_daily"), amt(rv), eff(rv))
+    dates = [d for d in (pd_, _dt(fi, "derived", "bond_coupons_net_5d") if cv is not None else None,
+                         _dt(fi, "derived", "fiscal_flow_ex_financing_daily") if rv is not None else None) if d and d != "—"]
+    return t, max(dates) if dates else None
+
 _MES_ES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 _MON_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
