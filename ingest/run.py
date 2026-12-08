@@ -1272,9 +1272,8 @@ def _jpy_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
                     recs.append(J.parse_daily_file(blob, fn))
             except Exception as e:  # noqa
                 errors.append("boj_jd_v04[%s]: %s" % (d, str(e)[:60]))
-        reference = (today_jst if today_jst.weekday() < 5 and today_jst.isoformat() not in closed
-                     else J.adjacent_session(today_jst, -1, closed))
-        upcoming = J.adjacent_session(reference, 1, closed)
+        # t587u: before 18:00 Tokyo the latest published pair is jx(previous session) + jp(today)
+        reference, upcoming = J.preview_days(datetime.now(ZoneInfo("Asia/Tokyo")), cfg)
         for kind, day in (("jx", reference), ("jp", upcoming)):
             fn = "%s%s.xlsx" % (kind, day.strftime("%Y%m%d"))
             try:
