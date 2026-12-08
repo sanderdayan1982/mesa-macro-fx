@@ -3,13 +3,13 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-08T17:22:10+00:00",
+ "generated_at": "2026-12-08T17:31:35+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily/weekly Exchequer account is published in machine-readable form (DMO daily cash flow is PDF). ONS Public Sector Finances give central government cash requirement, expenditure and receipts monthly (~3-week lag). Gilt/T-bill issuance from DMO by event (pending).",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 6,
+  "series_loaded": 7,
   "series_expected": 6,
   "last_fetch_ok": true,
   "errors": [],
@@ -5661,17 +5661,6 @@
     "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
-  "b_confirmation": {
-   "label": "Reference confirmation",
-   "label_es": "Confirmación de referencia",
-   "status": "reference",
-   "value": null,
-   "date": "2026-10-31",
-   "state": "SIN CONTRADICCIÓN",
-   "state_en": "NO CONTRADICTION",
-   "label_en": "Reference confirmation",
-   "estado": "REFERENCIA"
-  },
   "fiscal_flow_ex_financing_weekly": {
    "source_id": "derived:exchequer_residual_weekly-net_treasury_financing_weekly",
    "label": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
@@ -5770,6 +5759,17 @@
     ],
     "trend_label_en": "trend if unchanged — not a forecast"
    }
+  },
+  "b_confirmation": {
+   "label": "Reference confirmation",
+   "label_es": "Confirmación de referencia",
+   "status": "reference",
+   "value": null,
+   "date": "2026-10-31",
+   "state": "SIN CONTRADICCIÓN",
+   "state_en": "NO CONTRADICTION",
+   "label_en": "Reference confirmation",
+   "estado": "REFERENCIA"
   }
  },
  "signals": {
@@ -6278,6 +6278,11 @@
     "date": "2026-10-31",
     "label": "NEUTRAL",
     "score": 0.0
+   },
+   {
+    "date": "2026-10-31",
+    "label": "NEUTRAL",
+    "score": 0.0
    }
   ]
  },
@@ -6697,19 +6702,6 @@
  ],
  "financing_control_breaches": [],
  "method_tag": "gbp_t599u_exchequer_weekly",
- "sin_dato_nuevo": [
-  "DMO gilt auctions (bid-to-cover and tail)"
- ],
- "chart_text_en": {
-  "CHART_GAINING": "GAINING",
-  "CHART_FADING": "FADING",
-  "CHART_TURNING": "TURNING",
-  "CHART_FLAT": "FLAT",
-  "CHART_TREND_LABEL": "trend if unchanged — not a forecast",
-  "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
-  "CHART_NO_DATA": "insufficient data",
-  "CHART_NO_DATES": "no scheduled dates in the window"
- },
  "vote_breakdown": {
   "date": "2026-12-02",
   "weeks": [
@@ -6755,5 +6747,18 @@
   "piece3_es": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): 0 (ventas APF en pausa)",
   "text_en": "votes: Exchequer residual −210 £mn = net Treasury financing −4,652 (piece 2, own calculation · DMO method) + fiscal flow ex financing +4,442 (piece 1, includes coupons)",
   "piece3_en": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): 0 (APF sales paused)"
+ },
+ "sin_dato_nuevo": [
+  "DMO gilt auctions (bid-to-cover and tail)"
+ ],
+ "chart_text_en": {
+  "CHART_GAINING": "GAINING",
+  "CHART_FADING": "FADING",
+  "CHART_TURNING": "TURNING",
+  "CHART_FLAT": "FLAT",
+  "CHART_TREND_LABEL": "trend if unchanged — not a forecast",
+  "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
+  "CHART_NO_DATA": "insufficient data",
+  "CHART_NO_DATES": "no scheduled dates in the window"
  }
 }
