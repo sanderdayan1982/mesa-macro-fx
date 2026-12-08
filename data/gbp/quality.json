@@ -1,6 +1,6 @@
 {
  "currency": "GBP",
- "generated_at": "2026-12-08T22:00:35+00:00",
+ "generated_at": "2026-12-08T22:59:22+00:00",
  "series": {
   "central_bank.reserves": {
    "freshness": "fresh",
@@ -513,6 +513,40 @@
   }
  },
  "errors": [],
+ "source_regressions": [
+  {
+   "ccy": "gbp",
+   "level": "rows",
+   "source": "indexed-long-term-repo-omos-by-operation.xlsx",
+   "name": "iltr",
+   "series": [
+    "iltr_net_daily",
+    "iltr_outstanding_ops",
+    "iltr_cover"
+   ],
+   "rows_before": 468,
+   "rows_after": 464,
+   "stored_last": "2026-12-01",
+   "new_last": "2026-11-03",
+   "lost_dates": [],
+   "missing_after_new_last": [
+    "2026-11-10",
+    "2026-11-17",
+    "2026-11-24",
+    "2026-12-01"
+   ],
+   "publisher_es": "BoE",
+   "publisher_en": "BoE",
+   "date_field": "operation_date",
+   "note_es": "fuente retrocedió (BoE re-publicó hasta el 3-nov) · se mantiene el último dato oficial del 1-dic",
+   "note_en": "source regressed (BoE republished up to 3 Nov) · the last official value of 1 Dec is kept",
+   "entries": [
+    "central_bank.derived.iltr_net_daily",
+    "central_bank.derived.iltr_cover"
+   ],
+   "detected_at": "2026-12-08"
+  }
+ ],
  "refresh_calendar": {
   "daily_utc": "10:30",
   "holidays": [
