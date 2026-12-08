@@ -52,11 +52,11 @@ def weekly_control(v36628: Series, close: Series, rows: List[dict], bound: float
         if w1 not in cm or w0 not in cm:
             miss = w1 if w1 not in cm else w0
             if last_rg and miss > last_rg:
-                out.append({"week": "%s→%s" % (w0, w1), "status": "PENDIENTE", "status_en": "PENDING",
+                out.append({"week": "%s→%s" % (w0, w1), "result": "PENDIENTE", "result_en": "PENDING",
                             "cause": "el CSV del RG llega hasta %s; falta el saldo del %s" % (last_rg, miss),
                             "cause_en": "the RG CSV runs to %s; the %s balance is missing" % (last_rg, miss)})
             else:
-                out.append({"week": "%s→%s" % (w0, w1), "status": "SIN_SALDO", "status_en": "NO_BALANCE",
+                out.append({"week": "%s→%s" % (w0, w1), "result": "SIN_SALDO", "result_en": "NO_BALANCE",
                             "cause": "el CSV del RG no tiene fila del %s (día sin publicación en la fuente)" % miss,
                             "cause_en": "the RG CSV has no row for %s (no publication that day)" % miss})
             continue
@@ -67,7 +67,7 @@ def weekly_control(v36628: Series, close: Series, rows: List[dict], bound: float
         unexpl_rg = round(m_rg - comp, 3)
         diff = round(m_v - m_rg, 3)
         st = "CERRADA" if abs(unexpl_rg) < 1e-6 and abs(diff) <= bound else "ABIERTA"
-        out.append({"week": "%s→%s" % (w0, w1), "status": st, "status_en": "CLOSED" if st == "CERRADA" else "OPEN",
+        out.append({"week": "%s→%s" % (w0, w1), "result": st, "result_en": "CLOSED" if st == "CERRADA" else "OPEN",
                     "minus_d_v36628": m_v, "minus_d_rg": round(m_rg, 3), "components_sum": round(comp, 3),
                     "unexplained_components": unexpl_rg, "v36628_minus_rg": diff,
                     "cause": ("redondeo: V36628 se publica en millones enteros (|dif| ≤ %s)" % bound) if diff and st == "CERRADA" else ("" if st == "CERRADA" else "diferencia fuera de la cota de redondeo"),

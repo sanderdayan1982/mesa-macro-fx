@@ -349,7 +349,8 @@ def _cad_fiscal_residual(cfg: dict, fi: dict, nethist: Dict[str, Series], hist_d
     e.update({"label_en": spec["label_en"], "label_es": spec["label_es"], "votes": False, "vota": False, "role": "context", "role_es": "contexto (no vota)",
               "weight": 0.0, "method": spec["method"], "method_es": spec["method_es"], "origin": spec["origin"],
               "reconciliation_daily": rows[-10:], "reconciliation_weekly": FS.weekly_control(_read_hist(hist_dir, "V36628"), close, rows, float(spec["v36628_rounding_bound"]))[-6:],
-              "rounding_bound_origin": spec["v36628_rounding_bound_origin"]})
+              "origin_en": spec["origin_en"], "rounding_bound_origin": spec["v36628_rounding_bound_origin"],
+              "rounding_bound_origin_en": spec["v36628_rounding_bound_origin_en"]})
     fi["derived"]["fiscal_flow_ex_financing_daily"] = e
 
 

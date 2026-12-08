@@ -69,19 +69,19 @@ def t_weekly(f, rows):
     close = _read_hist(H, "rg_closing_balance")
     bound = float(SPEC["v36628_rounding_bound"])
     wk = FS.weekly_control(_read_hist(H, "V36628"), close, rows, bound)
-    closed = [w for w in wk if w["status"] == "CERRADA"]
+    closed = [w for w in wk if w["result"] == "CERRADA"]
     chk(any(w["week"] == "2026-11-18→2026-11-25" for w in closed), "semana 18→25-nov CERRADA", f)
     for w in closed:
         chk(abs(w["unexplained_components"]) < 1e-3 and abs(w["v36628_minus_rg"]) <= bound and (w["v36628_minus_rg"] == 0 or w["cause"]),
             "%s: 0 sin explicar en componentes, V36628 − RG = %s (%s)" % (w["week"], w["v36628_minus_rg"], w["cause"] or "exacto"), f)
-    chk(not [w for w in wk if w["status"] == "ABIERTA"], "ninguna semana ABIERTA", f)
-    chk(all(w["cause"] for w in wk if w["status"] in ("SIN_SALDO", "PENDIENTE")), "semanas sin saldo RG con la causa escrita: %s" % [w["week"] for w in wk if w["status"] == "SIN_SALDO"], f)
+    chk(not [w for w in wk if w["result"] == "ABIERTA"], "ninguna semana ABIERTA", f)
+    chk(all(w["cause"] for w in wk if w["result"] in ("SIN_SALDO", "PENDIENTE")), "semanas sin saldo RG con la causa escrita: %s" % [w["week"] for w in wk if w["result"] == "SIN_SALDO"], f)
     t = next((w for w in wk if w["week"] == "2026-11-25→2026-12-02"), None)
-    if t and t["status"] == "PENDIENTE":
+    if t and t["result"] == "PENDIENTE":
         print("  SKIP documentado: 25-nov→2-dic %s" % t["cause"])
         chk("2026-12-02" in t["cause"], "la causa nombra el saldo que falta", f)
     else:
-        chk(t is not None and t["status"] == "CERRADA", "25-nov→2-dic CERRADA ahora que el CSV del RG la cubre", f)
+        chk(t is not None and t["result"] == "CERRADA", "25-nov→2-dic CERRADA ahora que el CSV del RG la cubre", f)
 
 
 def _num(txt, rx):
