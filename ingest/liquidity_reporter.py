@@ -519,41 +519,32 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
     return _bulletin(reg, cb_msg, fi_msg, res_d, ga_d, _direction(res_chg), _direction(ga_chg, invert=True))
 
 
+_MES_ES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+_MON_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
-def _cad_split(fi: dict, lang: str = "es"):
-    """t595u (CAD): principal and coupons apart, desk sign (− = drain) as fiscal.json, plus the daily residual as context.
-    Returns (text, freshest date of the quoted figures) or None when the split is not in the JSON (older inputs keep the old text)."""
-    pv = _val(fi, "derived", "net_issuance_principal_5d")
-    if pv is None:
-        return None
-    cv = _val(fi, "derived", "bond_coupons_net_5d")
-    rv = _val(fi, "derived", "fiscal_flow_ex_financing_daily")
-    num = _es_num if lang == "es" else _en_num
-    u = "mm" if lang == "es" else "bn"
 
-    def amt(v):
-        return "%sC$%s %s" % ("−" if v < 0 else "+" if v > 0 else "", num(_div(v, 1000.0, absolute=True), 2), u)
+def _aud_ex_financing_breakdown(fi: dict, lang: str = "es") -> str:
+    """t592u (orden de Sander, 7-dic-2026): desglose de la línea del Tesoro del AUD con la misma semana que la serie fiscal:
+    saldo fiscal puro (fiscal_flow_net_approx = −Δcaja − emisión neta) · gestión de deuda (emisión neta v2 de la semana).
+    Todo sale del JSON (components_weekly); si la semana no está, no se escribe nada."""
+    e = ((fi or {}).get("derived") or {}).get("fiscal_flow_net_approx") or {}
+    cw = e.get("components_weekly") or {}
+    d = e.get("date")
+    dates = cw.get("dates") or []
+    if not d or d not in dates:
+        return ""
+    i = dates.index(d)
+    pure = (cw.get("pure_fiscal_balance") or [None] * len(dates))[i]
+    debt = (cw.get("debt_management_net_issuance") or [None] * len(dates))[i]
+    if pure is None or debt is None:
+        return ""
+    dt = datetime.strptime(d[:10], "%Y-%m-%d")
+    if lang == "en":
+        return " · pure fiscal balance %s bn · debt management %s bn (week to %d-%s)" % (
+            _en_num(_div(pure, 1000.0), 2, signed=True), _en_num(_div(debt, 1000.0), 2, signed=True), dt.day, _MON_EN[dt.month - 1])
+    return " · saldo fiscal puro %s mm · gestión de deuda %s mm (semana al %d-%s)" % (
+        _es_num(_div(pure, 1000.0), 2, signed=True), _es_num(_div(debt, 1000.0), 2, signed=True), dt.day, _MES_ES[dt.month - 1])
 
-    def eff(v):
-        if lang == "es":
-            return " (drena)" if v < 0 else " (inyecta)" if v > 0 else ""
-        return " (drains)" if v < 0 else " (injects)" if v > 0 else ""
-    pd_ = _dt(fi, "derived", "net_issuance_principal_5d")
-    if lang == "es":
-        t = "emisión neta de principal en 5 sesiones: %s%s (%s)" % (amt(pv), eff(pv), pd_)
-        if cv is not None:
-            t += "; cupones (intereses del Estado = gasto público) en 5 sesiones: %s%s" % (amt(cv), eff(cv))
-        if rv is not None:
-            t += "; flujo fiscal sin financiación (residuo: impuestos − gasto; contexto, sin voto) del %s: %s%s" % (_dt(fi, "derived", "fiscal_flow_ex_financing_daily"), amt(rv), eff(rv))
-    else:
-        t = "net issuance of principal over 5 sessions: %s%s (%s)" % (amt(pv), eff(pv), pd_)
-        if cv is not None:
-            t += "; coupons (government interest = public spending) over 5 sessions: %s%s" % (amt(cv), eff(cv))
-        if rv is not None:
-            t += "; fiscal flow ex financing (residual: taxes − spending; context, no vote) on %s: %s%s" % (_dt(fi, "derived", "fiscal_flow_ex_financing_daily"), amt(rv), eff(rv))
-    dates = [d for d in (pd_, _dt(fi, "derived", "bond_coupons_net_5d") if cv is not None else None,
-                         _dt(fi, "derived", "fiscal_flow_ex_financing_daily") if rv is not None else None) if d and d != "—"]
-    return t, max(dates) if dates else None
 
 def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
     es_v = _val(cb, "series", "es_balances_daily")
@@ -597,6 +588,7 @@ def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(ni5, 1000.0), 2, signed=True),
         )
     )
+    fi_msg += _aud_ex_financing_breakdown(fi, "es")  # t592u
     return _bulletin(reg, cb_msg, fi_msg, es_d, ga_d, _direction(es_chg), _direction(ff_w))
 
 
@@ -772,6 +764,7 @@ def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
             _en_num(_div(ni5, 1000.0), 2, signed=True),
         )
     )
+    fi_msg += _aud_ex_financing_breakdown(fi, "en")  # t592u
     return {"cb_message": _message(cb_msg, "no data"), "treasury_message": _message(fi_msg, "no data")}
 
 
