@@ -68,8 +68,8 @@ def _price_detail(m) -> str:
 
 # ───────────── frases fijas de los generadores (español → inglés) ─────────────
 TEXT_EN = {
-    "Flujo fiscal neto aproximado, suma 4 semanas": "Approximate net fiscal flow, 4-week sum",
-    "Flujo fiscal neto aproximado, suma 13 semanas": "Approximate net fiscal flow, 13-week sum",
+    "Flujo fiscal sin financiación, suma 4 semanas": "Fiscal flow ex financing, 4-week sum",
+    "Flujo fiscal sin financiación, suma 13 semanas": "Fiscal flow ex financing, 13-week sum",
     "FISCAL_DIVERGENTE": "FISCAL_DIVERGENT",
     "TRANSMISION_DIVERGENTE": "TRANSMISSION_DIVERGENT",
     "media": "medium", "alta": "high", "baja": "low",
@@ -116,8 +116,10 @@ TEXT_EN = {
     "Department of Finance, Monthly Financial Statements · el mes M se publica dentro del mes M+1": "Department of Finance, Monthly Financial Statements · month M is published within month M+1",
     "Caja del Commonwealth en el RBA: −Δ semanal (flujo fiscal)": "Commonwealth cash at the RBA: weekly −Δ (fiscal flow)",
     "Caja del Commonwealth en el RBA: −Δ acumulado 13 semanas": "Commonwealth cash at the RBA: 13-week cumulative −Δ",
-    "−ΔARBALDOGIAGW + emisión neta AOFM por fecha de liquidación de la semana (TB, TN, indexados; cupones y amortizaciones netos de tb_coupons_net_daily / tb_redemptions_net_daily) · contexto, no vota: la caja del Commonwealth ya incluye el efectivo de la emisión; en el régimen cada movimiento de caja cuenta una sola vez (vía −ΔARBALDOGIAGW)": "−ΔARBALDOGIAGW + AOFM net issuance by settlement date in the week (TB, TN, indexed; coupons and redemptions net of tb_coupons_net_daily / tb_redemptions_net_daily) · context, does not vote: the Commonwealth cash already includes the issuance proceeds; in the regime each cash movement counts only once (via −ΔARBALDOGIAGW)",
+    "−ΔARBALDOGIAGW − emisión neta AOFM v2 por fecha de liquidación de la semana (TB, TN, indexados; cupones y amortizaciones netos de la cartera del RBA) · contexto, sin voto (votes: false); el voto fiscal (fiscal_flow_z) sigue con −ΔARBALDOGIAGW (decisión de Sander, t592u). Es el saldo fiscal puro: −Δcaja = saldo fiscal puro + gestión de deuda (emisión neta), y cada pieza cuenta una sola vez. Antes de t592u esta serie sumaba la emisión neta y la contaba dos veces. Conciliación de la semana al 2-dic-2026 en el acta t592u.": "−ΔARBALDOGIAGW − AOFM v2 net issuance by settlement date in the week (TB, TN, indexed; coupons and redemptions net of RBA holdings) · context, no vote (votes: false); the fiscal vote (fiscal_flow_z) stays with −ΔARBALDOGIAGW (Sander's decision, t592u). This is the pure fiscal balance: −Δcash = pure fiscal balance + debt management (net issuance), and each piece counts once. Before t592u this series added net issuance and counted it twice. Reconciliation of the week to 2-Dec-2026 in the t592u record.",
     "contexto (no vota: anti doble conteo)": "context (does not vote: no double counting)",
+    "contexto (no vota)": "context (does not vote)",
+    "Desglose semanal: −Δcaja = saldo fiscal puro + gestión de deuda": "Weekly breakdown: −Δcash = pure fiscal balance + debt management",
     "AONIA − objetivo (pb, diario; contexto)": "AONIA − target (bp, daily; context)",
     "contexto (t526u: el nivel de financiación es rates.funding_stress_5d)": "context (t526u: the funding level is rates.funding_stress_5d)",
     "percentiles de la era sobre la media de 5 días, sin mirar adelante (t519u/t520u)": "era percentiles on the 5-day mean, no look-ahead (t519u/t520u)",
