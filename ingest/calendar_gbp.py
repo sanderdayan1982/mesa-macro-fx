@@ -39,15 +39,25 @@ def sonia_freshness(last: date, now: datetime, cfg: dict) -> dict:
     }
 
 
+def weekly_report_publication(reference: date, cfg: dict) -> date:
+    """Expected publication of the Wednesday edition: the next England and Wales business day, unless the BoE
+    Christmas/New Year table says otherwise (t603u)."""
+    clock = cfg["t597u"]["weekly_report_clock"]
+    listed = clock.get("exceptions", {}).get(reference.isoformat())
+    if listed:
+        return date.fromisoformat(listed["published"])
+    return _add_bd(reference, clock["release_business_days"], uk_holidays(cfg))
+
+
 def weekly_report_lag(last: str | None, today: date, cfg: dict) -> dict:
     """Latest published Wednesday edition and the end of its IADB grace period."""
     clock = cfg["t597u"]["weekly_report_clock"]
     closed = uk_holidays(cfg)
     reference = today - timedelta(days=(today.weekday() - clock["reference_weekday"]) % 7)
-    published = _add_bd(reference, clock["release_business_days"], closed)
-    if published > today:
+    published = weekly_report_publication(reference, cfg)
+    while published > today:
         reference -= timedelta(weeks=1)
-        published = _add_bd(reference, clock["release_business_days"], closed)
+        published = weekly_report_publication(reference, cfg)
     deadline = _add_bd(published, clock["iadb_margin_business_days"], closed)
     current = bool(last and last >= reference.isoformat())
     return {
@@ -66,8 +76,8 @@ def weekly_report_freshness(last: date, today: date, cfg: dict) -> dict:
     closed = uk_holidays(cfg)
     days_to_reference = (clock["reference_weekday"] - last.weekday()) % 7 or 7
     next_reference = last + timedelta(days=days_to_reference)
-    published = _add_bd(last, clock["release_business_days"], closed)
-    next_publication = _add_bd(next_reference, clock["release_business_days"], closed)
+    published = weekly_report_publication(last, cfg)
+    next_publication = weekly_report_publication(next_reference, cfg)
     deadline = _add_bd(next_publication, clock["iadb_margin_business_days"], closed)
     status = "fresh" if today <= deadline else "stale"
     return {"status": status, "calendar_status": status, "calendar_url": clock["origin"],

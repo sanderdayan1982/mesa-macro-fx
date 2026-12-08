@@ -1077,7 +1077,7 @@
    "2026-12-17"
   ],
   "uk_bank_holidays_source": "https://www.gov.uk/bank-holidays",
-  "uk_bank_holidays_2025": ["2025-12-25", "2025-12-26"],
+  "uk_bank_holidays_2025": ["2025-01-01", "2025-04-18", "2025-04-21", "2025-05-05", "2025-05-26", "2025-08-25", "2025-12-25", "2025-12-26"],
   "uk_bank_holidays_2026": [
    "2026-01-01",
    "2026-04-03",
@@ -1088,9 +1088,8 @@
    "2026-12-25",
    "2026-12-28"
   ],
-  "uk_bank_holidays_2027": [
-   "2027-01-01"
-  ],
+  "uk_bank_holidays_2027": ["2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-27", "2027-12-28"],
+  "uk_bank_holidays_origin": "England and Wales list, https://www.gov.uk/bank-holidays/england-and-wales.json · Decisión de Sander del 8-dic-2026 (t603u)",
   "decision_time": "12:00 Europe/London",
   "fiscal_seasonality": {
    "note": "flag quarter-end, PAYE/VAT receipt days, DWP payment days, large gilt settlements — exclude from spread persistence and annotate fiscal prints",
@@ -1702,7 +1701,15 @@
    "reference_weekday": 2,
    "release_business_days": 1,
    "iadb_margin_business_days": 1,
-   "origin": "https://www.bankofengland.co.uk/weekly-report/2026/2-december-2026 · Thursday 3 December release for Wednesday 2 December. One UK business day of IADB margin under order t597u §1.1."
+   "origin": "Decisión de Sander del 8-dic-2026 (t603u): expected publication = next England and Wales business day after the Wednesday reference (normally Thursday), unless listed in exceptions; a weekly series is stale once expected date + 1 business day has passed with no datum. Examples: https://www.bankofengland.co.uk/weekly-report/2026/2-december-2026 (published 3 December 2026), https://www.bankofengland.co.uk/weekly-report/2026/18-november-2026 (19 November 2026).",
+   "exceptions_origin": "Decisión de Sander del 8-dic-2026 (t603u). Each edition's 'Published on' date checked on the Bank of England page on 8-dic-2026; BoE Christmas and New Year editions are published together. Editions of 23 and 30 December 2026 are not yet published: no exception is entered for them.",
+   "exceptions": {
+    "2024-12-18": {"published": "2025-01-02", "source": "https://www.bankofengland.co.uk/weekly-report/2024/18-december-2024"},
+    "2024-12-25": {"published": "2025-01-02", "source": "https://www.bankofengland.co.uk/weekly-report/2024/25-december-2024"},
+    "2025-01-01": {"published": "2025-01-02", "source": "https://www.bankofengland.co.uk/weekly-report/2025/1-january-2025"},
+    "2025-12-24": {"published": "2026-01-08", "source": "https://www.bankofengland.co.uk/weekly-report/2025/24-december-2025"},
+    "2025-12-31": {"published": "2026-01-08", "source": "https://www.bankofengland.co.uk/weekly-report/2025/31-december-2025"}
+   }
   },
   "sonia_clock": {
    "timezone": "Europe/London",

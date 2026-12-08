@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from . import series as S
 from .blocks import _CONF_DOWN, confirm_state, entry
-from .calendar_gbp import apply_osf_calendar, uk_holidays, weekly_report_freshness, weekly_report_lag
+from .calendar_gbp import apply_osf_calendar, uk_holidays, weekly_report_freshness, weekly_report_lag, weekly_report_publication
 from .funding_gbp import weekly_changes
 
 STATE_EN = {"CONFIRMA": "CONFIRMS", "SIN CONTRADICCIÓN": "NO CONTRADICTION",
@@ -103,7 +103,7 @@ def bank_flows(cfg, block, rates, today):
             item["calendar_status"] = item["status"] = "stale" if lag["status"] == "LAG" else "fresh"
             ref = date.fromisoformat(item["date"])
             spec = cfg["t597u"]["weekly_report_clock"]
-            item.update(published=_add_bd(ref, spec["release_business_days"], uk_holidays(cfg)).isoformat(),
+            item.update(published=weekly_report_publication(ref, cfg).isoformat(),
                         calendar_url=spec["origin"])
             if lag["status"] == "LAG":
                 item["next_publication"] = lag["published"]
