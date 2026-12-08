@@ -60,6 +60,13 @@ function weeklyControl(web,series){
   return textCard('Weekly Report (£ million)',`<div class="card-src">${escapeHTML(web.label_en)}</div>`
     +table(['Reference date','Series','Weekly Report (web)',web.control_label_en,'Difference (IADB minus web)'],rows),'g12');
 }
+function voteBreakdown(item){
+  if(!item?.text_en) return '';
+  const amount=value=>value==null?'no observation':value.toLocaleString('en-GB',{signDisplay:'exceptZero',maximumFractionDigits:3});
+  const rows=(item.weeks||[]).map(row=>[row.date,amount(row.residual),amount(row.net_financing),amount(row.fiscal_flow_ex_financing),amount(row.apf_sales)]);
+  return textCard(item.label_en,`<p class="note">${escapeHTML(item.text_en)}</p><p class="note">${escapeHTML(item.piece3_en)}</p>`
+    +table(['Week to','Exchequer residual (vote)','Net Treasury financing (piece 2)','Fiscal flow ex financing (piece 1)','APF sales (piece 3, outside the vote)'],rows),'g12');
+}
 function refreshBusinessDays(generated, calendar, now=new Date()){
   if(!generated||!calendar?.daily_utc) return null;
   const first=new Date(generated), day=new Date(first);
@@ -136,7 +143,7 @@ function render(){
   $('layers').innerHTML=Object.entries(layerNames).map(([block,title])=>{
     const b=D[block]||{}, signals=b.signals||{}, mix=signals.mix||{};
     const entries={...(b.series||{}),...(b.derived||{})};
-    const operations=block==='fiscal'?financingOperations(b.financing_operations):block==='central_bank'?weeklyControl(b.weekly_report_web,b.series):'';
+    const operations=block==='fiscal'?voteBreakdown(b.vote_breakdown)+financingOperations(b.financing_operations):block==='central_bank'?weeklyControl(b.weekly_report_web,b.series):'';
     const confirmation=signals.b_confirmation_en||'NO NEW DATA';
     return `<h2 class="layer-title">${title}</h2><div class="note">A · ${DIR[mix.a_direction]||'NO DATA'} · B · ${confirmation}${signals.flags?.some(f=>f.endsWith('_DIVERGENTE'))?' · DIVERGENT':''}</div>
       <div class="grid">${Object.entries(entries).map(([k,entry])=>metricCard(block,k,entry)).join('')}${operations}</div>`;

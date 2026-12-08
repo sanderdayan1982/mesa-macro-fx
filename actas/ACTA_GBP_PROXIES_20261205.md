@@ -560,3 +560,17 @@ Por identidad, el residuo ya contiene la financiación neta del Tesoro (gilts y 
 3. Se eliminan con `git rm` `logs/gbp/raw/dmo_d1a_rejected_0.txt` y `dmo_d1c_rejected_0.txt`, sin reescribir la historia.
 
 Tests: nuevo `ingest/tests_gbp_t604u.py` (fixture: solo la tabla de la edición del 2-dic más la fila IADB). No se modifica ningún test ni golden existente. No se toca ninguna otra divisa.
+
+## t605u (8-dic-2026) · #48 fusionada y desglose del voto fiscal
+
+Orden: `actas/ORDEN_ENZO_GBP_t605u_PR48.md` (recibida como t609u).
+
+- **#48** fusionada sin cambios de voto. La financiación neta ya vota dentro del residuo del Exchequer, por identidad. No se añade ningún voto ni method_tag: `publish_rule.vote_inputs.fiscal` sigue siendo `["exchequer_residual_weekly"]`.
+- **Desglose** (`ingest/blocks_gbp_t597u.fiscal_breakdown`, texto y etiquetas en `config/gbp.json` → `t605u`):
+  - `fiscal.derived.fiscal_flow_ex_financing_weekly` = `exchequer_residual_weekly` − `net_treasury_financing_weekly`, misma semana jueves–miércoles, mismo signo (− = drena). Es la pieza 1: gasto − impuestos + cupones. Solo visualización.
+  - `fiscal.vote_breakdown` con el texto «vota: residuo … = financiación neta del Tesoro … (pieza 2) + flujo fiscal sin financiación … (pieza 1)», los mismos textos *_en en el panel, y la tabla de las últimas 4 semanas.
+  - La suma es exacta: se usan los menos decimales con los que las piezas redondeadas suman el residuo redondeado (0 con los datos del 2-dic).
+  - Pieza 3 (ventas de gilts de la APF, QT del BoE) como línea aparte y fuera del voto: el residuo ya resta ΔAPF. Si no se mueve, «0 (ventas APF en pausa)».
+  - Si falta la financiación neta de la semana del voto, el texto dice que no está disponible; no se imputa.
+- Tests nuevos `ingest/tests_gbp_t605u.py`: identidad residuo = pieza 2 + pieza 1 con tolerancia 0 (Decimal) sobre todo el histórico común, signo, ninguna de las dos series en `vote_inputs`, sin method_tag, suma exacta, pieza 3 y semana sin financiación. No se tocó ningún test ni golden existente ni otra divisa.
+- Capa fiscal antes y después: idéntica (NEUTRAL 0,15, `gbp_t599u_exchequer_weekly`, 2-dic).

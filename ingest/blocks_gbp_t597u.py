@@ -1,5 +1,6 @@
 """GBP daily/weekly readings and monthly or maintenance-period controls."""
 from datetime import date, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from math import ceil
 from .quality import _add_bd
 from zoneinfo import ZoneInfo
@@ -188,6 +189,75 @@ def fiscal_flow(cfg, block, today):
         block["as_of"] = day
 
 
+def _sign_text(value, decimals, lang):
+    """Signed amount with the language's separators: − for negative, + for positive, plain 0."""
+    number = Decimal(str(value)).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+    if number == 0:
+        return "0"
+    text = format(abs(number), ",.%df" % decimals)
+    if lang == "es":
+        text = text.replace(",", "\0").replace(".", ",").replace("\0", ".")
+    return ("−" if number < 0 else "+") + text
+
+
+def _exact_decimals(total, p2, p1):
+    """Fewest decimals at which the rounded pieces add up exactly to the rounded total (t605u: the breakdown must add up)."""
+    for decimals in (0, 1, 2, 3, 6):
+        unit = Decimal(1).scaleb(-decimals)
+        rounded = [Decimal(str(x)).quantize(unit, rounding=ROUND_HALF_UP) for x in (total, p2, p1)]
+        if rounded[0] == rounded[1] + rounded[2]:
+            return decimals
+    return 6
+
+
+def fiscal_breakdown(cfg, fiscal, bank, today):
+    """t605u: residual = piece 2 (net Treasury financing) + piece 1 (fiscal flow ex financing). Display only: the vote is still the residual."""
+    spec = cfg["t605u"]["fiscal_breakdown"]
+    derived = fiscal["derived"]
+    residual, financing = derived.get("exchequer_residual_weekly", {}), derived.get("net_treasury_financing_weekly", {})
+    read = lambda card: dict(zip(card.get("history", {}).get("dates", []), card.get("history", {}).get("values", [])))
+    total_by_day, financing_by_day = read(residual), read(financing)
+    common = sorted(day for day in total_by_day if day in financing_by_day)
+    ex = [(day, round(total_by_day[day] - financing_by_day[day], 6)) for day in common]
+    key = spec["key"]
+    derived.pop(key, None)
+    fiscal.pop("vote_breakdown", None)
+    if not ex:
+        return
+    card = entry(key, ex, spec["label_en"], "weekly", cfg["units"]["balance_sheet"], cfg, "derived:exchequer_residual_weekly-net_treasury_financing_weekly")
+    card.update(label_en=spec["label_en"], label_es=spec["label_es"], method_en=spec["method_en"], method_es=spec["method_es"],
+                display_only=True, origin=spec["origin"], partial_week=False)
+    card.update(weekly_report_freshness(date.fromisoformat(card["date"]), today, cfg))
+    derived[key] = card
+    sales = read(((bank or {}).get("series") or {}).get("apf_sales_weekly", {}))
+
+    def piece3(day):
+        value = sales.get(day)
+        return None if value is None else (0.0 if not value else -abs(value))
+
+    weeks = [{"date": day, "residual": total_by_day[day], "net_financing": financing_by_day[day], "fiscal_flow_ex_financing": value,
+              "apf_sales": piece3(day)} for day, value in ex[-spec["weeks_shown"]["value"]:]]
+    day = residual.get("date")
+    texts = spec["text"]
+    breakdown = {"date": day, "weeks": weeks, "identity_tolerance_m": 0, "origin": spec["origin"], "label_en": "Fiscal vote breakdown", "label_es": "Desglose del voto fiscal"}
+    for lang in ("es", "en"):
+        lines = texts[lang]
+        if day in financing_by_day and day in total_by_day:
+            p2, p1, total = financing_by_day[day], dict(ex)[day], total_by_day[day]
+            decimals = _exact_decimals(total, p2, p1)
+            line = lines["votes"].format(total=_sign_text(total, decimals, lang), p2=_sign_text(p2, decimals, lang), p1=_sign_text(p1, decimals, lang))
+            moved = piece3(day)
+            third = lines["piece3_missing"] if moved is None else lines["piece3_zero"] if moved == 0 else lines["piece3_moves"].format(p3=_sign_text(moved, 3 if moved != round(moved) else 0, lang))
+            breakdown.update(total=total, piece2=p2, piece1=p1, piece3=moved, decimals=decimals)
+            breakdown["text_" + lang] = line
+            breakdown["piece3_" + lang] = third
+        else:
+            breakdown["text_" + lang] = lines["unavailable"]
+            breakdown["piece3_" + lang] = ""
+    fiscal["vote_breakdown"] = breakdown
+    card["breakdown_es"], card["breakdown_en"] = breakdown["text_es"], breakdown["text_en"]
+
+
 def finalize(cfg, blocks):
     now = datetime.now(ZoneInfo(cfg["timezone_source"]))
     bank, fiscal, rates, transmission = (blocks.get(key) for key in ("central_bank", "fiscal", "rates", "banking"))
@@ -212,6 +282,7 @@ def finalize(cfg, blocks):
             if key in fiscal["derived"]:
                 fiscal["derived"][key]["display_only"] = True
         fiscal_flow(cfg, fiscal, now.date())
+        fiscal_breakdown(cfg, fiscal, bank, now.date())
         for key in ("net_spending", "net_spending_yoy", "cgncr_zscore", "fiscal_flow_3m_cum", "fiscal_big_month",
                     "fiscal_regime", "fiscal_regime_score"):
             fiscal["derived"].pop(key, None)

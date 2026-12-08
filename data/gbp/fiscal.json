@@ -3,13 +3,13 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-08T17:01:33+00:00",
+ "generated_at": "2026-12-08T17:22:10+00:00",
  "as_of": "2026-12-02",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily/weekly Exchequer account is published in machine-readable form (DMO daily cash flow is PDF). ONS Public Sector Finances give central government cash requirement, expenditure and receipts monthly (~3-week lag). Gilt/T-bill issuance from DMO by event (pending).",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 7,
+  "series_loaded": 6,
   "series_expected": 6,
   "last_fetch_ok": true,
   "errors": [],
@@ -5671,6 +5671,105 @@
    "state_en": "NO CONTRADICTION",
    "label_en": "Reference confirmation",
    "estado": "REFERENCIA"
+  },
+  "fiscal_flow_ex_financing_weekly": {
+   "source_id": "derived:exchequer_residual_weekly-net_treasury_financing_weekly",
+   "label": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
+   "usd_analog": null,
+   "unit": "GBP millions",
+   "frequency": "weekly",
+   "status": "fresh",
+   "value": 4441.971841,
+   "date": "2026-12-02",
+   "prev_value": 4629.92734,
+   "prev_date": "2026-11-25",
+   "change_abs": -187.9555,
+   "change_pct": -4.0596,
+   "zscore": -0.0443,
+   "percentile": null,
+   "window": null,
+   "level": "SAFE",
+   "sparkline": [
+    1777.897893,
+    8179.212916,
+    7942.27357,
+    1387.899737,
+    2098.337645,
+    -6717.624402,
+    18476.690836,
+    3217.364183,
+    3026.055609,
+    7722.396085,
+    4629.92734,
+    4441.971841
+   ],
+   "high_low": {
+    "high": 18476.690836,
+    "high_date": "2026-10-28",
+    "low": -6717.624402,
+    "low_date": "2026-10-21"
+   },
+   "age_days": 6,
+   "confidence": 100,
+   "latest_outlier": false,
+   "history": {
+    "dates": [
+     "2026-09-16",
+     "2026-09-23",
+     "2026-09-30",
+     "2026-10-07",
+     "2026-10-14",
+     "2026-10-21",
+     "2026-10-28",
+     "2026-11-04",
+     "2026-11-11",
+     "2026-11-18",
+     "2026-11-25",
+     "2026-12-02"
+    ],
+    "values": [
+     1777.897893,
+     8179.212916,
+     7942.27357,
+     1387.899737,
+     2098.337645,
+     -6717.624402,
+     18476.690836,
+     3217.364183,
+     3026.055609,
+     7722.396085,
+     4629.92734,
+     4441.971841
+    ]
+   },
+   "calendar_status": "fresh",
+   "label_en": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
+   "label_es": "Flujo fiscal sin financiación (pieza 1: gasto − impuestos + cupones; + = inyección)",
+   "method_en": "Exchequer residual minus net Treasury financing, same Thursday–Wednesday week, same sign (− = drain). It is part of the fiscal vote, not a vote of its own",
+   "method_es": "Residuo del Exchequer menos financiación neta del Tesoro, misma semana jueves–miércoles, mismo signo (− = drena). Es parte del voto fiscal, no un voto aparte",
+   "display_only": true,
+   "origin": "Decisión de Sander del 8-dic-2026 (t605u): la financiación neta ya vota dentro del residuo; no se añade voto ni method_tag",
+   "partial_week": false,
+   "calendar_url": "Decisión de Sander del 8-dic-2026 (t603u): expected publication = next England and Wales business day after the Wednesday reference (normally Thursday), unless listed in exceptions; a weekly series is stale once expected date + 1 business day has passed with no datum. Examples: https://www.bankofengland.co.uk/weekly-report/2026/2-december-2026 (published 3 December 2026), https://www.bankofengland.co.uk/weekly-report/2026/18-november-2026 (19 November 2026).",
+   "published": "2026-12-03",
+   "next_publication": "2026-12-10",
+   "iadb_grace_through": "2026-12-11",
+   "breakdown_es": "vota: residuo del Exchequer −210 M£ = financiación neta del Tesoro −4.652 (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación +4.442 (pieza 1, incluye cupones)",
+   "breakdown_en": "votes: Exchequer residual −210 £mn = net Treasury financing −4,652 (piece 2, own calculation · DMO method) + fiscal flow ex financing +4,442 (piece 1, includes coupons)",
+   "level_en": "NORMAL",
+   "estado": "FRESCA",
+   "level_es": "NORMAL",
+   "chart": {
+    "momentum": null,
+    "noise_min": 473.688627,
+    "readings": 5,
+    "trend": [
+     4847.280546,
+     5252.58925,
+     5657.897955
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
+   }
   }
  },
  "signals": {
@@ -6610,5 +6709,51 @@
   "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
   "CHART_NO_DATA": "insufficient data",
   "CHART_NO_DATES": "no scheduled dates in the window"
+ },
+ "vote_breakdown": {
+  "date": "2026-12-02",
+  "weeks": [
+   {
+    "date": "2026-11-11",
+    "residual": 2112.0,
+    "net_financing": -914.055609,
+    "fiscal_flow_ex_financing": 3026.055609,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-11-18",
+    "residual": -189.0,
+    "net_financing": -7911.396085,
+    "fiscal_flow_ex_financing": 7722.396085,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-11-25",
+    "residual": -32.0,
+    "net_financing": -4661.92734,
+    "fiscal_flow_ex_financing": 4629.92734,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-12-02",
+    "residual": -210.0,
+    "net_financing": -4651.971841,
+    "fiscal_flow_ex_financing": 4441.971841,
+    "apf_sales": 0.0
+   }
+  ],
+  "identity_tolerance_m": 0,
+  "origin": "Decisión de Sander del 8-dic-2026 (t605u): la financiación neta ya vota dentro del residuo; no se añade voto ni method_tag",
+  "label_en": "Fiscal vote breakdown",
+  "label_es": "Desglose del voto fiscal",
+  "total": -210.0,
+  "piece2": -4651.971841,
+  "piece1": 4441.971841,
+  "piece3": 0.0,
+  "decimals": 0,
+  "text_es": "vota: residuo del Exchequer −210 M£ = financiación neta del Tesoro −4.652 (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación +4.442 (pieza 1, incluye cupones)",
+  "piece3_es": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): 0 (ventas APF en pausa)",
+  "text_en": "votes: Exchequer residual −210 £mn = net Treasury financing −4,652 (piece 2, own calculation · DMO method) + fiscal flow ex financing +4,442 (piece 1, includes coupons)",
+  "piece3_en": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): 0 (APF sales paused)"
  }
 }
