@@ -28,6 +28,10 @@ def build():
     english = {key: texts[key] for key in ("method_en", "control_en", "syndication_note_en", "formula_url")}
     script = (ROOT / "tools/panel_src/gbp_layers.js").read_text(encoding="utf-8")
     script = "const financingText = " + json.dumps(english, ensure_ascii=False) + ";\n" + script
+    provisional = cfg["t606u"]["provisional"]  # t607u: English column and status texts of the provisional-estimate error table
+    script = "const provisionalText = " + json.dumps(
+        {"columns": {k: v for k, v in provisional["columns"].items() if k.endswith("_en")}, "status_en": provisional["status_en"]},
+        ensure_ascii=False) + ";\n" + script
     return layout + script + "\n</script>\n</body>\n</html>\n"
 
 

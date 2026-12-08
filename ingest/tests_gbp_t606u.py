@@ -116,5 +116,34 @@ class Provisional(unittest.TestCase):
         self.assertEqual({r["origin"] for r in first}, {"medida"})
 
 
+
+class T607u(unittest.TestCase):
+    def test_sessions_field_holds_the_covered_sessions(self):
+        card = FISCAL["derived"][KEY]
+        self.assertEqual(card["sessions"], "%d de %d" % (card["sessions_covered"], card["sessions_expected"]))
+        self.assertEqual(card["sessions_en"], "%d of %d" % (card["sessions_covered"], card["sessions_expected"]))
+
+    def test_unmeasurable_week_is_shown_with_its_reason_and_not_filled(self):
+        table = FISCAL["provisional_error"]
+        rows = {r["week"]: r for r in table["rows"]}
+        for week in table["unmeasurable_weeks"]:
+            row = rows[week]
+            self.assertEqual(row["status"], "no_medible")
+            self.assertIsNone(row["estimate_m"])
+            self.assertIsNone(row["error_m"])
+            self.assertEqual(row["reason_es"], CFG["t606u"]["provisional"]["unmeasurable_reason_es"])
+            self.assertEqual(row["reason_en"], CFG["t606u"]["provisional"]["unmeasurable_reason_en"])
+        self.assertEqual(len(table["rows"]), table["weeks_measured"] + len(table["unmeasurable_weeks"]))
+        self.assertEqual(len(table["rows"]), 12)
+
+    def test_error_summary_numbers(self):
+        table = FISCAL["provisional_error"]
+        self.assertEqual(table["weeks_measured"], 11)
+        self.assertEqual(table["sign_hit_pct"], 72.7)
+        self.assertEqual(table["mean_abs_error_pct_of_official"], 105)
+        self.assertEqual(table["max_abs_error_week"], "2026-10-28")
+        self.assertEqual(round(table["max_abs_error_m"]), 25194)
+
+
 if __name__ == "__main__":
     unittest.main()

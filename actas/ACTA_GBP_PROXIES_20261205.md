@@ -588,3 +588,12 @@ Orden: `actas/ORDEN_ENZO_GBP_t606u_provisional.md` (recibida como t610u).
 - Reconstrucción: estimación(W) = financiación(W) + pieza 1(W − 7 días); nunca se usa la pieza 1 de la propia semana. **Solo 11 de las 12 semanas del histórico común son medibles**: la semana al 16-sep no tiene pieza 1 de la semana anterior (la financiación neta empieza con la primera foto D1A del 9-sep). No se imputa; queda en `unmeasurable_weeks`.
 - Panel: bajo el desglose, línea en gris y tabla pequeña de error, sin píldora de régimen.
 - No cambia: `vote_inputs.fiscal`, el método del voto, el régimen, los goldens ni otras monedas.
+
+## t607u (8-dic-2026) · #50 fusionada con 11 de 12 semanas medidas
+
+Orden: `actas/ORDEN_ENZO_t607u_GBP50_VPS.md` (recibida como t612u). Sander acepta fusionar la #50 con 11 de 12 semanas medidas.
+
+- Semana al 16-sep: «no medible» en la tabla de error del panel, con el motivo (no hay pieza 1 de la semana anterior: la financiación neta empieza con la primera foto D1A del 9-sep) en ES y EN. No se rellena. Filas en `fiscal.provisional_error.rows` (12 filas: 11 medidas y 1 no medible).
+- `sessions` en `fiscal.derived.exchequer_residual_provisional`: «3 de 5» (EN «3 of 5» en `sessions_en`), como pedía la t606u §1.
+- Resumen de error en el panel: semanas medidas 11, error absoluto medio 6.486 M£ = 105 % del residuo oficial medio (6.184 M£), error absoluto máximo 25.194 M£ (28-oct), signos acertados 72,7 %. No cumple el criterio de voto (signo ≥ 90 %; error medio ≤ 25 %): sigue sin votar.
+- Sin cambios en vote_inputs, method_tag, régimen, goldens ni otras monedas.

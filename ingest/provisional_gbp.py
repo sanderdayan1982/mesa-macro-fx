@@ -55,12 +55,17 @@ def reconstruct(residual, financing, flow_ex, weeks=None):
 
 def aggregates(rows):
     if not rows:
-        return {"weeks_measured": 0, "mean_abs_error_m": None, "max_abs_error_m": None, "sign_hit_pct": None, "mean_abs_official_m": None}
+        return {"weeks_measured": 0, "mean_abs_error_m": None, "max_abs_error_m": None, "max_abs_error_week": None,
+                "sign_hit_pct": None, "mean_abs_official_m": None, "mean_abs_error_pct_of_official": None}
     n = len(rows)
-    return {"weeks_measured": n, "mean_abs_error_m": round(sum(abs(r["error_m"]) for r in rows) / n, 3),
-            "max_abs_error_m": round(max(abs(r["error_m"]) for r in rows), 3),
+    mean_error = sum(abs(r["error_m"]) for r in rows) / n
+    mean_official = sum(abs(r["official_m"]) for r in rows) / n
+    worst = max(rows, key=lambda r: abs(r["error_m"]))
+    return {"weeks_measured": n, "mean_abs_error_m": round(mean_error, 3),
+            "max_abs_error_m": round(abs(worst["error_m"]), 3), "max_abs_error_week": worst["week"],
             "sign_hit_pct": round(100 * sum(r["sign_hit"] for r in rows) / n, 1),
-            "mean_abs_official_m": round(sum(abs(r["official_m"]) for r in rows) / n, 3)}
+            "mean_abs_official_m": round(mean_official, 3),
+            "mean_abs_error_pct_of_official": round(100 * mean_error / mean_official) if mean_official else None}
 
 
 def _load(path):
@@ -119,7 +124,7 @@ def provisional_card(cfg, fiscal, residual, financing, flow_ex):
     card = {"key": KEY, "label": spec["label_en"], "label_en": spec["label_en"], "label_es": spec["label_es"],
             "method_en": spec["method_en"], "method_es": spec["method_es"], "unit": cfg["units"]["balance_sheet"], "frequency": "daily",
             "status": "reference", "calendar_status": "reference", "value": value, "date": day, "piece2": piece2, "piece1": piece1,
-            "piece1_week": official, "sessions_covered": covered, "sessions_expected": expected,
+            "piece1_week": official, "sessions": "%d de %d" % (covered, expected), "sessions_covered": covered, "sessions_expected": expected,
             "sessions_es": "%d de %d" % (covered, expected), "sessions_en": "%d of %d" % (covered, expected),
             "display_only": True, "votes": False, "origin": spec["origin"],
             "history": {"dates": [day], "values": [value]}}
@@ -132,6 +137,22 @@ def w_full(window):
     return window.get("net_financing_cash") is not None and len(window.get("session_cash", {})) == window["expected_sessions"]
 
 
+def display_rows(spec, residual_card, financing_card, record, skipped):
+    """One row per week of the common history for the panel table: measured weeks as recorded, unmeasurable ones with the reason, never filled."""
+    residual, financing = _hist(residual_card), _hist(financing_card)
+    by_week = {r["week"]: r for r in record}
+    rows = []
+    for week in sorted(set(residual) & set(financing)):
+        if week in by_week:
+            r = by_week[week]
+            rows.append({"week": week, "estimate_m": r["estimate_m"], "official_m": residual[week], "error_m": r["error_m"],
+                         "sign_hit": bool(r["sign_hit"]), "status": r["origin"]})
+        elif week in skipped:
+            rows.append({"week": week, "estimate_m": None, "official_m": residual[week], "error_m": None, "sign_hit": None,
+                         "status": "no_medible", "reason_es": spec["unmeasurable_reason_es"], "reason_en": spec["unmeasurable_reason_en"]})
+    return rows
+
+
 def attach(cfg, fiscal, hist_dir=None):
     spec = cfg["t606u"]["provisional"]
     derived = fiscal["derived"]
@@ -141,6 +162,7 @@ def attach(cfg, fiscal, hist_dir=None):
     record = measured_history(spec, rows, hist_dir)
     table = {"label_en": spec["error_label_en"], "label_es": spec["error_label_es"], "origin": spec["origin"],
              "unmeasurable_weeks": skipped, "weeks": record, **aggregates(record)}
+    table["rows"] = display_rows(spec, residual, financing, record, skipped)
     fiscal["provisional_error"] = table
     card = provisional_card(cfg, fiscal, residual, financing, flow)
     if card:
