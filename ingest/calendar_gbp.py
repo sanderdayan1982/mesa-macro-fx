@@ -60,6 +60,21 @@ def weekly_report_lag(last: str | None, today: date, cfg: dict) -> dict:
     }
 
 
+def weekly_report_freshness(last: date, today: date, cfg: dict) -> dict:
+    """The first edition after the observation sets its expiry, even if later editions are pending."""
+    clock = cfg["t597u"]["weekly_report_clock"]
+    closed = uk_holidays(cfg)
+    days_to_reference = (clock["reference_weekday"] - last.weekday()) % 7 or 7
+    next_reference = last + timedelta(days=days_to_reference)
+    published = _add_bd(last, clock["release_business_days"], closed)
+    next_publication = _add_bd(next_reference, clock["release_business_days"], closed)
+    deadline = _add_bd(next_publication, clock["iadb_margin_business_days"], closed)
+    status = "fresh" if today <= deadline else "stale"
+    return {"status": status, "calendar_status": status, "calendar_url": clock["origin"],
+            "published": published.isoformat(), "next_publication": next_publication.isoformat(),
+            "iadb_grace_through": deadline.isoformat()}
+
+
 def osf_publications(cfg: dict) -> dict[str, str]:
     """Observations are labelled by the start of the maintenance period."""
     spec = cfg["t597u"]["events"]["osf"]

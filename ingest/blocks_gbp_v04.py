@@ -112,6 +112,14 @@ def enrich_central_bank(block: dict, cfg: dict, ops: Dict[str, Series], apf: Dic
     return block
 
 
+def net_issuance_card(cfg: dict, daily: Series) -> dict:
+    five_sessions = S.rolling_sum(daily, 5)
+    return entry("net_issuance", five_sessions, "Net issuance to the private sector, five sessions (− = drain)",
+                 "daily", cfg["units"]["balance_sheet"], cfg, "derived",
+                 equivalence_note="v0.4 reserve sign: − gilt issuance − Treasury bill issuance + private gilt redemptions"
+                                  " + Treasury bill maturities + private coupons")
+
+
 def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str, Series], resid: Dict[str, Series], reserves_w: Series) -> dict:
     unit = cfg["units"]["balance_sheet"]
     D = block["derived"]
@@ -128,9 +136,7 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str,
             ser = [(day, value) for day, value in ser if value > 0]
         D[k] = entry(k, ser, label, "daily", "ratio" if k == "tbill_cover" else unit, cfg, src, status="fresh" if ser else "unavailable")
     D["gilt_redeemed_apf"].update(frequency="event", display_only=True)
-    wk = S.rolling_sum(iss.get("net_issuance_private_daily", []), 5)
-    D["net_issuance"] = entry("net_issuance", wk, "Net issuance to the private sector, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if wk else "unavailable",
-                              equivalence_note="v0.4: gilts (D1A Δ amount in issue) + T-bills − private redemptions − T-bill maturities − private coupons; gilt history starts with the archive (2026-09-10)")
+    D["net_issuance"] = net_issuance_card(cfg, iss.get("net_issuance_private_daily", []))
     D["gilt_redemptions_private_next_4w"] = _cal_card("Private-held gilt redemptions, next 4 weeks", cal.get("gilt_redemptions_private_ahead", []), unit)
     D["gilt_coupons_private_next_4w"] = _cal_card("Coupons to private holders, next 4 weeks", cal.get("gilt_coupons_private_ahead", []), unit)
     D["tbill_maturities_next_4w"] = _cal_card("T-bill maturities, next 4 weeks", iss.get("tbill_maturities_ahead", []), unit)
