@@ -6,6 +6,9 @@
     t593u (orden expresa de Sander 8-dic-2026): §3 separa los *_es estáticos (igualdad exacta con el fixture) de los dependientes del dato
     (DATA_DEPENDENT_ES, lista escrita abajo): estos solo deben existir, no estar vacíos y usar el vocabulario permitido. El fixture se regeneró
     solo quitando los dependientes del dato (642 → 454; ningún estático cambia).
+    t595u (orden expresa de Sander 8-dic-2026): además de la lista, un PATRÓN (ENGINE_STATE_ES_T595U) marca como dependiente del dato todo *_es
+    cuyo gemelo sin _es es un código de estado que calcula el motor. El fixture se regeneró solo sacando esos campos de la comparación exacta
+    (454 → 18 estáticos; ningún estático restante cambia).
 4 · labels_en_missing vacío: quality.json no lista faltantes y una pasada nueva del anotador inglés sobre una copia no encuentra ninguno."""
 from __future__ import annotations
 
@@ -72,8 +75,45 @@ DATA_DEPENDENT_ES = (
 )
 
 
+# ───────────── t595u · orden expresa de Sander 8-dic-2026: dependientes del dato POR PATRÓN ─────────────
+# Además de la lista DATA_DEPENDENT_ES de arriba, es dependiente del dato todo campo *_es cuyo GEMELO SIN «_es» es un código de estado
+# que calcula el motor en cada refresco (narrative.annotate_obj escribe el *_es junto a ese código). Se comprueban por vocabulario
+# permitido de narrative.py, no por igualdad. Patrón = nombre de la hoja de la ruta (índices [n] ignorados):
+#   regime_es · raw_regime_es · confirmed_es            gemelos regime / raw_regime / confirmed
+#   state/raw_es · state/confirmed_es · state/candidate_es   (state.*_es) gemelos state.raw / state.confirmed / state.candidate
+#   level_es · reserves_level_es · spread_level_es      gemelos level / reserves_level / spread_level
+#   traffic_light_es · direction_es                     gemelos traffic_light / direction (hoy sin *_es en CAD/AUD; cubiertos por si aparecen)
+#   current_es                                          gemelo current: régimen vigente en regime_changelog / regime_history
+#   new_es · old_es de transitions[] / changelog[]      gemelos new / old: historial de transiciones. La ventana de las 12 últimas
+#                                                       transiciones (regime_changelog.py [-12:]) y el insert(0, …) de regime_history
+#                                                       desplazan los índices cuando hay un cambio de régimen.
+#   signal_es · phase_es                                gemelos signal / phase
+#   etiqueta_es de signals/ y de derived/funding_stress_5d/   gemelo etiqueta (señal o nivel de la medida de financiación)
+# Siguen ESTÁTICOS (igualdad exacta): levels_es (nombres de los umbrales), rules_es (notas de método) y etiqueta_es de a31_context /
+# b_confirmation (insignia fija «CONTEXTO», role = context).
+ENGINE_STATE_ES_T595U = (
+    ("regime_es", re.compile(r"/regime_es$")),
+    ("raw_regime_es", re.compile(r"/raw_regime_es$")),
+    ("confirmed_es", re.compile(r"/confirmed_es$")),
+    ("state/*_es", re.compile(r"/state/(?:raw|confirmed|candidate)_es$")),
+    ("level_es", re.compile(r"/level_es$")),
+    ("reserves_level_es / spread_level_es", re.compile(r"/(?:reserves|spread)_level_es$")),
+    ("traffic_light_es", re.compile(r"/traffic_light_es$")),
+    ("direction_es", re.compile(r"/direction_es$")),
+    ("current_es", re.compile(r"/current_es$")),
+    ("new_es / old_es (transitions[] / changelog[])", re.compile(r"/(?:transitions|changelog)\[\d+\]/(?:new|old)_es$")),
+    ("signal_es", re.compile(r"/signal_es$")),
+    ("phase_es", re.compile(r"/phase_es$")),
+    ("etiqueta_es (signals, funding_stress_5d)", re.compile(r"/(?:signals|funding_stress_5d)/etiqueta_es$")),
+)
+
+
+def is_engine_state_es(path):
+    return any(rx.search(path) for _, rx in ENGINE_STATE_ES_T595U)
+
+
 def is_data_dependent(path):
-    return any(rx.search(path) for _, rx in DATA_DEPENDENT_ES)
+    return any(rx.search(path) for _, rx in DATA_DEPENDENT_ES) or is_engine_state_es(path)
 
 
 def _vocab():
@@ -84,7 +124,10 @@ def _vocab():
     phases = set(N.PHASE_ES.values())
     flags = ({"fase " + p for p in phases} | set(N.REPO_DEPENDENCE_ES.values())
              | {"FISCAL_DIVERGENTE", "TRANSMISION_DIVERGENTE"})  # códigos que annotate_flags copia tal cual
-    return {"state": states, "level": levels | signals, "flags": flags}
+    roles = set(N.ROLE_ES.values())
+    # t595u: vocabulario de los *_es cuyo gemelo es un código de estado del motor: todas las tablas de traducción de estados de narrative.py
+    codes = states | levels | signals | phases | roles
+    return {"state": states, "level": levels | signals, "flags": flags, "code": codes}
 
 
 def _finite_number(x):
@@ -120,7 +163,11 @@ def _check_data_dependent(path, root):
             return "vacío"
         if leaf == "detail_es" or leaf == "message_es":
             return None  # texto con cifras: basta con que exista y no esté vacío
-        allowed = V["state"] if leaf == "label_es" else V["level"]
+        if is_engine_state_es(path):
+            # t595u: traducción de un código de estado del motor → vocabulario de códigos de narrative.py (estados, niveles, señales, fases)
+            allowed = V["code"]
+        else:
+            allowed = V["state"] if leaf == "label_es" else V["level"]
         return None if cur in allowed else "fuera del vocabulario «%s»" % cur[:60]
     if isinstance(cur, dict):
         if not cur:

@@ -78,3 +78,42 @@ El signal_log solo crece (añade entradas al final); las demás ausencias vistas
 - signals/label_es INYECCIÓN → NEUTRAL (banco central y fiscal del CAD) → §3 pasa;
 - borrar fiscal signals/label_es del CAD → §3 falla;
 - dependiente fuera del vocabulario, vacío o con NaN → §3 falla.
+
+## t595u · §3 de tests_t548u_en: dependientes del dato por patrón (8-dic-2026)
+
+Problema: con datos CAD nuevos (refresco local de la rama t589u) fallaban 6 campos `*_es` que el fixture de la t593u trataba como estáticos:
+`central_bank.derived.sovereign_bonds_wow_pct.level_es` (NORMAL → VIGILANCIA) y `regime.regimes.fiscal.regime_es`, `confirmed_es`,
+`raw_regime_es`, `state.confirmed_es`, `state.raw_es` (INYECCIÓN → NEUTRAL). La barrera t563u habría revertido cualquier refresco del CAD
+que cambiara de estado.
+
+### Patrón (ingest/tests_t548u_en.py · ENGINE_STATE_ES_T595U)
+Además de la lista DATA_DEPENDENT_ES de la t593u, es dependiente del dato todo `*_es` cuyo gemelo sin `_es` es un código de estado que
+calcula el motor. Patrón por nombre de hoja:
+- regime_es · raw_regime_es · confirmed_es
+- state/raw_es · state/confirmed_es · state/candidate_es
+- level_es · reserves_level_es · spread_level_es
+- traffic_light_es · direction_es (hoy sin `*_es` en CAD/AUD; cubiertos por si aparecen)
+- current_es (régimen vigente en regime_changelog / regime_history)
+- new_es · old_es de transitions[] / changelog[] (la ventana de las 12 últimas transiciones y el insert(0) de regime_history desplazan los índices)
+- signal_es · phase_es
+- etiqueta_es de signals/ y de derived/funding_stress_5d/
+
+Se comprueban por vocabulario permitido: la unión de las tablas de estados de narrative.py (REGIME_ES, GEN_ES, REG_ES, LEVEL_ES_*,
+SIGNAL_ES, TRANSMISSION_ES, ROLE_ES, PHASE_ES).
+Siguen estáticos (igualdad exacta): levels_es (nombres de umbrales), rules_es (notas de método) y los 2 etiqueta_es de a31_context /
+b_confirmation (insignia fija «CONTEXTO»).
+
+### Fixture
+- Estáticos (comparación exacta): 454 → 20. Salen 434 entradas.
+- data_dependent_paths: 188 → 622.
+- Diff de los estáticos restantes antes/después = 0 (ninguno cambia, ninguno se añade).
+
+### Comprobación con los datos CAD nuevos
+Con el data/cad del refresco local de la rama t589u (estados nuevos), §3 da 0 fallos.
+
+### Test del test (ingest/tests_t595u_section3_pattern.py)
+- régimen fiscal del CAD: regime_es, confirmed_es, raw_regime_es, state.confirmed_es INYECCIÓN → NEUTRAL → §3 pasa;
+- level_es NORMAL → VIGILANCIA (sovereign_bonds_wow_pct y series/reserves del CAD) → §3 pasa;
+- borrar un estático (levels_es de series/reserves del CAD; etiqueta_es «CONTEXTO» de a31_context del AUD) → §3 falla;
+- borrar una ruta dependiente esperada (regimes/fiscal/regime_es y fiscal signals/label_es del CAD) → §3 falla;
+- regime_es fuera del vocabulario → §3 falla.
