@@ -73,6 +73,8 @@ TEXT_EN = {
     "FISCAL_DIVERGENTE": "FISCAL_DIVERGENT",
     "TRANSMISION_DIVERGENTE": "TRANSMISSION_DIVERGENT",
     "media": "medium", "alta": "high", "baja": "low",
+    # t589u: notes of the CAD preliminary→final revision log (ops_cad.py); untranslated they fail the t563u gate and revert the refresh
+    "confirmado sin cambio": "confirmed unchanged", "revisado": "revised",
     "1 · Banco central": "1 · Central bank",
     "2 · Tesoro / fiscal": "2 · Treasury / fiscal",
     "3 · Banca": "3 · Banking",

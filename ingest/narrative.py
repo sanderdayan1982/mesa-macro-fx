@@ -883,7 +883,9 @@ SPEC: Dict[str, dict] = {
         # t515u: F1 opens with the freshest print (daily TOTAL_SETTLEMENT_BALANCES); weekly V36636 stays as control
         "reserves_daily": ("central_bank", "series_v04", "settlement_total", "los saldos de liquidación totales en el BoC (Lynx + RTR, diario)", True),
         "reserves_control": "semanal",
-        "issuance": {"gross": ("fiscal", "derived", "issued_private"), "redemptions": ("fiscal", "derived", "matured_private"), "freq": "daily"},
+        "issuance": {"gross": ("fiscal", "derived", "issued_private"), "redemptions": ("fiscal", "derived", "matured_private"), "freq": "daily",
+                     # t595u: principal and coupons apart (coupons = interest = public spending), desk sign as fiscal.json; v1 leaves F4
+                     "principal": ("fiscal", "derived", "net_issuance_principal_5d"), "coupons": ("fiscal", "derived", "bond_coupons_net_5d")},
         "auctions": [("fiscal", "derived", "rg_am_coverage", "subasta matinal del Receptor General: cobertura")],
         "spread": ("rates", "derived", "funding_stress_5d", "CORRA − tipo objetivo (media de 5 días)"), "friction": ("rates", "derived", "funding_stress_5d", "friction_confirmed"),
     },
@@ -1316,6 +1318,20 @@ def f4_issuance(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
     parts = []
     gross = _get(blocks, iss.get("gross")) if iss.get("gross") else None
     red = _get(blocks, iss.get("redemptions")) if iss.get("redemptions") else None
+    pe = _get(blocks, iss["principal"]) if iss.get("principal") else None
+    if pe and pe.get("value") is not None:
+        # t595u (CAD): net issuance of principal and coupons on separate lines, one sign (− = drain) as fiscal.json
+        def _eff(v):
+            return _t(" (drena)", " (drain)") if v < 0 else _t(" (inyecta)", " (injection)") if v > 0 else ""
+        txt = _t("emisión neta de principal en cinco sesiones %s%s", "five-session net issuance of principal %s%s") % (
+            _money(L, pe["value"], spec, ".".join(iss["principal"][:3]) + ".value"), _eff(pe["value"]))
+        ce = _get(blocks, iss["coupons"]) if iss.get("coupons") else None
+        if ce and ce.get("value") is not None:
+            txt += _t("; cupones (intereses del Estado = gasto público) en cinco sesiones %s%s", "; coupons (government interest = public spending) over five sessions %s%s") % (
+                _money(L, ce["value"], spec, ".".join(iss["coupons"][:3]) + ".value"), _eff(ce["value"]))
+        parts.append("%s (%s)" % (txt, pe.get("date")))
+        gross = None
+        iss = dict(iss, net=None, _split=True)
     if iss.get("net"):
         n = _get(blocks, iss["net"])
         if n and n.get("value") is not None:
@@ -1344,7 +1360,7 @@ def f4_issuance(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
             # t516u: missing redemptions are omitted (no filler phrase)
             parts.append("%s %s (%s)" % (iss.get("gross_label", _t("emisión bruta", "gross issuance")), _money(L, gs * gross["value"], spec, gf + ".value", signed=False), gross.get("date")))
             L.degraded.append("F4: no redemptions")
-    elif not iss.get("net"):
+    elif not iss.get("net") and not iss.get("_split"):
         parts.append(_t("emisión y vencimientos: no publicados en el JSON de hoy; emisión neta no calculable", "issuance and maturities: not published in today's JSON; net issuance not computable"))
         L.degraded.append("F4: no issuance fields")
     au = []
