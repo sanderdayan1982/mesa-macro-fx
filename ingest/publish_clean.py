@@ -35,6 +35,8 @@ def classify(e: dict) -> Optional[str]:
     st, cs = e.get("status"), e.get("calendar_status")
     if st == "reference":
         return "reference"
+    if st == "held_source_regression":
+        return st  # t611u §1.1: the last official value, shown with its own state (never «fresh»)
     if st not in OK_FRESH or cs == "stale":
         return None
     return "reference" if _is_reference(e) else "fresh"
@@ -125,7 +127,7 @@ def clean_block(bname: str, blk: dict, only: Optional[set] = None) -> List[dict]
             e["status"] = st
             if "calendar_status" in e:
                 e["calendar_status"] = st
-            e["estado"] = "FRESCA" if st == "fresh" else "REFERENCIA"
+            e["estado"] = "FRESCA" if st == "fresh" else "MANTENIDA (FUENTE RETROCEDIÓ)" if st == "held_source_regression" else "REFERENCIA"
             if isinstance(e.get("members"), dict):  # grouped cards (repo pressure): members carry their own state
                 for m, mv in e["members"].items():
                     if isinstance(mv, dict) and "status" in mv:

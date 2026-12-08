@@ -925,8 +925,7 @@
    "TRANSMISSION_FAILURE": "banking.transmission_signal == RED while reserves within/above PMRR",
    "BALANCE_SHEET_PHASE": "QT while qt_pace < 0",
    "QT_ACCELERATION": "abs(qt_pace) > announced APF reduction pace (annual remit / 52) × 1.25; needs apf_loan verified",
-   "REPO_DEPENDENCE_HEALTHY": "repo_dependence_ratio >= WATCH AND overnight_minus_policy_bps < 0",
-   "REPO_DEPENDENCE_STRESS": "repo_dependence_ratio >= WATCH AND (overnight_minus_policy_bps >= 0 persistent OR osf_lending_usage > 0)",
+   "REPO_DEPENDENCE_HIGH": "context flag only (t611u §2.1, 8-dic-2026): repo_dependence_ratio >= WATCH → central_bank.signals.context_flags; no vote, no regime effect (replaces REPO_DEPENDENCE_HEALTHY / REPO_DEPENDENCE_STRESS)",
    "FISCAL_BIG_MONTH": "abs(net_spending z-score 24m) >= 2 (sign matters more than weight)"
   },
   "min_blocks_for_signal": 2,
@@ -1966,6 +1965,37 @@
     "origin": "blocks.fiscal · t567u",
     "schedule": "bill_tender"
    }
+  }
+ },
+ "t611u": {
+  "origin": "Orden de Sander t611u (mensaje t616u), 8-dic-2026",
+  "repo_dependence": {
+   "origin": "t611u §2.1: repo_dependence_ratio is context only; REPO_DEPENDENCE_HIGH is a context flag with no regime effect"
+  },
+  "curve_states": {
+   "origin": "t611u §2.4 + respuesta t617u: level state names with today's 4 bands and 3 cuts (blocks.rates.thresholds.curve_10y_5y_bps: flat_below 25, inverted_below 0, deep_inversion_below -50); descriptive, does not vote",
+   "by_level": {
+    "SAFE": {
+     "en": "STEEP",
+     "es": "STEEP"
+    },
+    "WATCH": {
+     "en": "FLAT",
+     "es": "FLAT"
+    },
+    "STRESS": {
+     "en": "INVERTED",
+     "es": "INVERTED"
+    },
+    "CRISIS": {
+     "en": "DEEPLY_INVERTED",
+     "es": "DEEPLY_INVERTED"
+    }
+   }
+  },
+  "curve_move": {
+   "sessions": 5,
+   "origin": "t611u §2.4: change of the 10Y−5Y spread over 5 sessions; descriptive, does not vote"
   }
  }
 }

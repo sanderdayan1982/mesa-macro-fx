@@ -58,6 +58,15 @@ def _v04_window_days(a) -> int:
     return years * 365
 
 
+# t611u §1.1 · BoE operation workbooks guarded row by row: kind → (date field, value field, entries held on a regression)
+BOE_ROWS_GUARD = {
+    "str": ("operation_date", "allocated_m", ("str_net_daily", "str_outstanding_ops", "str_cover")),
+    "iltr": ("operation_date", "allocated_m", ("iltr_net_daily", "iltr_outstanding_ops", "iltr_cover")),
+    "ctrf": ("operation_date", "allocated_m", ("ctrf_net_daily",)),
+    "apf_sales": ("settlement_date", "allocated_proceeds_m", ("apf_sales_daily", "apf_sales_5d", "apf_gilt_sales_by_bucket")),
+}
+
+
 def append_history_csv(path: str, name: str, series: Series) -> None:
     """Append-only CSV per series (full history; JSON keeps only the compact window)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -70,6 +79,9 @@ def append_history_csv(path: str, name: str, series: Series) -> None:
                         existing[row[0]] = float(row[1])
                     except ValueError:
                         pass
+    from . import source_regression as SR  # t611u §1.1: a download that regresses is not written (history keeps the official data)
+    if not SR.guard_series(path, name, existing, series):
+        return
     merged = dict(existing)
     merged.update({d: v for d, v in series if v is not None})
     with open(path, "w", encoding="utf-8", newline="") as f:
@@ -557,6 +569,8 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         curves = _gbp_ois(cfg, a, hist_dir, errors)
         price_transmission(cfg, blocks["banking"], blocks["rates"], curves, datetime.now(ZoneInfo(cfg["timezone_source"])))
     finalize(cfg, blocks, None if a.fixtures else hist_dir)
+    from .gbp_t611u import apply as t611u_apply  # t611u §1.2, §2.1–2.4: descriptive labels and states (no vote)
+    t611u_apply(cfg, blocks)
     return blocks
 
 
@@ -600,6 +614,12 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "boe_ops", "kind": kind, "error": str(e)})
         if not a.fixtures:
             _t.sleep(2.5)
+    # t611u §1.1: a BoE workbook that «loses» operations (ends earlier, or fewer rows in the common range) is not published:
+    # the archived official rows in history/gbp/_boe_ops_rows/ are used and the series it feeds are held_source_regression.
+    from . import source_regression as SR
+    for kind, (field, value, held_keys) in BOE_ROWS_GUARD.items():
+        rows[kind] = SR.guard_rows(os.path.join(hist_dir, "_boe_ops_rows", "%s.json" % kind), kind, rows.get(kind, []), field, value,
+                                   O.BOE_FILES[kind].rsplit("/", 1)[-1], held_keys, "BoE", "BoE")
     for kind in ("d1a", "d22d", "d21e"):
         try:
             rows[kind] = dmo.fetch(kind)
@@ -2911,6 +2931,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     errors: List[str] = []
 
     prev = {b: load_json(os.path.join(data_dir, "%s.json" % b)) for b in ("central_bank", "fiscal", "banking", "rates")}
+    from . import source_regression as SR  # t611u §1.1: common source-regression rule (off in fixtures mode)
+    SR.configure(ccy, not a.fixtures, {sid for b in cfg.get("blocks", {}).values() if isinstance(b, dict)
+                                       for k, sp in (b.get("series") or {}).items() if isinstance(sp, dict)
+                                       for sid in (k, sp.get("id")) if sid})
     fetch = {"cad": fetch_cad, "gbp": fetch_gbp, "aud": fetch_aud, "jpy": fetch_jpy, "chf": fetch_chf, "nzd": fetch_nzd, "usd": fetch_usd, "eur": fetch_eur}[ccy]
     blocks = fetch(cfg, a, prev, hist_dir, oplog, errors)
     if all(blk.get("source_health", {}).get("series_loaded", 0) > 0 for blk in blocks.values()):
@@ -2937,6 +2961,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     today = date.today()
     schedules = EF.keep_announcements(os.path.join(hist_dir, "_operation_schedules.json"), schedules, today)
     unknown_calendars = EF.apply(cfg, blocks, schedules, today)
+    source_regressions = SR.apply_held(blocks, today.isoformat())  # t611u §1.1: held_source_regression, never «fresh»
     if ccy == "gbp":
         if blocks.get("central_bank") is not None and schedules:
             blocks["central_bank"]["event_schedules"] = schedules
@@ -2955,6 +2980,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    if source_regressions:
+        quality["source_regressions"] = source_regressions  # t611u §1.1: visible incident in /mesa/ STATUS
+        for inc in source_regressions:
+            E.log_event(oplog, "SOURCE_REGRESSION", "system", {k: inc[k] for k in ("source", "rows_before", "rows_after", "stored_last", "new_last")})
     if ccy == "gbp":
         from .calendar_gbp import uk_holidays, weekly_report_lag
         quality["refresh_calendar"] = {"daily_utc": "10:30", "holidays": sorted(uk_holidays(cfg))}
@@ -3012,6 +3041,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             revs += E.detect_revisions(E.block_history_map(prev[bname]), E.block_history_map(blk), keep)
         revs += blk.pop("vintage_revisions", None) or []   # t510u: CAD settlement preliminary → final
         blk.pop("settlement_vintage", None)
+    seen = {SR.revision_key(r) for r in revs}
+    revs += [r for r in SR.revisions() if SR.revision_key(r) not in seen]  # t611u §1.1: a true value revision is accepted and noted
     rev_path = os.path.join(log_dir, "revisions.json")
     old_revs = (load_json(rev_path) or {}).get("revisions", [])
     all_revs = (revs + old_revs)[:cfg.get("revisions", {}).get("keep_last", 50)]
