@@ -200,9 +200,10 @@ class EventCalendarTest(unittest.TestCase):
         notices = apply(CFG, blocks, schedules, date(2026, 12, 8))
         self.assertEqual(notices, {})
         self.assertEqual(sale["status"], "fresh")
-        self.assertEqual(redemption["status"], "fresh")
+        # cambio autorizado t611u (orden t618u): gilt_redeemed_apf es serie de evento, con el próximo vencimiento oficial
+        self.assertEqual((redemption["status"], redemption["event_series"], redemption["next_event_date"]), ("reference", True, "2027-01-06"))
         apply(CFG, blocks, schedules, date(2027, 1, 7))
-        self.assertEqual(redemption["status"], "fresh")
+        self.assertEqual((redemption["status"], redemption["next_event_date"]), ("reference", "2027-01-06"))  # cambio autorizado t611u
         apply(CFG, blocks, schedules, date(2027, 1, 8))
         self.assertEqual(redemption["status"], "stale")
         self.assertEqual(redemption["next_publication"], "2027-01-06")

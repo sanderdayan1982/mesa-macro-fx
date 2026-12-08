@@ -30,13 +30,23 @@ def sonia_freshness(last: date, now: datetime, cfg: dict) -> dict:
         "age_days": max(0, (local_now.date() - last).days),
         "calendar": "boe_sonia_iadb",
         "calendar_url": clock["origin"],
-        "calendar_label": "SONIA reference date · benchmark T+1 09:00 · IADB T+2 by 10:00 London",
+        "calendar_label": "SONIA for day D: free source (IADB) at 10:00 London on the 2nd business day after D (D+1 publication is for paying licensees)",
         "published": iadb_due.date().isoformat(),
         "next_publication": next_due.date().isoformat(),
         "benchmark_publication_at": market_due.isoformat(),
         "iadb_publication_due_at": iadb_due.isoformat(),
         "next_publication_at": next_due.isoformat(),
     }
+
+
+def sonia_reference_for(day: date, cfg: dict) -> date:
+    """t611u §1.2: the reference date D whose SONIA appears in the free source (IADB) on ``day`` (D + 2 business days)."""
+    closed = uk_holidays(cfg)
+    lag = cfg["t597u"]["sonia_clock"]["iadb"]["business_days"]
+    reference = day - timedelta(days=1)
+    while _add_bd(reference, lag, closed) > day or reference.weekday() >= 5 or reference.isoformat() in closed:
+        reference -= timedelta(days=1)
+    return reference
 
 
 def weekly_report_publication(reference: date, cfg: dict) -> date:
@@ -205,8 +215,11 @@ def upcoming(cfg, schedules, now):
             add(day, "UK bank holiday", "holiday", cfg["calendar"]["uk_bank_holidays_source"])
         elif day.weekday() < 5:
             clock = t["sonia_clock"]
-            add(day, "SONIA benchmark publication", "rates", clock["origin"], clock["benchmark"]["time"])
-            add(day, "SONIA availability deadline in IADB", "rates", clock["origin"], clock["iadb"]["time"])
+            # t611u §1.2: the SONIA for day D reaches the free source (IADB) at 10:00 London on the second business day after D;
+            # the 09:00 D+1 benchmark publication is for paying licensees and is not listed.
+            reference = sonia_reference_for(day, cfg)
+            add(day, "SONIA for %s in the free source (IADB, D+2 business days)" % reference.isoformat(), "rates", clock["origin"],
+                clock["iadb"]["time"], reference_date=reference.isoformat())
             if day.weekday() == 3:
                 add(day, "BoE Weekly Report (Wednesday positions)", "central_bank", plan["weekly_origin"],
                     tentative=key in plan["tentative_weekly"])

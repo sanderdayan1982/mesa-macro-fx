@@ -7,7 +7,7 @@ const B_STATE={'CONFIRMA':'CONFIRMS','SIN CONTRADICCIÓN':'NO CONTRADICTION','CO
 const DIR={INYECTA:'INJECTION',DRENA:'DRAIN',ESTABLE:'STABLE'};
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const metricLevel=e=>e.level_en||({NORMAL:'NORMAL',FRICTION:'FRICTION','NO DATA':'',WATCH:'WATCH',STRESS:'STRESS',CRISIS:'CRISIS','FLOOR LEAK':'FLOOR LEAK','FLOOR LEAK WATCH':'FLOOR LEAK WATCH'}[e.level]||'');
-const freshness=s=>s==='reference'?'REFERENCE':'FRESH';
+const freshness=s=>s==='reference'?'REFERENCE':s==='held_source_regression'?'HELD · SOURCE REGRESSED':'FRESH';  // t611u §1.1: never «fresh»
 function sterling(bn){
   const tn=Math.abs(bn)>=1000, digits=tn?2:1;
   return '£'+(tn?bn/1000:bn).toLocaleString('en-GB',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(tn?' tn':' bn');
@@ -110,12 +110,12 @@ function eventBars(e){
   return grouped.size?barsChart([...grouped].sort().slice(0,12),{fmt:fN}):'';
 }
 function metricCard(block,key,e){
-  if(!['fresh','reference'].includes(e.status)||held(block,key)||key==='b_confirmation'||key==='direction_a') return '';
+  if(!['fresh','reference','held_source_regression'].includes(e.status)||held(block,key)||key==='b_confirmation'||key==='direction_a') return '';
   const label=escapeHTML(e.label_en||e.label);
   const level=metricLevel(e);
   const details=[e.date&&'Reference date '+e.date,e.published&&'Publication '+e.published,e.scheduled_publication&&'Release schedule '+e.scheduled_publication,e.settlement_date&&'Settlement '+e.settlement_date,
                  e.iadb_publication_due_at&&'IADB deadline '+fmtDateTime(e.iadb_publication_due_at)+' London',
-                 e.b_confirmation_en,e.method_en].filter(Boolean);
+                 e.b_confirmation_en,e.method_en,e.context_en,e.next_event_en].filter(Boolean);  // t611u: context and next official event
   const levels=e.thresholds?.levels||{};
   const textThresholds=Object.entries(levels).filter(([,v])=>typeof v==='string')
     .map(([k,v])=>escapeHTML(k==='SAFE'?'NORMAL':k)+' '+escapeHTML(v)).join(' · ');
@@ -133,6 +133,7 @@ function metricCard(block,key,e){
     <div class="card-hdr"><div class="card-title">${label}</div>
     <div>${badge(freshness(e.status))} ${level?lvlBadge(level,level):''}</div></div>
     ${value?`<div class="kpi sm">${escapeHTML(value)}</div>`:''}
+    ${e.status==='held_source_regression'&&e.note_en?`<div class="note" data-held="source_regression">${escapeHTML(e.note_en)}</div>`:''}
     <div class="card-src">${escapeHTML(details.join(' · '))}</div>${chart}
     ${textThresholds?`<div class="note">${textThresholds}</div>`:''}${review}${limits?`<div class="card-src">${limits}</div>`:''}
     ${chart?'':eventBars(e)}${weekly}${prices}${buckets}</article>`;
