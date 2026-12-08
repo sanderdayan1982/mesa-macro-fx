@@ -52,6 +52,22 @@ class SoniaClockTest(unittest.TestCase):
         self.assertEqual(out["status"], "fresh")
 
 
+class StandingFacilitiesTest(unittest.TestCase):
+    def test_historical_step_and_reserve_remuneration(self):
+        cfg = {**CFG, "charts": {"history_len": {"daily": 10}}}
+        days = ["2025-12-05", "2025-12-08", "2025-12-18"]
+        rows = list(zip(days, [4.0, 4.0, 3.75]))
+        rates = build_rates(cfg, {"IUDBEDR": rows, "IUDSOIA": list(zip(days, [3.97, 3.98, 3.73]))})
+        series = rates["series"]
+        self.assertEqual(series["deposit_rate"]["history"]["values"], [4, 4, 3.75])
+        self.assertEqual(series["osf_ceiling"]["history"]["values"], [4.25, 4.15, 3.90])
+        self.assertEqual(series["osf_floor"]["history"]["values"], [3.75, 3.85, 3.60])
+        self.assertEqual(rates["derived"]["overnight_minus_osf_bps"]["history"]["values"], [-28, -17, -17])
+        for key in ("deposit_rate", "osf_ceiling", "osf_floor"):
+            self.assertNotEqual(series[key]["status"], "proxy")
+            self.assertTrue(series[key]["origin"].startswith("https://www.bankofengland.co.uk/"))
+
+
 class WeeklyReportTest(unittest.TestCase):
     def test_published_edition_and_iadb_margin(self):
         old = "2026-11-25"

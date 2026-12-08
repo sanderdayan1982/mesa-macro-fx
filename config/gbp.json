@@ -863,10 +863,15 @@
     "sonia_volume": {"id": "IUDZLT2", "label": "SONIA transaction volume", "unit": "GBP millions", "calendar": "boe_sonia_iadb"},
     "osf_ceiling": {
      "id": null,
-     "label": "OSF lending rate = Bank Rate + 25bp",
+     "label": "OSF lending rate",
      "status": "derived",
-     "formula": "policy_rate + 0.25",
-     "role": "reference ceiling: SONIA or GC above OSF = real stress"
+     "formula": "policy_rate + t597u.operating_framework.osf_offsets / 100"
+    },
+    "osf_floor": {
+     "id": null,
+     "label": "OSF deposit rate",
+     "status": "derived",
+     "formula": "policy_rate - t597u.operating_framework.osf_offsets / 100"
     }
    },
    "derived": {
@@ -1429,6 +1434,17 @@
   "Sep-2026 MPC (17 Sep): re-set qt_announced_pace_per_week from the new APF remit"
  ],
  "t597u": {
+  "operating_framework": {
+   "reserve_remuneration": {
+    "origin": "https://www.bankofengland.co.uk/markets/bank-of-england-market-operations-guide/our-tools"
+   },
+   "osf_offsets": {
+    "from": "2025-12-08",
+    "previous_bps": 25,
+    "current_bps": 15,
+    "origin": "https://www.bankofengland.co.uk/markets/market-notices/2025/december/update-to-lending-and-deposit-spread-of-operational-standing-facility-market-notice-8-dec-2025"
+   }
+  },
   "weekly_report_clock": {
    "reference_weekday": 2,
    "release_business_days": 1,

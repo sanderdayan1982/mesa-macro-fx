@@ -305,10 +305,17 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
             E[key] = {"source_id": None, "label": sc["label"], "unit": "%", "frequency": freq, "status": "unavailable" if sc.get("status") != "derived" else "proxy", "value": None, "date": None,
                       "level": "NO DATA", "equivalence_note": sc.get("fallback") or sc.get("role") or sc.get("note", "")}
     pol, on = raw["policy_rate"], raw["overnight_rate"]
-    # floor system: reserves remunerated at Bank Rate → deposit_rate = policy_rate
-    E["deposit_rate"] = dict(entry("deposit_rate", pol, "Rate paid on reserves = Bank Rate", freq, "%", cfg, "derived:IUDBEDR", "IORB", status="proxy"))
-    osf = [(d, round(v + 0.25, 4)) for d, v in pol]
-    E["osf_ceiling"] = entry("osf_ceiling", osf, "OSF lending rate = Bank Rate + 25bp (reference ceiling)", freq, "%", cfg, "derived:IUDBEDR+0.25", "Primary credit rate", status="proxy")
+    framework = cfg["t597u"]["operating_framework"]
+    E["deposit_rate"] = dict(entry("deposit_rate", pol, "Reserve remuneration at Bank Rate", freq, "%", cfg,
+                                  "derived:IUDBEDR", "IORB"),
+                             origin=framework["reserve_remuneration"]["origin"])
+    offsets = framework["osf_offsets"]
+    width = [(day, offsets["current_bps"] if day >= offsets["from"] else offsets["previous_bps"]) for day, _ in pol]
+    ceiling = S.merge_series(pol, width, lambda rate, bps: round(rate + bps / 100, 4))
+    floor = S.merge_series(pol, width, lambda rate, bps: round(rate - bps / 100, 4))
+    for key, series, sign in (("osf_ceiling", ceiling, "+"), ("osf_floor", floor, "−")):
+        E[key] = dict(entry(key, series, b["series"][key]["label"], freq, "%", cfg, f"derived:IUDBEDR{sign}OSF"),
+                      origin=offsets["origin"])
     D: Dict[str, dict] = {}
     sp = S.merge_series(on, pol, lambda a, c: round((a - c) * 100, 4))
     for key in ("sonia_p10", "sonia_p25", "sonia_p75", "sonia_p90"):
@@ -332,7 +339,7 @@ def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None)
     last3 = [v for _, v in sp[-3:]]
     D["overnight_minus_policy_bps"]["friction_confirmed"] = bool(len(last3) == 3 and all(v >= 0 for v in last3))
     D["overnight_minus_deposit_bps"] = dict(D["overnight_minus_policy_bps"], label="alias (deposit rate = Bank Rate)")
-    vs_osf = S.merge_series(on, osf, lambda a, c: round((a - c) * 100, 2))
+    vs_osf = S.merge_series(on, ceiling, lambda a, c: round((a - c) * 100, 4))
     D["overnight_minus_osf_bps"] = sonia_entry("overnight_minus_osf_bps", vs_osf, "SONIA − OSF ceiling", "bps", cfg, status="fresh" if vs_osf else "unavailable", z_window=30)
     D["gc_minus_policy_bps"] = {"label": "GC repo − Bank Rate (bps)", "value": None, "status": "unavailable", "date": None, "level": "NO DATA", "unit": "bps",
                                 "equivalence_note": "no free official sterling GC series; thresholds +10/+20/+30 ready (Nov-2025 spike calibration)"}
