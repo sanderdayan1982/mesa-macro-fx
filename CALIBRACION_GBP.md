@@ -40,3 +40,16 @@ Los bid-to-cover de gilts cambiaron de nivel con el nuevo marco de subastas: med
 ## Corrección conjunta (v2, tras la triangulación)
 
 Con la corrección de Benjamini–Hochberg sobre las 32 pruebas B de las ocho divisas y el block-bootstrap de 8 semanas por autocorrelación (`calibration/B_fdr.md`): el Tesoro a 12 semanas conserva q = 0,009 con los p-valores brutos pero sube a q = 0,35 con el bootstrap (p bootstrap 0,067). La validación de funding de la GBP pasa a **sugerencia con signo correcto**, no a prueba: la etiqueta del config será `frecuencia_de_era` con nota de funding, no `funding_validado`.
+
+## t597u · Referencias y señales por capa
+
+| Capa | A, diaria o semanal | B, cambio desde el dato anterior |
+|---|---|---|
+| Banco central | Signo de Δ STR + Δ ILTR − ventas del APF en el Weekly Report | Préstamo OSF con signo positivo, depósito OSF con signo negativo |
+| Tesoro | Signo de la financiación neta de principal en efectivo, por liquidación y semana completa | RUUW, ingresos y PSND ex con signo negativo. Gasto, PSNB ex e intereses privados con signo positivo |
+| Banca | Mayoría de cambios de SONIA − Bank Rate, OIS 2y/5y y gilt 5y. Un aumento del coste del dinero endurece la transmisión | Las trece series de Money & Credit con signo positivo. Los tipos efectivos CFMBJ95 y CFMBJ82 con signo negativo |
+| Tipos | Media SONIA − Bank Rate de cinco sesiones. FRICTION por encima del p80 previo y de 0 pb. STRESS requiere el suelo, p97 previo, el dato diario sobre p80 y apoyo discrecional observado | Sin referencia lenta especificada en la orden |
+
+La puntuación mezcla 0,85 de A y 0,15 del signo mayoritario de B cuando B está al día con su calendario. El empate es estable. Fuera de calendario, A conserva el 100%. Una contradicción baja un grado la confianza y se publica con la bandera de la capa. La dirección de A se conserva. Pesos entre capas de 0,45, 0,35, 0,10 y 0,10 para banco central, tipos, Tesoro y banca respectivamente.
+
+La era de financiación comienza el 8-dic-2025. La banda divide el diferencial diario por la distancia entre el OSF de préstamo y el Bank Rate. El suelo de STRESS y los otros tres offsets de la banda quedan pendientes de decisión de Sander. Consultar `config/gbp.json → t597u.pending` y `validation/gbp_t597u_era.json`.

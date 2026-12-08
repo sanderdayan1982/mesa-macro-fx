@@ -529,6 +529,8 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         blocks["rates"] = BG.build_rates(cfg, r_raw, prev.get("rates"), support)
     if "monthly" in lanes or (a.backfill and "weekly" in lanes):
         blocks["banking"] = BG.build_banking(cfg, bk_raw, blocks.get("rates"), prev.get("banking"))
+    from .blocks_gbp_t597u import finalize
+    finalize(cfg, blocks)
     return blocks
 
 

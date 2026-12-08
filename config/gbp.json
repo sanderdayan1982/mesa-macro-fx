@@ -58,7 +58,7 @@
    "batches": {
     "weekly_verified": "RPWB56A,RPWB55A,RPWB72A,RPWB67A,RPWB69A,RPWZ4TJ,RPWZ4TK,RPWZ4TL,RPWZ4TM,RPWZOQ4,RPWZ4TN,RPWB59A,YWMB84C,YWMB85C,YWWB9T9,YWWZOG2",
     "daily_verified": "IUDBEDR,IUDSOIA,IUDSNPY,IUDMNPY,IUDLNPY,XUDLUSS,XUDLERS,IUDZLS6,IUDZLS7,IUDZLS8,IUDZLS9,IUDZLT2",
-    "monthly_verified": "RPMB53Q,RPMB54Q,RPMB57Q,RPMB58Q,LPMBZ2A,LPMBZ2C,LPMVTVJ,LPMVTVX,LPMB3PS,LPMBC57,LPMVWNQ,LPMVVHR,LPMAUYN",
+    "monthly_verified": "RPMB53Q,RPMB54Q,RPMB57Q,RPMB58Q,LPMBZ2A,LPMBZ2C,LPMVTVJ,LPMVTVX,LPMB3PS,LPMBC57,LPMVWNQ,LPMVVHR,LPMAUYN,CFMBJ95,CFMBJ82",
     "rule": "One request per batch; CSVF=TT for code verification; at least 2.5 seconds between batches."
    },
    "max_codes_per_request": "unknown (DeepSeek claims 300, unverified); use 20–30 and test incrementally; 75 parallel triggered Akamai",
@@ -531,12 +531,7 @@
      "usd_analog": "interest outlays",
      "verified": "last 2026-07 = 10268"
     },
-    "psnd": {
-     "id": null,
-     "label": "Public sector net debt (PSND ex) £bn",
-     "status": "pending",
-     "note": "JW2P is interest paid, NOT debt — do not relabel"
-    },
+    "psnd": {"id": "HF6W", "label": "Public sector net debt excluding public sector banks", "unit": "GBP billions", "freq": "monthly", "verified": "2026-12-08 ONS PUSF data"},
     "dmo_gilt_auction": {
      "id": null,
      "label": "DMO gilt auction: nominal, bid-to-cover, tail (bp), avg yield, settlement date",
@@ -748,11 +743,8 @@
      "unit": "GBP_mn",
      "table": "A2.2.1"
     },
-    "new_lending_effective_rate": {
-     "id": null,
-     "label": "Effective rate on new lending (IUM/CFM family)",
-     "status": "pending"
-    }
+    "new_lending_effective_rate": {"id": "CFMBJ95", "label": "Effective interest rate on new household mortgage advances", "freq": "monthly", "unit": "%", "verified": "2026-12-08 IADB CSVF=TT"},
+    "new_pnfc_effective_rate": {"id": "CFMBJ82", "label": "Effective interest rate on new PNFC other loans", "freq": "monthly", "unit": "%", "verified": "2026-12-08 IADB CSVF=TT"}
    },
    "derived": {
     "mom_pct": {
@@ -1427,6 +1419,94 @@
    "upper_watch_bps": {"value": -0.995, "origin": "IADB IUDSOIA−IUDBEDR, 2025-12-08 to 2026-12-03 (n=251): halfway from median −1.99 bp to Bank Rate.", "status": "PENDIENTE DE DECISIÓN DE SANDER"},
    "lower_watch_bps": {"value": -2.69, "origin": "IADB IUDSOIA−IUDBEDR, 2025-12-08 to 2026-12-03 (n=251): observed minimum −2.69 bp; watch strictly below.", "status": "PENDIENTE DE DECISIÓN DE SANDER"},
    "lower_leak_bps": {"value": -3.98, "origin": "IADB IUDSOIA−IUDBEDR, 2025-12-08 to 2026-12-03 (n=251): twice the median −1.99 bp, analogous to t583u.", "status": "PENDIENTE DE DECISIÓN DE SANDER"}
+  },
+  "reference_mix": {
+   "A": 0.85,
+   "B": 0.15,
+   "origin": "Order GBP_PROXIES, 2026-12-05 · https://www.bankofengland.co.uk/statistics/tables"
+  },
+  "layers": {
+   "central_bank": {
+    "A": "Sign of weekly Δ STR + Δ ILTR − APF sales, dated to Weekly Report Wednesday.",
+    "references": {
+     "osf_lending_usage": 1,
+     "osf_deposit_usage": -1
+    },
+    "flag": "BANCO_CENTRAL_DIVERGENTE",
+    "origin": "https://www.bankofengland.co.uk/weekly-report/balance-sheet-and-weekly-report"
+   },
+   "fiscal": {
+    "A": "Sign of cash net Treasury financing on settlement, complete weeks only. Negative drains reserves.",
+    "references": {
+     "cgncr": -1,
+     "cg_expenditure": 1,
+     "cg_receipts": -1,
+     "psnb_ex": 1,
+     "interest_paid_private": 1,
+     "psnd": -1
+    },
+    "flag": "FISCAL_DIVERGENTE",
+    "origin": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/latest"
+   },
+   "banking": {
+    "A": "Majority of directions in SONIA less Bank Rate, GBP OIS 2y, GBP OIS 5y and 5y gilt. Rising prices of funding tighten transmission.",
+    "references": {
+     "m4_ex": 1,
+     "m4_ex_change": 1,
+     "m4_lending_ex": 1,
+     "m4_lending_ex_change": 1,
+     "lending_to_individuals": 1,
+     "lending_to_individuals_change": 1,
+     "secured_lending_change": 1,
+     "mortgage_approvals": 1,
+     "consumer_credit_change": 1,
+     "pnfc_lending": 1,
+     "pnfc_lending_change": 1,
+     "household_m4": 1,
+     "m4_total": 1,
+     "new_lending_effective_rate": -1,
+     "new_pnfc_effective_rate": -1
+    },
+    "flag": "TRANSMISION_DIVERGENTE",
+    "origin": "https://www.bankofengland.co.uk/statistics/yield-curves"
+   },
+   "rates": {
+    "A": "Common five-session SONIA funding and the existing gilt context. No slow rate series specified in the order.",
+    "references": {},
+    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
+   }
+  },
+  "reference_releases": {
+   "ons_psf": {
+    "origin": "https://www.ons.gov.uk/releasecalendar",
+    "time": "07:00",
+    "dates": {
+     "2026-09": "2026-10-21",
+     "2026-10": "2026-11-20",
+     "2026-11": "2026-12-22",
+     "2026-12": "2027-01-22"
+    }
+   },
+   "money_credit": {
+    "origin": "https://www.bankofengland.co.uk/statistics/tables",
+    "time": "09:30",
+    "dates": {
+     "2026-09": "2026-10-29",
+     "2026-10": "2026-11-30",
+     "2026-11": "2027-01-05",
+     "2026-12": "2027-02-01"
+    }
+   },
+   "effective_rates": {
+    "origin": "https://www.bankofengland.co.uk/statistics/details/further-details-about-effective-interest-rates-data",
+    "time": "09:30",
+    "dates": {
+     "2026-09": "2026-10-29",
+     "2026-10": "2026-11-30",
+     "2026-11": "2027-01-05",
+     "2026-12": "2027-02-01"
+    }
+   }
   },
   "events": {
    "apf_sales": {

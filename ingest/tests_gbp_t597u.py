@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .blocks_gbp import build_rates
+from .blocks_gbp_t597u import reference_mix
 from . import funding_gbp as F
 from .calendar_gbp import apply_osf_calendar, event_schedules, sonia_freshness, weekly_report_lag
 from .event_freshness import apply
@@ -96,6 +97,30 @@ class FundingTest(unittest.TestCase):
         self.assertEqual([F.band_level(x, cuts) for x in (lower, lower + 0.001, watch, upper, stress)],
                          ["FLOOR LEAK", "FLOOR LEAK WATCH", "NORMAL", "WATCH", "STRESS"])
         self.assertEqual(F.band_level(-1.99 / 15, cuts), "NORMAL")
+
+
+class ReferenceMixTest(unittest.TestCase):
+    def reference(self, change, now):
+        item = {"date": "2026-10-31", "source_id": "HF6W", "status": "fresh", "change_abs": change}
+        block = {"series": {"psnd": item}, "derived": {}, "signals": {"score": 1, "traffic_light": "GREEN", "flags": []}}
+        reference_mix(CFG, "fiscal", block, datetime.fromisoformat(now))
+        return block["signals"]
+
+    def test_current_majority_and_a_direction(self):
+        opposite = self.reference(20, "2026-12-08T11:00:00+00:00")
+        self.assertEqual(opposite["score"], 0.7)
+        self.assertEqual(opposite["mix"]["a_direction"], "INYECTA")
+        self.assertEqual(opposite["b_confirmation"], "CONTRADICE")
+        self.assertEqual(opposite["flags"], ["FISCAL_DIVERGENTE"])
+        self.assertEqual(opposite["confidence"], "media")
+        self.assertEqual(self.reference(-20, "2026-12-08T11:00:00+00:00")["b_confirmation"], "CONFIRMA")
+        self.assertEqual(self.reference(0, "2026-12-08T11:00:00+00:00")["b_confirmation"], "SIN CONTRADICCIÓN")
+
+    def test_overdue_reference_loses_its_weight(self):
+        out = self.reference(20, "2026-12-22T07:00:00+00:00")
+        self.assertEqual(out["score"], 1)
+        self.assertEqual(out["mix"]["B"], 0)
+        self.assertEqual(out["b_confirmation"], "SIN DATO NUEVO")
 
 
 class EventCalendarTest(unittest.TestCase):
