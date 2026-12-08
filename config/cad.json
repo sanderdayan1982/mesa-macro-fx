@@ -728,6 +728,16 @@
     "rg_am_coverage": "auction coverage (mean per day)",
     "components_v04": "shadow: net_issuance_5d_pct, rg_am_net_5d_pct (% of weekly reserves) + fiscal_flow_z (v0.3). NOT in the live score until the replay"
    },
+   "fiscal_flow_ex_financing": {
+    "label_en": "Fiscal flow ex financing (residual: taxes − spending)",
+    "label_es": "Flujo fiscal sin financiación (residuo: impuestos − gasto)",
+    "method": "daily residual of the Receiver General account at the BoC: −ΔRG closing balance − ΔRG term deposits − net issuance principal − coupons (all net of BoC holdings, desk sign: + = injection); the pure fiscal balance of the day (taxes and spending), context only",
+    "method_es": "residuo diario de la cuenta del Receptor General en el BoC: −Δ saldo de cierre RG − Δ depósitos a plazo RG − emisión neta de principal − cupones (todo neto de la cartera del BoC, signo de la mesa: + = inyecta); es el saldo fiscal puro del día (impuestos y gasto), solo contexto",
+    "votes": false,
+    "origin": "orden t595u (Sander, 2026-12-08): el residuo diario es el saldo fiscal puro, se publica como contexto, sin voto, igual que AUD y JPY; nunca como «sin explicar»",
+    "v36628_rounding_bound": 1.0,
+    "v36628_rounding_bound_origin": "V36628 (Valet) se publica en millones enteros y el saldo RG con 3 decimales: error de redondeo ≤ 0,5 por cada miércoles, ≤ 1,0 en la diferencia semanal"
+   },
    "anti_double_count": {
     "rule": "un mismo movimiento de caja del Gobierno cuenta una sola vez en el régimen (t510u punto 1): en el régimen fiscal solo vota la cuenta del Gobierno en el BoC (V36628, componente v0.4 govt_delta). GOCCADDEPAP, GOCCADDEPTOT y las subastas RG (AUC_RGAM) son la misma caja vista desde otro lado: se muestran y sirven de contraste, regime_vote=false.",
     "votes": [

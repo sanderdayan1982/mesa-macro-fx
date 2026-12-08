@@ -290,6 +290,7 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
                 if nethist.get(k):
                     append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, [(d, v) for d, v in nethist[k] if v is not None])
             E.log_event(oplog, "CAD_HOLDINGS", "system", hnote)
+            _cad_fiscal_residual(cfg, blocks["fiscal"], nethist, hist_dir, a)
         except Exception as e:  # noqa
             errors.append("boc_holdings: %s" % e)
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "boc_holdings", "error": str(e)})
@@ -319,6 +320,37 @@ def _cad_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
         append_history_csv(os.path.join(hist_dir, "%s.csv" % k), k, iss.get(k, []))
     E.log_event(oplog, "CAD_V04", "system", {"groups": {k: len(v) for k, v in rows.items()}, "indicator_days": len(ind.get("settlement_actual", [])),
                                              "net_issuance_last": iss.get("net_issuance_private_daily", [])[-1] if iss.get("net_issuance_private_daily") else None})
+
+
+def _read_hist(hist_dir: str, k: str) -> Series:
+    p = os.path.join(hist_dir, "%s.csv" % k)
+    if not os.path.exists(p):
+        return []
+    return clean([(r[0], float(r[1])) for r in csv.reader(open(p)) if r and r[0] != "date" and r[1] not in ("", None)])
+
+
+def _cad_fiscal_residual(cfg: dict, fi: dict, nethist: Dict[str, Series], hist_dir: str, a) -> None:
+    """t595u: daily fiscal flow ex financing (residual of the RG account) + weekly control against V36628. Context, votes: false."""
+    from . import cad_fiscal_split as FS
+    from .blocks import entry
+    spec = cfg["blocks"]["fiscal"]["fiscal_flow_ex_financing"]
+    close = _read_hist(hist_dir, "rg_closing_balance")
+    td = _read_hist(hist_dir, "rg_term_deposits")
+    pr = nethist.get("net_issuance_principal_daily", [])
+    cp = [(d, v) for d, v in nethist.get("bond_coupons_net_daily", []) if v is not None]
+    cpd = dict(cp)
+    cp_grid = [(d, cpd.get(d, 0.0)) for d, _ in pr]
+    rows = FS.residual_daily(close, td, pr, cp_grid)
+    res = [(r["date"], r["residual"]) for r in rows]
+    unit = cfg["units"]["balance_sheet"]
+    # freshness = the RG CSV it is built from (same lag and calendar as rg_closing_balance in blocks.py)
+    e = entry("fiscal_flow_ex_financing_daily", res, spec["label_en"], "daily", unit, cfg, "derived", status="fresh" if res else "unavailable",
+              lag_days=12, freshness_calendar="pspc_sqt_dcb")
+    e.update({"label_en": spec["label_en"], "label_es": spec["label_es"], "votes": False, "vota": False, "role": "context", "role_es": "contexto (no vota)",
+              "weight": 0.0, "method": spec["method"], "method_es": spec["method_es"], "origin": spec["origin"],
+              "reconciliation_daily": rows[-10:], "reconciliation_weekly": FS.weekly_control(_read_hist(hist_dir, "V36628"), close, rows, float(spec["v36628_rounding_bound"]))[-6:],
+              "rounding_bound_origin": spec["v36628_rounding_bound_origin"]})
+    fi["derived"]["fiscal_flow_ex_financing_daily"] = e
 
 
 def _cad_holdings(cfg: dict, a, gp, hist_dir: str, days: List[str], errors: List[str], oplog: str):

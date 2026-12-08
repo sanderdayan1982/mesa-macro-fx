@@ -496,6 +496,14 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
         fi_action = "realizó un retiro/desembolso neto desde su cuenta del BoC de C$%s mm (inyección de reservas" % _es_num(_div(ga_chg, 1000.0, absolute=True), 2)
     else:
         fi_action = "mantuvo estable su cuenta en el BoC (C$0,0 mm"
+    split = _cad_split(fi, "es")
+    if split:
+        fi_msg = (
+            "🇨🇦 El Tesoro de Canadá (Receptor General) %s al %s, con saldo en cuenta de C$%s mm; "
+            "lectura fiscal semanal (−Δ caja del Gobierno en el BoC): Z %s; %s)."
+            % (fi_action, ga_d, _es_num(_div(ga_v, 1000.0), 2), _es_num(wr.get("z"), 2, signed=True), split[0])
+        )
+        return _bulletin(reg, cb_msg, fi_msg, res_d, max([d for d in (ga_d, split[1]) if d and d != "—"] or ["—"]), _direction(res_chg), _direction(ga_chg, invert=True))
     fi_msg = (
         "🇨🇦 El Tesoro de Canadá (Receptor General) %s al %s, con saldo en cuenta de C$%s mm; "
         "lectura fiscal semanal (−Δ caja del Gobierno en el BoC): Z %s; emisión neta al sector privado en 5 sesiones: C$%s mm%s)."
@@ -510,6 +518,42 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
     )
     return _bulletin(reg, cb_msg, fi_msg, res_d, ga_d, _direction(res_chg), _direction(ga_chg, invert=True))
 
+
+
+def _cad_split(fi: dict, lang: str = "es"):
+    """t595u (CAD): principal and coupons apart, desk sign (− = drain) as fiscal.json, plus the daily residual as context.
+    Returns (text, freshest date of the quoted figures) or None when the split is not in the JSON (older inputs keep the old text)."""
+    pv = _val(fi, "derived", "net_issuance_principal_5d")
+    if pv is None:
+        return None
+    cv = _val(fi, "derived", "bond_coupons_net_5d")
+    rv = _val(fi, "derived", "fiscal_flow_ex_financing_daily")
+    num = _es_num if lang == "es" else _en_num
+    u = "mm" if lang == "es" else "bn"
+
+    def amt(v):
+        return "%sC$%s %s" % ("−" if v < 0 else "+" if v > 0 else "", num(_div(v, 1000.0, absolute=True), 2), u)
+
+    def eff(v):
+        if lang == "es":
+            return " (drena)" if v < 0 else " (inyecta)" if v > 0 else ""
+        return " (drains)" if v < 0 else " (injects)" if v > 0 else ""
+    pd_ = _dt(fi, "derived", "net_issuance_principal_5d")
+    if lang == "es":
+        t = "emisión neta de principal en 5 sesiones: %s%s (%s)" % (amt(pv), eff(pv), pd_)
+        if cv is not None:
+            t += "; cupones (intereses del Estado = gasto público) en 5 sesiones: %s%s" % (amt(cv), eff(cv))
+        if rv is not None:
+            t += "; flujo fiscal sin financiación (residuo: impuestos − gasto; contexto, sin voto) del %s: %s%s" % (_dt(fi, "derived", "fiscal_flow_ex_financing_daily"), amt(rv), eff(rv))
+    else:
+        t = "net issuance of principal over 5 sessions: %s%s (%s)" % (amt(pv), eff(pv), pd_)
+        if cv is not None:
+            t += "; coupons (government interest = public spending) over 5 sessions: %s%s" % (amt(cv), eff(cv))
+        if rv is not None:
+            t += "; fiscal flow ex financing (residual: taxes − spending; context, no vote) on %s: %s%s" % (_dt(fi, "derived", "fiscal_flow_ex_financing_daily"), amt(rv), eff(rv))
+    dates = [d for d in (pd_, _dt(fi, "derived", "bond_coupons_net_5d") if cv is not None else None,
+                         _dt(fi, "derived", "fiscal_flow_ex_financing_daily") if rv is not None else None) if d and d != "—"]
+    return t, max(dates) if dates else None
 
 def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
     es_v = _val(cb, "series", "es_balances_daily")
@@ -664,6 +708,14 @@ def _build_cad_en(cb: dict, fi: dict, reg: dict) -> dict:
         fi_action = "made a net withdrawal/disbursement from its BoC account of C$%s bn (reserve injection" % _en_num(_div(ga_chg, 1000.0, absolute=True), 2)
     else:
         fi_action = "kept its BoC account stable (C$0.0 bn"
+    split = _cad_split(fi, "en")
+    if split:
+        fi_msg = (
+            "🇨🇦 The Government of Canada Treasury (Receiver General) %s as of %s, with an account balance of C$%s bn; "
+            "weekly fiscal reading (−Δ Government cash at the BoC): Z %s; %s)."
+            % (fi_action, ga_d, _en_num(_div(ga_v, 1000.0), 2), _en_num(wr.get("z"), 2, signed=True), split[0])
+        )
+        return {"cb_message": _message(cb_msg, "no data"), "treasury_message": _message(fi_msg, "no data")}
     fi_msg = (
         "🇨🇦 The Government of Canada Treasury (Receiver General) %s as of %s, with an account balance of C$%s bn; "
         "weekly fiscal reading (−Δ Government cash at the BoC): Z %s; net issuance to the private sector over 5 sessions: C$%s bn%s)."

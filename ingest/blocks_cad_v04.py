@@ -218,6 +218,24 @@ def enrich_fiscal_net(block: dict, cfg: dict, iss: Dict[str, Series], netcal: Di
                                                     status="fresh" if v2 else "unavailable", equivalence_note="round 2: BoC holdings by ISIN since 2018-12; before that the v0.4 first pass applies")
         wk = S.rolling_sum(v2, 5)
         D["net_issuance_v2_5d"] = entry("net_issuance_v2_5d", wk, "Net issuance v2, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if wk else "unavailable")
+        # t595u: the panel and the bulletin show v2 split — principal (debt management) and coupons (interest = public spending);
+        # v2_5d stays as the internal sum, v1 (net_issuance) stays internal only. Display only: nothing here votes.
+        from . import cad_fiscal_split as FS
+        pr_d, cp_d = FS.split(v2, nethist.get("bond_coupons_net_daily", []))
+        nethist["net_issuance_principal_daily"] = pr_d
+        D["net_issuance_principal_5d"] = entry("net_issuance_principal_5d", S.rolling_sum(pr_d, 5), "Net issuance — principal, 5 sessions (issuance − principal redemptions and maturities, excl. coupons; − = drain)",
+                                               "daily", unit, cfg, "derived", status="fresh" if pr_d else "unavailable")
+        D["net_issuance_principal_5d"].update({"label_es": "Emisión neta — principal, 5 sesiones (emisión − amortizaciones y vencimientos de principal, sin cupones; − = drena)",
+                                               "votes": False, "role": "display", "role_es": "presentación (no vota)"})
+        D["bond_coupons_net_5d"] = entry("bond_coupons_net_5d", S.rolling_sum(cp_d, 5), "GoC coupons to the private sector, 5 sessions (interest = public spending; + = injection)",
+                                         "daily", unit, cfg, "derived", status="fresh" if cp_d else "unavailable")
+        D["bond_coupons_net_5d"].update({"label_es": "Cupones del Gobierno al sector privado, 5 sesiones (intereses = gasto público; + = inyecta)",
+                                         "votes": False, "role": "display", "role_es": "presentación (no vota)"})
+        D["net_issuance_v2_5d"]["internal_note"] = "internal sum = principal + coupons; the panel shows the breakdown (t595u)"
+        D["net_issuance_v2_5d"]["internal_note_es"] = "suma interna = principal + cupones; el panel muestra el desglose (t595u)"
+        if D.get("net_issuance"):
+            D["net_issuance"]["internal_note"] = "incomplete (excl. coupons/redemptions): internal only, out of the panel and the bulletin (t589u/t595u)"
+            D["net_issuance"]["internal_note_es"] = "incompleta (sin cupones ni amortizaciones): solo interna, fuera del panel y del boletín (t589u/t595u)"
         lvl = S.last(reserves_w)
         if lvl and lvl[1] and wk:
             comp = block["signals"].get("components_v04") or {}
