@@ -683,7 +683,7 @@ def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
     ga_v = _val(cb, "series", "government_account")
     ga_d = _dt(cb, "series", "government_account")
     ff_w = _val(fi, "derived", "fiscal_flow_weekly")
-    ni5 = _val(fi, "derived", "net_issuance_5d")
+    ni5 = _val(fi, "derived", "net_issuance_private_5d")  # t612u: the AUD series is net_issuance_private_5d (net_issuance_5d does not exist → «sin dato»)
     if ff_w is None:
         fi_action = "no publica el flujo semanal de su cuenta en el RBA (sin dato"
     elif ff_w < 0:
@@ -859,7 +859,7 @@ def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
     ga_v = _val(cb, "series", "government_account")
     ga_d = _dt(cb, "series", "government_account")
     ff_w = _val(fi, "derived", "fiscal_flow_weekly")
-    ni5 = _val(fi, "derived", "net_issuance_5d")
+    ni5 = _val(fi, "derived", "net_issuance_private_5d")  # t612u: the AUD series is net_issuance_private_5d (net_issuance_5d does not exist → «sin dato»)
     if ff_w is None:
         fi_action = "does not publish the weekly flow of its RBA account (no datum"
     elif ff_w < 0:

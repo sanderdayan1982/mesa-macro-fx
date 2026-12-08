@@ -1,0 +1,3743 @@
+{
+ "aud": {
+  "F3": "F3. Tesoro australiano / AOFM (Australian Office of Financial Management) — La caja del Commonwealth en el RBA subió +8,2 mm AUD en la semana, hasta 73,8 mm AUD (2026-12-02): este flujo drena las reservas del sistema; lectura fiscal semanal (−Δ caja del Commonwealth en el RBA): semana −8,2 mm AUD, mes (4 semanas) −22,1 mm AUD, trimestre (13 semanas) +6,5 mm AUD; régimen del Tesoro: DRENAJE, 2.ª lectura consecutiva (motor v0.4, componente govt_delta).",
+  "F4": "F4. Emisión y subastas — emisión neta al sector privado en cinco sesiones (− = drenaje) −4,834 mm AUD (2026-12-08); subastas: tenders de la AOFM: cobertura 3,25× (2026-12-04, sin señal), tail del bono 0,1 pb (2026-12-04, sin señal).",
+  "agent_regime": "NEUTRAL",
+  "classify": {
+   "block_scores": {
+    "banking": 0.7,
+    "central_bank": 0.15,
+    "fiscal": -0.479,
+    "rates": 0.5
+   },
+   "blocks_used": 4,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "PHASE_REPOSICION",
+    "REPO_DEPENDENCE_HEALTHY",
+    "FISCAL_DIVERGENTE",
+    "TRANSMISION_DIVERGENTE"
+   ],
+   "inputs": {
+    "friction_confirmed": false,
+    "reserves_above_range": true,
+    "reserves_in_range": false,
+    "reserves_level": "SAFE",
+    "spread_bps": 0.0,
+    "spread_level": "SAFE"
+   },
+   "overlays": {},
+   "regime": "NEUTRAL",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-02",
+     "canonical": "confirmed",
+     "component": {
+      "denominator": "central_bank.reserves",
+      "kind": "daily5",
+      "lag": 1,
+      "name": "omo_net_5d",
+      "reconciliation": "OMO por operación; stock = A3 AORROMO ±0,1 %",
+      "reconciliation_en": "OMO by operation; stock = A3 AORROMO ±0.1 %",
+      "sign": 1,
+      "source": "omo_net_daily"
+     },
+     "components": {
+      "flow": {
+       "balance_sheet_band": -1.0,
+       "es_dod_level": 0.25
+      },
+      "level": {
+       "es_vs_range": 0.75
+      },
+      "level_weight": 1.0,
+      "mode": "mean2",
+      "mode_en": "mean2",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": -0.5,
+      "score_v02": 0.0,
+      "weights": {}
+     },
+     "confirmed": "INJECTION",
+     "cuts": {
+      "drain_enter": -0.4831,
+      "drain_exit": -0.2075,
+      "injection_enter": 0.466,
+      "injection_exit": 0.2928
+     },
+     "detail": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2248.0 · liquidez del balance banda baja · OMO/ES 0.284 · SF+25 0.0",
+     "engine": "0.4",
+     "evidence": {
+      "B12_p_bootstrap": 0.8876,
+      "B12_rho": 0.021,
+      "coverage_era": 1.0,
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era",
+      "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)",
+      "sign_warning": false,
+      "stability": "estable"
+     },
+     "label": "NEUTRAL",
+     "print": {
+      "denominator": 157367.0,
+      "denominator_date": "2026-12-02",
+      "note": null,
+      "raw": 1742.0,
+      "today": "2026-12-08"
+     },
+     "raw_regime": "INJECTION",
+     "regime": "INJECTION",
+     "score": 1.107,
+     "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "INJECTION",
+      "effective_score": 0.627,
+      "engine": "0.4",
+      "pending_days": null,
+      "raw": "INJECTION",
+      "recent": [
+       [
+        "2026-11-25",
+        0.3873
+       ],
+       [
+        "2026-12-01",
+        0.3873
+       ],
+       [
+        "2026-12-02",
+        1.107
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW",
+     "v03_shadow": {
+      "as_of": "2026-12-07",
+      "cuts": {
+       "drain_enter": 0.085,
+       "drain_exit": 0.335,
+       "injection_enter": 1.0,
+       "injection_exit": 1.0
+      },
+      "raw_regime": "DRAIN",
+      "regime": "DRAIN",
+      "score": 0.15,
+      "state": {
+       "as_of": "2026-12-07",
+       "candidate": null,
+       "candidate_since": null,
+       "confirmed": "DRAIN",
+       "effective_score": 0.09,
+       "pending_days": null,
+       "raw": "DRAIN",
+       "recent": [
+        [
+         "2026-11-30",
+         0.0
+        ],
+        [
+         "2026-12-01",
+         0.0
+        ],
+        [
+         "2026-12-03",
+         0.15
+        ],
+        [
+         "2026-12-04",
+         0.15
+        ],
+        [
+         "2026-12-07",
+         0.15
+        ]
+       ]
+      }
+     }
+    },
+    "fiscal": {
+     "as_of": "2026-12-02",
+     "canonical": "confirmed",
+     "component": {
+      "denominator": "central_bank.reserves",
+      "kind": "dweekly",
+      "lag": 0,
+      "name": "govt_delta",
+      "reconciliation": "depósitos del gobierno semanales (A1) — identidad",
+      "reconciliation_en": "weekly government deposits (A1) — identity",
+      "sign": 1,
+      "source": "central_bank.government_account"
+     },
+     "components": {
+      "flow": {
+       "fiscal_flow_z": -0.74
+      },
+      "level": {},
+      "level_weight": 1.0,
+      "mode": "sum",
+      "mode_en": "sum",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": -0.74,
+      "score_v02": -0.74,
+      "weights": {}
+     },
+     "confirmed": "DRAIN",
+     "cuts": {
+      "drain_enter": -2.8347,
+      "drain_exit": -1.8796,
+      "injection_enter": 2.7248,
+      "injection_exit": 1.6897
+     },
+     "detail": "flow -8190.0 (Z -0.742) · 4w cum -22149.0 (banda baja) · gov deposits 73754.0",
+     "engine": "0.4",
+     "evidence": {
+      "B12_p_bootstrap": 0.5842,
+      "B12_rho": -0.077,
+      "coverage_era": 0.986,
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era",
+      "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 0.99, corte estable)",
+      "sign_warning": false,
+      "stability": "estable"
+     },
+     "label": "DRAIN",
+     "print": {
+      "denominator": 157367.0,
+      "denominator_date": "2026-12-02",
+      "note": null,
+      "raw": -8190.0,
+      "today": "2026-12-08"
+     },
+     "raw_regime": "DRAIN",
+     "regime": "DRAIN",
+     "score": -5.2044,
+     "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "DRAIN",
+      "effective_score": -9.743,
+      "engine": "0.4",
+      "pending_days": null,
+      "raw": "DRAIN",
+      "recent": [
+       [
+        "2026-11-25",
+        -14.2807
+       ],
+       [
+        "2026-12-02",
+        -5.2044
+       ]
+      ]
+     },
+     "traffic_light": "RED",
+     "v03_shadow": {
+      "as_of": "2026-12-02",
+      "cuts": {
+       "drain_enter": -0.555,
+       "drain_exit": -0.37,
+       "injection_enter": 0.53,
+       "injection_exit": 0.34
+      },
+      "raw_regime": "DRAIN",
+      "regime": "DRAIN",
+      "score": -0.479,
+      "state": {
+       "as_of": "2026-12-02",
+       "candidate": null,
+       "candidate_since": null,
+       "confirmed": "DRAIN",
+       "effective_score": -1.24,
+       "pending_days": null,
+       "raw": "DRAIN",
+       "recent": [
+        [
+         "2026-11-25",
+         -2.0
+        ],
+        [
+         "2026-12-02",
+         -0.479
+        ]
+       ]
+      }
+     }
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": -0.4831,
+       "drain_exit": -0.2075,
+       "injection_enter": 0.466,
+       "injection_exit": 0.2928
+      },
+      "fiscal": {
+       "drain_enter": -2.8347,
+       "drain_exit": -1.8796,
+       "injection_enter": 2.7248,
+       "injection_exit": 1.6897
+      }
+     },
+     "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2025-04-09, 74 weeks) · v0.4 active on central_bank, fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+     "canonical": "confirmed",
+     "confirmed": "NEUTRAL",
+     "dual_weights": {
+      "central_bank": 0.6,
+      "fiscal": 0.4
+     },
+     "engine": "0.3",
+     "era_start": "2025-04-09",
+     "era_weeks": 86,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": null,
+     "regime": "NEUTRAL",
+     "rule": "conflict (INJECTION vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 86 weeks < 150); dual score -0.10 shown for context",
+     "score": -0.102,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5
+     },
+     "v04_blocks": [
+      "central_bank",
+      "fiscal"
+     ]
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "ES ample AND rates.funding_stress_5d ≥ FRICCIÓN",
+    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+    "LIQUIDITY_SCARCITY": "surplus ES balances at/below p10 AND rates.funding_stress_5d ≥ ESTRÉS (or sf_repos_margin > 0)",
+    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": 0.135,
+   "weights": {
+    "banking": 0.1,
+    "central_bank": 0.4,
+    "fiscal": 0.25,
+    "rates": 0.25
+   }
+  },
+  "header": "Datos hasta 2026-12-07 (BC (banco central): as-of 2026-12-07, fresco; Tesoro: as-of 2026-12-02, fresco; tipos: as-of 2026-12-07, fresco; banca: as-of 2026-12-07, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-02",
+    "canonical": "confirmed",
+    "component": {
+     "denominator": "central_bank.reserves",
+     "kind": "daily5",
+     "lag": 1,
+     "name": "omo_net_5d",
+     "name_en": "omo_net_5d",
+     "reconciliation": "OMO por operación; stock = A3 AORROMO ±0,1 %",
+     "reconciliation_en": "OMO by operation; stock = A3 AORROMO ±0.1 %",
+     "sign": 1,
+     "source": "omo_net_daily",
+     "source_en": "omo_net_daily"
+    },
+    "components": {
+     "flow": {
+      "balance_sheet_band": -1.0,
+      "es_dod_level": 0.25
+     },
+     "level": {
+      "es_vs_range": 0.75
+     },
+     "level_weight": 1.0,
+     "mode": "mean2",
+     "mode_en": "mean2",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": -0.5,
+     "score_v02": 0.0,
+     "weights": {}
+    },
+    "confirmed": "INJECTION",
+    "confirmed_en": "INJECTION",
+    "confirmed_es": "INYECCIÓN",
+    "cuts": {
+     "drain_enter": -0.4831,
+     "drain_exit": -0.2075,
+     "injection_enter": 0.466,
+     "injection_exit": 0.2928
+    },
+    "detail": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 2248.0 · liquidez del balance banda baja · OMO/ES 0.284 · SF+25 0.0",
+    "detail_en": "ES balances NORMAL (above the demand range) · ΔES d/d 2248.0 · balance-sheet liquidity low band · OMO/ES 0.284 · SF+25 0.0",
+    "engine": "0.4",
+    "evidence": {
+     "B12_p_bootstrap": 0.8876,
+     "B12_rho": 0.021,
+     "coverage_era": 1.0,
+     "drain": "frecuencia_de_era",
+     "drain_en": "frecuencia_de_era",
+     "injection": "frecuencia_de_era",
+     "injection_en": "frecuencia_de_era",
+     "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)",
+     "reason_en": "no significant B evidence in any variant → the accounting truth rules: v0.4 settlement base (coverage 1.00, stable cut)",
+     "sign_warning": false,
+     "stability": "estable"
+    },
+    "label": "NEUTRAL",
+    "label_en": "NEUTRAL",
+    "label_es": "NEUTRAL",
+    "print": {
+     "denominator": 157367.0,
+     "denominator_date": "2026-12-02",
+     "note": null,
+     "raw": 1742.0,
+     "today": "2026-12-08"
+    },
+    "raw_regime": "INJECTION",
+    "raw_regime_en": "INJECTION",
+    "raw_regime_es": "INYECCIÓN",
+    "regime": "INJECTION",
+    "regime_en": "INJECTION",
+    "regime_es": "INYECCIÓN",
+    "score": 1.107,
+    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+    "state": {
+     "as_of": "2026-12-02",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "INJECTION",
+     "confirmed_en": "INJECTION",
+     "confirmed_es": "INYECCIÓN",
+     "effective_score": 0.627,
+     "engine": "0.4",
+     "pending_days": null,
+     "raw": "INJECTION",
+     "raw_en": "INJECTION",
+     "raw_es": "INYECCIÓN",
+     "recent": [
+      [
+       "2026-11-25",
+       0.3873
+      ],
+      [
+       "2026-12-01",
+       0.3873
+      ],
+      [
+       "2026-12-02",
+       1.107
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW",
+    "v03_shadow": {
+     "as_of": "2026-12-07",
+     "cuts": {
+      "drain_enter": 0.085,
+      "drain_exit": 0.335,
+      "injection_enter": 1.0,
+      "injection_exit": 1.0
+     },
+     "raw_regime": "DRAIN",
+     "raw_regime_en": "DRAIN",
+     "raw_regime_es": "DRENAJE",
+     "regime": "DRAIN",
+     "regime_en": "DRAIN",
+     "regime_es": "DRENAJE",
+     "score": 0.15,
+     "state": {
+      "as_of": "2026-12-07",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "DRAIN",
+      "confirmed_en": "DRAIN",
+      "confirmed_es": "DRENAJE",
+      "effective_score": 0.09,
+      "pending_days": null,
+      "raw": "DRAIN",
+      "raw_en": "DRAIN",
+      "raw_es": "DRENAJE",
+      "recent": [
+       [
+        "2026-11-30",
+        0.0
+       ],
+       [
+        "2026-12-01",
+        0.0
+       ],
+       [
+        "2026-12-03",
+        0.15
+       ],
+       [
+        "2026-12-04",
+        0.15
+       ],
+       [
+        "2026-12-07",
+        0.15
+       ]
+      ]
+     }
+    }
+   },
+   "fiscal": {
+    "as_of": "2026-12-02",
+    "canonical": "confirmed",
+    "component": {
+     "denominator": "central_bank.reserves",
+     "kind": "dweekly",
+     "lag": 0,
+     "name": "govt_delta",
+     "name_en": "govt_delta",
+     "reconciliation": "depósitos del gobierno semanales (A1) — identidad",
+     "reconciliation_en": "weekly government deposits (A1) — identity",
+     "sign": 1,
+     "source": "central_bank.government_account",
+     "source_en": "central_bank.government_account"
+    },
+    "components": {
+     "flow": {
+      "fiscal_flow_z": -0.74
+     },
+     "level": {},
+     "level_weight": 1.0,
+     "mode": "sum",
+     "mode_en": "sum",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": -0.74,
+     "score_v02": -0.74,
+     "weights": {}
+    },
+    "confirmed": "DRAIN",
+    "confirmed_en": "DRAIN",
+    "confirmed_es": "DRENAJE",
+    "cuts": {
+     "drain_enter": -2.8347,
+     "drain_exit": -1.8796,
+     "injection_enter": 2.7248,
+     "injection_exit": 1.6897
+    },
+    "detail": "flow -8190.0 (Z -0.742) · 4w cum -22149.0 (banda baja) · gov deposits 73754.0",
+    "detail_en": "flow -8190.0 (Z -0.742) · 4w cum -22149.0 (low band) · gov deposits 73754.0",
+    "engine": "0.4",
+    "evidence": {
+     "B12_p_bootstrap": 0.5842,
+     "B12_rho": -0.077,
+     "coverage_era": 0.986,
+     "drain": "frecuencia_de_era",
+     "drain_en": "frecuencia_de_era",
+     "injection": "frecuencia_de_era",
+     "injection_en": "frecuencia_de_era",
+     "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 0.99, corte estable)",
+     "reason_en": "no significant B evidence in any variant → the accounting truth rules: v0.4 settlement base (coverage 0.99, stable cut)",
+     "sign_warning": false,
+     "stability": "estable"
+    },
+    "label": "DRAIN",
+    "label_en": "DRAIN",
+    "label_es": "DRENAJE",
+    "print": {
+     "denominator": 157367.0,
+     "denominator_date": "2026-12-02",
+     "note": null,
+     "raw": -8190.0,
+     "today": "2026-12-08"
+    },
+    "raw_regime": "DRAIN",
+    "raw_regime_en": "DRAIN",
+    "raw_regime_es": "DRENAJE",
+    "regime": "DRAIN",
+    "regime_en": "DRAIN",
+    "regime_es": "DRENAJE",
+    "score": -5.2044,
+    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+    "state": {
+     "as_of": "2026-12-02",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "DRAIN",
+     "confirmed_en": "DRAIN",
+     "confirmed_es": "DRENAJE",
+     "effective_score": -9.743,
+     "engine": "0.4",
+     "pending_days": null,
+     "raw": "DRAIN",
+     "raw_en": "DRAIN",
+     "raw_es": "DRENAJE",
+     "recent": [
+      [
+       "2026-11-25",
+       -14.2807
+      ],
+      [
+       "2026-12-02",
+       -5.2044
+      ]
+     ]
+    },
+    "traffic_light": "RED",
+    "v03_shadow": {
+     "as_of": "2026-12-02",
+     "cuts": {
+      "drain_enter": -0.555,
+      "drain_exit": -0.37,
+      "injection_enter": 0.53,
+      "injection_exit": 0.34
+     },
+     "raw_regime": "DRAIN",
+     "raw_regime_en": "DRAIN",
+     "raw_regime_es": "DRENAJE",
+     "regime": "DRAIN",
+     "regime_en": "DRAIN",
+     "regime_es": "DRENAJE",
+     "score": -0.479,
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "DRAIN",
+      "confirmed_en": "DRAIN",
+      "confirmed_es": "DRENAJE",
+      "effective_score": -1.24,
+      "pending_days": null,
+      "raw": "DRAIN",
+      "raw_en": "DRAIN",
+      "raw_es": "DRENAJE",
+      "recent": [
+       [
+        "2026-11-25",
+        -2.0
+       ],
+       [
+        "2026-12-02",
+        -0.479
+       ]
+      ]
+     }
+    }
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": -0.4831,
+      "drain_exit": -0.2075,
+      "injection_enter": 0.466,
+      "injection_exit": 0.2928
+     },
+     "fiscal": {
+      "drain_enter": -2.8347,
+      "drain_exit": -1.8796,
+      "injection_enter": 2.7248,
+      "injection_exit": 1.6897
+     }
+    },
+    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2025-04-09, 74 weeks) · v0.4 active on central_bank, fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2025-04-09, 74 weeks) · v0.4 active on central_bank, fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+    "canonical": "confirmed",
+    "confirmed": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "dual_weights": {
+     "central_bank": 0.6,
+     "fiscal": 0.4
+    },
+    "engine": "0.3",
+    "era_start": "2025-04-09",
+    "era_weeks": 86,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean",
+     "mode_en": "mean"
+    },
+    "price_gate": null,
+    "regime": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "regime_es": "NEUTRAL",
+    "rule": "conflict (INJECTION vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 86 weeks < 150); dual score -0.10 shown for context",
+    "rule_en": "conflict (INJECTION vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 86 weeks < 150); dual score -0.10 shown for context",
+    "score": -0.102,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5
+    },
+    "v04_blocks": [
+     "central_bank",
+     "fiscal"
+    ]
+   }
+  },
+  "streaks": {
+   "central_bank": 1,
+   "fiscal": 2,
+   "general": 39
+  }
+ },
+ "cad": {
+  "F3": "F3. Gobierno de Canadá (Receptor General) — La cuenta del Receptor General en el BoC subió +0,4 mm CAD en la semana, hasta 23,7 mm CAD (2026-12-02): este flujo drena las reservas del sistema; lectura fiscal semanal (−Δ caja del Gobierno en el BoC): semana −0,4 mm CAD, mes (4 semanas) +0,2 mm CAD, trimestre (13 semanas) +1,1 mm CAD; régimen del Tesoro: NEUTRAL, 1.ª lectura consecutiva (motor v0.4, componente govt_delta).",
+  "F4": "F4. Emisión y subastas — emisión neta de principal en cinco sesiones −3,3 mm CAD (drena); cupones (intereses del Estado = gasto público) en cinco sesiones 0,0 mm CAD (2026-12-08); subastas: subasta matinal del Receptor General: cobertura 1,10× (2026-12-07, sin señal).",
+  "agent_regime": "FLOOR_FRICTION",
+  "classify": {
+   "block_scores": {
+    "banking": 0.0,
+    "central_bank": 1.01,
+    "fiscal": -0.105,
+    "rates": 0.25
+   },
+   "blocks_used": 4,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "PHASE_REPOSICION"
+   ],
+   "inputs": {
+    "friction_confirmed": true,
+    "reserves_above_range": true,
+    "reserves_in_range": false,
+    "reserves_level": "SAFE",
+    "spread_bps": 3.8,
+    "spread_level": "WATCH"
+   },
+   "overlays": {},
+   "regime": "FLOOR_FRICTION",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-02",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "net_liquidity_band": 1.0,
+       "reserves_wow": 0.5198400000000001
+      },
+      "level": {
+       "reserves_vs_range": 0.0
+      },
+      "level_weight": 1.0,
+      "mode": "mean2",
+      "mode_en": "mean2",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": 1.01,
+      "score_v02": 1.01,
+      "weights": {}
+     },
+     "confirmed": "INJECTION",
+     "cuts": {
+      "drain_enter": -0.55,
+      "drain_exit": -0.325,
+      "injection_enter": 0.375,
+      "injection_exit": 0.05
+     },
+     "detail": "NetLiq BAND_HIGH · reserves SAFE (out of range) · phase REPOSICION",
+     "evidence": {
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era"
+     },
+     "label": "INJECTION",
+     "raw_regime": "INJECTION",
+     "regime": "INJECTION",
+     "score": 1.01,
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "INJECTION",
+      "effective_score": 1.135,
+      "pending_days": null,
+      "raw": "INJECTION",
+      "recent": [
+       [
+        "2026-11-25",
+        1.26
+       ],
+       [
+        "2026-12-02",
+        1.01
+       ]
+      ]
+     },
+     "traffic_light": "GREEN"
+    },
+    "fiscal": {
+     "as_of": "2026-12-02",
+     "canonical": "confirmed",
+     "component": {
+      "denominator": "central_bank.reserves",
+      "kind": "dweekly",
+      "lag": 0,
+      "name": "govt_delta",
+      "reconciliation": "cuenta del gobierno (Valet) — identidad",
+      "reconciliation_en": "government account (Valet) — identity",
+      "sign": 1,
+      "source": "central_bank.government_account"
+     },
+     "components": {
+      "flow": {
+       "v36628_weekly_z": -0.3
+      },
+      "level": {},
+      "level_weight": 1.0,
+      "mode": "sum",
+      "mode_en": "sum",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": -0.3,
+      "score_v02": -0.3,
+      "weights": {}
+     },
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": -3.0433,
+      "drain_exit": -1.5172,
+      "injection_enter": 2.2412,
+      "injection_exit": 0.9705
+     },
+     "detail": "V36628 semanal z -0.3 (ESTABLE, dato 2026-12-02) · RG mensual INYECTA · SIN CONTRADICCIÓN",
+     "engine": "0.4",
+     "evidence": {
+      "B12_p_bootstrap": 0.088,
+      "B12_rho": -0.103,
+      "coverage_era": 0.997,
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era",
+      "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)",
+      "sign_warning": false,
+      "stability": "estable"
+     },
+     "label": "NEUTRAL",
+     "print": {
+      "denominator": 81270.0,
+      "denominator_date": "2026-12-02",
+      "note": null,
+      "raw": -430.0,
+      "today": "2026-12-08"
+     },
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": -0.5291,
+     "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 0.858,
+      "engine": "0.4",
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-11-25",
+        2.2458
+       ],
+       [
+        "2026-12-02",
+        -0.5291
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW",
+     "v03_shadow": {
+      "as_of": "2026-12-02",
+      "cuts": {
+       "drain_enter": -0.67,
+       "drain_exit": -0.265,
+       "injection_enter": 0.55,
+       "injection_exit": 0.275
+      },
+      "raw_regime": "INJECTION",
+      "regime": "INJECTION",
+      "score": -0.105,
+      "state": {
+       "as_of": "2026-12-02",
+       "candidate": null,
+       "candidate_since": null,
+       "confirmed": "INJECTION",
+       "effective_score": 1.298,
+       "pending_days": null,
+       "raw": "INJECTION",
+       "recent": [
+        [
+         "2026-11-25",
+         2.0
+        ],
+        [
+         "2026-12-01",
+         2.0
+        ],
+        [
+         "2026-12-02",
+         -0.105
+        ]
+       ]
+      }
+     }
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": -0.55,
+       "drain_exit": -0.325,
+       "injection_enter": 0.375,
+       "injection_exit": 0.05
+      },
+      "fiscal": {
+       "drain_enter": -3.0433,
+       "drain_exit": -1.5172,
+       "injection_enter": 2.2412,
+       "injection_exit": 0.9705
+      }
+     },
+     "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+     "canonical": "confirmed",
+     "confirmed": "FLOOR_FRICTION",
+     "dual_weights": {
+      "central_bank": 0.6,
+      "fiscal": 0.4
+     },
+     "engine": "0.3",
+     "era_start": "2020-03-23",
+     "era_weeks": 349,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": "price gate: reserves ample AND friction confirmed",
+     "regime": "FLOOR_FRICTION",
+     "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.56 shown for context",
+     "score": 0.564,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5
+     },
+     "v04_blocks": [
+      "fiscal"
+     ]
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "reserves within/above boc_target_range AND rates.funding_stress_5d >= WATCH (FRICCIÓN: CORRA − objetivo media 5 d > p80 de la era; t520u)",
+    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+    "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= STRESS (t520u)",
+    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": 0.496,
+   "weights": {
+    "banking": 0.1,
+    "central_bank": 0.45,
+    "fiscal": 0.2,
+    "rates": 0.25
+   }
+  },
+  "header": "Datos hasta 2026-12-07 (BC (banco central): as-of 2026-12-02, fresco; Tesoro: as-of 2026-12-02, fresco; tipos: as-of 2026-12-07, fresco; banca: as-of 2026-12-02, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-02",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "net_liquidity_band": 1.0,
+      "reserves_wow": 0.5198400000000001
+     },
+     "level": {
+      "reserves_vs_range": 0.0
+     },
+     "level_weight": 1.0,
+     "mode": "mean2",
+     "mode_en": "mean2",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": 1.01,
+     "score_v02": 1.01,
+     "weights": {}
+    },
+    "confirmed": "INJECTION",
+    "confirmed_en": "INJECTION",
+    "confirmed_es": "INYECCIÓN",
+    "cuts": {
+     "drain_enter": -0.55,
+     "drain_exit": -0.325,
+     "injection_enter": 0.375,
+     "injection_exit": 0.05
+    },
+    "detail": "NetLiq BAND_HIGH · reserves SAFE (out of range) · phase REPOSICION",
+    "detail_en": "NetLiq BAND_HIGH · reserves NORMAL (out of range) · phase REPOSICION",
+    "evidence": {
+     "drain": "frecuencia_de_era",
+     "drain_en": "frecuencia_de_era",
+     "injection": "frecuencia_de_era",
+     "injection_en": "frecuencia_de_era"
+    },
+    "label": "INJECTION",
+    "label_en": "INJECTION",
+    "label_es": "INYECCIÓN",
+    "raw_regime": "INJECTION",
+    "raw_regime_en": "INJECTION",
+    "raw_regime_es": "INYECCIÓN",
+    "regime": "INJECTION",
+    "regime_en": "INJECTION",
+    "regime_es": "INYECCIÓN",
+    "score": 1.01,
+    "state": {
+     "as_of": "2026-12-02",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "INJECTION",
+     "confirmed_en": "INJECTION",
+     "confirmed_es": "INYECCIÓN",
+     "effective_score": 1.135,
+     "pending_days": null,
+     "raw": "INJECTION",
+     "raw_en": "INJECTION",
+     "raw_es": "INYECCIÓN",
+     "recent": [
+      [
+       "2026-11-25",
+       1.26
+      ],
+      [
+       "2026-12-02",
+       1.01
+      ]
+     ]
+    },
+    "traffic_light": "GREEN"
+   },
+   "fiscal": {
+    "as_of": "2026-12-02",
+    "canonical": "confirmed",
+    "component": {
+     "denominator": "central_bank.reserves",
+     "kind": "dweekly",
+     "lag": 0,
+     "name": "govt_delta",
+     "name_en": "govt_delta",
+     "reconciliation": "cuenta del gobierno (Valet) — identidad",
+     "reconciliation_en": "government account (Valet) — identity",
+     "sign": 1,
+     "source": "central_bank.government_account",
+     "source_en": "central_bank.government_account"
+    },
+    "components": {
+     "flow": {
+      "v36628_weekly_z": -0.3
+     },
+     "level": {},
+     "level_weight": 1.0,
+     "mode": "sum",
+     "mode_en": "sum",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": -0.3,
+     "score_v02": -0.3,
+     "weights": {}
+    },
+    "confirmed": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "cuts": {
+     "drain_enter": -3.0433,
+     "drain_exit": -1.5172,
+     "injection_enter": 2.2412,
+     "injection_exit": 0.9705
+    },
+    "detail": "V36628 semanal z -0.3 (ESTABLE, dato 2026-12-02) · RG mensual INYECTA · SIN CONTRADICCIÓN",
+    "detail_en": "V36628 weekly z -0.3 (STABLE, datum 2026-12-02) · RG monthly INJECTS · NO CONTRADICTION",
+    "engine": "0.4",
+    "evidence": {
+     "B12_p_bootstrap": 0.088,
+     "B12_rho": -0.103,
+     "coverage_era": 0.997,
+     "drain": "frecuencia_de_era",
+     "drain_en": "frecuencia_de_era",
+     "injection": "frecuencia_de_era",
+     "injection_en": "frecuencia_de_era",
+     "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)",
+     "reason_en": "no significant B evidence in any variant → the accounting truth rules: v0.4 settlement base (coverage 1.00, stable cut)",
+     "sign_warning": false,
+     "stability": "estable"
+    },
+    "label": "NEUTRAL",
+    "label_en": "NEUTRAL",
+    "label_es": "NEUTRAL",
+    "print": {
+     "denominator": 81270.0,
+     "denominator_date": "2026-12-02",
+     "note": null,
+     "raw": -430.0,
+     "today": "2026-12-08"
+    },
+    "raw_regime": "NEUTRAL",
+    "raw_regime_en": "NEUTRAL",
+    "raw_regime_es": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "regime_es": "NEUTRAL",
+    "score": -0.5291,
+    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+    "state": {
+     "as_of": "2026-12-02",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "confirmed_en": "NEUTRAL",
+     "confirmed_es": "NEUTRAL",
+     "effective_score": 0.858,
+     "engine": "0.4",
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "raw_en": "NEUTRAL",
+     "raw_es": "NEUTRAL",
+     "recent": [
+      [
+       "2026-11-25",
+       2.2458
+      ],
+      [
+       "2026-12-02",
+       -0.5291
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW",
+    "v03_shadow": {
+     "as_of": "2026-12-02",
+     "cuts": {
+      "drain_enter": -0.67,
+      "drain_exit": -0.265,
+      "injection_enter": 0.55,
+      "injection_exit": 0.275
+     },
+     "raw_regime": "INJECTION",
+     "raw_regime_en": "INJECTION",
+     "raw_regime_es": "INYECCIÓN",
+     "regime": "INJECTION",
+     "regime_en": "INJECTION",
+     "regime_es": "INYECCIÓN",
+     "score": -0.105,
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "INJECTION",
+      "confirmed_en": "INJECTION",
+      "confirmed_es": "INYECCIÓN",
+      "effective_score": 1.298,
+      "pending_days": null,
+      "raw": "INJECTION",
+      "raw_en": "INJECTION",
+      "raw_es": "INYECCIÓN",
+      "recent": [
+       [
+        "2026-11-25",
+        2.0
+       ],
+       [
+        "2026-12-01",
+        2.0
+       ],
+       [
+        "2026-12-02",
+        -0.105
+       ]
+      ]
+     }
+    }
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": -0.55,
+      "drain_exit": -0.325,
+      "injection_enter": 0.375,
+      "injection_exit": 0.05
+     },
+     "fiscal": {
+      "drain_enter": -3.0433,
+      "drain_exit": -1.5172,
+      "injection_enter": 2.2412,
+      "injection_exit": 0.9705
+     }
+    },
+    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+    "canonical": "confirmed",
+    "confirmed": "FLOOR_FRICTION",
+    "confirmed_en": "FLOOR FRICTION",
+    "confirmed_es": "FRICCIÓN DE SUELO",
+    "dual_weights": {
+     "central_bank": 0.6,
+     "fiscal": 0.4
+    },
+    "engine": "0.3",
+    "era_start": "2020-03-23",
+    "era_weeks": 349,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean",
+     "mode_en": "mean"
+    },
+    "price_gate": "price gate: reserves ample AND friction confirmed",
+    "regime": "FLOOR_FRICTION",
+    "regime_en": "FLOOR FRICTION",
+    "regime_es": "FRICCIÓN DE SUELO",
+    "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.56 shown for context",
+    "rule_en": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.56 shown for context",
+    "score": 0.564,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5
+    },
+    "v04_blocks": [
+     "fiscal"
+    ]
+   }
+  },
+  "streaks": {
+   "central_bank": 2,
+   "fiscal": 1,
+   "general": 3
+  }
+ },
+ "chf": {
+  "F3": "F3. Tesorería Federal — Saldos de la Confederación en el SNB bajó −3,6 mm CHF en el mes, hasta 14,0 mm CHF (2026-10-31): este flujo alimenta las reservas del sistema; emisión neta al sector privado: semana (cinco sesiones) −0,1 mm CHF; régimen del Tesoro: NEUTRAL, 50.ª lectura consecutiva.",
+  "F4": "F4. Emisión y subastas — emisión bruta de cinco sesiones 0,4 mm CHF, vencimientos 0,3 mm CHF, neta −0,1 mm CHF (drena) (2026-12-08); subastas: MMDRC (Money Market Debt Register Claims): demanda de letras 4,42× (2026-12-08, sin señal).",
+  "agent_regime": "NEUTRAL",
+  "classify": {
+   "block_scores": {
+    "banking": 0,
+    "central_bank": 0.7,
+    "fiscal": 0.15,
+    "rates": 0
+   },
+   "blocks_used": 4,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "PHASE_STEADY",
+    "BANCO_CENTRAL_DIVERGENTE"
+   ],
+   "inputs": {
+    "friction_confirmed": false,
+    "reserves_above_range": null,
+    "reserves_in_range": null,
+    "reserves_level": "SAFE",
+    "spread_bps": -4.0,
+    "spread_level": "SAFE"
+   },
+   "overlays": {},
+   "regime": "NEUTRAL",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-04",
+     "canonical": "confirmed",
+     "components": {
+      "direction": {
+       "date": "2026-12-04",
+       "p_high": 3482.0,
+       "p_low": -3191.0,
+       "value": 6343.0
+      }
+     },
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.5,
+      "injection_enter": 0.5,
+      "injection_exit": 0.5
+     },
+     "detail": "",
+     "evidence": {
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era"
+     },
+     "label": "INYECTA",
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": 0.7,
+     "state": {
+      "as_of": "2026-12-04",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 0.35,
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-11-27",
+        0.0
+       ],
+       [
+        "2026-12-04",
+        0.7
+       ]
+      ]
+     },
+     "traffic_light": "GREEN"
+    },
+    "fiscal": {
+     "as_of": "2026-12-04",
+     "canonical": "confirmed",
+     "components": {
+      "direction": {
+       "date": "2026-12-04",
+       "p_high": 123.15,
+       "p_low": -245.63,
+       "value": -111.75
+      }
+     },
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": -0.25,
+      "drain_exit": -0.25,
+      "injection_enter": 0.25,
+      "injection_exit": 0.25
+     },
+     "detail": "",
+     "evidence": {
+      "drain": "banda_por_diseño",
+      "injection": "banda_por_diseño"
+     },
+     "label": "ESTABLE",
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": 0.15,
+     "state": {
+      "as_of": "2026-12-04",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 0.15,
+      "method_tag": "t578u_net_issuance_private_weekly",
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-12-04",
+        0.15
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW"
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": -0.5,
+       "drain_exit": -0.5,
+       "injection_enter": 0.5,
+       "injection_exit": 0.5
+      },
+      "fiscal": {
+       "drain_enter": -0.25,
+       "drain_exit": -0.25,
+       "injection_enter": 0.25,
+       "injection_exit": 0.25
+      }
+     },
+     "calibration": "t569u A+B signals; original regime weights and confirmation retained",
+     "canonical": "confirmed",
+     "confirmed": "NEUTRAL",
+     "dual_weights": {
+      "central_bank": 0.6,
+      "fiscal": 0.4
+     },
+     "engine": "0.3",
+     "era_start": "2022-09-22",
+     "era_weeks": 219,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": null,
+     "regime": "NEUTRAL",
+     "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.48 shown for context",
+     "score": 0.48,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5
+     },
+     "v04_blocks": []
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "Five-session SARON spread above p80 and zero",
+    "LIQUIDITY_DRAIN": "Confirmed central bank and fiscal drain",
+    "LIQUIDITY_INJECTION": "Confirmed central bank and fiscal injection",
+    "LIQUIDITY_SCARCITY": "Funding stress confirmed by the era and operations gates",
+    "NEUTRAL": "Confirmed readings are stable, incomplete or divergent"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": 0.33,
+   "weights": {
+    "banking": 0.15,
+    "central_bank": 0.45,
+    "fiscal": 0.1,
+    "rates": 0.3
+   }
+  },
+  "header": "Datos hasta 2026-12-07 (BC: as-of 2026-12-04, fresco; Tesoro: as-of 2026-12-04, fresco; tipos: as-of 2026-12-07, fresco; banca: as-of 2026-12-07, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-04",
+    "canonical": "confirmed",
+    "components": {
+     "direction": {
+      "date": "2026-12-04",
+      "p_high": 3482.0,
+      "p_low": -3191.0,
+      "value": 6343.0
+     }
+    },
+    "confirmed": "NEUTRAL",
+    "cuts": {
+     "drain_enter": -0.5,
+     "drain_exit": -0.5,
+     "injection_enter": 0.5,
+     "injection_exit": 0.5
+    },
+    "detail": "",
+    "evidence": {
+     "drain": "frecuencia_de_era",
+     "injection": "frecuencia_de_era"
+    },
+    "label": "INYECTA",
+    "raw_regime": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "score": 0.7,
+    "state": {
+     "as_of": "2026-12-04",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "effective_score": 0.35,
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "recent": [
+      [
+       "2026-11-27",
+       0.0
+      ],
+      [
+       "2026-12-04",
+       0.7
+      ]
+     ]
+    },
+    "traffic_light": "GREEN"
+   },
+   "fiscal": {
+    "as_of": "2026-12-04",
+    "canonical": "confirmed",
+    "components": {
+     "direction": {
+      "date": "2026-12-04",
+      "p_high": 123.15,
+      "p_low": -245.63,
+      "value": -111.75
+     }
+    },
+    "confirmed": "NEUTRAL",
+    "cuts": {
+     "drain_enter": -0.25,
+     "drain_exit": -0.25,
+     "injection_enter": 0.25,
+     "injection_exit": 0.25
+    },
+    "detail": "",
+    "evidence": {
+     "drain": "banda_por_diseño",
+     "injection": "banda_por_diseño"
+    },
+    "label": "ESTABLE",
+    "raw_regime": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "score": 0.15,
+    "state": {
+     "as_of": "2026-12-04",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "effective_score": 0.15,
+     "method_tag": "t578u_net_issuance_private_weekly",
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "recent": [
+      [
+       "2026-12-04",
+       0.15
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW"
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.5,
+      "injection_enter": 0.5,
+      "injection_exit": 0.5
+     },
+     "fiscal": {
+      "drain_enter": -0.25,
+      "drain_exit": -0.25,
+      "injection_enter": 0.25,
+      "injection_exit": 0.25
+     }
+    },
+    "calibration": "t569u A+B signals; original regime weights and confirmation retained",
+    "canonical": "confirmed",
+    "confirmed": "NEUTRAL",
+    "dual_weights": {
+     "central_bank": 0.6,
+     "fiscal": 0.4
+    },
+    "engine": "0.3",
+    "era_start": "2022-09-22",
+    "era_weeks": 219,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean"
+    },
+    "price_gate": null,
+    "regime": "NEUTRAL",
+    "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.48 shown for context",
+    "score": 0.48,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5
+    },
+    "v04_blocks": []
+   }
+  },
+  "streaks": {
+   "central_bank": 1,
+   "fiscal": 50,
+   "general": 14
+  }
+ },
+ "eur": {
+  "F3": "F3. Tesoros del área euro — Los depósitos de las administraciones en el Eurosistema subió +29,4 mm EUR en la semana, hasta 111,8 mm EUR (2026-11-27): este flujo drena las reservas del sistema; impulso fiscal (−Δ depósitos públicos): semana (−Δ depósitos) −29,4 mm EUR, mes (4 semanas) +18,4 mm EUR, trimestre móvil (13 semanas) −20,3 mm EUR; régimen del Tesoro: INYECCIÓN, 9.ª lectura consecutiva (motor v0.4, componente net_issuance_5d).",
+  "F4": "F4. Emisión y subastas — emisión neta en cinco sesiones (− = drenaje; incluye cupones) +13,1 mm EUR, de los cuales cupones +3,8 mm EUR (pieza 1, gasto en intereses) (2026-12-08); subastas: Bund/Schatz: cobertura 2,00× (2026-12-08, sin señal), rendimiento medio 3,030 % (2026-12-08, sin señal), retención 1,0 mm EUR (2026-12-08).",
+  "agent_regime": "NEUTRAL",
+  "classify": {
+   "block_scores": {
+    "banking": 1.0,
+    "central_bank": -0.6,
+    "fiscal": 0.89,
+    "rates": 0.2
+   },
+   "blocks_used": 4,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "PHASE_QT",
+    "MRO_RELIANCE",
+    "GOVT_DEPOSIT_JUMP",
+    "STRUCTURAL_DEFICIT_INJECTION",
+    "COUNTRY_SPREAD_WATCH"
+   ],
+   "inputs": {
+    "friction_confirmed": false,
+    "reserves_above_range": false,
+    "reserves_in_range": true,
+    "reserves_level": "SAFE",
+    "spread_bps": -5.5,
+    "spread_level": "SAFE"
+   },
+   "overlays": {},
+   "regime": "NEUTRAL",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-07",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "excess_20s_vs_stock": -1.0,
+       "excess_wow_vs_stock": -0.24
+      },
+      "level": {
+       "excess_liquidity_level": 0.5,
+       "phase": -0.5,
+       "tomo_level": -0.25
+      },
+      "level_weight": 1.0,
+      "mode": "mean2",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": -0.5,
+      "score_v02": -0.6,
+      "weights": {}
+     },
+     "confirmed": "DRAIN",
+     "cuts": {
+      "drain_enter": -0.525,
+      "drain_exit": -0.42,
+      "injection_enter": 0.02,
+      "injection_exit": -0.14
+     },
+     "detail": "excess liquidity 2030279.0 M (SAFE) · Δ5s -4819.0 (p55.65) · TOMO 49561.0 M (STRUCTURAL (no price confirmation)) · MLF 0.001 M · €STR−DFR -5.5 bp (SAFE) · MonPol 13w -118628.0 · phase QT · APP+PEPP rec MONTH LAG",
+     "evidence": {
+      "drain": "funding_validado",
+      "drain_test": "stress 4w ρ -0.311 q 0.02",
+      "injection": "funding_validado",
+      "injection_test": "stress 4w ρ -0.311 q 0.02"
+     },
+     "label": "DRAIN",
+     "raw_regime": "DRAIN",
+     "regime": "DRAIN",
+     "score": -0.6,
+     "state": {
+      "as_of": "2026-12-07",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "DRAIN",
+      "effective_score": -0.616,
+      "pending_days": null,
+      "raw": "DRAIN",
+      "recent": [
+       [
+        "2026-12-01",
+        -0.9
+       ],
+       [
+        "2026-12-02",
+        -0.8
+       ],
+       [
+        "2026-12-03",
+        -0.68
+       ],
+       [
+        "2026-12-06",
+        -0.1
+       ],
+       [
+        "2026-12-07",
+        -0.6
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW"
+    },
+    "fiscal": {
+     "as_of": "2026-12-07",
+     "canonical": "confirmed",
+     "component": {
+      "denominator": "central_bank.excess_liquidity",
+      "kind": "daily5",
+      "lag": 1,
+      "name": "net_issuance_5d",
+      "reconciliation": "DE+FR+ES+IT+UE(+ESM) por liquidación + reembolsos y cupones BRUTOS: DE 1999→, EU 2020→, FR 2019→ (recompras por mes), IT 2020→, ES 2025→ (sólo reembolsos, sin cupones); IT aplicado desde el primer registro de emisión del archivo MEF (2022 en el runner) para que el flujo sea de dos lados desde la misma fecha; ESM sólo un lado; ES/IT emisión sólo desde 2022",
+      "sign": 1,
+      "source": "net_issuance_private_daily"
+     },
+     "components": {
+      "flow": {
+       "impulse_4w_percentile": 1.0
+      },
+      "level": {
+       "auction_health": 0.25,
+       "structural_deficit": 1.0
+      },
+      "level_weight": 1.0,
+      "mode": "weighted",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": 0.5,
+      "score_v02": 0.89,
+      "weights": {
+       "auction_health": 0.15,
+       "impulse_4w_percentile": 0.5,
+       "structural_deficit": 0.35
+      }
+     },
+     "confirmed": "INJECTION",
+     "cuts": {
+      "drain_enter": -0.5159,
+      "drain_exit": -0.3496,
+      "injection_enter": 0.1427,
+      "injection_exit": -0.0359
+     },
+     "detail": "govt deposits 111791.0 M (Δw 29374.0, p97.87) · impulse 4w 18424.0 (p100.0) · 13w -20294.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m -16708.1 · rule INJECTION",
+     "engine": "0.4",
+     "evidence": {
+      "B12_p_bootstrap": 0.3428,
+      "B12_rho": -0.071,
+      "coverage_era": 1.0,
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era",
+      "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)",
+      "sign_warning": false,
+      "stability": "estable"
+     },
+     "label": "INJECTION",
+     "print": {
+      "denominator": 2030279.0,
+      "denominator_date": "2026-12-07",
+      "note": null,
+      "raw": 24228.084,
+      "today": "2026-12-08"
+     },
+     "raw_regime": "INJECTION",
+     "regime": "INJECTION",
+     "score": 1.1933,
+     "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+     "state": {
+      "as_of": "2026-12-07",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "INJECTION",
+      "effective_score": 1.147,
+      "engine": "0.4",
+      "pending_days": null,
+      "raw": "INJECTION",
+      "recent": [
+       [
+        "2026-11-30",
+        1.6406
+       ],
+       [
+        "2026-12-01",
+        2.1739
+       ],
+       [
+        "2026-12-02",
+        0.4185
+       ],
+       [
+        "2026-12-03",
+        0.2997
+       ],
+       [
+        "2026-12-04",
+        1.1559
+       ],
+       [
+        "2026-12-07",
+        1.1933
+       ]
+      ]
+     },
+     "traffic_light": "GREEN",
+     "v03_shadow": {
+      "as_of": "2026-12-08",
+      "cuts": {
+       "drain_enter": -0.02,
+       "drain_exit": 0.1,
+       "injection_enter": 0.59,
+       "injection_exit": 0.46
+      },
+      "raw_regime": "INJECTION",
+      "regime": "INJECTION",
+      "score": 0.89,
+      "state": {
+       "as_of": "2026-12-08",
+       "candidate": null,
+       "candidate_since": null,
+       "confirmed": "INJECTION",
+       "effective_score": 0.83,
+       "pending_days": null,
+       "raw": "INJECTION",
+       "recent": [
+        [
+         "2026-12-01",
+         0.77
+        ],
+        [
+         "2026-12-08",
+         0.89
+        ]
+       ]
+      }
+     }
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": -0.525,
+       "drain_exit": -0.42,
+       "injection_enter": 0.02,
+       "injection_exit": -0.14
+      },
+      "fiscal": {
+       "drain_enter": -0.5159,
+       "drain_exit": -0.3496,
+       "injection_enter": 0.1427,
+       "injection_exit": -0.0359
+      }
+     },
+     "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-09-14, 208 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+     "canonical": "confirmed",
+     "confirmed": "NEUTRAL",
+     "dual_weights": {
+      "central_bank": 0.7,
+      "fiscal": 0.3
+     },
+     "engine": "0.3",
+     "era_start": "2022-09-14",
+     "era_weeks": 220,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": null,
+     "regime": "NEUTRAL",
+     "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.15 shown for context",
+     "score": -0.153,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5
+     },
+     "v04_blocks": [
+      "fiscal"
+     ]
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "excess liquidity ample AND €STR − DFR friction_confirmed",
+    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold",
+    "LIQUIDITY_SCARCITY": "excess liquidity below the dead-man band AND €STR − DFR ≥ STRESS (quantity + price; TOMO alone never triggers)",
+    "NEUTRAL": "otherwise"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": 0.104,
+   "weights": {
+    "banking": 0.15,
+    "central_bank": 0.4,
+    "fiscal": 0.15,
+    "rates": 0.3
+   }
+  },
+  "header": "Datos hasta 2026-12-08 (BC (banco central): as-of 2026-12-07, stale; Tesoro: as-of 2026-12-08, fresco; tipos: as-of 2026-12-08, stale; banca: as-of 2026-10-01, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-07",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "excess_20s_vs_stock": -1.0,
+      "excess_wow_vs_stock": -0.24
+     },
+     "level": {
+      "excess_liquidity_level": 0.5,
+      "phase": -0.5,
+      "tomo_level": -0.25
+     },
+     "level_weight": 1.0,
+     "mode": "mean2",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": -0.5,
+     "score_v02": -0.6,
+     "weights": {}
+    },
+    "confirmed": "DRAIN",
+    "cuts": {
+     "drain_enter": -0.525,
+     "drain_exit": -0.42,
+     "injection_enter": 0.02,
+     "injection_exit": -0.14
+    },
+    "detail": "excess liquidity 2030279.0 M (SAFE) · Δ5s -4819.0 (p55.65) · TOMO 49561.0 M (STRUCTURAL (no price confirmation)) · MLF 0.001 M · €STR−DFR -5.5 bp (SAFE) · MonPol 13w -118628.0 · phase QT · APP+PEPP rec MONTH LAG",
+    "evidence": {
+     "drain": "funding_validado",
+     "drain_test": "stress 4w ρ -0.311 q 0.02",
+     "injection": "funding_validado",
+     "injection_test": "stress 4w ρ -0.311 q 0.02"
+    },
+    "label": "DRAIN",
+    "raw_regime": "DRAIN",
+    "regime": "DRAIN",
+    "score": -0.6,
+    "state": {
+     "as_of": "2026-12-07",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "DRAIN",
+     "effective_score": -0.616,
+     "pending_days": null,
+     "raw": "DRAIN",
+     "recent": [
+      [
+       "2026-12-01",
+       -0.9
+      ],
+      [
+       "2026-12-02",
+       -0.8
+      ],
+      [
+       "2026-12-03",
+       -0.68
+      ],
+      [
+       "2026-12-06",
+       -0.1
+      ],
+      [
+       "2026-12-07",
+       -0.6
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW"
+   },
+   "fiscal": {
+    "as_of": "2026-12-07",
+    "canonical": "confirmed",
+    "component": {
+     "denominator": "central_bank.excess_liquidity",
+     "kind": "daily5",
+     "lag": 1,
+     "name": "net_issuance_5d",
+     "reconciliation": "DE+FR+ES+IT+UE(+ESM) por liquidación + reembolsos y cupones BRUTOS: DE 1999→, EU 2020→, FR 2019→ (recompras por mes), IT 2020→, ES 2025→ (sólo reembolsos, sin cupones); IT aplicado desde el primer registro de emisión del archivo MEF (2022 en el runner) para que el flujo sea de dos lados desde la misma fecha; ESM sólo un lado; ES/IT emisión sólo desde 2022",
+     "sign": 1,
+     "source": "net_issuance_private_daily"
+    },
+    "components": {
+     "flow": {
+      "impulse_4w_percentile": 1.0
+     },
+     "level": {
+      "auction_health": 0.25,
+      "structural_deficit": 1.0
+     },
+     "level_weight": 1.0,
+     "mode": "weighted",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": 0.5,
+     "score_v02": 0.89,
+     "weights": {
+      "auction_health": 0.15,
+      "impulse_4w_percentile": 0.5,
+      "structural_deficit": 0.35
+     }
+    },
+    "confirmed": "INJECTION",
+    "cuts": {
+     "drain_enter": -0.5159,
+     "drain_exit": -0.3496,
+     "injection_enter": 0.1427,
+     "injection_exit": -0.0359
+    },
+    "detail": "govt deposits 111791.0 M (Δw 29374.0, p97.87) · impulse 4w 18424.0 (p100.0) · 13w -20294.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m -16708.1 · rule INJECTION",
+    "engine": "0.4",
+    "evidence": {
+     "B12_p_bootstrap": 0.3428,
+     "B12_rho": -0.071,
+     "coverage_era": 1.0,
+     "drain": "frecuencia_de_era",
+     "injection": "frecuencia_de_era",
+     "reason": "sin evidencia B significativa en ninguna variante → manda la verdad contable: v0.4 base por liquidación (cobertura 1.00, corte estable)",
+     "sign_warning": false,
+     "stability": "estable"
+    },
+    "label": "INJECTION",
+    "print": {
+     "denominator": 2030279.0,
+     "denominator_date": "2026-12-07",
+     "note": null,
+     "raw": 24228.084,
+     "today": "2026-12-08"
+    },
+    "raw_regime": "INJECTION",
+    "regime": "INJECTION",
+    "score": 1.1933,
+    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
+    "state": {
+     "as_of": "2026-12-07",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "INJECTION",
+     "effective_score": 1.147,
+     "engine": "0.4",
+     "pending_days": null,
+     "raw": "INJECTION",
+     "recent": [
+      [
+       "2026-11-30",
+       1.6406
+      ],
+      [
+       "2026-12-01",
+       2.1739
+      ],
+      [
+       "2026-12-02",
+       0.4185
+      ],
+      [
+       "2026-12-03",
+       0.2997
+      ],
+      [
+       "2026-12-04",
+       1.1559
+      ],
+      [
+       "2026-12-07",
+       1.1933
+      ]
+     ]
+    },
+    "traffic_light": "GREEN",
+    "v03_shadow": {
+     "as_of": "2026-12-08",
+     "cuts": {
+      "drain_enter": -0.02,
+      "drain_exit": 0.1,
+      "injection_enter": 0.59,
+      "injection_exit": 0.46
+     },
+     "raw_regime": "INJECTION",
+     "regime": "INJECTION",
+     "score": 0.89,
+     "state": {
+      "as_of": "2026-12-08",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "INJECTION",
+      "effective_score": 0.83,
+      "pending_days": null,
+      "raw": "INJECTION",
+      "recent": [
+       [
+        "2026-12-01",
+        0.77
+       ],
+       [
+        "2026-12-08",
+        0.89
+       ]
+      ]
+     }
+    }
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": -0.525,
+      "drain_exit": -0.42,
+      "injection_enter": 0.02,
+      "injection_exit": -0.14
+     },
+     "fiscal": {
+      "drain_enter": -0.5159,
+      "drain_exit": -0.3496,
+      "injection_enter": 0.1427,
+      "injection_exit": -0.0359
+     }
+    },
+    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-09-14, 208 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
+    "canonical": "confirmed",
+    "confirmed": "NEUTRAL",
+    "dual_weights": {
+     "central_bank": 0.7,
+     "fiscal": 0.3
+    },
+    "engine": "0.3",
+    "era_start": "2022-09-14",
+    "era_weeks": 220,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean"
+    },
+    "price_gate": null,
+    "regime": "NEUTRAL",
+    "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.15 shown for context",
+    "score": -0.153,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5
+    },
+    "v04_blocks": [
+     "fiscal"
+    ]
+   }
+  },
+  "streaks": {
+   "central_bank": 7,
+   "fiscal": 9,
+   "general": 27
+  }
+ },
+ "gbp": {
+  "F3": "F3. Deuda bruta negociable £2,77 tn (2026-12-07) · Δ cinco sesiones £7,5 bn · Δ veinte sesiones £21,7 bn · Control Flujo del Exchequer a las reservas (identidad semanal, aproximación) £−0,2 bn (2026-12-02) · Tesoro NEUTRAL, 1.ª.",
+  "F4": "F4. Emisión neta al sector privado en cinco sesiones (− = drenaje) £−7,5 bn (2026-12-07) · Cupones de gilts al sector privado (pieza 1, gasto en intereses; + = inyección) £5,2 bn (2026-12-07).",
+  "agent_regime": "NEUTRAL",
+  "classify": {
+   "block_scores": {
+    "banking": 1.0,
+    "central_bank": 0.85,
+    "fiscal": 0.15,
+    "rates": 0.5
+   },
+   "blocks_used": 4,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "PHASE_QT"
+   ],
+   "inputs": {
+    "friction_confirmed": false,
+    "reserves_above_range": true,
+    "reserves_in_range": false,
+    "reserves_level": "SAFE",
+    "spread_bps": -1.414,
+    "spread_level": "NORMAL"
+   },
+   "overlays": {},
+   "regime": "NEUTRAL",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-02",
+     "canonical": "confirmed",
+     "components": {},
+     "confirmed": "INJECTION",
+     "cuts": {
+      "drain_enter": -0.165,
+      "drain_exit": 0.165,
+      "injection_enter": 0.665,
+      "injection_exit": 0.5
+     },
+     "detail": "Weekly settled repo and APF flows",
+     "evidence": {
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era"
+     },
+     "label": "INJECTION",
+     "raw_regime": "INJECTION",
+     "regime": "INJECTION",
+     "score": 0.85,
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "INJECTION",
+      "effective_score": 0.85,
+      "method_tag": "gbp_t597u_repo_apf",
+      "pending_days": null,
+      "raw": "INJECTION",
+      "recent": [
+       [
+        "2026-12-02",
+        0.85
+       ]
+      ]
+     },
+     "traffic_light": "GREEN"
+    },
+    "fiscal": {
+     "as_of": "2026-12-02",
+     "canonical": "confirmed",
+     "components": {},
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.5,
+      "injection_enter": 0.5,
+      "injection_exit": 0.5
+     },
+     "detail": "Exchequer flow to reserves from the fixed Thursday–Wednesday Weekly Report identity, with prior-era p20/p80 bands.",
+     "evidence": {
+      "drain": "banda_por_diseño",
+      "injection": "banda_por_diseño"
+     },
+     "label": "NEUTRAL",
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": 0.15,
+     "state": {
+      "as_of": "2026-12-02",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 0.15,
+      "method_tag": "gbp_t599u_exchequer_weekly",
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-12-02",
+        0.15
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW"
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": -0.165,
+       "drain_exit": 0.165,
+       "injection_enter": 0.665,
+       "injection_exit": 0.5
+      },
+      "fiscal": {
+       "drain_enter": -0.5,
+       "drain_exit": -0.5,
+       "injection_enter": 0.5,
+       "injection_exit": 0.5
+      }
+     },
+     "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-11-01, 201 weeks)",
+     "canonical": "confirmed",
+     "confirmed": "NEUTRAL",
+     "dual_weights": {
+      "central_bank": 0.6,
+      "fiscal": 0.4
+     },
+     "engine": "0.3",
+     "era_start": "2022-11-01",
+     "era_weeks": 213,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": null,
+     "regime": "NEUTRAL",
+     "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.57 shown for context",
+     "score": 0.57,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5,
+      "origin": "GBP v0.3 replay of 9-Sep-2026, f7cf117a8b"
+     },
+     "v04_blocks": []
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "reserves within/above PMRR AND overnight_minus_policy_bps >= 0 persistent (SONIA pinned at/above Bank Rate while reserves ample); −1bp single print = early flag only, not a regime",
+    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+    "LIQUIDITY_SCARCITY": "reserves BELOW PMRR floor (365bn) AND overnight_minus_policy_bps >= 0 persistent (3 sessions or weekly mean)",
+    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": 0.672,
+   "weights": {
+    "banking": 0.1,
+    "central_bank": 0.45,
+    "fiscal": 0.1,
+    "rates": 0.35
+   }
+  },
+  "header": "Tipo oficial del Banco de Inglaterra 4,000% (2026-12-07) · Δ cinco sesiones 0,000% · Δ veinte sesiones 0,000% · Datos hasta 2026-12-07 (BC (banco central): as-of 2026-12-02, fresco; Tesoro: as-of 2026-12-02, fresco; tipos: as-of 2026-12-07, fresco; banca: as-of 2026-12-07, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-02",
+    "canonical": "confirmed",
+    "components": {},
+    "confirmed": "INJECTION",
+    "confirmed_en": "INJECTION",
+    "confirmed_es": "INYECCIÓN",
+    "cuts": {
+     "drain_enter": -0.165,
+     "drain_exit": 0.165,
+     "injection_enter": 0.665,
+     "injection_exit": 0.5
+    },
+    "detail": "Weekly settled repo and APF flows",
+    "evidence": {
+     "drain": "frecuencia_de_era",
+     "injection": "frecuencia_de_era"
+    },
+    "label": "INJECTION",
+    "raw_regime": "INJECTION",
+    "raw_regime_en": "INJECTION",
+    "raw_regime_es": "INYECCIÓN",
+    "regime": "INJECTION",
+    "regime_en": "INJECTION",
+    "regime_es": "INYECCIÓN",
+    "score": 0.85,
+    "state": {
+     "as_of": "2026-12-02",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "INJECTION",
+     "confirmed_en": "INJECTION",
+     "confirmed_es": "INYECCIÓN",
+     "effective_score": 0.85,
+     "method_tag": "gbp_t597u_repo_apf",
+     "pending_days": null,
+     "raw": "INJECTION",
+     "raw_en": "INJECTION",
+     "raw_es": "INYECCIÓN",
+     "recent": [
+      [
+       "2026-12-02",
+       0.85
+      ]
+     ]
+    },
+    "traffic_light": "GREEN"
+   },
+   "fiscal": {
+    "as_of": "2026-12-02",
+    "canonical": "confirmed",
+    "components": {},
+    "confirmed": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "cuts": {
+     "drain_enter": -0.5,
+     "drain_exit": -0.5,
+     "injection_enter": 0.5,
+     "injection_exit": 0.5
+    },
+    "detail": "Exchequer flow to reserves from the fixed Thursday–Wednesday Weekly Report identity, with prior-era p20/p80 bands.",
+    "evidence": {
+     "drain": "banda_por_diseño",
+     "injection": "banda_por_diseño"
+    },
+    "label": "NEUTRAL",
+    "raw_regime": "NEUTRAL",
+    "raw_regime_en": "NEUTRAL",
+    "raw_regime_es": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "regime_es": "NEUTRAL",
+    "score": 0.15,
+    "state": {
+     "as_of": "2026-12-02",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "confirmed_en": "NEUTRAL",
+     "confirmed_es": "NEUTRAL",
+     "effective_score": 0.15,
+     "method_tag": "gbp_t599u_exchequer_weekly",
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "raw_en": "NEUTRAL",
+     "raw_es": "NEUTRAL",
+     "recent": [
+      [
+       "2026-12-02",
+       0.15
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW"
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": -0.165,
+      "drain_exit": 0.165,
+      "injection_enter": 0.665,
+      "injection_exit": 0.5
+     },
+     "fiscal": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.5,
+      "injection_enter": 0.5,
+      "injection_exit": 0.5
+     }
+    },
+    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-11-01, 201 weeks)",
+    "canonical": "confirmed",
+    "confirmed": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "dual_weights": {
+     "central_bank": 0.6,
+     "fiscal": 0.4
+    },
+    "engine": "0.3",
+    "era_start": "2022-11-01",
+    "era_weeks": 213,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean"
+    },
+    "price_gate": null,
+    "regime": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "regime_es": "NEUTRAL",
+    "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.57 shown for context",
+    "score": 0.57,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5,
+     "origin": "GBP v0.3 replay of 9-Sep-2026, f7cf117a8b"
+    },
+    "v04_blocks": []
+   }
+  },
+  "streaks": {
+   "central_bank": 1,
+   "fiscal": 1,
+   "general": 14
+  }
+ },
+ "jpy": {
+  "F3": "F3. MoF (Ministerio de Finanzas) — Tesoro y otros: efecto en reservas +0,43 tn JPY (2026-12-07); los depósitos del gobierno en el BoJ, referencia: 2,69 tn JPY (2026-11-30); Emisión neta al sector privado: semana (semana completa) −1,35 tn JPY, mes (4 semanas completas) +1,74 tn JPY, trimestre móvil (13 semanas completas) −3,35 tn JPY; régimen del Tesoro: DRENAJE, 3.ª lectura consecutiva.",
+  "F4": "F4. Emisión y subastas — emisión bruta de cinco sesiones −4,44 tn JPY, vencimientos 3,50 tn JPY, neta −0,94 tn JPY (drena) (2026-12-08); subastas: superlargo: cobertura 4,43× (2026-12-08, sin señal), tail 1,3 pb (2026-12-08, sin señal).",
+  "agent_regime": "NEUTRAL",
+  "classify": {
+   "block_scores": {
+    "banking": 0.15,
+    "central_bank": 0.67,
+    "fiscal": -1,
+    "portfolio_flows": 0,
+    "rates": 0.75
+   },
+   "blocks_used": 5,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "BANCO_CENTRAL_DIVERGENTE",
+    "SUPER_LONG_SUPPLY_AHEAD",
+    "FISCAL_DIVERGENTE"
+   ],
+   "inputs": {
+    "friction_confirmed": false,
+    "reserves_above_range": true,
+    "reserves_in_range": false,
+    "reserves_level": "SAFE",
+    "spread_bps": -2.3,
+    "spread_level": "NORMAL"
+   },
+   "overlays": {
+    "QT_STRESS": null,
+    "QT_STRESS_conditions_met": 0
+   },
+   "regime": "NEUTRAL",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-07",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "cab_20d_level": 0.25,
+       "cab_dod_level": 0.0
+      },
+      "level": {
+       "excess_to_required": 0.75
+      },
+      "level_weight": 1.0,
+      "mode": "mean2",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": 0.17,
+      "score_v02": 0.67,
+      "weights": {}
+     },
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": 0.25,
+      "drain_exit": 0.25,
+      "injection_enter": 0.75,
+      "injection_exit": 0.75
+     },
+     "detail": "CAB 3913200.0 · excess/required 25.69x (SAFE) · ΔCAB d/d 2900.0 · 20d -215000.0 (SAFE) · JGB purchases vs plan -0.014 · CLF 0.0",
+     "evidence": {
+      "drain": "provisional_era_corta",
+      "injection": "provisional_era_corta"
+     },
+     "label": "INJECTION",
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": 0.67,
+     "state": {
+      "as_of": "2026-12-07",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 0.557,
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-11-30",
+        0.5
+       ],
+       [
+        "2026-12-01",
+        0.5
+       ],
+       [
+        "2026-12-02",
+        0.5
+       ],
+       [
+        "2026-12-03",
+        0.5
+       ],
+       [
+        "2026-12-04",
+        0.67
+       ],
+       [
+        "2026-12-07",
+        0.67
+       ]
+      ]
+     },
+     "traffic_light": "GREEN"
+    },
+    "fiscal": {
+     "as_of": "2026-12-04",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "net_issuance_weekly_direction": -1.0
+      },
+      "level": {},
+      "level_weight": 1.0,
+      "mode": "sum",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": -1.0,
+      "score_v02": -1.0,
+      "weights": {}
+     },
+     "confirmed": "DRAIN",
+     "cuts": {
+      "drain_enter": -0.25,
+      "drain_exit": -0.25,
+      "injection_enter": 0.25,
+      "injection_exit": 0.25
+     },
+     "detail": "Net issuance to the private sector (completed weeks, − = drain): -13,461.535 JPY 100m (display: tn = 10^12), week ending 2026-12-04",
+     "evidence": {
+      "origin": "Corte de capa de la mesa ±0,25 (config/chf.json regime.dual.block_thresholds.fiscal: injection_enter 0,25 / drain_enter −0,25), el que en el CHF hizo que la media 0,272 confirmara INYECCIÓN (actas/ACTA_CHF_PROXIES_20261205.md, regla común t579u). Sustituye al 0,5 rechazado. Decisión de Sander del 7-dic-2026 (t584u).",
+      "status": "DECIDIDO",
+      "value": 0.25
+     },
+     "label": "DRAIN",
+     "raw_regime": "DRAIN",
+     "regime": "DRAIN",
+     "score": -1,
+     "state": {
+      "as_of": "2026-12-04",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "DRAIN",
+      "effective_score": -1,
+      "method_tag": "mof-settlement-complete-weeks-cut025-t584u",
+      "pending_days": null,
+      "raw": "DRAIN",
+      "recent": [
+       [
+        "2026-12-04",
+        -1.0
+       ]
+      ]
+     },
+     "traffic_light": "RED"
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": 0.25,
+       "drain_exit": 0.25,
+       "injection_enter": 0.75,
+       "injection_exit": 0.75
+      },
+      "fiscal": {
+       "drain_enter": -0.25,
+       "drain_exit": -0.25,
+       "injection_enter": 0.25,
+       "injection_exit": 0.25
+      }
+     },
+     "calibration": "Fiscal vote from completed MoF settlement weeks (t581u)",
+     "canonical": "confirmed",
+     "confirmed": "NEUTRAL",
+     "dual_weights": {
+      "central_bank": 0.6,
+      "fiscal": 0.4
+     },
+     "engine": "0.3",
+     "era_start": "2024-07-31",
+     "era_weeks": 122,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": null,
+     "regime": "NEUTRAL",
+     "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 122 weeks < 150); dual score +0.00 shown for context",
+     "score": 0.002,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5
+     },
+     "v04_blocks": []
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "Reserves ample and funding friction confirmed",
+    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+    "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: tona_minus_ioer_bps ≥ STRESS persistent AND (clf_loans_daily > 0 two sessions OR gc_minus_ioer_bps ≥ STRESS); quantity anchors are dead-man switches — kept in the enum for cross-currency comparability (CodeWord/Perplexity)",
+    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": 0.241,
+   "weights": {
+    "banking": 0.1,
+    "central_bank": 0.3,
+    "fiscal": 0.2,
+    "portfolio_flows": 0.1,
+    "rates": 0.3
+   }
+  },
+  "header": "Datos hasta 2026-12-08 (BC (banco central): as-of 2026-12-07, fresco; Tesoro: as-of 2026-12-04, fresco; tipos: as-of 2026-12-08, fresco; banca: as-of 2026-12-07, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-07",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "cab_20d_level": 0.25,
+      "cab_dod_level": 0.0
+     },
+     "level": {
+      "excess_to_required": 0.75
+     },
+     "level_weight": 1.0,
+     "mode": "mean2",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": 0.17,
+     "score_v02": 0.67,
+     "weights": {}
+    },
+    "confirmed": "NEUTRAL",
+    "cuts": {
+     "drain_enter": 0.25,
+     "drain_exit": 0.25,
+     "injection_enter": 0.75,
+     "injection_exit": 0.75
+    },
+    "detail": "CAB 3913200.0 · excess/required 25.69x (SAFE) · ΔCAB d/d 2900.0 · 20d -215000.0 (SAFE) · JGB purchases vs plan -0.014 · CLF 0.0",
+    "evidence": {
+     "drain": "provisional_era_corta",
+     "injection": "provisional_era_corta"
+    },
+    "label": "INJECTION",
+    "raw_regime": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "score": 0.67,
+    "state": {
+     "as_of": "2026-12-07",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "effective_score": 0.557,
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "recent": [
+      [
+       "2026-11-30",
+       0.5
+      ],
+      [
+       "2026-12-01",
+       0.5
+      ],
+      [
+       "2026-12-02",
+       0.5
+      ],
+      [
+       "2026-12-03",
+       0.5
+      ],
+      [
+       "2026-12-04",
+       0.67
+      ],
+      [
+       "2026-12-07",
+       0.67
+      ]
+     ]
+    },
+    "traffic_light": "GREEN"
+   },
+   "fiscal": {
+    "as_of": "2026-12-04",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "net_issuance_weekly_direction": -1.0
+     },
+     "level": {},
+     "level_weight": 1.0,
+     "mode": "sum",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": -1.0,
+     "score_v02": -1.0,
+     "weights": {}
+    },
+    "confirmed": "DRAIN",
+    "cuts": {
+     "drain_enter": -0.25,
+     "drain_exit": -0.25,
+     "injection_enter": 0.25,
+     "injection_exit": 0.25
+    },
+    "detail": "Net issuance to the private sector (completed weeks, − = drain): -13,461.535 JPY 100m (display: tn = 10^12), week ending 2026-12-04",
+    "evidence": {
+     "origin": "Corte de capa de la mesa ±0,25 (config/chf.json regime.dual.block_thresholds.fiscal: injection_enter 0,25 / drain_enter −0,25), el que en el CHF hizo que la media 0,272 confirmara INYECCIÓN (actas/ACTA_CHF_PROXIES_20261205.md, regla común t579u). Sustituye al 0,5 rechazado. Decisión de Sander del 7-dic-2026 (t584u).",
+     "status": "DECIDIDO",
+     "value": 0.25
+    },
+    "label": "DRAIN",
+    "raw_regime": "DRAIN",
+    "regime": "DRAIN",
+    "score": -1,
+    "state": {
+     "as_of": "2026-12-04",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "DRAIN",
+     "effective_score": -1,
+     "method_tag": "mof-settlement-complete-weeks-cut025-t584u",
+     "pending_days": null,
+     "raw": "DRAIN",
+     "recent": [
+      [
+       "2026-12-04",
+       -1.0
+      ]
+     ]
+    },
+    "traffic_light": "RED"
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": 0.25,
+      "drain_exit": 0.25,
+      "injection_enter": 0.75,
+      "injection_exit": 0.75
+     },
+     "fiscal": {
+      "drain_enter": -0.25,
+      "drain_exit": -0.25,
+      "injection_enter": 0.25,
+      "injection_exit": 0.25
+     }
+    },
+    "calibration": "Fiscal vote from completed MoF settlement weeks (t581u)",
+    "canonical": "confirmed",
+    "confirmed": "NEUTRAL",
+    "dual_weights": {
+     "central_bank": 0.6,
+     "fiscal": 0.4
+    },
+    "engine": "0.3",
+    "era_start": "2024-07-31",
+    "era_weeks": 122,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean"
+    },
+    "price_gate": null,
+    "regime": "NEUTRAL",
+    "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 122 weeks < 150); dual score +0.00 shown for context",
+    "score": 0.002,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5
+    },
+    "v04_blocks": []
+   }
+  },
+  "streaks": {
+   "central_bank": 22,
+   "fiscal": 3,
+   "general": 27
+  }
+ },
+ "nzd": {
+  "F3": "F3. Tesoro neozelandés / NZDM (New Zealand Debt Management) — La cuenta de la Corona en el RBNZ bajó −0,7 mm NZD en el mes, hasta 24,9 mm NZD (2026-10-31): este flujo alimenta las reservas del sistema; flujo fiscal (proxy residual del settlement cash): semana (5 sesiones, proxy residual) +2,9 mm NZD, mes (20 sesiones, proxy residual) −0,8 mm NZD; régimen del Tesoro: NEUTRAL, 4.ª lectura consecutiva.",
+  "F4": "F4. Emisión y subastas — emisión neta al sector privado en cinco sesiones (− = drenaje) −0,36 mm NZD (2026-12-08); subastas: bono: cobertura 4,56× (2026-12-03, sin señal), tail 0,5 pb (2026-12-03, sin señal), letra: cobertura 2,19× (2026-12-08, sin señal), rendimiento − OCR (Official Cash Rate) 38,5 pb (2026-12-08, WATCH).",
+  "agent_regime": "NEUTRAL",
+  "classify": {
+   "block_scores": {
+    "banking": -1.275,
+    "central_bank": -0.15,
+    "fiscal": 0.075,
+    "rates": 0.25
+   },
+   "blocks_used": 4,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "TRANSMISSION_FAILURE",
+    "PHASE_REPOSICION",
+    "OMO_RELIANCE_RISING",
+    "LSAP_SALE_DAY",
+    "ERA_THIN",
+    "OMO_DEPENDENCE"
+   ],
+   "inputs": {
+    "friction_confirmed": false,
+    "reserves_above_range": true,
+    "reserves_in_range": false,
+    "reserves_level": "SAFE",
+    "spread_bps": 35.0,
+    "spread_level": "WATCH"
+   },
+   "overlays": {
+    "OMO_DEPENDENCE": "OMO_DEPENDENCE_HIGH",
+    "OMO_DEPENDENCE_conditions_met": 2
+   },
+   "regime": "NEUTRAL",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-08",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "orrf_used": 0.0,
+       "settlement_cash_20d": -0.25,
+       "settlement_cash_wow": 0.5
+      },
+      "level": {
+       "omo_reliance_level": -0.25,
+       "settlement_cash_level": 0.0
+      },
+      "level_weight": 1.0,
+      "mode": "sum",
+      "mode_en": "sum",
+      "range": [
+       -1.5,
+       1.5
+      ],
+      "score_flows_only": 0.25,
+      "score_v02": 0.0,
+      "weights": {}
+     },
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": -0.375,
+      "drain_exit": -0.25,
+      "injection_enter": 0.375,
+      "injection_exit": 0.25
+     },
+     "detail": "settlement cash 29283.0 (5d 2436.0, 20d -799.0, SAFE) · OMO stock 6725.0 (23.0%) · ORRF 0.0 · phase LSAP_UNWIND",
+     "evidence": {
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era"
+     },
+     "label": "NEUTRAL",
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": -0.15,
+     "state": {
+      "as_of": "2026-12-08",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 0.08,
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-12-02",
+        0.0
+       ],
+       [
+        "2026-12-03",
+        0.0
+       ],
+       [
+        "2026-12-04",
+        0.0625
+       ],
+       [
+        "2026-12-07",
+        0.4875
+       ],
+       [
+        "2026-12-08",
+        -0.15
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW"
+    },
+    "fiscal": {
+     "as_of": "2026-12-08",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "govt_cash_influence_band": 0.0
+      },
+      "level": {},
+      "level_weight": 1.0,
+      "mode": "sum",
+      "mode_en": "sum",
+      "range": [
+       -0.5,
+       0.5
+      ],
+      "score_flows_only": 0.0,
+      "score_v02": 0.0,
+      "weights": {}
+     },
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.5,
+      "injection_enter": 0.25,
+      "injection_exit": 0.25
+     },
+     "detail": "flujo fiscal implícito 4 semanas 575.774 m (umbral ±2117.1) · semana -979.615 m",
+     "evidence": {
+      "drain": "banda_por_diseño",
+      "injection": "banda_por_diseño"
+     },
+     "label": "NEUTRAL",
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": 0.075,
+     "state": {
+      "as_of": "2026-12-08",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 0.037,
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-12-01",
+        0.0
+       ],
+       [
+        "2026-12-02",
+        0.0
+       ],
+       [
+        "2026-12-03",
+        0.0
+       ],
+       [
+        "2026-12-04",
+        0.075
+       ],
+       [
+        "2026-12-07",
+        0.075
+       ],
+       [
+        "2026-12-08",
+        0.075
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW"
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": -0.375,
+       "drain_exit": -0.25,
+       "injection_enter": 0.375,
+       "injection_exit": 0.25
+      },
+      "fiscal": {
+       "drain_enter": -0.5,
+       "drain_exit": -0.5,
+       "injection_enter": 0.25,
+       "injection_exit": 0.25
+      }
+     },
+     "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)",
+     "canonical": "confirmed",
+     "confirmed": "NEUTRAL",
+     "dual_weights": {
+      "central_bank": 0.6,
+      "fiscal": 0.4
+     },
+     "engine": "0.3",
+     "era_start": "2022-07-01",
+     "era_weeks": 231,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": null,
+     "regime": "NEUTRAL",
+     "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.06 shown for context",
+     "score": -0.06,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5
+     },
+     "v04_blocks": []
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "reserves ample AND friction_confirmed",
+    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+    "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: bank_bill_30d_minus_ocr_bps ≥ STRESS persistent AND friction_confirmed (overnight ≥ OCR + 10 or ORRF used) AND NOT (bill_curve_slope_bps > 0 and hike_pricing_bps ≥ p80); settlement cash anchors are dead-man switches, never triggers (N1/N3)",
+    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": -0.165,
+   "weights": {
+    "banking": 0.15,
+    "central_bank": 0.4,
+    "fiscal": 0.15,
+    "rates": 0.3
+   }
+  },
+  "header": "Datos hasta 2026-12-08 (BC (banco central): as-of 2026-12-08, fresco; Tesoro: as-of 2026-12-08, fresco; tipos: as-of 2026-12-07, fresco; banca: as-of 2026-12-04, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-08",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "orrf_used": 0.0,
+      "settlement_cash_20d": -0.25,
+      "settlement_cash_wow": 0.5
+     },
+     "level": {
+      "omo_reliance_level": -0.25,
+      "settlement_cash_level": 0.0
+     },
+     "level_weight": 1.0,
+     "mode": "sum",
+     "mode_en": "sum",
+     "range": [
+      -1.5,
+      1.5
+     ],
+     "score_flows_only": 0.25,
+     "score_v02": 0.0,
+     "weights": {}
+    },
+    "confirmed": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "cuts": {
+     "drain_enter": -0.375,
+     "drain_exit": -0.25,
+     "injection_enter": 0.375,
+     "injection_exit": 0.25
+    },
+    "detail": "settlement cash 29283.0 (5d 2436.0, 20d -799.0, SAFE) · OMO stock 6725.0 (23.0%) · ORRF 0.0 · phase LSAP_UNWIND",
+    "detail_en": "settlement cash 29283.0 (5d 2436.0, 20d -799.0, NORMAL) · OMO stock 6725.0 (23.0%) · ORRF 0.0 · phase LSAP_UNWIND",
+    "evidence": {
+     "drain": "frecuencia_de_era",
+     "drain_en": "frecuencia_de_era",
+     "injection": "frecuencia_de_era",
+     "injection_en": "frecuencia_de_era"
+    },
+    "label": "NEUTRAL",
+    "label_en": "NEUTRAL",
+    "label_es": "NEUTRAL",
+    "raw_regime": "NEUTRAL",
+    "raw_regime_en": "NEUTRAL",
+    "raw_regime_es": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "regime_es": "NEUTRAL",
+    "score": -0.15,
+    "state": {
+     "as_of": "2026-12-08",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "confirmed_en": "NEUTRAL",
+     "confirmed_es": "NEUTRAL",
+     "effective_score": 0.08,
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "raw_en": "NEUTRAL",
+     "raw_es": "NEUTRAL",
+     "recent": [
+      [
+       "2026-12-02",
+       0.0
+      ],
+      [
+       "2026-12-03",
+       0.0
+      ],
+      [
+       "2026-12-04",
+       0.0625
+      ],
+      [
+       "2026-12-07",
+       0.4875
+      ],
+      [
+       "2026-12-08",
+       -0.15
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW"
+   },
+   "fiscal": {
+    "as_of": "2026-12-08",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "govt_cash_influence_band": 0.0
+     },
+     "level": {},
+     "level_weight": 1.0,
+     "mode": "sum",
+     "mode_en": "sum",
+     "range": [
+      -0.5,
+      0.5
+     ],
+     "score_flows_only": 0.0,
+     "score_v02": 0.0,
+     "weights": {}
+    },
+    "confirmed": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "cuts": {
+     "drain_enter": -0.5,
+     "drain_exit": -0.5,
+     "injection_enter": 0.25,
+     "injection_exit": 0.25
+    },
+    "detail": "flujo fiscal implícito 4 semanas 575.774 m (umbral ±2117.1) · semana -979.615 m",
+    "detail_en": "implied fiscal flow 4 weeks 575.774 m (threshold ±2117.1) · week -979.615 m",
+    "evidence": {
+     "drain": "banda_por_diseño",
+     "drain_en": "band by design",
+     "injection": "banda_por_diseño",
+     "injection_en": "band by design"
+    },
+    "label": "NEUTRAL",
+    "label_en": "NEUTRAL",
+    "label_es": "NEUTRAL",
+    "raw_regime": "NEUTRAL",
+    "raw_regime_en": "NEUTRAL",
+    "raw_regime_es": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "regime_es": "NEUTRAL",
+    "score": 0.075,
+    "state": {
+     "as_of": "2026-12-08",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "confirmed_en": "NEUTRAL",
+     "confirmed_es": "NEUTRAL",
+     "effective_score": 0.037,
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "raw_en": "NEUTRAL",
+     "raw_es": "NEUTRAL",
+     "recent": [
+      [
+       "2026-12-01",
+       0.0
+      ],
+      [
+       "2026-12-02",
+       0.0
+      ],
+      [
+       "2026-12-03",
+       0.0
+      ],
+      [
+       "2026-12-04",
+       0.075
+      ],
+      [
+       "2026-12-07",
+       0.075
+      ],
+      [
+       "2026-12-08",
+       0.075
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW"
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": -0.375,
+      "drain_exit": -0.25,
+      "injection_enter": 0.375,
+      "injection_exit": 0.25
+     },
+     "fiscal": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.5,
+      "injection_enter": 0.25,
+      "injection_exit": 0.25
+     }
+    },
+    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)",
+    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)",
+    "canonical": "confirmed",
+    "confirmed": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "dual_weights": {
+     "central_bank": 0.6,
+     "fiscal": 0.4
+    },
+    "engine": "0.3",
+    "era_start": "2022-07-01",
+    "era_weeks": 231,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean",
+     "mode_en": "mean"
+    },
+    "price_gate": null,
+    "regime": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "regime_es": "NEUTRAL",
+    "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.06 shown for context",
+    "rule_en": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.06 shown for context",
+    "score": -0.06,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5
+    },
+    "v04_blocks": []
+   }
+  },
+  "streaks": {
+   "central_bank": 7,
+   "fiscal": 4,
+   "general": 7
+  }
+ },
+ "usd": {
+  "F3": "F3. Tesoro de EE. UU. — La TGA (Treasury General Account, cuenta del Tesoro en la Reserva Federal) subió +60,7 mm USD en la semana, hasta 962,7 mm USD (2026-12-02): este flujo drena las reservas del sistema; flujo fiscal neto NTF (Net Treasury Flow, flujo neto del Tesoro con signo MMT (Modern Monetary Theory)): semana (7 sesiones) +120,8 mm USD, mes +111,0 mm USD, trimestre móvil (60 sesiones) +530,8 mm USD; régimen del Tesoro: NEUTRAL, 19.ª lectura consecutiva.",
+  "F4": "F4. Emisión y subastas — Emisión neta de deuda en efectivo, 5 sesiones (DTS (Daily Treasury Statement) Table IIIB, total: no separa sector privado; − = drenaje) +35,0 mm USD (2026-12-07); subastas: sin resultado en el JSON de hoy.",
+  "agent_regime": "NEUTRAL",
+  "classify": {
+   "block_scores": {
+    "banking": 1.6,
+    "central_bank": -0.7,
+    "fiscal": 0.65,
+    "rates": 1.5
+   },
+   "blocks_used": 4,
+   "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+   "flags": [
+    "PHASE_STEADY",
+    "TGA_HEAVY_DRAIN",
+    "STRUCTURAL_DEFICIT_INJECTION"
+   ],
+   "inputs": {
+    "friction_confirmed": false,
+    "reserves_above_range": false,
+    "reserves_in_range": false,
+    "reserves_level": "WATCH",
+    "spread_bps": 1.0,
+    "spread_level": "SAFE"
+   },
+   "overlays": {},
+   "regime": "NEUTRAL",
+   "regimes": {
+    "central_bank": {
+     "as_of": "2026-12-08",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "net_liquidity_band": 0.0,
+       "tga_status": -1.0
+      },
+      "level": {
+       "phase": 0.0,
+       "reserves_status": -1.0,
+       "rrp_status": 0.25
+      },
+      "level_weight": 1.0,
+      "mode": "mean2",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": -0.4,
+      "score_v02": -0.7,
+      "weights": {}
+     },
+     "confirmed": "DRAIN",
+     "cuts": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.3,
+      "injection_enter": 0.11,
+      "injection_exit": 0.0
+     },
+     "detail": "WRESBAL NERVOUS · NL Δ% -0.9522 (NEUTRAL) · TGA HEAVY DRAIN · RRP LOW · Primary credit LOW · phase STEADY",
+     "evidence": {
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era"
+     },
+     "label": "DRAIN",
+     "raw_regime": "DRAIN",
+     "regime": "DRAIN",
+     "score": -0.7,
+     "state": {
+      "as_of": "2026-12-08",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "DRAIN",
+      "effective_score": -0.7,
+      "pending_days": null,
+      "raw": "DRAIN",
+      "recent": [
+       [
+        "2026-12-01",
+        -0.7
+       ],
+       [
+        "2026-12-02",
+        -0.7
+       ],
+       [
+        "2026-12-03",
+        -0.7
+       ],
+       [
+        "2026-12-04",
+        -0.7
+       ],
+       [
+        "2026-12-08",
+        -0.7
+       ]
+      ]
+     },
+     "traffic_light": "YELLOW"
+    },
+    "fiscal": {
+     "as_of": "2026-12-07",
+     "canonical": "confirmed",
+     "components": {
+      "flow": {
+       "daily_surprise": -0.27
+      },
+      "level": {
+       "structural_ntf_60d": 1.57
+      },
+      "level_weight": 1.0,
+      "mode": "weighted",
+      "range": [
+       -2.0,
+       2.0
+      ],
+      "score_flows_only": -0.14,
+      "score_v02": 0.65,
+      "weights": {
+       "daily_surprise": 0.5,
+       "structural_ntf_60d": 0.5
+      }
+     },
+     "confirmed": "NEUTRAL",
+     "cuts": {
+      "drain_enter": 0.615,
+      "drain_exit": 0.815,
+      "injection_enter": 1.215,
+      "injection_exit": 1.11
+     },
+     "detail": "NTF -14232.0 (notable drain) · Z -1.0312 · 7d 120828.0 · 60d 530773.0 (Z250 0.6352) · FYTD 649063.0 vs prior FY 34.8% · structural 1.57 · surprise -0.27 · TGA close 885747.0 · −ΔTGA -14035.0",
+     "evidence": {
+      "drain": "frecuencia_de_era",
+      "injection": "frecuencia_de_era"
+     },
+     "label": "INJECTION",
+     "raw_regime": "NEUTRAL",
+     "regime": "NEUTRAL",
+     "score": 0.65,
+     "state": {
+      "as_of": "2026-12-07",
+      "candidate": null,
+      "candidate_since": null,
+      "confirmed": "NEUTRAL",
+      "effective_score": 1.083,
+      "pending_days": null,
+      "raw": "NEUTRAL",
+      "recent": [
+       [
+        "2026-11-30",
+        0.97
+       ],
+       [
+        "2026-12-01",
+        1.84
+       ],
+       [
+        "2026-12-02",
+        0.79
+       ],
+       [
+        "2026-12-03",
+        1.31
+       ],
+       [
+        "2026-12-04",
+        0.94
+       ],
+       [
+        "2026-12-07",
+        0.65
+       ]
+      ]
+     },
+     "traffic_light": "GREEN"
+    },
+    "general": {
+     "agreement_only": true,
+     "block_thresholds": {
+      "central_bank": {
+       "drain_enter": -0.5,
+       "drain_exit": -0.3,
+       "injection_enter": 0.11,
+       "injection_exit": 0.0
+      },
+      "fiscal": {
+       "drain_enter": 0.615,
+       "drain_exit": 0.815,
+       "injection_enter": 1.215,
+       "injection_exit": 1.11
+      }
+     },
+     "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-06-01, 223 weeks)",
+     "canonical": "confirmed",
+     "confirmed": "NEUTRAL",
+     "dual_weights": {
+      "central_bank": 0.6,
+      "fiscal": 0.4
+     },
+     "engine": "0.3",
+     "era_start": "2022-06-01",
+     "era_weeks": 235,
+     "level_weight": 1.0,
+     "persistence": {
+      "entry_days": 7,
+      "exit_days": 0,
+      "mode": "mean"
+     },
+     "price_gate": null,
+     "regime": "NEUTRAL",
+     "rule": "partial (DRAIN vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.16 shown for context",
+     "score": -0.16,
+     "thresholds": {
+      "drain": -0.5,
+      "injection": 0.5
+     },
+     "v04_blocks": []
+    }
+   },
+   "rules": {
+    "FLOOR_FRICTION": "reserves in/above the ample band AND SOFR − IORB friction_confirmed",
+    "LIQUIDITY_DRAIN": "general regime: central bank AND treasury both DRAIN, or dual-weighted score ≤ drain threshold (regime.dual)",
+    "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
+    "LIQUIDITY_SCARCITY": "WRESBAL below 3.0T (WATCH+) AND SOFR − IORB ≥ STRESS (> 15 bp)",
+    "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
+   },
+   "traffic_light": "YELLOW",
+   "weighted_score": 0.418,
+   "weights": {
+    "banking": 0.1,
+    "central_bank": 0.4,
+    "fiscal": 0.25,
+    "rates": 0.25
+   }
+  },
+  "header": "Datos hasta 2026-12-08 (BC (banco central): as-of 2026-12-08, fresco; Tesoro: as-of 2026-12-07, fresco; tipos: as-of 2026-12-08, fresco; banca: as-of 2026-11-25, fresco).",
+  "published_regime": {
+   "central_bank": {
+    "as_of": "2026-12-08",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "net_liquidity_band": 0.0,
+      "tga_status": -1.0
+     },
+     "level": {
+      "phase": 0.0,
+      "reserves_status": -1.0,
+      "rrp_status": 0.25
+     },
+     "level_weight": 1.0,
+     "mode": "mean2",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": -0.4,
+     "score_v02": -0.7,
+     "weights": {}
+    },
+    "confirmed": "DRAIN",
+    "cuts": {
+     "drain_enter": -0.5,
+     "drain_exit": -0.3,
+     "injection_enter": 0.11,
+     "injection_exit": 0.0
+    },
+    "detail": "WRESBAL NERVOUS · NL Δ% -0.9522 (NEUTRAL) · TGA HEAVY DRAIN · RRP LOW · Primary credit LOW · phase STEADY",
+    "evidence": {
+     "drain": "frecuencia_de_era",
+     "injection": "frecuencia_de_era"
+    },
+    "label": "DRAIN",
+    "raw_regime": "DRAIN",
+    "regime": "DRAIN",
+    "score": -0.7,
+    "state": {
+     "as_of": "2026-12-08",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "DRAIN",
+     "effective_score": -0.7,
+     "pending_days": null,
+     "raw": "DRAIN",
+     "recent": [
+      [
+       "2026-12-01",
+       -0.7
+      ],
+      [
+       "2026-12-02",
+       -0.7
+      ],
+      [
+       "2026-12-03",
+       -0.7
+      ],
+      [
+       "2026-12-04",
+       -0.7
+      ],
+      [
+       "2026-12-08",
+       -0.7
+      ]
+     ]
+    },
+    "traffic_light": "YELLOW"
+   },
+   "fiscal": {
+    "as_of": "2026-12-07",
+    "canonical": "confirmed",
+    "components": {
+     "flow": {
+      "daily_surprise": -0.27
+     },
+     "level": {
+      "structural_ntf_60d": 1.57
+     },
+     "level_weight": 1.0,
+     "mode": "weighted",
+     "range": [
+      -2.0,
+      2.0
+     ],
+     "score_flows_only": -0.14,
+     "score_v02": 0.65,
+     "weights": {
+      "daily_surprise": 0.5,
+      "structural_ntf_60d": 0.5
+     }
+    },
+    "confirmed": "NEUTRAL",
+    "cuts": {
+     "drain_enter": 0.615,
+     "drain_exit": 0.815,
+     "injection_enter": 1.215,
+     "injection_exit": 1.11
+    },
+    "detail": "NTF -14232.0 (notable drain) · Z -1.0312 · 7d 120828.0 · 60d 530773.0 (Z250 0.6352) · FYTD 649063.0 vs prior FY 34.8% · structural 1.57 · surprise -0.27 · TGA close 885747.0 · −ΔTGA -14035.0",
+    "evidence": {
+     "drain": "frecuencia_de_era",
+     "injection": "frecuencia_de_era"
+    },
+    "label": "INJECTION",
+    "raw_regime": "NEUTRAL",
+    "regime": "NEUTRAL",
+    "score": 0.65,
+    "state": {
+     "as_of": "2026-12-07",
+     "candidate": null,
+     "candidate_since": null,
+     "confirmed": "NEUTRAL",
+     "effective_score": 1.083,
+     "pending_days": null,
+     "raw": "NEUTRAL",
+     "recent": [
+      [
+       "2026-11-30",
+       0.97
+      ],
+      [
+       "2026-12-01",
+       1.84
+      ],
+      [
+       "2026-12-02",
+       0.79
+      ],
+      [
+       "2026-12-03",
+       1.31
+      ],
+      [
+       "2026-12-04",
+       0.94
+      ],
+      [
+       "2026-12-07",
+       0.65
+      ]
+     ]
+    },
+    "traffic_light": "GREEN"
+   },
+   "general": {
+    "agreement_only": true,
+    "block_thresholds": {
+     "central_bank": {
+      "drain_enter": -0.5,
+      "drain_exit": -0.3,
+      "injection_enter": 0.11,
+      "injection_exit": 0.0
+     },
+     "fiscal": {
+      "drain_enter": 0.615,
+      "drain_exit": 0.815,
+      "injection_enter": 1.215,
+      "injection_exit": 1.11
+     }
+    },
+    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-06-01, 223 weeks)",
+    "canonical": "confirmed",
+    "confirmed": "NEUTRAL",
+    "dual_weights": {
+     "central_bank": 0.6,
+     "fiscal": 0.4
+    },
+    "engine": "0.3",
+    "era_start": "2022-06-01",
+    "era_weeks": 235,
+    "level_weight": 1.0,
+    "persistence": {
+     "entry_days": 7,
+     "exit_days": 0,
+     "mode": "mean"
+    },
+    "price_gate": null,
+    "regime": "NEUTRAL",
+    "rule": "partial (DRAIN vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.16 shown for context",
+    "score": -0.16,
+    "thresholds": {
+     "drain": -0.5,
+     "injection": 0.5
+    },
+    "v04_blocks": []
+   }
+  },
+  "streaks": {
+   "central_bank": 29,
+   "fiscal": 19,
+   "general": 39
+  }
+ }
+}

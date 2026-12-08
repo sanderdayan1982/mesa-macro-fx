@@ -2097,7 +2097,8 @@ def _nzd_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, d3_rows, hist_di
     lsap = O.lsap_holdings_by_line((d3_rows or {}).get("lsap_purchases") or [], (d3_rows or {}).get("lsap") or [], snaps)
     bf = O.bond_flows_history(snaps, days, lsap, (d3_rows or {}).get("repurchases") or [])
     cal["coupons_market_paid"], cal["bond_redeemed_market"] = bf["coupons_market_paid"], bf["bond_redeemed_market"]
-    ni = O.net_issuance_private(tf["tender_settled"], tf["bill_matured"], bf["coupons_market_paid"], days, bf["bond_redeemed_market"], bf["bond_repurchased_market"])
+    # t612u (Sander t621u): coupons out of the net (piece 1, own series coupons_market_5d in blocks_nzd_v04)
+    ni = O.net_issuance_private_ex_coupons(tf["tender_settled"], tf["bill_matured"], days, bf["bond_redeemed_market"], bf["bond_repurchased_market"])
     recon_red = O.reconcile_redemptions_d10(bf["bond_redeemed_market"], S.clean(data.get("D10:bond_maturities", [])), bf["bond_repurchased_market"])
     tf["tender_settled"], tf["bill_matured"] = O._dense(tf["tender_settled"], days), O._dense(tf["bill_matured"], days)  # true sessions for 5-day sums
     omo = O.omo_flows((d3_rows or {}).get("rr") or [], days)
