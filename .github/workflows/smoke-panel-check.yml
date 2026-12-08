@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt -r requirements-test.txt pyyaml
+        run: pip install -r requirements.txt -r requirements-test.txt pyyaml numpy scipy  # t608u: tests_v04 --ccy activation (smoke) usa numpy y scipy
 
       - name: Cache playwright browsers
         uses: actions/cache@v4

@@ -487,6 +487,7 @@ def main_jpy() -> int:
 
 def main_activation() -> int:
     """activation v0.4 (2026-09-11): live print = replay print; the fixture-run JSONs read engine 0.4 on the approved blocks; revert restores v0.3"""
+    import glob
     import json
     from datetime import date, timedelta
     from . import v04_component as V
@@ -512,16 +513,33 @@ def main_activation() -> int:
     check(V.value_asof(ser, "2026-09-10", "daily5", 0) == sum(v for _, v in ser[-5:]), "daily5 = sum of the last 5 sessions ≤ cutoff", fails)
     check(V.value_asof(wk, "2026-09-11", "weekly", 7) == wk[-1][1] and V.value_asof(wk, "2026-09-25", "weekly", 7) is None, "weekly step: latest value ≤ cutoff, stale after 10 days", fails)
     # 2 · classify_regime on the fixture-run JSONs: approved blocks read engine 0.4 with the v0.3 shadow beside them
+    # t608u: la lista de monedas y capas sale de apply_v04.APPROVED (misma fuente que el aplicador). Si config/<ccy>.json lleva capas v04
+    # que APPROVED no tiene, o a la inversa, el test falla con un mensaje claro (moneda, capa y qué falta), nunca con un KeyError.
+    for cp_ in sorted(glob.glob(os.path.join(ROOT, "config", "*.json"))):
+        ccy_ = os.path.basename(cp_)[:-5]
+        v04_ = {b_: x_ for b_, x_ in ((((json.load(open(cp_, encoding="utf-8")).get("regime") or {}).get("dual") or {}).get("v04")) or {}).items()
+                if not isinstance(x_, dict) or x_.get("active", True)}   # una capa con active:false no está activa: no cuenta
+        if v04_ and ccy_ not in A.APPROVED:
+            check(False, "%s: config/%s.json lleva capas v04 %s que apply_v04.APPROVED no tiene (falta la entrada en APPROVED)" % (ccy_.upper(), ccy_, sorted(v04_)), fails)
     for ccy, blocks_ok in A.APPROVED.items():
         cfg = json.load(open(os.path.join(ROOT, "config", "%s.json" % ccy), encoding="utf-8"))
         dd = os.path.join(ROOT, "data", ccy)
         blocks = {b: json.load(open(os.path.join(dd, "%s.json" % b), encoding="utf-8")) for b in ("central_bank", "fiscal", "banking", "rates") if os.path.exists(os.path.join(dd, "%s.json" % b))}
         check(cfg["regime"]["dual"].get("version") == "0.4" and set(cfg["regime"]["dual"].get("v04", {})) == set(blocks_ok), "%s config: dual.version 0.4 on %s" % (ccy, sorted(blocks_ok)), fails)
+        if set(cfg["regime"]["dual"].get("v04", {})) != set(blocks_ok):
+            have_ = sorted(cfg["regime"]["dual"].get("v04", {}))
+            check(False, "%s: apply_v04.APPROVED pide las capas v04 %s y config/%s.json tiene %s (faltan en config: %s; sobran en config: %s)" % (
+                ccy.upper(), sorted(blocks_ok), ccy, have_, sorted(set(blocks_ok) - set(have_)) or "ninguna", sorted(set(have_) - set(blocks_ok)) or "ninguna"), fails)
+            continue   # sin capa v04 en la config no hay engine 0.4 que comprobar: la causa ya está dicha arriba
         reg = E.classify_regime(cfg, blocks, None, hist_dir=os.path.join(ROOT, "history", ccy))
         for b in ("central_bank", "fiscal"):
             r = reg["regimes"][b]
             if b in blocks_ok:
                 comp = r.get("component") or {}
+                if "v03_shadow" not in r:
+                    # t608u: antes un KeyError en el mensaje de check (r["v03_shadow"]); ahora fallo explícito con moneda, capa y qué falta
+                    check(False, "%s %s: falta v03_shadow en regime.regimes.%s (clasificado con engine=%s; esperado engine 0.4 con la sombra v0.3)" % (ccy.upper(), b, b, r.get("engine")), fails)
+                    continue
                 ok = r.get("engine") == "0.4" and "v03_shadow" in r and r["v03_shadow"].get("regime") in E_BLOCK_ENUM and comp.get("name") == cfg["regime"]["dual"]["v04"][b]["component"]["name"] \
                     and r.get("cuts") == cfg["regime"]["dual"]["v04"][b]["cuts"] and r["state"].get("engine") == "0.4"
                 if r["score"] is None:
@@ -537,7 +555,7 @@ def main_activation() -> int:
                 check(r.get("engine") is None and "v03_shadow" not in r and r["score"] == blocks[b]["signals"]["score"], "%s %s: stays v0.3" % (ccy, b), fails)
         check(reg["regimes"]["general"]["engine"] == "0.3" and set(reg["regimes"]["general"]["v04_blocks"]) == set(blocks_ok), "%s general: agreement rule unchanged, v04_blocks %s" % (ccy, sorted(blocks_ok)), fails)
         # first v0.4 run starts from confirmed NEUTRAL even when the previous regime.json carries a v0.3 state on another side
-        b0 = next((b for b in sorted(blocks_ok) if reg["regimes"][b]["score"] is not None), None)
+        b0 = next((b for b in sorted(blocks_ok) if reg["regimes"][b]["score"] is not None and "v03_shadow" in reg["regimes"][b]), None)
         if b0:
             d0 = (date.fromisoformat(min(reg["regimes"][b0]["as_of"], reg["regimes"][b0]["v03_shadow"]["as_of"])) - timedelta(days=1)).isoformat()
             prev = {"regimes": {b0: {"state": {"confirmed": "INJECTION", "recent": [[d0, 1e6]]}, "as_of": d0}}}  # a v0.3 state (no engine tag)

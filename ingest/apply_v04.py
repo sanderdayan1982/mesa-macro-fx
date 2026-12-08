@@ -20,12 +20,14 @@ SELECTED = "replay-v04 2026-09-11 (runner, 8-year archives)"
 # approved (currency, block) → cuts as adjudicated (enter/exit, % of the reserves stock over 5 sessions); the replay file must agree
 APPROVED = {
     "cad": {"fiscal": {"injection_enter": 2.2412, "injection_exit": 0.9705, "drain_enter": -3.0433, "drain_exit": -1.5172}},
+    # chf fiscal: sustituido por t569u (A+B, ±0,25), 7-dic-2026. config/chf.json manda (regime.dual.v04 vacío); la entrada anterior
+    # (cortes 0.034 / -0.0701) quedó obsoleta y se retira de las capas v04 aprobadas (t608u §2.2, decisión de Sander 8-dic-2026).
     # chf central_bank (fx_proxy_w) NOT activated (desk decision 2026-09-11): the proxy is complete only when the monthly gmges amounts
     # arrive (~35 d after month-end), so it is never known as of today under the replay's 7-day lag and would blind the block
-    "chf": {"fiscal": {"injection_enter": 0.034, "injection_exit": 0.0092, "drain_enter": -0.0701, "drain_exit": -0.0392}},
     "aud": {"central_bank": {"injection_enter": 0.466, "injection_exit": 0.2928, "drain_enter": -0.4831, "drain_exit": -0.2075},
             "fiscal": {"injection_enter": 2.7248, "injection_exit": 1.6897, "drain_enter": -2.8347, "drain_exit": -1.8796}},
-    "jpy": {"fiscal": {"injection_enter": 0.6459, "injection_exit": 0.1934, "drain_enter": -1.0505, "drain_exit": -0.7651}},
+    # jpy fiscal: sustituido por t581u (voto fiscal por semanas de liquidación del MoF), 7-dic-2026. config/jpy.json manda (regime.dual.v04.fiscal.active = false);
+    # la entrada anterior (cortes 0.6459 / -1.0505) se retira de las capas v04 aprobadas (t609u §1.1, decisión de Sander 8-dic-2026).
     # eur fiscal approved 2026-09-11 (second batch): two-signed since the FR/IT/ES redemptions+coupons lot — replay-v04 on the runner
     # 14:18Z: B, stable, coverage 1.00, no ONE_SIDED, injection cut above zero (0.1427). NZD fiscal stays v0.3: still ONE_SIDED on the
     # runner (injection cut −0.0439) after the LSAP/repurchase netting — net issuance without the spending leg is one-sided by economics
