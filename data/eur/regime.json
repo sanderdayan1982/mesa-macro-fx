@@ -1,13 +1,13 @@
 {
  "currency": "EUR",
- "generated_at": "2026-12-08T14:22:51+00:00",
+ "generated_at": "2026-12-08T20:56:15+00:00",
  "as_of": "2026-12-07",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.303,
+ "weighted_score": 0.104,
  "block_scores": {
-  "central_bank": -0.1,
+  "central_bank": -0.6,
   "rates": 0.2,
   "fiscal": 0.89,
   "banking": 1.0
@@ -24,11 +24,11 @@
    "regime": "DRAIN",
    "confirmed": "DRAIN",
    "canonical": "confirmed",
-   "score": -0.1,
-   "label": "NEUTRAL",
+   "score": -0.6,
+   "label": "DRAIN",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-07",
-   "detail": "excess liquidity 2035702.0 M (SAFE) · Δ5s 21678.0 (p94.51) · TOMO 49561.0 M (STRUCTURAL (no price confirmation)) · MLF 16.0 M · €STR−DFR -5.5 bp (SAFE) · MonPol 13w -118628.0 · phase QT · APP+PEPP rec MONTH LAG",
+   "detail": "excess liquidity 2030279.0 M (SAFE) · Δ5s -4819.0 (p55.65) · TOMO 49561.0 M (STRUCTURAL (no price confirmation)) · MLF 0.001 M · €STR−DFR -5.5 bp (SAFE) · MonPol 13w -118628.0 · phase QT · APP+PEPP rec MONTH LAG",
    "raw_regime": "DRAIN",
    "cuts": {
     "injection_enter": 0.02,
@@ -45,7 +45,7 @@
    "state": {
     "confirmed": "DRAIN",
     "raw": "DRAIN",
-    "effective_score": -0.516,
+    "effective_score": -0.616,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-07",
@@ -68,7 +68,7 @@
      ],
      [
       "2026-12-07",
-      -0.1
+      -0.6
      ]
     ],
     "pending_days": null
@@ -77,7 +77,7 @@
     "mode": "mean2",
     "level_weight": 1.0,
     "flow": {
-     "excess_wow_vs_stock": 1.0,
+     "excess_wow_vs_stock": -0.24,
      "excess_20s_vs_stock": -1.0
     },
     "level": {
@@ -90,15 +90,15 @@
      -2.0,
      2.0
     ],
-    "score_v02": -0.1,
-    "score_flows_only": 0.0
+    "score_v02": -0.6,
+    "score_flows_only": -0.5
    }
   },
   "fiscal": {
    "regime": "INJECTION",
    "confirmed": "INJECTION",
    "canonical": "confirmed",
-   "score": 1.1902,
+   "score": 1.1933,
    "label": "INJECTION",
    "traffic_light": "GREEN",
    "as_of": "2026-12-07",
@@ -123,7 +123,7 @@
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
-    "effective_score": 1.146,
+    "effective_score": 1.147,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-07",
@@ -150,7 +150,7 @@
      ],
      [
       "2026-12-07",
-      1.1902
+      1.1933
      ]
     ],
     "pending_days": null,
@@ -191,8 +191,8 @@
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
     "raw": 24228.084,
-    "denominator": 2035702.0,
-    "denominator_date": "2026-12-06",
+    "denominator": 2030279.0,
+    "denominator_date": "2026-12-07",
     "today": "2026-12-08",
     "note": null
    },
@@ -232,8 +232,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.197,
-   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.20 shown for context",
+   "score": -0.153,
+   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.15 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.7,
@@ -328,7 +328,7 @@
    "name": "Scarcity building (€STR drifting to the DFR, MRO take-up rising)",
    "bias": "FUNDING SCARCITY",
    "active": false,
-   "conditions_met": 2,
+   "conditions_met": 1,
    "total": 3,
    "unknown": 0,
    "required": [
@@ -346,7 +346,7 @@
     },
     {
      "condition": "central_bank.excess_liquidity_wow level >= WATCH",
-     "met": true
+     "met": false
     }
    ]
   },
@@ -382,7 +382,7 @@
    "name": "Government cash drain",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 2,
+   "conditions_met": 1,
    "total": 4,
    "unknown": 1,
    "required": [
@@ -404,7 +404,7 @@
     },
     {
      "condition": "central_bank.excess_liquidity_wow level >= WATCH",
-     "met": true
+     "met": false
     }
    ]
   },
@@ -413,7 +413,7 @@
    "name": "Fiscal injection into excess liquidity",
    "bias": "FISCAL INJECTION",
    "active": true,
-   "conditions_met": 2,
+   "conditions_met": 3,
    "total": 4,
    "unknown": 1,
    "required": [
@@ -431,7 +431,7 @@
     },
     {
      "condition": "central_bank.excess_liquidity_wow level == SAFE",
-     "met": false
+     "met": true
     },
     {
      "condition": "banking.transmission_signal == GREEN",
@@ -441,17 +441,13 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly_tue",
+  "lane": "daily",
   "backfill": false,
   "errors": [
-   "ecb_weekly: ILM.W.U2.C.A050100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.A050200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.A070100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.A070200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.A080000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A080000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.L050000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L050000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.L050100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L050100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EST.B.EU000A2X2A25.WT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: EXR.D.USD.EUR.SP00.A: https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_daily: YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: HTTP Error 503: Service Temporarily Unavailable",
    "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
   ]
  }
