@@ -515,6 +515,11 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         if not a.fixtures:
             f_raw = _merge_hist(hist_dir, f_raw, ids)
         blocks["fiscal"] = BG.build_fiscal(cfg, f_raw, prev.get("fiscal"))
+        if cfg.get("t599u") and not refresh_daily:
+            previous = (prev.get("fiscal") or {}).get("derived", {})
+            for key in ("exchequer_residual_weekly", "exchequer_residual_4w", "net_treasury_financing_weekly"):
+                if key in previous:
+                    blocks["fiscal"]["derived"][key] = dict(previous[key])
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, f_raw.get(i, []))
         ids = series_ids(cfg, "banking")
@@ -671,7 +676,8 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
             if hk:
                 iss[k] = hk
     resid = O.exchequer_residual_weekly({"reserves": _h("RPWB56A"), "str": _h("RPWB67A"), "ltr": _h("RPWB69A"), "apf": _h("RPWZ4TM"),
-                                         "tfsme": _h("RPWZOQ4"), "wm": _h("RPWB72A"), "notes": _h("RPWB55A")})
+                                         "tfsme": _h("RPWZOQ4"), "wm": _h("RPWB72A"), "notes": _h("RPWB55A")},
+                                        fixed_weeks=bool(cfg.get("t599u")))
     cb = blocks.get("central_bank")
     reserves_w: Series = _h("RPWB56A")
     if cb:

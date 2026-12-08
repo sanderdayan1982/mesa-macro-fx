@@ -4,7 +4,7 @@
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
  "generated_at": "2026-12-08T09:49:28+00:00",
- "as_of": "2026-12-07",
+ "as_of": "2026-12-02",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily/weekly Exchequer account is published in machine-readable form (DMO daily cash flow is PDF). ONS Public Sector Finances give central government cash requirement, expenditure and receipts monthly (~3-week lag). Gilt/T-bill issuance from DMO by event (pending).",
  "source_health": {
@@ -228,8 +228,8 @@
    "role": "reference_monthly",
    "origin": "https://www.ons.gov.uk/releasecalendar",
    "layer_block": "B",
-   "b_confirmation": "SIN DATO NUEVO",
-   "b_confirmation_en": "NO NEW DATA",
+   "b_confirmation": "SIN CONTRADICCIÓN",
+   "b_confirmation_en": "NO CONTRADICTION",
    "label_en": "CG: Net cash requirement £m CPNSA",
    "level_en": "NORMAL",
    "estado": "REFERENCIA",
@@ -454,8 +454,8 @@
    "role": "reference_monthly",
    "origin": "https://www.ons.gov.uk/releasecalendar",
    "layer_block": "B",
-   "b_confirmation": "SIN DATO NUEVO",
-   "b_confirmation_en": "NO NEW DATA",
+   "b_confirmation": "SIN CONTRADICCIÓN",
+   "b_confirmation_en": "NO CONTRADICTION",
    "label_en": "CG: Total expenditure £m CPNSA",
    "level_en": "NORMAL",
    "estado": "REFERENCIA",
@@ -684,8 +684,8 @@
    "role": "reference_monthly",
    "origin": "https://www.ons.gov.uk/releasecalendar",
    "layer_block": "B",
-   "b_confirmation": "SIN DATO NUEVO",
-   "b_confirmation_en": "NO NEW DATA",
+   "b_confirmation": "SIN CONTRADICCIÓN",
+   "b_confirmation_en": "NO CONTRADICTION",
    "label_en": "CG: Total current receipts £m CPNSA",
    "level_en": "NORMAL",
    "estado": "REFERENCIA",
@@ -914,8 +914,8 @@
    "role": "reference_monthly",
    "origin": "https://www.ons.gov.uk/releasecalendar",
    "layer_block": "B",
-   "b_confirmation": "SIN DATO NUEVO",
-   "b_confirmation_en": "NO NEW DATA",
+   "b_confirmation": "SIN CONTRADICCIÓN",
+   "b_confirmation_en": "NO CONTRADICTION",
    "label_en": "PS: Net borrowing excl. PS banks £m CPNSA",
    "level_en": "NORMAL",
    "estado": "REFERENCIA",
@@ -1140,8 +1140,8 @@
    "role": "reference_monthly",
    "origin": "https://www.ons.gov.uk/releasecalendar",
    "layer_block": "B",
-   "b_confirmation": "SIN DATO NUEVO",
-   "b_confirmation_en": "NO NEW DATA",
+   "b_confirmation": "SIN CONTRADICCIÓN",
+   "b_confirmation_en": "NO CONTRADICTION",
    "label_en": "PS: interest & dividends paid to private sector & RoW £m",
    "level_en": "NORMAL",
    "estado": "REFERENCIA",
@@ -1370,8 +1370,8 @@
    "role": "reference_monthly",
    "origin": "https://www.ons.gov.uk/releasecalendar",
    "layer_block": "B",
-   "b_confirmation": "SIN DATO NUEVO",
-   "b_confirmation_en": "NO NEW DATA",
+   "b_confirmation": "SIN CONTRADICCIÓN",
+   "b_confirmation_en": "NO CONTRADICTION",
    "label_en": "Public sector net debt excluding public sector banks",
    "level_en": "NORMAL",
    "estado": "REFERENCIA",
@@ -3470,7 +3470,7 @@
   },
   "exchequer_residual_weekly": {
    "source_id": "derived:IADB",
-   "label": "Exchequer flow estimate (residual)",
+   "label": "Exchequer flow to reserves (weekly identity, approximation)",
    "usd_analog": null,
    "unit": "GBP millions",
    "frequency": "weekly",
@@ -3763,9 +3763,15 @@
     ]
    },
    "calendar_status": "fresh",
-   "display_only": true,
-   "label_es": "Estimación del flujo del Exchequer (residuo)",
-   "label_en": "Exchequer flow estimate (residual)",
+   "label_en": "Exchequer flow to reserves (weekly identity, approximation)",
+   "label_es": "Flujo del Exchequer a las reservas (identidad semanal, aproximación)",
+   "calendar_url": "https://www.bankofengland.co.uk/weekly-report/2026/2-december-2026 · Thursday 3 December release for Wednesday 2 December. One UK business day of IADB margin under order t597u §1.1.",
+   "partial_week": false,
+   "thresholds": {
+    "p20": -2716.0,
+    "p80": 2181.0,
+    "prior_weeks": 51
+   },
    "level_en": "NORMAL",
    "estado": "FRESCA",
    "level_es": "NORMAL",
@@ -4640,8 +4646,8 @@
    "status": "reference",
    "value": null,
    "date": "2026-10-31",
-   "state": "SIN DATO NUEVO",
-   "state_en": "NO NEW DATA",
+   "state": "SIN CONTRADICCIÓN",
+   "state_en": "NO CONTRADICTION",
    "label_en": "Reference confirmation",
    "estado": "REFERENCIA"
   },
@@ -4712,7 +4718,7 @@
    "prev_date": "2026-11-25",
    "change_abs": 10.1055,
    "change_pct": 0.2168,
-   "zscore": -0.382,
+   "zscore": -0.2843,
    "percentile": null,
    "window": null,
    "level": "SAFE",
@@ -4722,6 +4728,7 @@
     -4588.06107,
     -2190.899737,
     -3515.222645,
+    -10015.755598,
     21072.624164,
     -2850.061683,
     -913.975609,
@@ -4732,8 +4739,8 @@
    "high_low": {
     "high": 21072.624164,
     "high_date": "2026-10-28",
-    "low": -7911.226085,
-    "low_date": "2026-11-18"
+    "low": -10015.755598,
+    "low_date": "2026-10-21"
    },
    "age_days": 6,
    "confidence": 100,
@@ -4745,6 +4752,7 @@
      "2026-09-30",
      "2026-10-07",
      "2026-10-14",
+     "2026-10-21",
      "2026-10-28",
      "2026-11-04",
      "2026-11-11",
@@ -4758,6 +4766,7 @@
      -4588.06107,
      -2190.899737,
      -3515.222645,
+     -10015.755598,
      21072.624164,
      -2850.061683,
      -913.975609,
@@ -4781,6 +4790,7 @@
     "settlement_reports_through": "2026-12-04",
     "missing_cash_dates": [],
     "cash_issues": {},
+    "d1a_notes": {},
     "bill_issuance_cash": -5419.838388,
     "bill_redemptions": 5499.995,
     "gilt_issuance_and_buyback_cash": -4731.890953,
@@ -4794,7 +4804,7 @@
    "level_es": "NORMAL",
    "chart": {
     "momentum": null,
-    "noise_min": 1291.39445875,
+    "noise_min": 1302.3706085,
     "readings": 5,
     "trend": [
      -5386.855296,
@@ -4806,69 +4816,63 @@
   }
  },
  "signals": {
-  "traffic_light": "NONE",
-  "score": null,
-  "label": "SIN DATO NUEVO",
+  "traffic_light": "YELLOW",
+  "score": 0.15,
+  "label": "NEUTRAL",
   "flags": [],
   "components": {},
-  "detail": "Awaiting an authorised voting series. Net Treasury financing is settlement cash context under t598u.",
+  "detail": "Exchequer flow to reserves from the fixed Thursday–Wednesday Weekly Report identity, with prior-era p20/p80 bands.",
   "alerts": [],
-  "method_tag": "gbp_t598u_financing_context",
-  "b_confirmation": "SIN DATO NUEVO",
-  "b_confirmation_en": "NO NEW DATA",
+  "method_tag": "gbp_t599u_exchequer_weekly",
+  "b_confirmation": "SIN CONTRADICCIÓN",
+  "b_confirmation_en": "NO CONTRADICTION",
   "b_references": {
    "cgncr": {
     "date": "2026-10-31",
     "published": "2026-11-20",
-    "state": "SIN DATO NUEVO",
-    "state_en": "NO NEW DATA"
+    "state": "SIN CONTRADICCIÓN",
+    "state_en": "NO CONTRADICTION"
    },
    "cg_expenditure": {
     "date": "2026-10-31",
     "published": "2026-11-20",
-    "state": "SIN DATO NUEVO",
-    "state_en": "NO NEW DATA"
+    "state": "SIN CONTRADICCIÓN",
+    "state_en": "NO CONTRADICTION"
    },
    "cg_receipts": {
     "date": "2026-10-31",
     "published": "2026-11-20",
-    "state": "SIN DATO NUEVO",
-    "state_en": "NO NEW DATA"
+    "state": "SIN CONTRADICCIÓN",
+    "state_en": "NO CONTRADICTION"
    },
    "psnb_ex": {
     "date": "2026-10-31",
     "published": "2026-11-20",
-    "state": "SIN DATO NUEVO",
-    "state_en": "NO NEW DATA"
+    "state": "SIN CONTRADICCIÓN",
+    "state_en": "NO CONTRADICTION"
    },
    "interest_paid_private": {
     "date": "2026-10-31",
     "published": "2026-11-20",
-    "state": "SIN DATO NUEVO",
-    "state_en": "NO NEW DATA"
+    "state": "SIN CONTRADICCIÓN",
+    "state_en": "NO CONTRADICTION"
    },
    "psnd": {
     "date": "2026-10-31",
     "published": "2026-11-20",
-    "state": "SIN DATO NUEVO",
-    "state_en": "NO NEW DATA"
+    "state": "SIN CONTRADICCIÓN",
+    "state_en": "NO CONTRADICTION"
    }
   },
   "mix": {
-   "A": 1,
-   "B": 0,
-   "a_direction": null,
+   "A": 0.85,
+   "B": 0.15,
+   "a_direction": "ESTABLE",
    "b_direction": "INYECTA"
   },
-  "confidence": "baja",
-  "vote_gate": {
-   "withheld": [
-    "net_treasury_financing_weekly"
-   ],
-   "previous_label": "NO SIGNAL"
-  },
-  "label_en": "NO NEW DATA",
-  "label_es": "SIN DATO NUEVO"
+  "confidence": "alta",
+  "label_en": "NEUTRAL",
+  "label_es": "NEUTRAL"
  },
  "history": {
   "dates": [
@@ -5305,7 +5309,7 @@
    }
   ]
  },
- "method_tag": "gbp_t598u_financing_context",
+ "method_tag": "gbp_t599u_exchequer_weekly",
  "sin_dato_nuevo": [
   "DMO gilt auctions (bid-to-cover and tail)"
  ],

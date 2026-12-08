@@ -1,5 +1,6 @@
 """GBP daily/weekly readings and monthly or maintenance-period controls."""
 from datetime import date, datetime
+from math import ceil
 from .quality import _add_bd
 from zoneinfo import ZoneInfo
 
@@ -131,6 +132,56 @@ def bank_flows(cfg, block, rates, today):
             derived[key] = dict(reading, display_only=True)
 
 
+def fiscal_bands(cfg, series):
+    """Score each complete week using only earlier complete weeks in the era."""
+    spec = cfg["t599u"]["fiscal"]
+    prior = []
+    for day, value in S.clean(series):
+        if day < spec["era_start"]["value"]:
+            continue
+        n = len(prior)
+        # Invert the empirical distribution at each percentile, using observed values.
+        ordered = sorted(prior) if n >= spec["min_observations"]["value"] else []
+        cuts = {key: ordered[ceil(n * p / 100) - 1] if ordered else None
+                for key, p in spec["percentiles"]["value"].items()}
+        p20, p80 = cuts["p20"], cuts["p80"]
+        score = None
+        if p20 is not None and p80 is not None:
+            score = -1 if value < 0 and value <= p20 else 1 if value > 0 and value >= p80 else 0
+        yield dict(date=day, value=value, prior_weeks=n, score=score, **cuts)
+        prior.append(value)
+
+
+def fiscal_flow(cfg, block, today):
+    card = block["derived"].get("exchequer_residual_weekly", {})
+    day = card.get("date")
+    lag = weekly_report_lag(day, today, cfg)
+    history = card.get("history", {})
+    series = zip(history.get("dates", []), history.get("values", []))
+    reading = next((row for row in fiscal_bands(cfg, series) if row["date"] == day), {})
+    complete = bool(day and lag["reference_date"] <= day <= today.isoformat())
+    score = reading.get("score") if complete else None
+    detail = cfg["t597u"]["layers"]["fiscal"]["A"]
+    _vote(block, score, detail, "gbp_t599u_exchequer_weekly")
+    block["signals"].pop("vote_gate", None)
+    if score is None:
+        block["signals"].update(label="SIN DATO NUEVO", label_en="NO NEW DATA")
+    if not card:
+        return
+    spec = cfg["t599u"]["fiscal"]
+    card.update(label=spec["label_en"], label_en=spec["label_en"], label_es=spec["label_es"],
+                calendar_url=lag["origin"], partial_week=not complete)
+    card.pop("display_only", None)
+    if reading:
+        card["thresholds"] = {key: reading[key] for key in ("p20", "p80", "prior_weeks")}
+    if complete:
+        card.update(status="fresh", calendar_status="fresh")
+        block["as_of"] = day
+    elif day:
+        card.update(status="stale", calendar_status="stale", next_publication=lag["published"],
+                    withheld_cause="Incomplete Thursday–Wednesday Weekly Report identity")
+
+
 def finalize(cfg, blocks):
     now = datetime.now(ZoneInfo(cfg["timezone_source"]))
     bank, fiscal, rates, transmission = (blocks.get(key) for key in ("central_bank", "fiscal", "rates", "banking"))
@@ -154,8 +205,7 @@ def finalize(cfg, blocks):
         for key in ("gilt_redemptions_private_next_4w", "gilt_coupons_private_next_4w", "tbill_maturities_next_4w"):
             if key in fiscal["derived"]:
                 fiscal["derived"][key]["display_only"] = True
-        _vote(fiscal, None, cfg["t597u"]["layers"]["fiscal"]["A"], "gbp_t598u_financing_context")
-        fiscal["signals"].update(label="SIN DATO NUEVO", label_en="NO NEW DATA")
+        fiscal_flow(cfg, fiscal, now.date())
         for key in ("net_spending", "net_spending_yoy", "cgncr_zscore", "fiscal_flow_3m_cum", "fiscal_big_month",
                     "fiscal_regime", "fiscal_regime_score"):
             fiscal["derived"].pop(key, None)
@@ -306,7 +356,6 @@ def narrative_slots(blocks, regime, streaks, ledger, f5, header):
         "overnight_rate": "SONIA", "overnight_minus_policy_bps": "SONIA menos Bank Rate",
         "gross_marketable_debt": "Deuda bruta negociable",
         "reserves": "Reservas bancarias", "apf_gilt_stock": "Saldo de gilts del APF", "apf_sales_weekly": "Ventas de gilts del APF",
-        "exchequer_residual_weekly": "Estimación del flujo del Exchequer (residuo)",
         "coupons_private_paid": "Cupones de gilts", "funding_stress_5d": "Media de cinco sesiones de SONIA menos Bank Rate",
         "price_transmission": "Transmisión por precio", "ois_2y": "OIS GBP a dos años", "ois_5y": "OIS GBP a cinco años",
         "bond_5y": "Gilt a cinco años",

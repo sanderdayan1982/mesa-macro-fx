@@ -673,20 +673,31 @@ def splice(before: Series, after: Series, cut: str) -> Series:
 
 
 # ───────────────────────── Exchequer residual (weekly identity on the Weekly Report) ─────────────────────────
-def exchequer_residual_weekly(h: Dict[str, Series]) -> Dict[str, Series]:
+def exchequer_residual_weekly(h: Dict[str, Series], *, fixed_weeks: bool = False) -> Dict[str, Series]:
     """ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes on the Wednesday dates of the Weekly Report (£mn).
     h keys: reserves, str, ltr, apf, tfsme, wm, notes."""
     def diff(s: Series) -> Dict[str, float]:
         s = clean(s)
+        if fixed_weeks:
+            levels = dict(s)
+            deltas = {}
+            for day, value in s:
+                current = date.fromisoformat(day)
+                previous = (current - timedelta(days=7)).isoformat()
+                if current.weekday() == 2 and previous in levels:
+                    deltas[day] = value - levels[previous]
+            return deltas
         return {s[i][0]: s[i][1] - s[i - 1][1] for i in range(1, len(s))}
     dR, dS, dL, dA, dT, dW, dN = (diff(h.get(k, [])) for k in ("reserves", "str", "ltr", "apf", "tfsme", "wm", "notes"))
     out = []
     for d in sorted(dR):
         if d in dS and d in dL and d in dA and d in dN:
+            if fixed_weeks and (d not in dT or d not in dW):
+                continue
             out.append((d, round(dR[d] - dS[d] - dL[d] - dA[d] - dT.get(d, 0.0) - dW.get(d, 0.0) + dN[d], 3)))
     res = clean(out)
     cum4 = []
     for i in range(len(res)):
-        if i >= 3:
+        if i >= 3 and (not fixed_weeks or date.fromisoformat(res[i][0]) - date.fromisoformat(res[i - 3][0]) == timedelta(weeks=3)):
             cum4.append((res[i][0], round(sum(v for _, v in res[i - 3:i + 1]), 3)))
     return {"exchequer_residual_weekly": res, "exchequer_residual_4w": cum4}

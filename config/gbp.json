@@ -1515,7 +1515,7 @@
     "origin": "https://www.bankofengland.co.uk/weekly-report/balance-sheet-and-weekly-report"
    },
    "fiscal": {
-    "A": "Awaiting an authorised voting series. Net Treasury financing is settlement cash context under t598u.",
+    "A": "Exchequer flow to reserves from the fixed Thursday–Wednesday Weekly Report identity, with prior-era p20/p80 bands.",
     "references": {
      "cgncr": -1,
      "cg_expenditure": 1,
@@ -1647,12 +1647,22 @@
    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
   }
  },
+ "t599u": {
+  "fiscal": {
+   "label_en": "Exchequer flow to reserves (weekly identity, approximation)",
+   "label_es": "Flujo del Exchequer a las reservas (identidad semanal, aproximación)",
+   "era_start": {"value": "2025-12-08", "origin": "Decisión de Sander del 8-dic-2026 (t599u)"},
+   "percentiles": {"value": {"p20": 20, "p80": 80}, "origin": "Decisión de Sander del 8-dic-2026 (t599u)"},
+   "min_observations": {"value": 20, "origin": "ingest.thresholds.signal_band · existing two-sided band minimum"}
+  },
+  "d1a_materiality_m": {"value": 1, "origin": "Decisión de Sander del 8-dic-2026 (t599u)"}
+ },
  "publish_rule": {
   "allowed_states": ["FRESCA", "REFERENCIA"],
   "order": "t580u §2.10 and t597u",
   "vote_inputs": {
    "central_bank": ["repo_apf_net_weekly"],
-   "fiscal": [],
+   "fiscal": ["exchequer_residual_weekly"],
    "banking": ["price_transmission"],
    "rates": ["funding_stress_5d"]
   }

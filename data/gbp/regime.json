@@ -5,10 +5,11 @@
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.731,
+ "weighted_score": 0.672,
  "block_scores": {
   "central_bank": 0.85,
   "rates": 0.5,
+  "fiscal": 0.15,
   "banking": 1.0
  },
  "weights": {
@@ -17,7 +18,7 @@
   "fiscal": 0.1,
   "banking": 0.1
  },
- "blocks_used": 3,
+ "blocks_used": 4,
  "regimes": {
   "central_bank": {
    "regime": "INJECTION",
@@ -68,51 +69,59 @@
    "raw_regime_en": "INJECTION"
   },
   "fiscal": {
-   "regime": "NO SIGNAL",
-   "confirmed": "NO SIGNAL",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": null,
-   "label": null,
-   "traffic_light": "NONE",
-   "as_of": null,
-   "state": {
-    "confirmed": "NEUTRAL",
-    "raw": "NEUTRAL",
-    "effective_score": 0.0,
-    "candidate": null,
-    "candidate_since": null,
-    "as_of": "2026-10-31",
-    "recent": [
-     [
-      "2026-10-31",
-      0.0
-     ]
-    ],
-    "pending_days": null,
-    "confirmed_es": "NEUTRAL",
-    "confirmed_en": "NEUTRAL",
-    "raw_es": "NEUTRAL",
-    "raw_en": "NEUTRAL"
-   },
+   "score": 0.15,
+   "label": "NEUTRAL",
+   "traffic_light": "YELLOW",
+   "as_of": "2026-12-02",
+   "detail": "Exchequer flow to reserves from the fixed Thursday–Wednesday Weekly Report identity, with prior-era p20/p80 bands.",
+   "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.5,
     "injection_exit": 0.5,
     "drain_enter": -0.5,
     "drain_exit": -0.5
    },
-   "last_confirmed": "NEUTRAL",
-   "last_as_of": null,
-   "regime_es": "SIN SEÑAL",
-   "regime_en": "NO SIGNAL",
-   "confirmed_es": "SIN SEÑAL",
-   "confirmed_en": "NO SIGNAL"
+   "evidence": {
+    "injection": "banda_por_diseño",
+    "drain": "banda_por_diseño"
+   },
+   "state": {
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": 0.15,
+    "candidate": null,
+    "candidate_since": null,
+    "as_of": "2026-12-02",
+    "recent": [
+     [
+      "2026-12-02",
+      0.15
+     ]
+    ],
+    "pending_days": null,
+    "method_tag": "gbp_t599u_exchequer_weekly",
+    "confirmed_es": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "raw_es": "NEUTRAL",
+    "raw_en": "NEUTRAL"
+   },
+   "components": {},
+   "regime_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "confirmed_en": "NEUTRAL",
+   "raw_regime_es": "NEUTRAL",
+   "raw_regime_en": "NEUTRAL"
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.85,
-   "rule": "single block (central_bank) — the other has no signal: no agreement possible → NEUTRAL by the agreement rule (v0.3)",
+   "score": 0.57,
+   "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.57 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -293,7 +302,7 @@
    "active": false,
    "conditions_met": 1,
    "total": 3,
-   "unknown": 2,
+   "unknown": 0,
    "required": [
     "regime.fiscal == INJECTION"
    ],
@@ -301,11 +310,11 @@
    "details": [
     {
      "condition": "regime.fiscal == INJECTION",
-     "met": null
+     "met": false
     },
     {
      "condition": "fiscal.b_confirmation == CONFIRMA",
-     "met": null
+     "met": false
     },
     {
      "condition": "central_bank.reserves_wow_pct >= p80",

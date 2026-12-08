@@ -1,6 +1,7 @@
 """Sterling Treasury financing, by cash settlement and fixed Thu–Wed weeks."""
 from collections import defaultdict
 from datetime import date, timedelta
+from decimal import Decimal
 
 from . import series as S
 from .blocks import entry
@@ -55,7 +56,7 @@ def accrued_interest(terms, settlement, closed, ex_dividend_days, short_first_co
     return days / (end - start).days * coupon / 2
 
 
-def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=()):
+def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=(), *, reconciliation_notes=None):
     """Daily settled flows in £mn, with per-instrument reasons for withheld days."""
     spec = cfg["t597u"]["treasury_financing"]
     closed = uk_holidays(cfg)
@@ -64,6 +65,8 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=()):
     terms_by_isin.update({r["isin"]: r for r in rows.get("d1a", []) if r.get("isin")})
     issues, redemptions = defaultdict(float), defaultdict(float)
     missing, reported = defaultdict(list), defaultdict(set)
+    unexplained = defaultdict(list)
+    materiality = Decimal(str(cfg["t599u"]["d1a_materiality_m"]["value"]))
     apf_cash = dict(apf_redemptions)
     for row in rows["d21e"]:
         day, isin = row.get("settlement"), row.get("isin")
@@ -95,15 +98,17 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=()):
     snapshots = sorted(d for d in archive if d <= today)
     for previous, day in zip(snapshots, snapshots[1:]):
         before, after = archive[previous], archive[day]
-        if _next_bd(date.fromisoformat(previous), closed).isoformat() != day:
+        current = date.fromisoformat(day)
+        if _next_bd(date.fromisoformat(previous), closed) != current:
             continue  # The missing snapshot already prevents a complete weekly sum.
+        week_end = current + timedelta(days=(2 - current.weekday()) % 7)
         for isin in before.keys() - after.keys() - reported[day]:
             terms = terms_by_isin.get(isin, {})
             maturity = terms.get("redemption_date")
             # D1A may remove a stock on the close before its payment date.
             following = _next_bd(date.fromisoformat(day), closed).isoformat()
             if maturity not in (day, following) or maturity > today:
-                missing[day].append(f"{isin}: disappearance without verified cash redemption")
+                unexplained[week_end, isin].append((day, -Decimal(str(before[isin]))))
                 continue
             if apf_maturities is None or maturity in apf_maturities and maturity not in apf_cash:
                 missing[maturity].append(f"{isin}: private cash redemption unavailable")
@@ -120,8 +125,18 @@ def gilt_cash(cfg, rows, archive, today, apf_maturities=(), apf_redemptions=()):
             else:
                 missing[maturity].append(f"{isin}: private cash redemption unavailable")
         for isin in after.keys() - reported[day]:
-            if abs(after[isin] - before.get(isin, 0.0)) > 1e-6:
-                missing[day].append(f"{isin}: D1A nominal changed without matching D2.1E settlement")
+            change = Decimal(str(after[isin])) - Decimal(str(before.get(isin, 0)))
+            if change:
+                unexplained[week_end, isin].append((day, change))
+    for (_, isin), changes in sorted(unexplained.items()):
+        # Each unexplained movement counts toward the weekly cap for that gilt.
+        immaterial = sum(abs(amount) for _, amount in changes) <= materiality
+        notes = reconciliation_notes if immaterial else missing
+        if notes is not None:
+            for day, amount in changes:
+                number = format(amount.normalize(), "+f").replace("-", "−").replace(".", ",")
+                classification = "immaterial" if immaterial else "material"
+                notes.setdefault(day, []).append(f"unexplained {number} M£ in D1A amount in issue ({isin}), {classification}")
     for day in redemptions.keys() & apf_cash.keys():
         if apf_cash[day] > redemptions[day]:
             missing[day].append("APF nominal exceeds verified gilt redemptions")
@@ -140,7 +155,9 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today, *, apf_maturities=
     latest_bill_settlement = max((_iso(r.get("issue_date")) or "" for r in rows["d22d"]), default="")
     latest_gilt_settlement = max((_iso(r.get("settlement")) or "" for r in rows["d21e"]), default="")
     settled_through = min(last, latest_bill_settlement, latest_gilt_settlement)
-    gilt_issues, gilt_maturities, missing_gilt_cash = gilt_cash(cfg, rows, archive, last, apf_maturities, apf_redemptions)
+    reconciliation_notes = {}
+    gilt_issues, gilt_maturities, missing_gilt_cash = gilt_cash(
+        cfg, rows, archive, last, apf_maturities, apf_redemptions, reconciliation_notes=reconciliation_notes)
     for day, value in gilt_redemptions:
         if value and day not in gilt_maturities and day not in missing_gilt_cash:
             missing_gilt_cash[day].append("private gilt redemption cash unavailable")
@@ -166,6 +183,7 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today, *, apf_maturities=
                        "expected_sessions": len(sessions), "partial_week": not covered or bool(unpriced),
                        "missing_sessions": sorted(set(sessions) - set(observed)),
                        "settlement_reports_through": settled_through, "missing_cash_dates": unpriced, "cash_issues": reasons,
+                       "d1a_notes": {d: sorted(reconciliation_notes[d]) for d in sessions if d in reconciliation_notes},
                        "bill_issuance_cash": bill_issue, "bill_redemptions": bill_maturity,
                        "gilt_issuance_and_buyback_cash": gilt_issue, "gilt_private_redemptions": gilt_maturity,
                        "net_financing_cash": round(gilt_issue + gilt_maturity + bill_issue + bill_maturity, 6)
@@ -224,10 +242,8 @@ def attach(cfg, fiscal, rows, archive, iss, weekly, policy, today, apf_maturitie
         if lag["status"] == "LAG":
             card.update(status="stale", calendar_status="stale")
     derived["interest_on_reserves"] = card
-    for key in ("exchequer_residual_weekly", "exchequer_residual_4w"):
-        if key in derived:
-            derived[key].update(label="Exchequer flow estimate (residual)" + (" · four weeks" if key.endswith("4w") else ""),
-                                display_only=True)
+    if "exchequer_residual_4w" in derived:
+        derived["exchequer_residual_4w"].update(label="Exchequer flow estimate (residual) · four weeks", display_only=True)
     if "coupons_private_paid" in derived:
         derived["coupons_private_paid"].update(label="Gilt coupons to private holders (scheduled, estimate)", display_only=True)
     if "gilt_redeemed_apf" in derived:

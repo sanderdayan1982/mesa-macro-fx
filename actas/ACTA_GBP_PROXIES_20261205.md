@@ -291,3 +291,40 @@ Las referencias B que participaron en banca fueron `m4_ex`, `m4_ex_change`, `m4_
 Se regeneraron los tres fixtures de repo y los dos del APF desde XLSX oficiales. D1A se obtuvo de la captura XML oficial a 9-sep y D2.2D del XML oficial a 8-dic. Los siete CSV respetan las cabeceras de c87d52fc2. `python -m ingest.tests_v04 --ccy gbp` pasa 15 de 16 comprobaciones. La restante presupone £4.500m de letras el 7-sep, mientras que el nominal total del XML oficial es £4.499,997m. Se conserva la precisión de la fuente. Se requiere decisión sobre el redondeo del test inmutable.
 
 Se efectuó una sola descarga en vivo por el carril daily. La captura se cerró localmente sobre los datos adquiridos tras corregir la evaluación de la alerta de banca. El replay también preservó la traducción explícita de la causa de retención DMO. Los plazos del esquema y el log se verifican sobre la emisión resultante.
+
+## t599u · Decisión del 8-dic-2026
+
+### Voto fiscal y semana al 2-dic
+
+La entrada A es `exchequer_residual_weekly`, **Exchequer flow to reserves (weekly identity, approximation)** / **Flujo del Exchequer a las reservas (identidad semanal, aproximación)**. La fórmula de `ingest/ops_gbp.py` es **ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes**, con RPWB55A para billetes. En la ecuación de reservas, la emisión de billetes entra como −ΔNotes. Al despejar el flujo del Exchequer, +ΔNotes ya corrige ese drenaje y se aplica una sola vez. Para el 2-dic, Δ billetes fue +417 M£ y el flujo residual fue −210 M£. El signo negativo indica drenaje. [Weekly Report del 2-dic](https://www.bankofengland.co.uk/weekly-report/2026/2-december-2026)
+
+Cada dato se fecha por el miércoles de cierre. La semana fija jueves–miércoles exige las siete observaciones de saldo en ese miércoles y en el miércoles anterior. Si falta una pierna o un cierre, esa semana queda fuera del voto y de las bandas. La era comienza el 8-dic-2025 y se aplica a la fecha de referencia de cada cierre. Para cada semana, p20 y p80 son las observaciones ordenadas de rango ⌈0,20 × n⌉ y ⌈0,80 × n⌉ entre las semanas completas anteriores de la era. Se conserva el mínimo de **20** de la banda bilateral de `ingest.thresholds.signal_band`. A vale −1 si el flujo es negativo y alcanza p20 por abajo, +1 si es positivo y alcanza p80 por arriba, y 0 en el resto de la banda. El peso fiscal es 0,10. Con una referencia B vigente se aplica la mezcla A 0,85 / B 0,15. El `method_tag` **gbp_t599u_exchequer_weekly** reinicia el reloj de la capa en la primera lectura del método. [Configuración GBP](../config/gbp.json)
+
+| Cierre | Flujo, M£ | p20, M£ | p80, M£ | Semanas previas | A | B vigente | Estado | Puntuación |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| 2-dic-2026 | −210 | −2.716 | +2.181 | 51 | 0 | +1 | NEUTRAL | +0,15 |
+
+En la captura del 8-dic, el motor da NEUTRAL con la capa fiscal vacía y con la capa nueva. La puntuación ponderada pasa de 0,731 a 0,672. El CSV conserva las bandas semanales y el resultado verificable de esa captura. **PARADA** para contar los días de variación en la era. El archivo de régimen contiene 14 cortes semanales y el replay v0.4 reproduce una metodología anterior en otra malla. Faltan los datos diarios as-of de las otras capas para verificar el recuento. [Reproducción fiscal y resultado de la captura](../validation/gbp_t599u_fiscal_regime_replay.csv)
+
+### Conciliación con el DMO
+
+El seguimiento público del remit 2026–27 da estas ventas acumuladas de gilts del 1-abr al 3-dic-2026, en M£. El total incluye subastas, opciones posteriores a subasta, sindicaciones y tenders. [DMO, Progress against the current remit](https://www.dmo.gov.uk/dmo_static_reports/currentremit.pdf)
+
+| Convencional corto | Convencional medio, incluidos verdes | Convencional largo | Indexados | Total |
+|---:|---:|---:|---:|---:|
+| 91.345 | 65.235 | 5.687 | 21.806 | 184.073 |
+
+La serie propia aporta 62.638,463975 M£ de efectivo de 23 liquidaciones observadas entre el 9-sep y el 2-dic, en signo positivo de ventas. **PARADA** para conciliar el mismo ejercicio por sector. La cobertura D1A empieza el 9-sep y el DMO incluye en el remit el tender del 3-dic, cuyo registro D2.1E está fechado por su liquidación el 4-dic. La diferencia queda vacía en el CSV. **Net Treasury financing (approximation: clean + accrued)** sigue publicada como contexto sin voto. [Conciliación del remit](../validation/gbp_t599u_remit_reconciliation.csv) · [Resultado DMO del tender del 3-dic](https://www.dmo.gov.uk/media/fhkjonwn/031226conventional.pdf)
+
+### D1A y comprobaciones
+
+La semana del 15 al 21-oct se publica con −10.015,755598 M£ de financiación neta y la nota «unexplained −0,096 M£ in D1A amount in issue (GB00BSQNRC93), immaterial». El importe sin explicar no se imputa a ninguna pierna de efectivo. Hasta 1 M£ por gilt y semana, inclusive, se anotan las diferencias D1A sin explicar. Por encima se retiene la semana. Para aplicar el límite se suman las magnitudes de los movimientos sin explicar de cada gilt. El origen en config es «Decisión de Sander del 8-dic-2026 (t599u)». Posibles causas a comprobar cuando se pueda, compra o venta de la cartera del DMO, recompra o cancelación, conversión. [Conciliación D1A](../validation/gbp_t599u_d1a_reconciliation.csv)
+
+`python -m ingest.tests_v04 --ccy gbp` pasa 16/16. La única aserción existente editada admite ±0,01 M£ por operación para las tres licitaciones del 4-sep liquidadas el 7-sep, con el motivo «redondeo del precio medio en D2.2D». El test comprueba 500,000, 2.000,000 y 1.999,997 M£ frente a 500, 2.000 y 2.000 M£. Las nuevas pruebas cubren cronología de bandas, signo, semana incompleta, reinicio del reloj y ambos lados del umbral D1A. La emisión de esta acta procede de la reproducción local de las capturas existentes.
+
+| Capa | Peso | Estado | Puntuación | Fecha de capa | Series que votan |
+|---|---:|---|---:|---|---|
+| Banco central | 0,45 | INJECTION | 0,85 | 2-dic | A · Δ semanal STR RPWB67A + Δ ILTR RPWZ4TJ − ventas APF YWWZOG2. B · OSF préstamo YWMB84C y depósito YWMB85C del 17-sep, estable. |
+| Tesoro | 0,10 | NEUTRAL | 0,15 | 2-dic | A · `exchequer_residual_weekly`. B · `cgncr`, `cg_expenditure`, `cg_receipts`, `psnb_ex`, `interest_paid_private` y `psnd` al 31-oct, mayoría inyecta. |
+| Banca | 0,10 | INJECTION | 1,00 | 4-dic | A · cambios de SONIA−Bank Rate, OIS 2y y 5y, e IUDSNPY. B · las trece series Money & Credit del cuadro t598u y los tipos efectivos CFMBJ95 y CFMBJ82 al 31-oct. |
+| Tipos | 0,35 | FLOOR INTACT | 0,50 | 7-dic Bank Rate, SONIA al 4-dic | A · `funding_stress_5d`, `curve_10y_5y_bps` y `policy_minus_5y_bps`. |
