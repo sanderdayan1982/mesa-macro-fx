@@ -52,9 +52,19 @@
      ]
     ],
     "pending_days": null,
-    "method_tag": "gbp_t597u_repo_apf"
+    "method_tag": "gbp_t597u_repo_apf",
+    "confirmed_es": "INYECCIÓN",
+    "confirmed_en": "INJECTION",
+    "raw_es": "INYECCIÓN",
+    "raw_en": "INJECTION"
    },
-   "components": {}
+   "components": {},
+   "regime_es": "INYECCIÓN",
+   "regime_en": "INJECTION",
+   "confirmed_es": "INYECCIÓN",
+   "confirmed_en": "INJECTION",
+   "raw_regime_es": "INYECCIÓN",
+   "raw_regime_en": "INJECTION"
   },
   "fiscal": {
    "regime": "NO SIGNAL",
@@ -77,7 +87,11 @@
       0.0
      ]
     ],
-    "pending_days": null
+    "pending_days": null,
+    "confirmed_es": "NEUTRAL",
+    "confirmed_en": "NEUTRAL",
+    "raw_es": "NEUTRAL",
+    "raw_en": "NEUTRAL"
    },
    "cuts": {
     "injection_enter": 0.5,
@@ -86,7 +100,11 @@
     "drain_exit": -0.5
    },
    "last_confirmed": "NEUTRAL",
-   "last_as_of": null
+   "last_as_of": null,
+   "regime_es": "SIN SEÑAL",
+   "regime_en": "NO SIGNAL",
+   "confirmed_es": "SIN SEÑAL",
+   "confirmed_en": "NO SIGNAL"
   },
   "general": {
    "regime": "NEUTRAL",
@@ -128,7 +146,11 @@
     "mode": "mean"
    },
    "level_weight": 1.0,
-   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-11-01, 201 weeks)"
+   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-11-01, 201 weeks)",
+   "regime_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "confirmed_en": "NEUTRAL"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -142,7 +164,11 @@
   "reserves_above_range": true,
   "spread_level": "NORMAL",
   "spread_bps": -1.426,
-  "friction_confirmed": false
+  "friction_confirmed": false,
+  "reserves_level_es": "NORMAL",
+  "reserves_level_en": "NORMAL",
+  "spread_level_es": "NORMAL",
+  "spread_level_en": "NORMAL"
  },
  "rules": {
   "LIQUIDITY_SCARCITY": "reserves BELOW PMRR floor (365bn) AND overnight_minus_policy_bps >= 0 persistent (3 sessions or weekly mean)",
@@ -151,6 +177,8 @@
   "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
   "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
  },
+ "regime_es": "NEUTRAL",
+ "regime_en": "NEUTRAL",
  "scenarios": [
   {
    "id": "L1",

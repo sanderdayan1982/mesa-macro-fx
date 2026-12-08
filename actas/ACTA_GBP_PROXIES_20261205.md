@@ -58,7 +58,7 @@ La cuenta de letras de esa semana se compone de −5.419,838388 M£ de emisión 
 
 | Serie | Regla y evidencia | Resultado |
 |---|---|---|
-| apf_gilt_sales_by_bucket | Hoja de resultados por gilt y Market Notice de pausa | Último total liquidado 15-sep. El desglose individual yace en la hoja fuente. |
+| apf_gilt_sales_by_bucket | Hoja de resultados por gilt y Market Notice de pausa | Último total liquidado el 15-sep en el sector corto. La tabla une los sectores anunciados de Q3 a sus liquidaciones observadas. |
 | apf_sales_daily | Hoja de resultados, por liquidación. Pausa oficial | Historial disperso. Última venta 15-sep. |
 | apf_sales_5d | Suma del archivo de ventas por sesiones UK con cobertura de la lista de resultados | Mismo cierre de observación. Las sesiones sin venta dentro de esa ventana aportan cero. |
 | osf_lending_usage, osf_deposit_usage | IADB YWMB84C/YWMB85C. Tercer miércoles del siguiente periodo SMF | Referencia 17-sep, publicación 25-nov, siguiente 6-ene. |
