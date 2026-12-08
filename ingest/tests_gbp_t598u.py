@@ -112,12 +112,13 @@ class PublicationClocks(unittest.TestCase):
         card = {"date": "2027-07-21", "value": 120, "status": "fresh"}
         blocks = {"fiscal": {"derived": {"gilt_redeemed_apf": card}}}
         apply(CFG, blocks, schedules, date(2027, 7, 23))
-        self.assertEqual(card["status"], "fresh")
+        # cambio autorizado t611u (orden t618u): serie de evento con el próximo vencimiento oficial (22-jul-2027)
+        self.assertEqual((card["status"], card["event_series"], card["next_event_date"]), ("reference", True, upcoming))
         apply(CFG, blocks, schedules, date(2027, 7, 26))
         self.assertEqual((card["status"], card["next_publication"]), ("stale", upcoming))
         card.update(date=upcoming)
         apply(CFG, blocks, schedules, date(2027, 7, 26))
-        self.assertEqual(card["status"], "fresh")
+        self.assertEqual(card["status"], "reference")  # cambio autorizado t611u
 
 
 class TreasuryFinancing(unittest.TestCase):

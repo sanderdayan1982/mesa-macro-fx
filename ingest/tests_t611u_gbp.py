@@ -9,7 +9,7 @@ gilt_redeemed_apf como serie de evento. Archivo nuevo (no modifica ningún test 
   5) apply_held: nunca «fresh», y publish_clean lo conserva; /mesa/ y /gbp/ pintan la incidencia y el estado;
   6) SONIA: la del día D sale en la fuente gratuita a las 10:00 de Londres del 2.º día hábil (8-dic → 4-dic) y la tarjeta lo dice;
   7) 2.1 contexto sin voto ni banderas; 2.2, 2.3 etiquetas; 2.4 estado por nivel y cambio en 5 sesiones, descriptivo;
-  8) gilt_redeemed_apf: serie de evento con el próximo vencimiento oficial del APF (estado según la regla t567u)."""
+  8) gilt_redeemed_apf: serie de evento con el próximo vencimiento oficial del APF (estado de serie de evento, orden t618u)."""
 from __future__ import annotations
 
 import copy
@@ -222,9 +222,9 @@ class SoniaAndLabels(unittest.TestCase):
         self.assertEqual((m["from_date"], m["to_date"], m["sessions"], m["votes"]), ("2026-11-27", "2026-12-04", 5, False))
         self.assertEqual(m["direction_es"], "se aplana")
         self.assertAlmostEqual(m["change_bps"], 28.79 - 30.64, places=2)
-        self.assertEqual(c["state_text_es"], "STEEP · se aplana −1,9 pb")
-        self.assertEqual(c["state_text_en"], "STEEP · flattening −1.9 bp")
-        self.assertIn("10Y−5Y STEEP · flattening −1.9 bp ·", b["rates"]["signals"]["detail"])
+        self.assertEqual(c["state_text_es"], "STEEP · se aplana −1,9 pb (28,79 frente a 30,64 del 27-nov)")
+        self.assertEqual(c["state_text_en"], "STEEP · flattening −1.9 bp (28.79 vs 30.64 on 27 Nov)")
+        self.assertIn("10Y−5Y STEEP · flattening −1.9 bp (28.79 vs 30.64 on 27 Nov) ·", b["rates"]["signals"]["detail"])
         for level, name in (("SAFE", "STEEP"), ("WATCH", "FLAT"), ("STRESS", "INVERTED"), ("CRISIS", "DEEPLY_INVERTED")):
             self.assertEqual(CFG["t611u"]["curve_states"]["by_level"][level]["en"], name)
         self.assertNotIn("NORMAL", json.dumps(CFG["t611u"]["curve_states"]["by_level"]))
@@ -246,8 +246,8 @@ class EventSeriesAndPanels(unittest.TestCase):
         sched = {"apf_maturities": {"dates": ["2026-10-22", "2027-07-22", "2027-12-07"], "verified": True}}
         EF.apply(cfg, blocks, sched, date(2026, 12, 8))
         e = blocks["fiscal"]["derived"]["gilt_redeemed_apf"]
-        self.assertEqual((e["status"], e["frequency"], e["event_series"], e["next_event_date"]), ("fresh", "event", True, "2027-07-22"))
-        self.assertNotIn("next_publication", e)
+        self.assertEqual((e["status"], e["frequency"], e["event_series"], e["next_event_date"], e["next_publication"]),
+                         ("reference", "event", True, "2027-07-22", "2027-07-22"))
         self.assertEqual(e["next_event_en"], "Next official APF maturity: 2027-07-22 (BoE APF maturity profile)")
 
     def test_panels_render_the_held_state_and_the_incident(self):

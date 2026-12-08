@@ -54,15 +54,18 @@ def apply(cfg, blocks, schedules, today):
             elif not recorded:
                 del blocks[block][container][key]
             else:
-                # t611u §3: an event series — the last APF maturity with the next official one from the BoE APF maturity
-                # profile (official schedule, never derived); the state keeps the t567u event rule (current = «fresh»)
-                entry.update(status="fresh", calendar_status="fresh", frequency="event", event_series=True)
-                entry.pop("next_publication", None)
-                ahead = sorted(day.isoformat() for day in dates if day > today)
+                # t611u §3 (+ t618u): an event series, not «fresh» — the last APF maturity with the next official one after it,
+                # from the BoE APF maturity profile (official schedule, never derived)
+                last_recorded = max(recorded)
+                ahead = sorted(day.isoformat() for day in dates if day.isoformat() > last_recorded)
+                entry.update(status="reference", calendar_status="reference", frequency="event", event_series=True)
                 if ahead:
-                    entry.update(next_event_date=ahead[0], next_event_origin=spec.get("origin"),
+                    entry.update(next_publication=ahead[0], next_event_date=ahead[0], next_event_origin=spec.get("origin"),
                                  next_event_es="próximo vencimiento oficial del APF: %s (perfil de vencimientos del APF, BoE)" % ahead[0],
                                  next_event_en="Next official APF maturity: %s (BoE APF maturity profile)" % ahead[0])
+                else:
+                    for field in ("next_publication", "next_event_date", "next_event_origin", "next_event_es", "next_event_en"):
+                        entry.pop(field, None)
             if not verified:
                 notices[path] = dict(UNKNOWN)
                 if recorded or missed:

@@ -91,15 +91,16 @@ def curve(cfg: dict, rates: dict) -> None:
         word_es, word_en = ("se empina", "steepening") if ch > 0 else ("se aplana", "flattening") if ch < 0 else ("sin cambio", "unchanged")
         e["move_5s"] = {"sessions": n, "from_date": d0, "from_value": v0, "to_date": d1, "to_value": v1, "change_bps": ch,
                         "direction_es": word_es, "direction_en": word_en, "votes": False}
-        short_es, short_en = "%s %s pb" % (word_es, _num_es(ch)), "%s %s bp" % (word_en, _num_en(ch))
-        move_es = "%s en %d sesiones (%s frente a %s)" % (short_es, n, ("%.2f" % v1).replace(".", ","), ("%.2f" % v0).replace(".", ","))
-        move_en = "%s over %d sessions (%.2f vs %.2f)" % (short_en, n, v1, v0)
+        from .source_regression import _day_es, _day_en
+        short_es = "%s %s pb (%s frente a %s del %s)" % (word_es, _num_es(ch), ("%.2f" % v1).replace(".", ","), ("%.2f" % v0).replace(".", ","), _day_es(d0))
+        short_en = "%s %s bp (%.2f vs %.2f on %s)" % (word_en, _num_en(ch), v1, v0, _day_en(d0))
+        move_es, move_en = short_es + " en %d sesiones" % n, short_en + " over %d sessions" % n
         e["move_5s"].update(text_es=move_es, text_en=move_en)
     if st:
-        # level and movement as separate parts (t617u): «STEEP · se aplana −x pb»
+        # level and movement as separate parts (t617u/t618u): «STEEP · se aplana −1,9 pb (28,79 frente a 30,64 del 27-nov)»
         e.update(state_text_es=st["es"] + (" · " + short_es if short_es else ""), state_text_en=st["en"] + (" · " + short_en if short_en else ""))
-        _context(e, "estado por nivel: %s%s · descriptivo, no vota" % (st["es"], " · movimiento: " + move_es if move_es else ""),
-                 "Level state: %s%s · descriptive, does not vote" % (st["en"], " · movement: " + move_en if move_en else ""))
+        _context(e, "nivel y movimiento en %d sesiones: %s · descriptivo, no vota" % (n, e["state_text_es"]),
+                 "Level and %d-session move: %s · descriptive, does not vote" % (n, e["state_text_en"]))
     sg = rates.get("signals") or {}
     if isinstance(sg.get("detail"), str) and st:
         import re

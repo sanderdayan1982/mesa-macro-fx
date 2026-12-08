@@ -98,12 +98,12 @@ def _event(level: str, source: str, name: str, verdict: dict, series: Sequence[s
     return ev
 
 
-def _revision_records(name: str, verdict: dict) -> List[dict]:
+def _revision_records(name: str, verdict: dict, source: str) -> List[dict]:
     from datetime import datetime, timezone
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     return [{"series": name, "date": c["date"], "old_value": c["old"], "new_value": c["new"], "delta": round(c["new"] - c["old"], 4),
              "delta_pct": round((c["new"] - c["old"]) / abs(c["old"]) * 100, 4) if c["old"] else None, "detected_at": now,
-             "rule": "t611u_source_revision"} for c in verdict.get("changed", [])]
+             "source": source, "rule": "t611u_source_revision"} for c in verdict.get("changed", [])]
 
 
 def revision_key(r: dict) -> tuple:
@@ -123,7 +123,8 @@ def guard_series(path: str, name: str, existing: Dict[str, float], series) -> bo
                               {"stored_value": existing[verdict["stored_last"]]}))
         return False
     if verdict["state"] == "revision":
-        _REVISIONS.extend(_revision_records(name, verdict))
+        _REVISIONS.extend(_revision_records(name, verdict, "%s download · %s (history/%s/%s)" % (
+            (_STATE["ccy"] or "").upper(), name, _STATE["ccy"], os.path.basename(path))))
     return True
 
 
@@ -162,7 +163,7 @@ def guard_rows(archive_path: str, kind: str, new_rows: List[dict], date_field: s
                               {"publisher_es": publisher_es, "publisher_en": publisher_en, "date_field": date_field}))
         return stored_rows
     if verdict["state"] == "revision":
-        _REVISIONS.extend(_revision_records("boe_ops_%s" % kind, verdict))
+        _REVISIONS.extend(_revision_records("boe_ops_%s" % kind, verdict, source))
     if new_rows != stored_rows:
         os.makedirs(os.path.dirname(archive_path), exist_ok=True)
         with open(archive_path, "w", encoding="utf-8") as f:
