@@ -622,7 +622,8 @@
     "tbill_issued / tbill_matured": "D2.2D by issue and maturity date (dense daily)",
     "tbill_cover": "tender cover",
     "coupons_private_paid": "last 60 days, estimated from the current snapshot × coupon/2 × private share",
-    "net_issuance_private_daily / net_issuance": "− gilts − T-bills + private redemptions + T-bill maturities + private coupons (daily / 5 sessions)",
+    "net_issuance_private_daily / net_issuance": "− gilts − T-bills + private redemptions + T-bill maturities, without coupons (daily / 5 sessions; t604u)",
+    "gilt_coupons_private_5d": "private coupons over the same five sessions, piece 1 (interest spending; + = injection), never added to net issuance (t604u)",
     "*_next_4w": "calendars from D1A dividend and redemption dates",
     "exchequer_residual_weekly / _4w": "as in central_bank",
     "components_v04": "shadow: net_issuance_5d_pct, exchequer_residual_4w_pct + v0.3 net_spending_band_x_z; CGNCR remains the monthly anchor"
@@ -1429,6 +1430,7 @@
    "osf_deposit_usage": "Uso del depósito OSF por periodo de mantenimiento",
    "exchequer_residual_weekly": "Estimación del flujo del Exchequer (residuo)",
    "net_issuance": "Emisión neta al sector privado en cinco sesiones (− = drenaje)",
+   "gilt_coupons_private_5d": "Cupones de gilts al sector privado (pieza 1, gasto en intereses; + = inyección)",
    "net_treasury_financing_weekly": "Financiación neta del Tesoro (aproximación: precio limpio + corrido)",
    "gross_marketable_debt": "Deuda bruta negociable",
    "interest_on_reserves": "Intereses sobre reservas (estimación, cálculo propio)",
@@ -1716,6 +1718,38 @@
    "benchmark": {"business_days": 1, "time": "09:00"},
    "iadb": {"business_days": 2, "time": "10:00"},
    "origin": "https://www.bankofengland.co.uk/markets/sonia-benchmark"
+  }
+ },
+ "t604u": {
+  "coupons": {
+   "label_es": "Cupones de gilts al sector privado (pieza 1, gasto en intereses; + = inyección)",
+   "label_en": "Gilt coupons to the private sector (piece 1, interest spending; + = injection)",
+   "sign": "+ = injection",
+   "origin": "Decisión de Sander del 8-dic-2026 (t604u)"
+  },
+  "weekly_report_web": {
+   "base_url": "https://www.bankofengland.co.uk/weekly-report",
+   "rows": {
+    "RPWB56A": "Reserves balances",
+    "RPWB55A": "Notes in circulation",
+    "RPWB67A": "Short-term repo",
+    "RPWB69A": "Indexed long-term repo",
+    "RPWZOQ4": "Term Funding Scheme with additional incentives for SMEs",
+    "RPWZ4TL": "Sterling denominated bond holdings",
+    "RPWZ4TM": "Loan to Asset Purchase Facility"
+   },
+   "same_line": {"RPWB69A": ["RPWZ4TJ"]},
+   "same_line_note": "IADB publishes the ILTR line under RPWB69A and RPWZ4TJ (identical values, e.g. 94,764 on 2-Dec-2026); both take the web line.",
+   "not_on_page": "Ways and Means (RPWB72A), APF gilt stock and weekly sales are not on the page: they keep the IADB timing.",
+   "tolerance_m": {"value": 0, "origin": "Decisión de Sander del 8-dic-2026 (t604u): same official figure, 0 £mn"},
+   "pause_seconds": {"value": 2.5, "origin": "BoE courtesy rule of the IADB lane (≥ 2.5 s between requests, never parallel)"},
+   "label_en": "source: BoE Weekly Report (web)",
+   "label_es": "fuente: BoE Weekly Report (web)",
+   "control_label_en": "IADB control",
+   "control_label_es": "control IADB",
+   "panel_editions": 2,
+   "refresh": "weekly lane cron 30 15 * * 4 = Thursday 15:30 UTC, i.e. 15:30 London in GMT and 16:30 London in BST, after 15:00 London in both",
+   "origin": "Decisión de Sander del 8-dic-2026 (t604u)"
   }
  },
  "t599u": {
