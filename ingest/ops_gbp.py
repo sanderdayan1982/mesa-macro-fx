@@ -535,8 +535,9 @@ def tbill_series(rows: List[Row]) -> Dict[str, Series]:
             "tbill_cover": clean(sorted((d, round(sum(v) / len(v), 3)) for d, v in cov.items()))}
 
 
-def net_issuance_private(gilt_iss: Series, gilt_red_priv: Series, tb_iss: Series, tb_mat: Series, coupons_paid: Series, days: List[str]) -> Series:
-    """− gilt issuance − T-bill issuance + private redemptions + T-bill maturities + private coupons paid (daily, dense)"""
+def net_issuance_private(gilt_iss: Series, gilt_red_priv: Series, tb_iss: Series, tb_mat: Series, days: List[str]) -> Series:
+    """− gilt issuance − T-bill issuance + private redemptions + T-bill maturities (daily, dense).
+    t604u: coupons are piece 1 (interest spending), not debt management; they are published apart (gilt_coupons_private_5d)."""
     m: Dict[str, float] = defaultdict(float)
     for d, v in gilt_iss:
         m[d] -= v
@@ -545,8 +546,6 @@ def net_issuance_private(gilt_iss: Series, gilt_red_priv: Series, tb_iss: Series
     for d, v in gilt_red_priv:
         m[d] += v
     for d, v in tb_mat:
-        m[d] += v
-    for d, v in coupons_paid:
         m[d] += v
     return _dense(_bucket(m), days)
 

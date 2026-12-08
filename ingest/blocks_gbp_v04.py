@@ -117,7 +117,20 @@ def net_issuance_card(cfg: dict, daily: Series) -> dict:
     return entry("net_issuance", five_sessions, "Net issuance to the private sector, five sessions (− = drain)",
                  "daily", cfg["units"]["balance_sheet"], cfg, "derived",
                  equivalence_note="v0.4 reserve sign: − gilt issuance − Treasury bill issuance + private gilt redemptions"
-                                  " + Treasury bill maturities + private coupons")
+                                  " + Treasury bill maturities; coupons excluded (piece 1, published apart · t604u)")
+
+
+def coupons_card(cfg: dict, coupons: Series, sessions: Series) -> dict:
+    """t604u: gilt coupons to the private sector as their own series (piece 1, interest spending; + = injection), summed over the
+    same five sessions as net issuance. A session with no coupon date carries no coupon."""
+    paid = dict(coupons)
+    daily = [(day, paid.get(day, 0.0)) for day, _ in sessions]
+    spec = cfg["t604u"]["coupons"]
+    card = entry("gilt_coupons_private_5d", S.rolling_sum(daily, 5), spec["label_en"], "daily", cfg["units"]["balance_sheet"], cfg,
+                 "DMO:D1A × APF profile", status="fresh" if daily else "unavailable",
+                 equivalence_note="Scheduled coupons to private holders; not part of net issuance (t604u)")
+    card.update(label_en=spec["label_en"], label_es=spec["label_es"], sign=spec["sign"], display_only=True)
+    return card
 
 
 def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str, Series], resid: Dict[str, Series], reserves_w: Series) -> dict:
@@ -137,6 +150,8 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str,
         D[k] = entry(k, ser, label, "daily", "ratio" if k == "tbill_cover" else unit, cfg, src, status="fresh" if ser else "unavailable")
     D["gilt_redeemed_apf"].update(frequency="event", display_only=True)
     D["net_issuance"] = net_issuance_card(cfg, iss.get("net_issuance_private_daily", []))
+    if cfg.get("t604u"):
+        D["gilt_coupons_private_5d"] = coupons_card(cfg, iss.get("coupons_private_paid", []), iss.get("net_issuance_private_daily", []))
     D["gilt_redemptions_private_next_4w"] = _cal_card("Private-held gilt redemptions, next 4 weeks", cal.get("gilt_redemptions_private_ahead", []), unit)
     D["gilt_coupons_private_next_4w"] = _cal_card("Coupons to private holders, next 4 weeks", cal.get("gilt_coupons_private_ahead", []), unit)
     D["tbill_maturities_next_4w"] = _cal_card("T-bill maturities, next 4 weeks", iss.get("tbill_maturities_ahead", []), unit)

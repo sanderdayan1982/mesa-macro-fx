@@ -482,6 +482,8 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     def _from(days: int) -> str:
         return (date.today() - timedelta(days=days)).isoformat()
 
+    iadb_answer: Dict[str, Dict[str, Series]] = {}
+
     def _iadb(ids: List[str], backfill_days: int, incremental_days: int, tag: str) -> Dict[str, Series]:
         try:
             got = iadb.fetch(ids, _from(backfill_days if a.backfill else incremental_days), today)
@@ -489,6 +491,7 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             errors.append("boe_iadb[%s]: %s" % (tag, e))
             E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "boe_iadb", "batch": tag, "error": str(e)})
             got = {i: [] for i in ids}
+        iadb_answer[tag] = {k: list(v) for k, v in got.items()}  # t604u: the IADB answer itself, before history, is the control
         if not a.fixtures:
             got = _merge_hist(hist_dir, got, ids)  # always merge: a failed batch keeps the last good history (stale, never synthetic)
         return got
@@ -501,7 +504,17 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     if refresh_daily:
         ids = series_ids(cfg, "central_bank")
         cb_raw = _iadb(ids, 6 * 365 + 30, 60, "weekly")
+        web_control = None
+        if cfg.get("t604u") and not a.fixtures:
+            # t604u: the BoE Weekly Report web page is the primary source of its seven series; IADB is the control
+            from .weekly_web_gbp import merge_and_control
+            web_control = merge_and_control(cfg, iadb_answer.get("weekly", {}), cb_raw, hist_dir, date.fromisoformat(today))
         blocks["central_bank"] = BG.build_central_bank(cfg, cb_raw, prev.get("central_bank"))
+        if web_control is not None:
+            from .weekly_web_gbp import annotate
+            annotate(blocks["central_bank"], cfg, web_control)
+            E.log_event(oplog, "GBP_WEEKLY_WEB", "system", {"reference": web_control["reference"], "note": web_control["fetch_note"],
+                                                            "web_dates": web_control["web_dates"], "breaches": len(web_control["breaches"])})
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, cb_raw.get(i, []))
     if "monthly" in lanes or (a.backfill and "weekly" in lanes):
@@ -521,6 +534,8 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             for key in ("exchequer_residual_weekly", "exchequer_residual_4w", "net_treasury_financing_weekly"):
                 if key in previous:
                     blocks["fiscal"]["derived"][key] = dict(previous[key])
+            if "gilt_coupons_private_5d" in previous:
+                blocks["fiscal"]["derived"]["gilt_coupons_private_5d"] = dict(previous["gilt_coupons_private_5d"])
             blocks["fiscal"]["derived"]["net_issuance"] = net_issuance_card(cfg, _read_hist(hist_dir, "net_issuance_private_daily"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, f_raw.get(i, []))
@@ -642,7 +657,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     iss = dict(gi)
     iss.update(tb)
     iss["coupons_private_paid"] = cp_paid
-    iss["net_issuance_private_daily"] = O.net_issuance_private(gi["gilt_issued_daily"], gi["gilt_redeemed_private"], tb["tbill_issued"], tb["tbill_matured"], cp_paid, treasury_days)
+    iss["net_issuance_private_daily"] = O.net_issuance_private(gi["gilt_issued_daily"], gi["gilt_redeemed_private"], tb["tbill_issued"], tb["tbill_matured"], treasury_days)
     # Seed before the first D1A archive snapshot (ADJUDICACION_GBP_EMISION.md, "Diseño del seed GBP"): D2.1E issuance by settlement,
     # D1C gross redemptions, rule coupons on the back-solved private outstanding, D2.2D bills (full history). Strictly before the
     # first snapshot; from that date the archive path above rules untouched. Deterministic → re-runs are idempotent on the CSVs.
@@ -653,7 +668,7 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     seed, seed_stats = O.seed_flows(rows.get("d21e", []), rows.get("d1c", []), (first_snap, snap_by_name), seed_days)
     if seed_days and rows.get("d21e") and rows.get("d1c"):
         tb_raw = O.tbill_series(rows.get("d22d", []))  # undensed full history (tb above is densed to the flow window)
-        seed_net = O.net_issuance_private(seed["gilt_issued_daily"], seed["gilt_redeemed_private"], tb_raw["tbill_issued"], tb_raw["tbill_matured"], seed["coupons_private_paid"], seed_days)
+        seed_net = O.net_issuance_private(seed["gilt_issued_daily"], seed["gilt_redeemed_private"], tb_raw["tbill_issued"], tb_raw["tbill_matured"], seed_days)
         for k, s in (("gilt_issued_daily", seed["gilt_issued_daily"]), ("gilt_redeemed_private", seed["gilt_redeemed_private"]), ("coupons_private_paid", seed["coupons_private_paid"]),
                      ("tbill_issued", O._dense(tb_raw["tbill_issued"], seed_days)), ("tbill_matured", O._dense(tb_raw["tbill_matured"], seed_days)), ("net_issuance_private_daily", seed_net)):
             iss[k] = O.splice(s, iss.get(k, []), first_snap)
@@ -2944,7 +2959,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         quality["refresh_calendar"] = {"daily_utc": "10:30", "holidays": sorted(uk_holidays(cfg))}
         bank = blocks.get("central_bank", {}).get("series", {})
         quality["weekly_report"] = weekly_report_lag(bank.get("reserves", {}).get("date"), today, cfg)
-        quality["checks"] = blocks.get("fiscal", {}).get("financing_control_breaches", [])
+        quality["checks"] = blocks.get("fiscal", {}).get("financing_control_breaches", []) + \
+            (blocks.get("central_bank", {}).get("weekly_report_web") or {}).get("breaches", [])
     if ccy == "jpy":
         from .ops_jpy import holidays as jp_holidays
         quality["refresh_calendar"] = {"daily_utc": "02:30", "holidays": sorted(jp_holidays(cfg))}

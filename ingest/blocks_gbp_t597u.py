@@ -409,6 +409,10 @@ def narrative_slots(blocks, regime, streaks, ledger, f5, header):
     fi = N._t("Tesoro", "Treasury")
     issuance = blocks.get("fiscal", {}).get("derived", {}).get("net_issuance", {})
     f4 = metric("fiscal", "derived", "net_issuance", issuance) if issuance.get("status") in CURRENT else ""
+    coupons = blocks.get("fiscal", {}).get("derived", {}).get("gilt_coupons_private_5d", {})
+    if f4 and coupons.get("status") in CURRENT and coupons.get("value") and coupons.get("date") == issuance.get("date"):
+        # t604u: coupons in the same window are cited apart, never added to net issuance
+        f4 += " · " + metric("fiscal", "derived", "gilt_coupons_private_5d", coupons)
     if not f4:
         f4 = N._t("Emisión neta de cinco sesiones sin dato disponible", "Five-session net issuance unavailable")
     return " · ".join((lead("rates", N._t("Libra esterlina", "Pound sterling")), header)), [

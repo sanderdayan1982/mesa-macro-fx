@@ -509,3 +509,54 @@ La prueba de la fecha de registro toma como referencia GBP_22 y valida +1,880434
 No hubo descarga fallida ni fallo del filtro: fue código de carril (solo weekly) más el retraso del IADB frente a la web. Instante exacto en que el IADB empezó a servir el 2-dic: no determinable (sin descargas entre 4-dic 08:46 UTC y 8-dic 04:13 UTC).
 
 **Captcha DMO.** El proveedor no guarda el HTML de rechazo: escribe una línea en `logs/gbp/dmo_rejections.log` (hora UTC, URL sin parámetros, HTTP, bytes, hash corto, REJECTED). Eliminados `dmo_d21e_rejected_0.txt` y `dmo_d22d_rejected_0.txt`.
+
+## t604u v2 (8-dic-2026) · paso 0, cupones, Weekly Report web
+
+Orden: `actas/ORDEN_ENZO_GBP_t604u_v2.md` (vigente, confirmada por Sander «la ultima es la buena»); v1 en `actas/ORDEN_ENZO_GBP_t604u.md` solo para el registro.
+
+### Paso 0 · dónde vota hoy `fiscal.derived.net_issuance`
+
+No vota en ningún sitio.
+
+- `config/gbp.json` l. 1768-1770: `publish_rule.vote_inputs.fiscal = ["exchequer_residual_weekly"]`.
+- `ingest/blocks_gbp_t597u.py` l. 155-166: `fiscal_flow` vota con `_vote(block, score, detail, "gbp_t599u_exchequer_weekly")` sobre el residuo semanal del Exchequer (bandas p20/p80 de era). l. 211-213: `net_issuance` y las previsiones a 4 semanas se marcan `display_only`.
+- `ingest/blocks_gbp_v04.py` l. 175: `net_issuance_5d_pct` solo entra en `signals.components_v04`, con la nota «shadow: not in the live score until the v0.4 replay sets the cuts».
+- `config/gbp.json` l. 940: `regime.dual.version = "0.3"`, sin clave `v04`, así que la sombra v0.4 no está activa.
+- `data/gbp/fiscal.json` (main 48f798864): `signals.method_tag = gbp_t599u_exchequer_weekly`, score 0,15.
+
+Consecuencia: el 1.4 («cambia su método de voto») y el 4.1 («sustituye a net_issuance en el hueco de la pieza 2 donde hoy vota») no tienen hueco. No se inventa uno: no hay method_tag nuevo y no se implementa el punto 4.
+
+### Paso 0 · 4.6, la identidad del residuo
+
+`ingest/ops_gbp.py` l. 675-703, en las fechas de miércoles del Weekly Report (£ mn):
+
+    residuo = ΔR − ΔSTR − ΔLTR − ΔAPF − ΔTFSME − ΔW&M + ΔNotes
+
+Lo que queda tras quitar las operaciones del banco central y los billetes son los movimientos entre las reservas de los bancos y las cuentas del Gobierno en el BoE.
+
+- La liquidación de gilts y letras compradas por el sector privado drena reservas y entra en el residuo.
+- Las amortizaciones al sector privado y los vencimientos de letras devuelven reservas.
+- Los cupones también devuelven reservas.
+
+Por identidad, el residuo ya contiene la financiación neta del Tesoro (gilts y letras) y los cupones. Si `net_treasury_financing` votara junto al residuo, contaría dos veces la financiación. Esto también es condición de parada: el punto 4 no se toca.
+
+### Lo que sí se hace (puntos 1, 2 y 3 en la rama, sin merge)
+
+1. **Cupones fuera de la emisión neta.**
+   - `ops_gbp.net_issuance_private` = − gilts emitidos − letras emitidas + amortizaciones privadas + vencimientos de letras.
+   - Los cupones tienen su propia serie `fiscal.derived.gilt_coupons_private_5d`, con la etiqueta «Cupones de gilts al sector privado (pieza 1, gasto en intereses; + = inyección)», signo + = inyección y `display_only`.
+   - F4 cita los cupones aparte, nunca sumados, cuando hay cupones en la ventana de cinco sesiones.
+   - Doble cuenta: solo vota el residuo. Este contiene los cupones por identidad, y la serie de cupones no vota.
+   - Capa fiscal con los datos del 8-dic: antes NEUTRAL 0,15 (2-dic, gbp_t599u_exchequer_weekly); sin cupones, igual: NEUTRAL 0,15. No cambia, porque net_issuance no vota.
+   - Emisión neta 5 sesiones a 7-dic: antes £−2,342 bn (con cupones), ahora £−7,500 bn. Cupones £5,158 bn.
+2. **Weekly Report web como fuente primaria.**
+   - Módulo `ingest/weekly_web_gbp.py`. Lee bankofengland.co.uk/weekly-report/<año>/<d-mes-año>, con una petición y pausa de 2,5 s.
+   - Si la página pide captcha, se marca REJECTED y no se guarda.
+   - Archiva los valores en `history/gbp/_weekly_report_web.json` y rellena las fechas que IADB aún no sirve.
+   - IADB queda como control con tolerancia 0 M£ (`config t604u.weekly_report_web.tolerance_m`). Cualquier diferencia dispara GBP_WEEKLY_CONTROL_BREACH.
+   - La página no publica Ways and Means (RPWB72A) ni las ventas o el stock de la APF. El residuo (fixed_weeks exige ΔW&M) y el voto del banco central (fechas comunes con YWWZOG2) siguen el ritmo de IADB, sin imputar nada.
+   - El cron semanal `30 15 * * 4` (UTC) cae a las 15:30 de Londres en GMT y a las 16:30 en BST, siempre después de las 15:00 de Londres.
+   - Control del 2-dic: 8 filas, diferencia 0 en todas.
+3. Se eliminan con `git rm` `logs/gbp/raw/dmo_d1a_rejected_0.txt` y `dmo_d1c_rejected_0.txt`, sin reescribir la historia.
+
+Tests: nuevo `ingest/tests_gbp_t604u.py` (fixture: solo la tabla de la edición del 2-dic más la fila IADB). No se modifica ningún test ni golden existente. No se toca ninguna otra divisa.
