@@ -56,6 +56,11 @@ jobs:
     name: refresh-dryrun (${{ matrix.ccy }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # t627u · orden de Sander 10-dic-2026 (punto 1): la prueba en seco entra en main como INFORMATIVA. Corre en cada PR y escribe en el
+    # resumen del job el resultado por moneda y TODAS las líneas de error de cada barrera, pero no bloquea la fusión: un rojo de una
+    # moneda deja su job en rojo (visible) sin tumbar el run. Pasará a obligatoria (quitando esta línea) en su propia PR, con su acta,
+    # cuando las 8 monedas estén en verde.
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:

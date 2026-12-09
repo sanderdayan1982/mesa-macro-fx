@@ -56,6 +56,11 @@ class Workflow(unittest.TestCase):
         self.assertIn("python tools/t614u_refresh_dryrun.py --ccy ${{ matrix.ccy }}", runs)
         self.assertIn("pip install -r requirements.txt -r requirements-test.txt pyyaml numpy scipy", runs)
         self.assertIn("playwright install --with-deps chromium", runs)
+        # t627u (orden de Sander 10-dic-2026, punto 1): la prueba en seco entra como INFORMATIVA: corre en cada PR y enseña en el resumen
+        # todas las líneas de error por moneda, pero no bloquea la fusión (continue-on-error a nivel de job). Test nuevo de esta PR (no está
+        # en main): se adapta aquí; cuando pase a obligatoria en su propia PR, esta comprobación se invertirá en esa PR.
+        self.assertIs(job.get("continue-on-error"), True)
+        self.assertNotIn("continue-on-error", wf["jobs"]["smoke"])   # el smoke sigue siendo bloqueante
         self.assertNotRegex(runs, r"git (push|commit|add)\b")
         self.assertNotIn("secrets.", txt)
         self.assertNotIn("[skip netlify]", txt)
