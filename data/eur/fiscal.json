@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-08T23:28:40+00:00",
+ "generated_at": "2026-12-09T00:12:04+00:00",
  "as_of": "2026-12-08",
  "equivalence_quality": "medium-low",
  "equivalence_note": "No single treasury and no daily cash statement. Aggregate central government deposits at the Eurosystem (weekly WFS) are the TGA analog (small: 89bn, most governments hold cash outside the Eurosystem); Δ = drain/injection into excess liquidity. Issuance from the four big DMOs is the supply-side view; TARGET balances (monthly) measure fragmentation. Weighted low by construction.",
@@ -12,7 +12,12 @@
   "series_loaded": 14,
   "series_expected": 13,
   "last_fetch_ok": true,
-  "errors": [],
+  "errors": [
+   "ecb_weekly: ILM.W.U2.C.A050200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_weekly: ILM.W.U2.C.A070100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_weekly: ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_weekly: ILM.W.U2.C.L050000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L050000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+  ],
   "series_pending": 1
  },
  "series": {
@@ -23,13 +28,13 @@
    "unit": "EUR millions",
    "frequency": "weekly",
    "status": "fresh",
-   "value": 111791.0,
-   "date": "2026-11-27",
-   "prev_value": 82417.0,
-   "prev_date": "2026-11-20",
-   "change_abs": 29374.0,
-   "change_pct": 35.6407,
-   "zscore": 2.0925,
+   "value": 86490.0,
+   "date": "2026-12-04",
+   "prev_value": 111791.0,
+   "prev_date": "2026-11-27",
+   "change_abs": -25301.0,
+   "change_pct": -22.6324,
+   "zscore": -0.8058,
    "percentile": null,
    "window": null,
    "level": "SAFE",
@@ -82,7 +87,8 @@
     86440.0,
     86116.0,
     82417.0,
-    111791.0
+    111791.0,
+    86490.0
    ],
    "high_low": {
     "high": 130215.0,
@@ -90,9 +96,9 @@
     "low": 82417.0,
     "low_date": "2026-11-20"
    },
-   "age_days": 11,
-   "confidence": 92,
-   "latest_outlier": true,
+   "age_days": 5,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh"
   },
   "govt_debt_held": {
@@ -103,18 +109,17 @@
    "frequency": "weekly",
    "status": "fresh",
    "value": 19697.0,
-   "date": "2026-11-27",
+   "date": "2026-12-04",
    "prev_value": 19697.0,
-   "prev_date": "2026-11-20",
+   "prev_date": "2026-11-27",
    "change_abs": 0.0,
    "change_pct": 0.0,
-   "zscore": -1.4482,
+   "zscore": -1.3395,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
     20171.0,
-    20171.0,
     20169.0,
     20169.0,
     19701.0,
@@ -156,6 +161,7 @@
     19703.0,
     19703.0,
     19703.0,
+    19697.0,
     19697.0,
     19697.0,
     19697.0,
@@ -168,11 +174,11 @@
    ],
    "high_low": {
     "high": 20171.0,
-    "high_date": "2025-12-05",
+    "high_date": "2025-12-12",
     "low": 19697.0,
     "low_date": "2026-10-02"
    },
-   "age_days": 11,
+   "age_days": 5,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -255,7 +261,7 @@
     "low": 1004295.6,
     "low_date": "2026-09-01"
    },
-   "age_days": 98,
+   "age_days": 99,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -337,7 +343,7 @@
     "low": -714932.27,
     "low_date": "2022-09-01"
    },
-   "age_days": 98,
+   "age_days": 99,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -419,7 +425,7 @@
     "low": -516052.52,
     "low_date": "2022-06-01"
    },
-   "age_days": 98,
+   "age_days": 99,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -501,7 +507,7 @@
     "low": -240108.41,
     "low_date": "2025-10-01"
    },
-   "age_days": 98,
+   "age_days": 99,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -583,7 +589,7 @@
     "low": 1.064,
     "low_date": "2026-11-16"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -667,7 +673,7 @@
     "low": 2.49,
     "low_date": "2026-08-10"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -749,7 +755,7 @@
     "low": 8.0,
     "low_date": "2026-10-20"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -761,18 +767,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": -5291.0,
-   "date": "2026-12-04",
-   "prev_value": -4921.684,
-   "prev_date": "2026-12-03",
-   "change_abs": -369.316,
-   "change_pct": -7.5039,
-   "zscore": 0.4677,
+   "value": -6675.512,
+   "date": "2026-12-09",
+   "prev_value": -5291.0,
+   "prev_date": "2026-12-04",
+   "change_abs": -1384.512,
+   "change_pct": -26.1673,
+   "zscore": 0.0784,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -11730.018,
     -1263.15,
     -5509.798,
     -8767.905,
@@ -823,7 +828,8 @@
     -9470.925,
     -3809.769,
     -4921.684,
-    -5291.0
+    -5291.0,
+    -6675.512
    ],
    "high_low": {
     "high": -815.701,
@@ -831,7 +837,7 @@
     "low": -23181.16,
     "low_date": "2026-09-22"
    },
-   "age_days": 4,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -908,7 +914,7 @@
     "low": -8.014,
     "low_date": "2021-01-01"
    },
-   "age_days": 251,
+   "age_days": 252,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -985,7 +991,7 @@
     "low": -6.5054,
     "low_date": "2021-01-01"
    },
-   "age_days": 251,
+   "age_days": 252,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -1067,7 +1073,7 @@
     "low": 1000.0,
     "low_date": "2026-10-20"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1150,7 +1156,7 @@
     "low": 178625.0,
     "low_date": "2026-08-21"
    },
-   "age_days": 11,
+   "age_days": 12,
    "confidence": 85,
    "latest_outlier": true,
    "calendar_status": "fresh",
@@ -1166,14 +1172,14 @@
    "unit": "EUR millions",
    "frequency": "weekly",
    "status": "fresh",
-   "value": 29374.0,
-   "date": "2026-11-27",
-   "prev_value": -3699.0,
-   "prev_date": "2026-11-20",
-   "change_abs": 33073.0,
-   "change_pct": 894.1065,
-   "zscore": 2.2999,
-   "percentile": 97.87,
+   "value": -25301.0,
+   "date": "2026-12-04",
+   "prev_value": 29374.0,
+   "prev_date": "2026-11-27",
+   "change_abs": -54675.0,
+   "change_pct": -186.134,
+   "zscore": -1.8226,
+   "percentile": 2.08,
    "window": "156w",
    "level": "STRESS",
    "sparkline": [
@@ -1224,7 +1230,8 @@
     -43775.0,
     -324.0,
     -3699.0,
-    29374.0
+    29374.0,
+    -25301.0
    ],
    "high_low": {
     "high": 40632.0,
@@ -1232,22 +1239,22 @@
     "low": -43775.0,
     "low_date": "2026-11-06"
    },
-   "age_days": 11,
-   "confidence": 92,
-   "latest_outlier": true,
+   "age_days": 5,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh",
    "thresholds": {
     "method": "percentile",
     "levels": {
-     "WATCH": 10228.0,
-     "STRESS": 14540.28
+     "WATCH": 11446.9,
+     "STRESS": 23485.99
     },
     "window": "156w",
-    "n": 47,
+    "n": 48,
     "era_anchor": "2022-09-14",
     "era_thin": false
    },
-   "direction": "DRAIN"
+   "direction": "INJECTION"
   },
   "fiscal_impulse_4w": {
    "source_id": null,
@@ -1256,14 +1263,14 @@
    "unit": "EUR millions",
    "frequency": "weekly",
    "status": "fresh",
-   "value": 18424.0,
-   "date": "2026-11-27",
-   "prev_value": 7166.0,
-   "prev_date": "2026-11-20",
-   "change_abs": 11258.0,
-   "change_pct": 157.103,
-   "zscore": 1.833,
-   "percentile": 100.0,
+   "value": -50.0,
+   "date": "2026-12-04",
+   "prev_value": 18424.0,
+   "prev_date": "2026-11-27",
+   "change_abs": -18474.0,
+   "change_pct": -100.2714,
+   "zscore": -0.1383,
+   "percentile": 37.78,
    "window": "156w",
    "level": "SAFE",
    "sparkline": [
@@ -1311,7 +1318,8 @@
     8283.0,
     7030.0,
     7166.0,
-    18424.0
+    18424.0,
+    -50.0
    ],
    "high_low": {
     "high": 18424.0,
@@ -1319,7 +1327,7 @@
     "low": -33429.0,
     "low_date": "2026-10-30"
    },
-   "age_days": 11,
+   "age_days": 5,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1327,11 +1335,11 @@
     "method": "percentile",
     "levels": {},
     "window": "156w",
-    "n": 44,
+    "n": 45,
     "era_anchor": "2022-09-14",
     "era_thin": false
    },
-   "direction": "INJECTION",
+   "direction": "DRAIN",
    "thin_history": false
   },
   "fiscal_impulse_13w": {
@@ -1341,13 +1349,13 @@
    "unit": "EUR millions",
    "frequency": "weekly",
    "status": "fresh",
-   "value": -20294.0,
-   "date": "2026-11-27",
-   "prev_value": 4188.0,
-   "prev_date": "2026-11-20",
-   "change_abs": -24482.0,
-   "change_pct": -584.575,
-   "zscore": -2.7072,
+   "value": 2785.0,
+   "date": "2026-12-04",
+   "prev_value": -20294.0,
+   "prev_date": "2026-11-27",
+   "change_abs": 23079.0,
+   "change_pct": 113.7233,
+   "zscore": -0.0728,
    "percentile": null,
    "window": null,
    "level": "SAFE",
@@ -1387,7 +1395,8 @@
     4790.0,
     6613.0,
     4188.0,
-    -20294.0
+    -20294.0,
+    2785.0
    ],
    "high_low": {
     "high": 16785.0,
@@ -1395,9 +1404,9 @@
     "low": -31678.0,
     "low_date": "2026-10-30"
    },
-   "age_days": 11,
-   "confidence": 85,
-   "latest_outlier": true,
+   "age_days": 5,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh"
   },
   "target_fragmentation": {
@@ -1477,7 +1486,7 @@
     "low": -122321.9,
     "low_date": "2023-12-01"
    },
-   "age_days": 98,
+   "age_days": 99,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1570,7 +1579,7 @@
     "low": 931512.4,
     "low_date": "2025-12-01"
    },
-   "age_days": 98,
+   "age_days": 99,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -1652,7 +1661,7 @@
     "low": 36500.0,
     "low_date": "2026-07-13"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -1718,7 +1727,7 @@
     "low": 1.064,
     "low_date": "2026-11-16"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 92,
    "latest_outlier": true,
    "calendar_status": "fresh"
@@ -1800,7 +1809,7 @@
     "low": 1.0,
     "low_date": "2026-07-08"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -1817,18 +1826,18 @@
   "fiscal_regime": {
    "label": "Fiscal regime (weekly rule: impulse 4w ≥ p80 INJECTION · ≤ p20 DRAIN · else NEUTRAL)",
    "value": null,
-   "regime": "INJECTION",
+   "regime": "NEUTRAL",
    "status": "fresh",
-   "date": "2026-11-27",
+   "date": "2026-12-04",
    "inputs": {
-    "impulse_4w": 18424.0,
-    "percentile": 100.0,
+    "impulse_4w": -50.0,
+    "percentile": 37.78,
     "thin_history": false,
     "deficit_gdp": -3.2404,
     "bid_to_cover": 2.0
    },
    "components": {
-    "impulse": 1.0,
+    "impulse": -0.41,
     "structural": 1.0,
     "auctions": 0.25,
     "weights": [
@@ -1845,18 +1854,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": -5291.0,
-   "date": "2026-12-04",
-   "prev_value": -4921.684,
-   "prev_date": "2026-12-03",
-   "change_abs": -369.316,
-   "change_pct": -7.5039,
-   "zscore": 0.4677,
+   "value": -6675.512,
+   "date": "2026-12-09",
+   "prev_value": -5291.0,
+   "prev_date": "2026-12-04",
+   "change_abs": -1384.512,
+   "change_pct": -26.1673,
+   "zscore": 0.0784,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -11730.018,
     -1263.15,
     -5509.798,
     -8767.905,
@@ -1907,7 +1915,8 @@
     -9470.925,
     -3809.769,
     -4921.684,
-    -5291.0
+    -5291.0,
+    -6675.512
    ],
    "high_low": {
     "high": -815.701,
@@ -1915,7 +1924,7 @@
     "low": -23181.16,
     "low_date": "2026-09-22"
    },
-   "age_days": 4,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "round 3: EU auctions + syndications from the Commission Qlik app (Date of settlement per operation); ESM bills via Bundesbank PDFs (value date); ESM/EFSF bond syndications NOT in the flow (settlement not published in the CSV) — calendar only",
@@ -1931,18 +1940,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 12953.79,
-   "date": "2026-12-04",
-   "prev_value": 1599.95,
-   "prev_date": "2026-12-03",
-   "change_abs": 11353.84,
-   "change_pct": 709.6372,
-   "zscore": 0.5574,
+   "value": 15278.6,
+   "date": "2026-12-09",
+   "prev_value": 12953.79,
+   "prev_date": "2026-12-04",
+   "change_abs": 2324.81,
+   "change_pct": 17.9469,
+   "zscore": 0.9243,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    4272.0,
     1070.35,
     13177.81,
     7562.0,
@@ -1993,7 +2001,8 @@
     9128.0,
     8793.0,
     1599.95,
-    12953.79
+    12953.79,
+    15278.6
    ],
    "high_low": {
     "high": 26842.5,
@@ -2001,7 +2010,7 @@
     "low": 1043.0,
     "low_date": "2026-07-23"
    },
-   "age_days": 4,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -2086,7 +2095,7 @@
     "low": 2200.0,
     "low_date": "2026-10-22"
    },
-   "age_days": 7,
+   "age_days": 8,
    "confidence": 85,
    "latest_outlier": false,
    "calendar_status": "stale"
@@ -2168,7 +2177,7 @@
     "low": 5.5,
     "low_date": "2026-10-22"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2180,18 +2189,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": -3335.131,
-   "date": "2026-12-03",
-   "prev_value": -3809.769,
-   "prev_date": "2026-12-02",
-   "change_abs": 474.638,
-   "change_pct": 12.4584,
-   "zscore": -0.0347,
+   "value": -1497.29,
+   "date": "2026-12-09",
+   "prev_value": -3335.131,
+   "prev_date": "2026-12-03",
+   "change_abs": 1837.841,
+   "change_pct": 55.1055,
+   "zscore": 1.5438,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -3870.784,
     -4837.804,
     -4215.502,
     -1566.582,
@@ -2242,7 +2250,8 @@
     -5063.592,
     -3751.644,
     -3809.769,
-    -3335.131
+    -3335.131,
+    -1497.29
    ],
    "high_low": {
     "high": -815.701,
@@ -2250,7 +2259,7 @@
     "low": -5340.099,
     "low_date": "2026-09-16"
    },
-   "age_days": 5,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "last record 2026-12-10",
@@ -2333,7 +2342,7 @@
     "low": -22186.689,
     "low_date": "2026-10-05"
    },
-   "age_days": 48,
+   "age_days": 49,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "last record 2026-10-21",
@@ -2419,7 +2428,7 @@
     "low": -8633.44,
     "low_date": "2026-01-13"
    },
-   "age_days": 60,
+   "age_days": 61,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "last record 2026-10-09",
@@ -2505,7 +2514,7 @@
     "low": -12283.149,
     "low_date": "2026-06-01"
    },
-   "age_days": 7,
+   "age_days": 8,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "last record 2026-12-01",
@@ -2521,18 +2530,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": -5291.0,
-   "date": "2026-12-04",
-   "prev_value": -878.424,
-   "prev_date": "2026-11-26",
-   "change_abs": -4412.576,
-   "change_pct": -502.3287,
-   "zscore": 0.0403,
+   "value": -5178.222,
+   "date": "2026-12-09",
+   "prev_value": -5291.0,
+   "prev_date": "2026-12-04",
+   "change_abs": 112.778,
+   "change_pct": 2.1315,
+   "zscore": 0.0966,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -4083.446,
     -2788.0,
     -3057.0,
     -11000.0,
@@ -2583,7 +2591,8 @@
     -5290.0,
     -4853.355,
     -878.424,
-    -5291.0
+    -5291.0,
+    -5178.222
    ],
    "high_low": {
     "high": -462.136,
@@ -2591,7 +2600,7 @@
     "low": -13929.134,
     "low_date": "2026-01-28"
    },
-   "age_days": 4,
+   "age_days": 0,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "last record 2026-12-10",
@@ -2677,7 +2686,7 @@
     "low": -2037.53,
     "low_date": "2026-10-08"
    },
-   "age_days": 5,
+   "age_days": 6,
    "confidence": 85,
    "latest_outlier": true,
    "equivalence_note": "last record 2026-12-03",
@@ -2693,18 +2702,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 0.0,
-   "date": "2026-12-08",
+   "value": 6675.512,
+   "date": "2026-12-09",
    "prev_value": 0.0,
-   "prev_date": "2026-12-07",
-   "change_abs": 0.0,
+   "prev_date": "2026-12-08",
+   "change_abs": 6675.512,
    "change_pct": null,
-   "zscore": -1.3373,
+   "zscore": 0.5852,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    5069.761,
     0.0,
     22618.886,
     9400.814,
@@ -2755,7 +2763,8 @@
     4921.684,
     5291.0,
     0.0,
-    0.0
+    0.0,
+    6675.512
    ],
    "high_low": {
     "high": 22618.886,
@@ -2775,18 +2784,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 0.0,
-   "date": "2026-12-08",
-   "prev_value": 1362.535,
-   "prev_date": "2026-12-07",
-   "change_abs": -1362.535,
-   "change_pct": -100.0,
-   "zscore": -0.6098,
+   "value": 15278.6,
+   "date": "2026-12-09",
+   "prev_value": 0.0,
+   "prev_date": "2026-12-08",
+   "change_abs": 15278.6,
+   "change_pct": null,
+   "zscore": 0.6612,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    0.0,
     0.0,
     18392.0,
     3542.0,
@@ -2837,17 +2845,18 @@
     1599.95,
     15351.648,
     1362.535,
-    0.0
+    0.0,
+    15278.6
    ],
    "high_low": {
     "high": 50556.931,
     "high_date": "2026-11-25",
     "low": 0.0,
-    "low_date": "2026-09-28"
+    "low_date": "2026-09-29"
    },
    "age_days": 0,
-   "confidence": 100,
-   "latest_outlier": false,
+   "confidence": 85,
+   "latest_outlier": true,
    "calendar_status": "fresh"
   },
   "net_issuance_private_daily": {
@@ -2857,18 +2866,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 0.0,
-   "date": "2026-12-08",
-   "prev_value": 1362.535,
-   "prev_date": "2026-12-07",
-   "change_abs": -1362.535,
-   "change_pct": -100.0,
-   "zscore": -0.248,
+   "value": 8603.088,
+   "date": "2026-12-09",
+   "prev_value": 0.0,
+   "prev_date": "2026-12-08",
+   "change_abs": 8603.088,
+   "change_pct": null,
+   "zscore": 0.5462,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -5069.761,
     0.0,
     -4226.886,
     -5858.814,
@@ -2919,7 +2927,8 @@
     -3321.734,
     10060.648,
     1362.535,
-    0.0
+    0.0,
+    8603.088
    ],
    "high_low": {
     "high": 40639.984,
@@ -2939,18 +2948,17 @@
    "unit": "EUR millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 13084.68,
-   "date": "2026-12-08",
-   "prev_value": 24228.084,
-   "prev_date": "2026-12-07",
-   "change_abs": -11143.404,
-   "change_pct": -45.9937,
-   "zscore": 0.0336,
+   "value": 16704.537,
+   "date": "2026-12-09",
+   "prev_value": 13084.68,
+   "prev_date": "2026-12-08",
+   "change_abs": 3619.857,
+   "change_pct": 27.6648,
+   "zscore": 0.2415,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -14875.919,
     8305.241,
     14736.528,
     -16209.701,
@@ -3001,7 +3009,8 @@
     6085.915,
     23529.723,
     24228.084,
-    13084.68
+    13084.68,
+    16704.537
    ],
    "high_low": {
     "high": 44185.978,
@@ -3022,13 +3031,13 @@
    "unit": "EUR millions",
    "frequency": "weekly",
    "status": "fresh",
-   "value": 32474.356,
-   "date": "2026-11-27",
-   "prev_value": -8250.126,
-   "prev_date": "2026-11-20",
-   "change_abs": 40724.482,
-   "change_pct": 493.6225,
-   "zscore": 1.5919,
+   "value": 23529.723,
+   "date": "2026-12-04",
+   "prev_value": 32474.356,
+   "prev_date": "2026-11-27",
+   "change_abs": -8944.633,
+   "change_pct": -27.5437,
+   "zscore": 1.1415,
    "percentile": null,
    "window": null,
    "level": "SAFE",
@@ -3080,7 +3089,8 @@
     43146.159,
     2307.956,
     -8250.126,
-    32474.356
+    32474.356,
+    23529.723
    ],
    "high_low": {
     "high": 48742.049,
@@ -3088,7 +3098,7 @@
     "low": -47482.041,
     "low_date": "2026-06-26"
    },
-   "age_days": 11,
+   "age_days": 5,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3100,13 +3110,13 @@
    "unit": "EUR millions",
    "frequency": "weekly",
    "status": "fresh",
-   "value": -61848.356,
-   "date": "2026-11-27",
-   "prev_value": 11949.126,
-   "prev_date": "2026-11-20",
-   "change_abs": -73797.482,
-   "change_pct": -617.5973,
-   "zscore": -3.1356,
+   "value": 1771.277,
+   "date": "2026-12-04",
+   "prev_value": -61848.356,
+   "prev_date": "2026-11-27",
+   "change_abs": 63619.633,
+   "change_pct": 102.8639,
+   "zscore": -0.0589,
    "percentile": null,
    "window": null,
    "level": "SAFE",
@@ -3158,7 +3168,8 @@
     628.841,
     -1983.956,
     11949.126,
-    -61848.356
+    -61848.356,
+    1771.277
    ],
    "high_low": {
     "high": 52615.027,
@@ -3166,7 +3177,7 @@
     "low": -62511.049,
     "low_date": "2026-05-01"
    },
-   "age_days": 11,
+   "age_days": 5,
    "confidence": 100,
    "latest_outlier": false,
    "equivalence_note": "E3: income channel; L050100 exists only since 2025-W45 → short history until the replay",
@@ -3174,15 +3185,11 @@
   },
   "settlements_ahead": {
    "label": "Auction settlements ahead (scheduled drain; results published, not yet settled)",
-   "value": 10603.876,
+   "value": 3928.364,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
-    [
-     "2026-12-09",
-     6675.512
-    ],
     [
      "2026-12-10",
      3928.364
@@ -3191,15 +3198,11 @@
   },
   "bill_maturities_next_4w": {
    "label": "Bill maturities next 4 weeks — all wired issuers (scheduled injection)",
-   "value": 70120.937,
+   "value": 66257.337,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
-    [
-     "2026-12-09",
-     15278.6
-    ],
     [
      "2026-12-14",
      14462.562
@@ -3223,6 +3226,10 @@
     [
      "2026-12-31",
      4692.775
+    ],
+    [
+     "2027-01-06",
+     11415.0
     ]
    ]
   },
@@ -3231,21 +3238,17 @@
    "value": null,
    "unit": "EUR millions",
    "status": "unavailable",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [],
    "note": "planned volumes; retention unknown until the auction"
   },
   "de_redemptions_gross_next_12m": {
    "label": "German redemptions next 12 months — GROSS (Eurosystem holdings included)",
-   "value": 362750.0,
+   "value": 351750.0,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
-    [
-     "2026-12-09",
-     11000.0
-    ],
     [
      "2026-12-10",
      19000.0
@@ -3265,6 +3268,10 @@
     [
      "2027-03-11",
      18500.0
+    ],
+    [
+     "2027-03-17",
+     16000.0
     ]
    ]
   },
@@ -3273,7 +3280,7 @@
    "value": 5323.125,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
     [
      "2026-12-10",
@@ -3319,7 +3326,7 @@
     "low": 2148300.0,
     "low_date": "2026-11-30"
    },
-   "age_days": 8,
+   "age_days": 9,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3401,7 +3408,7 @@
     "low": 1.05,
     "low_date": "2026-11-16"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3486,7 +3493,7 @@
     "low": 1.985,
     "low_date": "2026-05-07"
    },
-   "age_days": 50,
+   "age_days": 51,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3571,7 +3578,7 @@
     "low": 1.05,
     "low_date": "2026-11-16"
    },
-   "age_days": 0,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3653,7 +3660,7 @@
     "low": 1.7,
     "low_date": "2026-10-06"
    },
-   "age_days": 7,
+   "age_days": 8,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3738,7 +3745,7 @@
     "low": 1.16,
     "low_date": "2026-05-18"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3823,7 +3830,7 @@
     "low": 1.415,
     "low_date": "2026-04-07"
    },
-   "age_days": 63,
+   "age_days": 64,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3908,7 +3915,7 @@
     "low": 1.43,
     "low_date": "2026-02-11"
    },
-   "age_days": 11,
+   "age_days": 12,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3920,7 +3927,7 @@
    "label": "GFS.Q structural deficit (quarterly) → context in v0.4",
    "value": null,
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "note": "E1: the quarterly deficit leaves the Treasury regime in the replay; weekly net issuance + −ΔL050100 take its place"
   },
   "eu_redemptions_gross_next_12m": {
@@ -3928,7 +3935,7 @@
    "value": 94236.0,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
     [
      "2027-01-08",
@@ -3962,7 +3969,7 @@
    "value": 2685.398,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
     [
      "2026-12-12",
@@ -4004,8 +4011,8 @@
     "low": 885586.0,
     "low_date": "2026-11-26"
    },
-   "age_days": 12,
-   "confidence": 85,
+   "age_days": 13,
+   "confidence": 70,
    "latest_outlier": false,
    "calendar_status": "stale"
   },
@@ -4014,7 +4021,7 @@
    "value": 35649.55,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
     [
      "2026-12-15",
@@ -4048,7 +4055,7 @@
    "value": 195.0,
    "unit": "EUR millions",
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "calendar": [
     [
      "2026-12-15",
@@ -4064,7 +4071,7 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 253449.55,
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "prev_value": null,
    "prev_date": null,
    "change_abs": null,
@@ -4078,9 +4085,9 @@
    ],
    "high_low": {
     "high": 253449.55,
-    "high_date": "2026-12-08",
+    "high_date": "2026-12-09",
     "low": 253449.55,
-    "low_date": "2026-12-08"
+    "low_date": "2026-12-09"
    },
    "age_days": 0,
    "confidence": 100,
@@ -4091,14 +4098,14 @@
    "label": "ESM bill auctions (Bundesbank EBS)",
    "value": null,
    "status": "fresh",
-   "date": "2026-12-08",
+   "date": "2026-12-09",
    "note": "337 bill records (0 new); outstanding list 116 issues"
   }
  },
  "signals": {
-  "traffic_light": "GREEN",
-  "score": 0.89,
-  "label": "INJECTION",
+  "traffic_light": "YELLOW",
+  "score": 0.18,
+  "label": "NEUTRAL",
   "flags": [
    "GOVT_DEPOSIT_JUMP",
    "STRUCTURAL_DEFICIT_INJECTION"
@@ -4107,7 +4114,7 @@
    "mode": "weighted",
    "level_weight": 1.0,
    "flow": {
-    "impulse_4w_percentile": 1.0
+    "impulse_4w_percentile": -0.41
    },
    "level": {
     "structural_deficit": 1.0,
@@ -4122,18 +4129,18 @@
     -2.0,
     2.0
    ],
-   "score_v02": 0.89,
-   "score_flows_only": 0.5
+   "score_v02": 0.18,
+   "score_flows_only": -0.2
   },
-  "detail": "govt deposits 111791.0 M (Δw 29374.0, p97.87) · impulse 4w 18424.0 (p100.0) · 13w -20294.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m -16708.1 · rule INJECTION",
+  "detail": "govt deposits 86490.0 M (Δw -25301.0, p2.08) · impulse 4w -50.0 (p37.78) · 13w 2785.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m -16708.1 · rule NEUTRAL",
   "alerts": [
    {
     "metric": "govt_deposits_wow",
     "level": "STRESS",
-    "value": 29374.0,
+    "value": -25301.0,
     "threshold": {
-     "WATCH": 10228.0,
-     "STRESS": 14540.28
+     "WATCH": 11446.9,
+     "STRESS": 23485.99
     },
     "status": "fresh",
     "action_hint": "beyond p90/p97 = government cash build (drain) or release (injection) of unusual size"
@@ -4141,7 +4148,7 @@
    {
     "metric": "fiscal_impulse_4w",
     "level": "SAFE",
-    "value": 18424.0,
+    "value": -50.0,
     "threshold": {},
     "status": "fresh",
     "action_hint": "≤ p20 = 4-week cash build draining excess liquidity"
@@ -4170,8 +4177,8 @@
    "mode": "sum",
    "level_weight": 1.0,
    "flow": {
-    "net_issuance_weekly_pct": 1.5995,
-    "fiscal_impulse_v04_pct": -3.0463
+    "net_issuance_weekly_pct": 1.1589,
+    "fiscal_impulse_v04_pct": 0.0872
    },
    "level": {},
    "weights": {},
@@ -4179,8 +4186,8 @@
     -2.0,
     2.0
    ],
-   "score_v02": -1.45,
-   "score_flows_only": -1.45,
+   "score_v02": 1.25,
+   "score_flows_only": 1.25,
    "note": "shadow (E1–E3): weekly net issuance by settlement + −ΔL050100; GFS.Q out; cuts by the v0.4 replay"
   }
  },
@@ -4234,7 +4241,8 @@
    "2026-11-06",
    "2026-11-13",
    "2026-11-20",
-   "2026-11-27"
+   "2026-11-27",
+   "2026-12-04"
   ],
   "rows": {
    "govt_deposits": [
@@ -4286,7 +4294,8 @@
     86440.0,
     86116.0,
     82417.0,
-    111791.0
+    111791.0,
+    86490.0
    ],
    "govt_deposits_wow": [
     null,
@@ -4337,7 +4346,8 @@
     -43775.0,
     -324.0,
     -3699.0,
-    29374.0
+    29374.0,
+    -25301.0
    ],
    "fiscal_impulse_4w": [
     null,
@@ -4388,7 +4398,8 @@
     8283.0,
     7030.0,
     7166.0,
-    18424.0
+    18424.0,
+    -50.0
    ],
    "govt_debt_held": [
     20171.0,
@@ -4431,6 +4442,7 @@
     19703.0,
     19703.0,
     19703.0,
+    19697.0,
     19697.0,
     19697.0,
     19697.0,
@@ -5598,6 +5610,12 @@
   },
   "signal_log": [
    {
+    "date": "2026-12-04",
+    "label": "inject",
+    "score": 25301.0,
+    "note": "−Δw govt deposits"
+   },
+   {
     "date": "2026-11-27",
     "label": "drain",
     "score": -29374.0,
@@ -5679,12 +5697,6 @@
     "date": "2026-08-28",
     "label": "drain",
     "score": -4892.0,
-    "note": "−Δw govt deposits"
-   },
-   {
-    "date": "2026-08-21",
-    "label": "inject",
-    "score": 6124.0,
     "note": "−Δw govt deposits"
    }
   ]
