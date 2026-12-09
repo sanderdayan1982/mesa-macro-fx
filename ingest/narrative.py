@@ -816,7 +816,9 @@ SPEC: Dict[str, dict] = {
         "ops": [("central_bank", "series", "on_rrp", "RRP a un día", "stock"), ("central_bank", "series", "primary_credit", "crédito primario de la ventanilla", "stock")],
         "govt": ("central_bank", "series", "tga", "la TGA"),
         "fiscal": {"week": ("fiscal", "derived", "net_treasury_flow_7d", "7 sesiones"), "month": ("fiscal", "derived", "net_treasury_flow_mtd", "mes en curso"), "q13": ("fiscal", "derived", "ntf_60d", "60 sesiones"), "label": "flujo fiscal neto NTF"},
-        "issuance": {"gross": ("fiscal", "series", "debt_issues"), "redemptions": ("fiscal", "series", "debt_redemptions"), "freq": "daily"},
+        "issuance": {"gross": ("fiscal", "series", "debt_issues"), "redemptions": ("fiscal", "series", "debt_redemptions"), "freq": "daily",
+                     # t612u (Sander t620u): the F4 cites net_issuance_cash_5d with its label (Table IIIB is total: no private-sector split)
+                     "net5": ("fiscal", "derived", "net_issuance_cash_5d"), "net5_label": ("Emisión neta de deuda en efectivo, 5 sesiones (DTS Table IIIB, total: no separa sector privado; − = drenaje)", "Net cash debt issuance, 5 sessions (DTS Table IIIB, total: does not separate the private sector; − = drain)")},
         "auctions": [],
         "spread": ("rates", "derived", "sofr_minus_iorb_bps", "SOFR − IORB"), "friction": ("rates", "derived", "friction_confirmed"),
     },
@@ -829,7 +831,10 @@ SPEC: Dict[str, dict] = {
         "ops": [("central_bank", "series", "mro_weekly", "MRO", "stock"), ("central_bank", "series", "ltro_weekly", "LTRO", "stock")],
         "govt": ("fiscal", "series", "govt_deposits", "los depósitos de las administraciones en el Eurosistema"),
         "fiscal": {"week": ("fiscal", "derived", "govt_deposits_wow", "−Δ depósitos"), "month": ("fiscal", "derived", "fiscal_impulse_4w", "4 semanas"), "q13": ("fiscal", "derived", "fiscal_impulse_13w", "13 semanas"), "label": "impulso fiscal (−Δ depósitos públicos)", "week_sign": -1},
-        "issuance": {"gross": ("fiscal", "derived", "issued_gross"), "redemptions": ("fiscal", "derived", "redeemed_gross"), "freq": "daily"},
+        "issuance": {"gross": ("fiscal", "derived", "issued_gross"), "redemptions": ("fiscal", "derived", "redeemed_gross"), "freq": "daily",
+                     # t612u (Sander t621u, option C): the F4 cites the voting series as it is (coupons included) and the coupons «de los cuales»
+                     "net5": ("fiscal", "derived", "net_issuance_private_5d"), "coupons_in": "coupons_5d",
+                     "net5_label": ("emisión neta en cinco sesiones (− = drenaje; incluye cupones)", "five-session net issuance (− = drain; includes coupons)")},
         "auctions": [("fiscal", "series", "de_auction_bid_to_cover", "Bund/Schatz: cobertura"), ("fiscal", "series", "de_auction_avg_yield", "rendimiento medio"), ("fiscal", "series", "de_auction_retention", "retención")],
         "spread": ("rates", "derived", "estr_minus_dfr_bps", "€STR − DFR"), "friction": ("rates", "derived", "friction_confirmed"),
     },
@@ -898,7 +903,9 @@ SPEC: Dict[str, dict] = {
         "govt": ("central_bank", "series", "government_account", "la caja del Commonwealth en el RBA"),
         "fiscal": {"week": ("fiscal", "derived", "fiscal_flow_weekly", "semana"), "month": ("fiscal", "derived", "fiscal_flow_4w_cum", "4 semanas"),
                    "q13": ("fiscal", "derived", "fiscal_flow_13w_cum", "13 semanas"), "q13_name": "trimestre", "label": "lectura fiscal semanal (−Δ caja del Commonwealth en el RBA)"},
-        "issuance": {"gross": ("fiscal", "derived", "aofm_issued_gross"), "redemptions": ("fiscal", "derived", "aofm_redeemed_gross"), "freq": "daily"},
+        "issuance": {"gross": ("fiscal", "derived", "aofm_issued_gross"), "redemptions": ("fiscal", "derived", "aofm_redeemed_gross"), "freq": "daily",
+                     # t612u (Sander t619u): the F4 cites the panel series, − = drain
+                     "net5": ("fiscal", "derived", "net_issuance_private_5d"), "net5_dec": 3, "net5_label": ("emisión neta al sector privado en cinco sesiones (− = drenaje)", "five-session net issuance to the private sector (− = drain)")},
         "auctions": [("fiscal", "derived", "tender_coverage", "tenders de la AOFM: cobertura"), ("fiscal", "derived", "tb_tail_bp", "tail del bono")],
         # t526u: funding level = AONIA − objetivo, media 5 d (método del CAD); F6 uses its Spanish «nivel»
         "spread": ("rates", "derived", "funding_stress_5d", "AONIA − tipo objetivo (media de 5 días)"), "friction": ("rates", "derived", "funding_stress_5d", "friction_confirmed"),
@@ -912,7 +919,10 @@ SPEC: Dict[str, dict] = {
         "ops": [("central_bank", "series", "omo_outstanding", "OMO vivas", "stock")],
         "govt": ("fiscal", "series", "crown_settlement_account", "la cuenta de la Corona en el RBNZ"),
         "fiscal": {"week": ("central_bank", "derived", "residual_flow_5d_cum", "5 sesiones, proxy residual"), "month": ("central_bank", "derived", "residual_flow_20d_cum", "20 sesiones, proxy residual"), "q13": ("fiscal", "derived", "govt_cash_influence", "mes, influencia de caja del gobierno"), "label": "flujo fiscal (proxy residual del settlement cash)"},
-        "issuance": {"gross": ("fiscal", "derived", "tender_settled"), "redemptions": ("fiscal", "derived", "bill_matured"), "freq": "daily"},
+        "issuance": {"gross": ("fiscal", "derived", "tender_settled"), "redemptions": ("fiscal", "derived", "bill_matured"), "freq": "daily",
+                     # t612u (Sander t621u): the F4 cites the panel series (coupons out, − = drain) and the coupons apart (piece 1)
+                     "net5": ("fiscal", "derived", "net_issuance_private_5d"), "net5_dec": 2, "net5_label": ("emisión neta al sector privado en cinco sesiones (− = drenaje)", "five-session net issuance to the private sector (− = drain)"),
+                     "coupons5": ("fiscal", "derived", "coupons_market_5d")},
         "auctions": [("fiscal", "derived", "bond_bid_to_cover", "bono: cobertura"), ("fiscal", "derived", "bond_tail_bp", "tail"), ("fiscal", "derived", "tbill_bid_to_cover", "letra: cobertura"), ("fiscal", "derived", "tbill_yield_minus_ocr_bps", "rendimiento − OCR")],
         "spread": ("rates", "derived", "overnight_interbank_minus_ocr_bps", "interbancario a un día − OCR"), "friction": ("rates", "derived", "friction_confirmed"),
     },
@@ -1319,6 +1329,32 @@ def f4_issuance(ccy: str, blocks: dict, L: Ledger, spec: dict) -> str:
     gross = _get(blocks, iss.get("gross")) if iss.get("gross") else None
     red = _get(blocks, iss.get("redemptions")) if iss.get("redemptions") else None
     pe = _get(blocks, iss["principal"]) if iss.get("principal") else None
+    if iss.get("net5"):
+        # t612u (orden de Sander, 8/9-dic-2026): the F4 cites the panel's net issuance series, one net and one sign (− = drain, as GBP t604u);
+        # never «gross − maturities» (the issuance convention, opposite to the panel). Coupons are piece 1: apart, never added to issuance.
+        path = iss["net5"]
+        ne = _get(blocks, path)
+        lab = _t(*iss["net5_label"])
+        L.structural.append(lab)
+        div, unit, dec = spec["unit"]
+        nspec = dict(spec, unit=(div, unit, iss.get("net5_dec", dec)))
+        fld = ".".join(path[:3])
+        if ne and ne.get("value") is not None:
+            txt = "%s %s" % (lab, _money(L, ne["value"], nspec, fld + ".value"))
+            cin = iss.get("coupons_in")
+            if cin and ne.get(cin) is not None:
+                txt += _t(", de los cuales cupones %s (pieza 1, gasto en intereses)", ", of which coupons %s (piece 1, interest spending)") % _money(L, ne[cin], spec, fld + "." + cin)
+            parts.append("%s (%s)" % (txt, ne.get("date")))
+            ce = _get(blocks, iss["coupons5"]) if iss.get("coupons5") else None
+            if ce and ce.get("value"):
+                parts.append(_t("cupones al tenedor de mercado en cinco sesiones (pieza 1, gasto en intereses; + = inyección) %s (%s)",
+                                "coupons to market holders over five sessions (piece 1, interest spending; + = injection) %s (%s)") % (
+                    _money(L, ce["value"], spec, ".".join(iss["coupons5"][:3]) + ".value"), ce.get("date")))
+        else:
+            parts.append(_t("%s: no publicada en el JSON de hoy", "%s: not published in today's JSON") % lab)
+            L.degraded.append("F4: net issuance series missing")
+        gross, pe = None, None
+        iss = dict(iss, net=None, _split=True)
     if pe and pe.get("value") is not None:
         # t595u (CAD): net issuance of principal and coupons on separate lines, one sign (− = drain) as fiscal.json
         def _eff(v):

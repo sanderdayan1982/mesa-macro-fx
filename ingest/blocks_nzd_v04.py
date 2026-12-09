@@ -52,6 +52,24 @@ def enrich_central_bank(block: dict, cfg: dict, omo: Dict[str, Series], recon_d1
     return block
 
 
+COUPONS_5D_ES = "Cupones al tenedor de mercado en cinco sesiones (pieza 1, gasto en intereses; + = inyección)"
+COUPONS_5D_EN = "Coupons to market holders, five sessions (piece 1, interest spending; + = injection)"
+
+
+def coupons_market_card(cfg: dict, coupons: Series, sessions: Series) -> dict:
+    """t612u (orden de Sander t621u, as GBP t604u): market coupons as their own series, summed over the same five sessions as net issuance.
+    A session with no coupon date carries no coupon. Display only: it does not vote (NZD fiscal is v0.3)."""
+    paid: Dict[str, float] = {}
+    for d, v in coupons:
+        paid[d] = paid.get(d, 0.0) + v
+    daily = [(d, round(paid.get(d, 0.0), 3)) for d, _ in sessions]
+    e = entry("coupons_market_5d", S.rolling_sum(daily, 5), COUPONS_5D_EN, "daily", cfg["units"]["balance_sheet"], cfg,
+              "NZDM bonds on issue × market-held nominal", status="fresh" if daily else "unavailable",
+              equivalence_note="Coupons to market holders; not part of net issuance (t612u)")
+    e.update(label_en=COUPONS_5D_EN, label_es=COUPONS_5D_ES, sign="+ = injection", display_only=True, votes=False)
+    return e
+
+
 def enrich_fiscal(block: dict, cfg: dict, tf: Dict[str, Series], cal: Dict[str, Series], ni: Series, ecp: Series, resid_daily: Series, sc_level: float) -> dict:
     unit = cfg["units"]["balance_sheet"]
     D = block["derived"]
@@ -65,7 +83,8 @@ def enrich_fiscal(block: dict, cfg: dict, tf: Dict[str, Series], cal: Dict[str, 
     D["net_issuance_private_daily"] = entry("net_issuance_private_daily", ni, "Net issuance to the private sector (daily; − = drain)", "daily", unit, cfg, "derived", status="fresh" if ni else "unavailable")
     wk = S.rolling_sum(ni, 5)
     D["net_issuance_private_5d"] = entry("net_issuance_private_5d", wk, "Net issuance to the private sector, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if wk else "unavailable",
-                                         equivalence_note="v0.4 v2: −tenders settled + bill maturities + market bond redemptions + market coupons (net of the RBNZ LSAP holding and NZDM repurchases by line) + repurchases settled; reconciled to D10 bond maturities (two-sided from the first month-end of the register on file)")
+                                         equivalence_note="v0.4 v2: −tenders settled + bill maturities + market bond redemptions (net of the RBNZ LSAP holding and NZDM repurchases by line) + repurchases settled; coupons excluded (piece 1, published apart as coupons_market_5d · t612u); reconciled to D10 bond maturities (two-sided from the first month-end of the register on file)")
+    D["coupons_market_5d"] = coupons_market_card(cfg, cal.get("coupons_market_paid", []), ni)
     D["tender_settlements_next_4w"] = _cal_card("Tender settlements ahead (scheduled drain)", tf.get("tender_settlements_ahead", []), unit)
     D["bill_maturities_next_4w"] = _cal_card("Bill maturities ahead (scheduled injection)", tf.get("bill_maturities_ahead", []), unit)
     D["bond_redemptions_market_next_12m"] = _cal_card("Market-held bond redemptions, next 12 months", cal.get("bond_redemptions_market_ahead", []), unit, 365, 6)

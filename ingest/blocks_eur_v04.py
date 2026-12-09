@@ -23,6 +23,14 @@ def _cal_card(label: str, ahead: Series, unit: str, days: int = 28, n: int = 8, 
     return out
 
 
+def coupons_in_window(net_daily: Series, coupons: Series, n: int = 5) -> Optional[float]:
+    """t612u: coupons_paid_all summed over the same n sessions as the 5-session net (the last n dates of the dense daily net)"""
+    days = {d for d, _ in net_daily[-n:]}
+    if len(days) < n:
+        return None
+    return round(sum(v for d, v in coupons if d in days and v is not None), 3)
+
+
 def enrich_fiscal(block: dict, cfg: dict, fl: Dict[str, Series], cal: Dict[str, Series], de_ahead: Series, ni_weekly: Series, impulse: Series,
                   coverage_by_issuer: Dict[str, Series], last_by_issuer: Dict[str, str], exliq_level: Optional[float]) -> dict:
     unit = cfg["units"]["balance_sheet"]
@@ -52,7 +60,10 @@ def enrich_fiscal(block: dict, cfg: dict, fl: Dict[str, Series], cal: Dict[str, 
     D["net_issuance_private_daily"] = entry("net_issuance_private_daily", ni, "Net issuance to the private sector (daily; − = drain)", "daily", unit, cfg, "derived", status="fresh" if ni else "unavailable")
     wk = S.rolling_sum(ni, 5)
     D["net_issuance_private_5d"] = entry("net_issuance_private_5d", wk, "Net issuance to the private sector, 5 sessions (− = drain)", "daily", unit, cfg, "derived", status="fresh" if wk else "unavailable",
-                                         equivalence_note="E2: − auctions settled + bill maturities + bond redemptions + coupons (DE + EU gross; FR/ES/IT/ESM bonds one-sided — no per-line outstanding source)")
+                                         equivalence_note="incluye cupones (pieza 1); se separarán al abrir el EUR · E2: − auctions settled + bill maturities + bond redemptions + coupons (DE + EU gross; FR/ES/IT/ESM bonds one-sided — no per-line outstanding source)")
+    # t612u (orden de Sander t621u, opción C): the voting series stays as it is (coupons included); one figure «de los cuales», no new series
+    D["net_issuance_private_5d"].update(coupons_5d=coupons_in_window(ni, fl.get("coupons_paid_all", [])),
+                                        note_es="incluye cupones (pieza 1); se separarán al abrir el EUR", note_en="includes coupons (piece 1); to be split out at the EUR opening")
     D["net_issuance_private_weekly"] = entry("net_issuance_private_weekly", ni_weekly, "Net issuance to the private sector — weekly on the WFS grid (− = drain)", "weekly", unit, cfg, "derived",
                                              status="fresh" if ni_weekly else "unavailable", z_window=26)
     D["fiscal_impulse_v04_weekly"] = entry("fiscal_impulse_v04_weekly", impulse, "Fiscal impulse v0.4 — −Δ government deposits − net issuance ≈ spending − taxes (weekly)", "weekly", unit, cfg, "derived",
