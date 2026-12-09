@@ -4,7 +4,10 @@
   "title": "Mesa Macro FX \u2014 per-currency block data file (data/{ccy}/{block}.json)",
   "type": "object",
   "if": {"required": ["currency"], "properties": {"currency": {"const": "GBP"}}},
-  "else": {"properties": {"signals": {"properties": {"score": {"type": "number"}}}}},
+  "else": {
+    "if": {"required": ["signals"], "properties": {"signals": {"required": ["traffic_light"], "properties": {"traffic_light": {"const": "NONE"}}}}},
+    "else": {"properties": {"signals": {"properties": {"score": {"type": "number"}}}}}
+  },
   "required": [
     "currency",
     "block",
