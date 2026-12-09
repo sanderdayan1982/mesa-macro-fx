@@ -83,6 +83,25 @@ for _k, _v in list(REGIME_EN.items()):
     if _alt not in REGIME_EN:
         REGIME_EN[_alt] = _v
 
+# t613u · etiquetas de la señal de financiación del CAD (ingest/funding_cad.py LABEL: SAFE → NORMAL, STRESS → FUNDING STRESS, CRISIS → FUNDING CRISIS).
+# Solo estaba traducida «FLOOR FRICTION» (vía GEN_ES): cuando la media a 5 días de CORRA − objetivo bajó de la banda de fricción (3,8 → 2,0 pb, dato del
+# 8-dic) la señal pasó a «NORMAL», sin traducción: no se escribía rates.json.signals.label_es y la barrera t563u/t548u §3 bloqueó el refresco.
+# Alcance: SOLO el CAD (annotate_cad_data_dir → annotate_cad_funding_label). Las claves llevan el prefijo «CAD_SIGNAL:» para que NO las encuentre
+# la búsqueda genérica de etiquetas de annotate_obj (el AUD publica también una señal «NORMAL» sin label_es y su salida no cambia: tests_t548u_identity);
+# sus valores sí están en REGIME_ES porque ese es el vocabulario que exige tests_t548u_en §3. GEN_ES / GEN_ENUM (gate.py, agent.json) no se amplían.
+CAD_FUNDING_SIGNAL_ES = {"NORMAL": "NORMAL", "FUNDING STRESS": "ESTRÉS DE FINANCIACIÓN", "FUNDING CRISIS": "CRISIS DE FINANCIACIÓN"}
+for _k, _v in CAD_FUNDING_SIGNAL_ES.items():
+    REGIME_ES["CAD_SIGNAL:" + _k] = _v
+
+
+def annotate_cad_funding_label(obj, missing):
+    """t613u: escribe signals.label_es de la señal de financiación del CAD (NORMAL / FUNDING STRESS / FUNDING CRISIS). Las demás etiquetas las traduce annotate_obj."""
+    sig = obj.get("signals") if isinstance(obj, dict) else None
+    if isinstance(sig, dict) and isinstance(sig.get("label"), str) and sig["label"] in CAD_FUNDING_SIGNAL_ES:
+        sig["label_es"] = CAD_FUNDING_SIGNAL_ES[sig["label"]]
+    return missing
+
+
 # t536u: valor que ya es la salida en español de estas tablas (p. ej. «etiqueta» del AUD): se copia, no es un código sin traducir.
 _ES_VALUES = set().union(*(set(t.values()) for t in (REGIME_ES, LEVEL_ES_FUNDING, LEVEL_ES_SERIES, PHASE_ES, TRANSMISSION_ES, ROLE_ES, SIGNAL_ES)))
 # t547u: etiqueta española ya escrita por el motor → su inglés (por la misma clave de la tabla compañera); p. ej. etiqueta «CONTEXTO» → «CONTEXT»
@@ -560,6 +579,8 @@ def annotate_cad_data_dir(data_dir, components=True, lang="es"):
             continue
         local = []
         annotate_obj(obj, fn, local, False, lang)
+        if lang == "es" and fn == "rates.json" and components:
+            annotate_cad_funding_label(obj, local)  # t613u: solo el CAD (components=True); el AUD entra con components=False y su salida no cambia
         if fn == "regime.json":
             annotate_rules(obj, local, lang)
             annotate_flags(obj, local, lang)
