@@ -69,3 +69,9 @@ Con riesgo inverso (nunca marcan retraso): eventos con umbral de 600 d (policy_r
 ## Nota: aceptado / pendiente
 - La corrección de la serie del JPY es la única que se aplica ahora (orden t624u).
 - Cablear `guard_missing` en las demás monedas es una decisión por proveedor (qué descargas traen la serie completa en cada llamada); lista para Sander.
+
+## Cierre · orden t626u (9-dic-2026)
+`actas/ORDEN_ENZO_t614u_fusion57_plan92_t626u.md`, texto íntegro. Sander autoriza fusionar la PR #57 con dos rojos aceptados:
+- `tests_flows_jpy`: circular; lee el `data/jpy/fiscal.json` publicado antes del arreglo y solo se pone en verde cuando el refresco del JPY publique con el código nuevo.
+- `tests_nzd_t557u`: anterior y ajeno a esta PR; causa la B2 del RBNZ (t625u).
+Los cambios en `mesa/index.html` y `publish_clean.py` se quedan (muestran la incidencia nueva). `guard_missing` solo cableado en el ITS del JPY.
