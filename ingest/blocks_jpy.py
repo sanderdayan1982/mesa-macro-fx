@@ -275,12 +275,17 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
 
 
 # ═══════════════════════ 2 · FISCAL — treasury funds daily (BoJ) + MoF monthly + auctions ═══════════════════════
-def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
+def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None, now=None) -> dict:
     b = cfg["blocks"]["fiscal"]
     unit = cfg["units"]["balance_sheet"]
     pl = _prev_levels(prev)
     th = b.get("thresholds", {})
     E, raw = _entries(cfg, "fiscal", data, MAP_FI, unit, pl, {})
+    if now is not None:  # t614u: weekly MoF ITS series follow the real MoF release calendar (live runs pass the Tokyo clock; replays do not)
+        from .flows_jpy import apply_mof_calendar
+        for key, sc in b["series"].items():
+            if sc.get("table") == "mof_its_weekly" and key in E:
+                apply_mof_calendar(E[key], raw[key], cfg, now)
     tf = raw["treasury_funds_daily"]
     D: Dict[str, dict] = {}
     D["fiscal_flow_daily"] = entry("fiscal_flow_daily", tf, "Fiscal flow daily = Treasury funds and others (positive = net payments = injection)", "daily", unit, cfg, usd_analog="−ΔTGA / DTS net",

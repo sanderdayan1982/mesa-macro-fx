@@ -91,6 +91,13 @@ def append_history_csv(path: str, name: str, series: Series) -> None:
             w.writerow([d, merged[d]])
 
 
+def SR_missing(hist_dir: str, got: Dict[str, Series]) -> None:
+    """t614u: JPY ITS weekly CSV — series of the file that existed in history/ and did not arrive are held, never dropped."""
+    from . import source_regression as SR
+    SR.guard_missing(hist_dir, got, {"its_foreign_jgb_weekly": ["foreign_jgb_flow_weekly"]},
+                     "MoF ITS semanal (week.csv)", "MoF ITS semanal (week.csv)", "MoF ITS weekly (week.csv)")
+
+
 def fiscal_flows_score_point(regime: dict) -> Optional[tuple]:
     """(as_of, v0.3 fiscal flows-only score) for history/<ccy>/fiscal_flows_score.csv — the live extension of
     calibration/conviction/fiscal_panel.json (jefe de mesa v2, Treasury column). The score is components.score_flows_only
@@ -1202,8 +1209,12 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             its = PJ.MofItsProvider(src["mof_its_weekly"]["url"], fixtures_dir=fx, raw_dir=raw_dir).fetch(include_portfolio=True)
             if its:
                 data.update(_merge_hist(hist_dir, its, list(its)) if not fx else its)
+            if not fx:  # t614u: the ITS CSV carries every week since 2020 in each download → an empty answer means the series is gone
+                SR_missing(hist_dir, its)
         except Exception as e:  # noqa
             _err("mof_its_weekly", e)
+            if not fx:
+                SR_missing(hist_dir, {})
     if not data.get("_auction_calendar"):
         # 2026-09-11 13:43Z daily_provisional lane: no calendar → auction_calendar "unavailable" → fiscal block "stale" (16/17 wired)
         pc = os.path.join(hist_dir, "_auction_calendar.json")
@@ -1292,7 +1303,9 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             if ser:
                 data[k] = ser
     blocks["central_bank"] = BJ.build_central_bank(cfg, data, prev.get("central_bank"))
-    blocks["fiscal"] = BJ.build_fiscal(cfg, data, prev.get("fiscal"))
+    from datetime import datetime as _dt
+    from zoneinfo import ZoneInfo as _Zi
+    blocks["fiscal"] = BJ.build_fiscal(cfg, data, prev.get("fiscal"), None if fx else _dt.now(_Zi("Asia/Tokyo")))  # t614u: MoF real calendar (live runs only)
     auction_rows = data.get("_auction_calendar") or []
     from .calendar_jpy import purchase_schedules
     blocks["fiscal"]["_operation_schedules"] = EF.japanese_auctions(auction_rows)

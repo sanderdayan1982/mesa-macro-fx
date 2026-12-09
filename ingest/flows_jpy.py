@@ -472,6 +472,42 @@ def portfolio_block(cfg, data, now):
                  {"title": "Portfolio flows", "equivalence_quality": "high", "series": valid}, valid, {}, signal, {})
 
 
+def mof_expected_week(spec: dict, now) -> tuple:
+    """t614u (orden de Sander 9-dic-2026, opción A): the week-end (Saturday) the MoF has already published at `now` (Tokyo time),
+    from the official release calendar in config/jpy.json (t581u.portfolio.release_calendar). Same rule as portfolio_block."""
+    released_on = spec["release_calendar"]["dates"]
+
+    def publication_date(week):
+        return released_on.get(week.isoformat(), release_date(week).isoformat())
+
+    expected = now.date() - timedelta(days=(now.weekday() - 5) % 7)
+    while f"{publication_date(expected)}T{spec['time_jst']}" > now.isoformat(timespec="minutes")[:16]:
+        expected -= timedelta(days=7)
+    return expected, publication_date
+
+
+def apply_mof_calendar(e: dict, series, cfg: dict, now) -> dict:
+    """t614u: a weekly MoF ITS series is judged against the real MoF release calendar, not the generic age rule (7 d × 1.5).
+    FRESH while the last week the MoF has published is the last week we hold; stale only when a published week is missing.
+    Mutates and returns the entry. Series with no data are left as they are (unavailable)."""
+    if not series:
+        return e
+    spec = cfg["t581u"]["portfolio"]
+    expected, publication_date = mof_expected_week(spec, now)
+    last = series[-1][0]
+    was_stale = e.get("status") == "stale" or e.get("calendar_status") == "stale"
+    meta = {"calendar": "mof_its_weekly", "calendar_url": spec["release_calendar"].get("origin"),
+            "calendar_label": "MoF ITS weekly CSV · release calendar (t581u.portfolio.release_calendar)"}
+    if last >= expected.isoformat():
+        e.update(status="fresh", calendar_status="fresh", published="%sT%s:00+09:00" % (publication_date(expected), spec["time_jst"]),
+                 next_publication=publication_date(expected + timedelta(days=7)), **meta)
+        if was_stale and isinstance(e.get("confidence"), (int, float)):
+            e["confidence"] = min(100, e["confidence"] + 15)  # undo the generic-age stale penalty (quality.evaluate_series)
+    else:
+        e.update(status="stale", calendar_status="stale", next_publication=publication_date(expected), **meta)
+    return e
+
+
 def flow_from_signed(signed: Dict[str, Optional[float]]) -> Optional[float]:
     """col14 + col17 − col3 − col6, with the R11 sign applied once.
 
