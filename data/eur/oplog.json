@@ -1,6 +1,1884 @@
 {
  "entries": [
   {
+   "timestamp": "2026-12-09T12:03:24+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "telegram",
+    "chunks": 1,
+    "ok": 1,
+    "errors": [],
+    "messages": 3
+   }
+  },
+  {
+   "timestamp": "2026-12-09T12:03:24+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "3aeb67921f22e9af",
+    "degraded": [],
+    "streaks": {
+     "central_bank": 8,
+     "fiscal": 10,
+     "general": 28
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T12:03:24+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "daily",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [
+     "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
+    ],
+    "regime": "NEUTRAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-09T12:03:24+00:00",
+   "type": "EUR_V04",
+   "category": "system",
+   "details": {
+    "records": 11091,
+    "by_issuer": {
+     "DE": 2218,
+     "FR": 6418,
+     "ES": 587,
+     "IT": 968,
+     "EU": 563,
+     "ESM": 337
+    },
+    "last_settlement": {
+     "FR": "2026-10-21",
+     "DE": "2026-12-10",
+     "ESM": "2026-12-03",
+     "EU": "2026-12-10",
+     "ES": "2026-10-09",
+     "IT": "2026-12-01"
+    },
+    "de_lines": 280,
+    "de_calendar": 35,
+    "weeks": 49,
+    "notes": {
+     "DE": "history file to 2026-12-08 (2367 rows) + 0 current-year rows",
+     "FR": "fixture/proxy 2026-09-11",
+     "ES": "0 new auction pages",
+     "IT": "0 new PDFs, 968 records",
+     "EU_qlik": "engine: 2753 rows / 246 outstanding",
+     "ESM": "337 bill records (0 new); outstanding list 116 issues",
+     "FR_syndications": "fixture/proxy 2026-09-11",
+     "FR_reviews": "fixture/proxy 2026-09-11",
+     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
+     "IT_scadenze": "10 CSV links, 0 new snapshots []",
+     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
+     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
+    },
+    "fr_recon": {
+     "asof": "2026-09-11",
+     "alive": 59,
+     "matched": 50,
+     "snapped": 1,
+     "rows": [
+      [
+       "FR001400NBC6",
+       40397.0,
+       30797.0,
+       -9600.0,
+       -23.76
+      ],
+      [
+       "FR001400PM68",
+       60789.0,
+       55618.0,
+       -5171.0,
+       -8.51
+      ],
+      [
+       "FR001400FYQ4",
+       24030.0,
+       26178.0,
+       2148.0,
+       8.94
+      ],
+      [
+       "FR0013250560",
+       40908.0,
+       38944.0,
+       -1964.0,
+       -4.8
+      ],
+      [
+       "FR0010371401",
+       29884.0,
+       28517.0,
+       -1367.0,
+       -4.57
+      ],
+      [
+       "FR0000187635",
+       35192.323,
+       36321.0,
+       1128.677,
+       3.21
+      ],
+      [
+       "FR0011317783",
+       61013.0,
+       60083.0,
+       -930.0,
+       -1.52
+      ],
+      [
+       "FR0014003513",
+       38448.0,
+       38048.0,
+       -400.0,
+       -1.04
+      ],
+      [
+       "FR0013200813",
+       36708.0,
+       36448.0,
+       -260.0,
+       -0.71
+      ],
+      [
+       "FR001400AIN5",
+       51178.0,
+       50978.0,
+       -200.0,
+       -0.39
+      ]
+     ],
+     "unmapped_buybacks": [
+      "OAT 8.25% 25/04/2022",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OATei 0,25% 07/25/2024",
+      "OAT 2.0% 24/09/2026"
+     ],
+     "buyback_months": [
+      "2019-01",
+      "2019-02",
+      "2019-03",
+      "2019-04",
+      "2019-05",
+      "2019-06",
+      "2019-08",
+      "2019-09",
+      "2019-10",
+      "2019-11",
+      "2019-12",
+      "2020-02",
+      "2020-03",
+      "2020-07",
+      "2020-08",
+      "2020-09",
+      "2020-12",
+      "2021-01",
+      "2021-02",
+      "2021-03",
+      "2021-04",
+      "2021-05",
+      "2021-10",
+      "2021-11",
+      "2021-12",
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+     ]
+    },
+    "it_lines": {
+     "snapshots": [
+      "2020-12-31",
+      "2021-12-31",
+      "2022-12-31",
+      "2023-12-31",
+      "2024-12-31",
+      "2025-01-31",
+      "2025-02-28",
+      "2025-03-31",
+      "2025-04-30",
+      "2025-05-31",
+      "2025-06-30",
+      "2025-07-31",
+      "2025-08-31",
+      "2025-09-30",
+      "2025-10-31",
+      "2025-11-30",
+      "2025-12-31",
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-31",
+      "2026-06-30",
+      "2026-07-31",
+      "2026-08-31",
+      "2026-09-30",
+      "2026-10-31"
+     ],
+     "lines": 256,
+     "excluded": {
+      "BOT": 737,
+      "EMTN": 1271,
+      "GLOBAL": 147,
+      "EUROBOND": 50,
+      "Ispa": 140
+     },
+     "cct_no_coupon": 21,
+     "applied_from": "2022-03-14"
+    },
+    "es_redemptions": {
+     "from": "2025-01",
+     "to": "2026-10",
+     "months": 10,
+     "dated_by_records": 6,
+     "dated_month_end": 3,
+     "skipped_coupon_maturities": 69
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T12:03:07+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "eu_v04",
+    "error": "HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:49:12+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "telegram",
+    "chunks": 1,
+    "ok": 1,
+    "errors": [],
+    "messages": 1
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:49:12+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "b2174285ac4e30d0",
+    "degraded": [],
+    "streaks": {
+     "central_bank": 7,
+     "fiscal": 10,
+     "general": 27
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:49:12+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "daily",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [
+     "ecb_daily: EST.B.EU000A2X2A25.NB: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.NB: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.R25: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R25: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.R75: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R75: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.TT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.TT: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.WT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EXR.D.USD.EUR.SP00.A: https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: FM.B.U2.EUR.4F.KR.DFR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.A050500.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.A050500.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.EXLIQ.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.EXLIQ.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.L020100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.L020200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.MRR.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.MRR.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: HTTP Error 503: Service Temporarily Unavailable"
+    ],
+    "regime": "NEUTRAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:49:12+00:00",
+   "type": "EUR_V04",
+   "category": "system",
+   "details": {
+    "records": 11091,
+    "by_issuer": {
+     "DE": 2218,
+     "FR": 6418,
+     "ES": 587,
+     "IT": 968,
+     "EU": 563,
+     "ESM": 337
+    },
+    "last_settlement": {
+     "FR": "2026-10-21",
+     "DE": "2026-12-10",
+     "ESM": "2026-12-03",
+     "EU": "2026-12-10",
+     "ES": "2026-10-09",
+     "IT": "2026-12-01"
+    },
+    "de_lines": 280,
+    "de_calendar": 35,
+    "weeks": 49,
+    "notes": {
+     "DE": "history file to 2026-12-08 (2367 rows) + 0 current-year rows",
+     "FR": "fixture/proxy 2026-09-11",
+     "ES": "0 new auction pages",
+     "IT": "0 new PDFs, 968 records",
+     "EU_qlik": "engine: 2753 rows / 246 outstanding",
+     "EU": "qlik 549 records; news archive 194 (0 new pages; 0 news records not in qlik)",
+     "ESM": "337 bill records (0 new); outstanding list 116 issues",
+     "FR_syndications": "fixture/proxy 2026-09-11",
+     "FR_reviews": "fixture/proxy 2026-09-11",
+     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
+     "IT_scadenze": "10 CSV links, 0 new snapshots []",
+     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
+     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
+    },
+    "fr_recon": {
+     "asof": "2026-09-11",
+     "alive": 59,
+     "matched": 50,
+     "snapped": 1,
+     "rows": [
+      [
+       "FR001400NBC6",
+       40397.0,
+       30797.0,
+       -9600.0,
+       -23.76
+      ],
+      [
+       "FR001400PM68",
+       60789.0,
+       55618.0,
+       -5171.0,
+       -8.51
+      ],
+      [
+       "FR001400FYQ4",
+       24030.0,
+       26178.0,
+       2148.0,
+       8.94
+      ],
+      [
+       "FR0013250560",
+       40908.0,
+       38944.0,
+       -1964.0,
+       -4.8
+      ],
+      [
+       "FR0010371401",
+       29884.0,
+       28517.0,
+       -1367.0,
+       -4.57
+      ],
+      [
+       "FR0000187635",
+       35192.323,
+       36321.0,
+       1128.677,
+       3.21
+      ],
+      [
+       "FR0011317783",
+       61013.0,
+       60083.0,
+       -930.0,
+       -1.52
+      ],
+      [
+       "FR0014003513",
+       38448.0,
+       38048.0,
+       -400.0,
+       -1.04
+      ],
+      [
+       "FR0013200813",
+       36708.0,
+       36448.0,
+       -260.0,
+       -0.71
+      ],
+      [
+       "FR001400AIN5",
+       51178.0,
+       50978.0,
+       -200.0,
+       -0.39
+      ]
+     ],
+     "unmapped_buybacks": [
+      "OAT 8.25% 25/04/2022",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OATei 0,25% 07/25/2024",
+      "OAT 2.0% 24/09/2026"
+     ],
+     "buyback_months": [
+      "2019-01",
+      "2019-02",
+      "2019-03",
+      "2019-04",
+      "2019-05",
+      "2019-06",
+      "2019-08",
+      "2019-09",
+      "2019-10",
+      "2019-11",
+      "2019-12",
+      "2020-02",
+      "2020-03",
+      "2020-07",
+      "2020-08",
+      "2020-09",
+      "2020-12",
+      "2021-01",
+      "2021-02",
+      "2021-03",
+      "2021-04",
+      "2021-05",
+      "2021-10",
+      "2021-11",
+      "2021-12",
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+     ]
+    },
+    "it_lines": {
+     "snapshots": [
+      "2020-12-31",
+      "2021-12-31",
+      "2022-12-31",
+      "2023-12-31",
+      "2024-12-31",
+      "2025-01-31",
+      "2025-02-28",
+      "2025-03-31",
+      "2025-04-30",
+      "2025-05-31",
+      "2025-06-30",
+      "2025-07-31",
+      "2025-08-31",
+      "2025-09-30",
+      "2025-10-31",
+      "2025-11-30",
+      "2025-12-31",
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-31",
+      "2026-06-30",
+      "2026-07-31",
+      "2026-08-31",
+      "2026-09-30",
+      "2026-10-31"
+     ],
+     "lines": 256,
+     "excluded": {
+      "BOT": 737,
+      "EMTN": 1271,
+      "GLOBAL": 147,
+      "EUROBOND": 50,
+      "Ispa": 140
+     },
+     "cct_no_coupon": 21,
+     "applied_from": "2022-03-14"
+    },
+    "es_redemptions": {
+     "from": "2025-01",
+     "to": "2026-10",
+     "months": 10,
+     "dated_by_records": 6,
+     "dated_month_end": 3,
+     "skipped_coupon_maturities": 69
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.MRR.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.MRR.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.L020200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.L020100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.EXLIQ.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.EXLIQ.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.A050500.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.A050500.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "FM.B.U2.EUR.4F.KR.DFR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EXR.D.USD.EUR.SP00.A: https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.WT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.TT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.TT: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.R75: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R75: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.R25: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R25: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T09:47:36+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.NB: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.NB: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:49:15+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "telegram",
+    "chunks": 1,
+    "ok": 1,
+    "errors": [],
+    "messages": 1
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:49:15+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "ab3869107b0182d6",
+    "degraded": [],
+    "streaks": {
+     "central_bank": 7,
+     "fiscal": 10,
+     "general": 27
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:49:14+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "daily",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [
+     "ecb_daily: EST.B.EU000A2QQF32.CR: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2QQF32.CR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.NB: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.NB: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.R25: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R25: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.R75: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R75: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.TT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.TT: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: EST.B.EU000A2X2A25.WT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: FM.B.U2.EUR.4F.KR.MRR_FR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.A050500.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.A050500.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.EXLIQ.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.EXLIQ.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: ILM.D.U2.C.L020100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_daily: YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: HTTP Error 503: Service Temporarily Unavailable",
+     "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
+    ],
+    "regime": "NEUTRAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:49:14+00:00",
+   "type": "EUR_V04",
+   "category": "system",
+   "details": {
+    "records": 11091,
+    "by_issuer": {
+     "DE": 2218,
+     "FR": 6418,
+     "ES": 587,
+     "IT": 968,
+     "EU": 563,
+     "ESM": 337
+    },
+    "last_settlement": {
+     "FR": "2026-10-21",
+     "DE": "2026-12-10",
+     "ESM": "2026-12-03",
+     "EU": "2026-12-10",
+     "ES": "2026-10-09",
+     "IT": "2026-12-01"
+    },
+    "de_lines": 280,
+    "de_calendar": 35,
+    "weeks": 49,
+    "notes": {
+     "DE": "history file to 2026-12-08 (2367 rows) + 0 current-year rows",
+     "FR": "fixture/proxy 2026-09-11",
+     "ES": "0 new auction pages",
+     "IT": "0 new PDFs, 968 records",
+     "EU_qlik": "engine: 2753 rows / 246 outstanding",
+     "ESM": "337 bill records (0 new); outstanding list 116 issues",
+     "FR_syndications": "fixture/proxy 2026-09-11",
+     "FR_reviews": "fixture/proxy 2026-09-11",
+     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
+     "IT_scadenze": "10 CSV links, 0 new snapshots []",
+     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
+     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
+    },
+    "fr_recon": {
+     "asof": "2026-09-11",
+     "alive": 59,
+     "matched": 50,
+     "snapped": 1,
+     "rows": [
+      [
+       "FR001400NBC6",
+       40397.0,
+       30797.0,
+       -9600.0,
+       -23.76
+      ],
+      [
+       "FR001400PM68",
+       60789.0,
+       55618.0,
+       -5171.0,
+       -8.51
+      ],
+      [
+       "FR001400FYQ4",
+       24030.0,
+       26178.0,
+       2148.0,
+       8.94
+      ],
+      [
+       "FR0013250560",
+       40908.0,
+       38944.0,
+       -1964.0,
+       -4.8
+      ],
+      [
+       "FR0010371401",
+       29884.0,
+       28517.0,
+       -1367.0,
+       -4.57
+      ],
+      [
+       "FR0000187635",
+       35192.323,
+       36321.0,
+       1128.677,
+       3.21
+      ],
+      [
+       "FR0011317783",
+       61013.0,
+       60083.0,
+       -930.0,
+       -1.52
+      ],
+      [
+       "FR0014003513",
+       38448.0,
+       38048.0,
+       -400.0,
+       -1.04
+      ],
+      [
+       "FR0013200813",
+       36708.0,
+       36448.0,
+       -260.0,
+       -0.71
+      ],
+      [
+       "FR001400AIN5",
+       51178.0,
+       50978.0,
+       -200.0,
+       -0.39
+      ]
+     ],
+     "unmapped_buybacks": [
+      "OAT 8.25% 25/04/2022",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OATei 0,25% 07/25/2024",
+      "OAT 2.0% 24/09/2026"
+     ],
+     "buyback_months": [
+      "2019-01",
+      "2019-02",
+      "2019-03",
+      "2019-04",
+      "2019-05",
+      "2019-06",
+      "2019-08",
+      "2019-09",
+      "2019-10",
+      "2019-11",
+      "2019-12",
+      "2020-02",
+      "2020-03",
+      "2020-07",
+      "2020-08",
+      "2020-09",
+      "2020-12",
+      "2021-01",
+      "2021-02",
+      "2021-03",
+      "2021-04",
+      "2021-05",
+      "2021-10",
+      "2021-11",
+      "2021-12",
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+     ]
+    },
+    "it_lines": {
+     "snapshots": [
+      "2020-12-31",
+      "2021-12-31",
+      "2022-12-31",
+      "2023-12-31",
+      "2024-12-31",
+      "2025-01-31",
+      "2025-02-28",
+      "2025-03-31",
+      "2025-04-30",
+      "2025-05-31",
+      "2025-06-30",
+      "2025-07-31",
+      "2025-08-31",
+      "2025-09-30",
+      "2025-10-31",
+      "2025-11-30",
+      "2025-12-31",
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-31",
+      "2026-06-30",
+      "2026-07-31",
+      "2026-08-31",
+      "2026-09-30",
+      "2026-10-31"
+     ],
+     "lines": 256,
+     "excluded": {
+      "BOT": 737,
+      "EMTN": 1271,
+      "GLOBAL": 147,
+      "EUROBOND": 50,
+      "Ispa": 140
+     },
+     "cct_no_coupon": 21,
+     "applied_from": "2022-03-14"
+    },
+    "es_redemptions": {
+     "from": "2025-01",
+     "to": "2026-10",
+     "months": 10,
+     "dated_by_records": 6,
+     "dated_month_end": 3,
+     "skipped_coupon_maturities": 69
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:48:57+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "eu_v04",
+    "error": "HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y: https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.L020100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.L020100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.EXLIQ.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.EXLIQ.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "ILM.D.U2.C.A050500.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/D.U2.C.A050500.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "FM.B.U2.EUR.4F.KR.MRR_FR.LEV: https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.WT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.TT: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.TT: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.R75: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R75: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.R25: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.R25: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2X2A25.NB: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.NB: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T08:47:24+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_daily",
+    "error": "EST.B.EU000A2QQF32.CR: https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2QQF32.CR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:52:08+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "none",
+    "chunks": 0,
+    "ok": 0,
+    "errors": [],
+    "messages": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:52:08+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "ab3869107b0182d6",
+    "degraded": [],
+    "streaks": {
+     "central_bank": 7,
+     "fiscal": 10,
+     "general": 27
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:52:08+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "weekly_tue",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [
+     "ecb_weekly: ILM.W.U2.C.A050100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.A050200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.A070100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.A070200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.A080000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A080000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+    ],
+    "regime": "NEUTRAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:52:08+00:00",
+   "type": "EUR_V04",
+   "category": "system",
+   "details": {
+    "records": 11091,
+    "by_issuer": {
+     "DE": 2218,
+     "FR": 6418,
+     "ES": 587,
+     "IT": 968,
+     "EU": 563,
+     "ESM": 337
+    },
+    "last_settlement": {
+     "FR": "2026-10-21",
+     "DE": "2026-12-10",
+     "ESM": "2026-12-03",
+     "EU": "2026-12-10",
+     "ES": "2026-10-09",
+     "IT": "2026-12-01"
+    },
+    "de_lines": 280,
+    "de_calendar": 35,
+    "weeks": 49,
+    "notes": {
+     "DE": "history file to 2026-12-08 (2367 rows) + 0 current-year rows",
+     "FR": "fixture/proxy 2026-09-11",
+     "ES": "0 new auction pages",
+     "IT": "0 new PDFs, 968 records",
+     "EU_qlik": "engine: 2753 rows / 246 outstanding",
+     "EU": "qlik 549 records; news archive 194 (0 new pages; 0 news records not in qlik)",
+     "ESM": "337 bill records (0 new); outstanding list 116 issues",
+     "FR_syndications": "fixture/proxy 2026-09-11",
+     "FR_reviews": "fixture/proxy 2026-09-11",
+     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
+     "IT_scadenze": "10 CSV links, 0 new snapshots []",
+     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
+     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
+    },
+    "fr_recon": {
+     "asof": "2026-09-11",
+     "alive": 59,
+     "matched": 50,
+     "snapped": 1,
+     "rows": [
+      [
+       "FR001400NBC6",
+       40397.0,
+       30797.0,
+       -9600.0,
+       -23.76
+      ],
+      [
+       "FR001400PM68",
+       60789.0,
+       55618.0,
+       -5171.0,
+       -8.51
+      ],
+      [
+       "FR001400FYQ4",
+       24030.0,
+       26178.0,
+       2148.0,
+       8.94
+      ],
+      [
+       "FR0013250560",
+       40908.0,
+       38944.0,
+       -1964.0,
+       -4.8
+      ],
+      [
+       "FR0010371401",
+       29884.0,
+       28517.0,
+       -1367.0,
+       -4.57
+      ],
+      [
+       "FR0000187635",
+       35192.323,
+       36321.0,
+       1128.677,
+       3.21
+      ],
+      [
+       "FR0011317783",
+       61013.0,
+       60083.0,
+       -930.0,
+       -1.52
+      ],
+      [
+       "FR0014003513",
+       38448.0,
+       38048.0,
+       -400.0,
+       -1.04
+      ],
+      [
+       "FR0013200813",
+       36708.0,
+       36448.0,
+       -260.0,
+       -0.71
+      ],
+      [
+       "FR001400AIN5",
+       51178.0,
+       50978.0,
+       -200.0,
+       -0.39
+      ]
+     ],
+     "unmapped_buybacks": [
+      "OAT 8.25% 25/04/2022",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OATei 0,25% 07/25/2024",
+      "OAT 2.0% 24/09/2026"
+     ],
+     "buyback_months": [
+      "2019-01",
+      "2019-02",
+      "2019-03",
+      "2019-04",
+      "2019-05",
+      "2019-06",
+      "2019-08",
+      "2019-09",
+      "2019-10",
+      "2019-11",
+      "2019-12",
+      "2020-02",
+      "2020-03",
+      "2020-07",
+      "2020-08",
+      "2020-09",
+      "2020-12",
+      "2021-01",
+      "2021-02",
+      "2021-03",
+      "2021-04",
+      "2021-05",
+      "2021-10",
+      "2021-11",
+      "2021-12",
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+     ]
+    },
+    "it_lines": {
+     "snapshots": [
+      "2020-12-31",
+      "2021-12-31",
+      "2022-12-31",
+      "2023-12-31",
+      "2024-12-31",
+      "2025-01-31",
+      "2025-02-28",
+      "2025-03-31",
+      "2025-04-30",
+      "2025-05-31",
+      "2025-06-30",
+      "2025-07-31",
+      "2025-08-31",
+      "2025-09-30",
+      "2025-10-31",
+      "2025-11-30",
+      "2025-12-31",
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-31",
+      "2026-06-30",
+      "2026-07-31",
+      "2026-08-31",
+      "2026-09-30",
+      "2026-10-31"
+     ],
+     "lines": 256,
+     "excluded": {
+      "BOT": 737,
+      "EMTN": 1271,
+      "GLOBAL": 147,
+      "EUROBOND": 50,
+      "Ispa": 140
+     },
+     "cct_no_coupon": 21,
+     "applied_from": "2022-03-14"
+    },
+    "es_redemptions": {
+     "from": "2025-01",
+     "to": "2026-10",
+     "months": 10,
+     "dated_by_records": 6,
+     "dated_month_end": 3,
+     "skipped_coupon_maturities": 69
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:50:28+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:50:28+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.A080000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A080000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:50:28+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.A070200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:50:28+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.A070100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:50:28+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.A050200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:50:28+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.A050100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:13:58+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "telegram",
+    "chunks": 1,
+    "ok": 1,
+    "errors": [],
+    "messages": 2
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:13:57+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "ab3869107b0182d6",
+    "degraded": [],
+    "streaks": {
+     "central_bank": 7,
+     "fiscal": 10,
+     "general": 27
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:13:57+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "weekly_tue",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [
+     "ecb_weekly: ILM.W.U2.C.A050200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.A070100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+     "ecb_weekly: ILM.W.U2.C.L050000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L050000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+    ],
+    "regime": "NEUTRAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:13:57+00:00",
+   "type": "EUR_V04",
+   "category": "system",
+   "details": {
+    "records": 11091,
+    "by_issuer": {
+     "DE": 2218,
+     "FR": 6418,
+     "ES": 587,
+     "IT": 968,
+     "EU": 563,
+     "ESM": 337
+    },
+    "last_settlement": {
+     "FR": "2026-10-21",
+     "DE": "2026-12-10",
+     "ESM": "2026-12-03",
+     "EU": "2026-12-10",
+     "ES": "2026-10-09",
+     "IT": "2026-12-01"
+    },
+    "de_lines": 280,
+    "de_calendar": 35,
+    "weeks": 49,
+    "notes": {
+     "DE": "history file to 2026-12-08 (2367 rows) + 0 current-year rows",
+     "FR": "fixture/proxy 2026-09-11",
+     "ES": "0 new auction pages",
+     "IT": "0 new PDFs, 968 records",
+     "EU_qlik": "engine: 2753 rows / 246 outstanding",
+     "EU": "qlik 549 records; news archive 194 (0 new pages; 0 news records not in qlik)",
+     "ESM": "337 bill records (0 new); outstanding list 116 issues",
+     "FR_syndications": "fixture/proxy 2026-09-11",
+     "FR_reviews": "fixture/proxy 2026-09-11",
+     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
+     "IT_scadenze": "10 CSV links, 0 new snapshots []",
+     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
+     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
+    },
+    "fr_recon": {
+     "asof": "2026-09-11",
+     "alive": 59,
+     "matched": 50,
+     "snapped": 1,
+     "rows": [
+      [
+       "FR001400NBC6",
+       40397.0,
+       30797.0,
+       -9600.0,
+       -23.76
+      ],
+      [
+       "FR001400PM68",
+       60789.0,
+       55618.0,
+       -5171.0,
+       -8.51
+      ],
+      [
+       "FR001400FYQ4",
+       24030.0,
+       26178.0,
+       2148.0,
+       8.94
+      ],
+      [
+       "FR0013250560",
+       40908.0,
+       38944.0,
+       -1964.0,
+       -4.8
+      ],
+      [
+       "FR0010371401",
+       29884.0,
+       28517.0,
+       -1367.0,
+       -4.57
+      ],
+      [
+       "FR0000187635",
+       35192.323,
+       36321.0,
+       1128.677,
+       3.21
+      ],
+      [
+       "FR0011317783",
+       61013.0,
+       60083.0,
+       -930.0,
+       -1.52
+      ],
+      [
+       "FR0014003513",
+       38448.0,
+       38048.0,
+       -400.0,
+       -1.04
+      ],
+      [
+       "FR0013200813",
+       36708.0,
+       36448.0,
+       -260.0,
+       -0.71
+      ],
+      [
+       "FR001400AIN5",
+       51178.0,
+       50978.0,
+       -200.0,
+       -0.39
+      ]
+     ],
+     "unmapped_buybacks": [
+      "OAT 8.25% 25/04/2022",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8,50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OAT 8.50% 25/04/2023",
+      "OATei 0,25% 07/25/2024",
+      "OAT 2.0% 24/09/2026"
+     ],
+     "buyback_months": [
+      "2019-01",
+      "2019-02",
+      "2019-03",
+      "2019-04",
+      "2019-05",
+      "2019-06",
+      "2019-08",
+      "2019-09",
+      "2019-10",
+      "2019-11",
+      "2019-12",
+      "2020-02",
+      "2020-03",
+      "2020-07",
+      "2020-08",
+      "2020-09",
+      "2020-12",
+      "2021-01",
+      "2021-02",
+      "2021-03",
+      "2021-04",
+      "2021-05",
+      "2021-10",
+      "2021-11",
+      "2021-12",
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+     ]
+    },
+    "it_lines": {
+     "snapshots": [
+      "2020-12-31",
+      "2021-12-31",
+      "2022-12-31",
+      "2023-12-31",
+      "2024-12-31",
+      "2025-01-31",
+      "2025-02-28",
+      "2025-03-31",
+      "2025-04-30",
+      "2025-05-31",
+      "2025-06-30",
+      "2025-07-31",
+      "2025-08-31",
+      "2025-09-30",
+      "2025-10-31",
+      "2025-11-30",
+      "2025-12-31",
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-31",
+      "2026-06-30",
+      "2026-07-31",
+      "2026-08-31",
+      "2026-09-30",
+      "2026-10-31"
+     ],
+     "lines": 256,
+     "excluded": {
+      "BOT": 737,
+      "EMTN": 1271,
+      "GLOBAL": 147,
+      "EUROBOND": 50,
+      "Ispa": 140
+     },
+     "cct_no_coupon": 21,
+     "applied_from": "2022-03-14"
+    },
+    "es_redemptions": {
+     "from": "2025-01",
+     "to": "2026-10",
+     "months": 10,
+     "dated_by_records": 6,
+     "dated_month_end": 3,
+     "skipped_coupon_maturities": 69
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:11:51+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.L050000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L050000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:11:51+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:11:51+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.A070100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
+   "timestamp": "2026-12-09T00:11:51+00:00",
+   "type": "SOURCE_ERROR",
+   "category": "system",
+   "details": {
+    "source": "ecb_weekly",
+    "error": "ILM.W.U2.C.A050200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   }
+  },
+  {
    "timestamp": "2026-12-08T23:30:14+00:00",
    "type": "NOTIFY",
    "category": "system",
@@ -19970,4204 +21848,6 @@
      "central_bank": 13,
      "fiscal": 1,
      "general": 20
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T19:19:12+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-26T19:19:12+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11067,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 959,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-30"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 959 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T18:40:25+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "telegram",
-    "chunks": 1,
-    "ok": 1,
-    "errors": [],
-    "messages": 1
-   }
-  },
-  {
-   "timestamp": "2026-11-26T18:40:25+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "00b935c7219ee494",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 13,
-     "fiscal": 1,
-     "general": 20
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T18:40:25+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [
-     "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-    ],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-26T18:40:25+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11067,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 959,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-30"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "5 new PDFs, 959 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T18:40:09+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "eu_v04",
-    "error": "HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-   }
-  },
-  {
-   "timestamp": "2026-11-26T12:03:23+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-26T12:03:23+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "42cff7ad1aa34e51",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 13,
-     "fiscal": 1,
-     "general": 20
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T12:03:23+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [
-     "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-    ],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-26T12:03:23+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11065,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 957,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-30"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "1 new PDFs, 957 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T12:03:06+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "eu_v04",
-    "error": "HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-   }
-  },
-  {
-   "timestamp": "2026-11-26T09:48:08+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-26T09:48:08+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "c300aa508fd6550e",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 12,
-     "fiscal": 1,
-     "general": 19
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T09:48:08+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [
-     "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-    ],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-26T09:48:08+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11064,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 956,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-27"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 956 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T09:47:52+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "eu_v04",
-    "error": "HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-   }
-  },
-  {
-   "timestamp": "2026-11-26T08:48:25+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "telegram",
-    "chunks": 1,
-    "ok": 1,
-    "errors": [],
-    "messages": 3
-   }
-  },
-  {
-   "timestamp": "2026-11-26T08:48:24+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "c300aa508fd6550e",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 12,
-     "fiscal": 1,
-     "general": 19
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T08:48:24+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [
-     "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-    ],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-26T08:48:24+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11064,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 956,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-27"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 956 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-26T08:48:07+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "eu_v04",
-    "error": "HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
-   }
-  },
-  {
-   "timestamp": "2026-11-25T21:32:30+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T21:32:30+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "0d47e79a33cdd8e7",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 12,
-     "fiscal": 3,
-     "general": 19
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T21:32:29+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T21:32:29+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11064,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 956,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-27"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 956 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T19:37:49+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T19:37:49+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "0d47e79a33cdd8e7",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 12,
-     "fiscal": 3,
-     "general": 19
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T19:37:49+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T19:37:49+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11064,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 956,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-27"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 956 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T18:52:20+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T18:52:20+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "0d47e79a33cdd8e7",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 12,
-     "fiscal": 3,
-     "general": 19
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T18:52:19+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T18:52:19+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11064,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 956,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-27"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 956 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T12:03:49+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "telegram",
-    "chunks": 1,
-    "ok": 1,
-    "errors": [],
-    "messages": 1
-   }
-  },
-  {
-   "timestamp": "2026-11-25T12:03:49+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "0d47e79a33cdd8e7",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 12,
-     "fiscal": 3,
-     "general": 19
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T12:03:49+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T12:03:49+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11064,
-    "by_issuer": {
-     "DE": 2213,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 956,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-27",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-27"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-25 (2362 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "3 new PDFs, 956 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T09:48:33+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T09:48:33+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "f55bfbafa0866e52",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 11,
-     "fiscal": 3,
-     "general": 18
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T09:48:33+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T09:48:33+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11060,
-    "by_issuer": {
-     "DE": 2212,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 953,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-25",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-16"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-23 (2361 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 953 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T08:48:59+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "telegram",
-    "chunks": 1,
-    "ok": 1,
-    "errors": [],
-    "messages": 1
-   }
-  },
-  {
-   "timestamp": "2026-11-25T08:48:58+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "f55bfbafa0866e52",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 11,
-     "fiscal": 3,
-     "general": 18
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-25T08:48:58+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-25T08:48:58+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11060,
-    "by_issuer": {
-     "DE": 2212,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 953,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-25",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-16"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-23 (2361 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 953 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:33:51+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:33:51+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "3d81f183a40749ae",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 11,
-     "fiscal": 2,
-     "general": 18
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:33:50+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "weekly_tue",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:33:50+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11060,
-    "by_issuer": {
-     "DE": 2212,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 953,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-25",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-16"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-23 (2361 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 953 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:07:32+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "telegram",
-    "chunks": 1,
-    "ok": 1,
-    "errors": [],
-    "messages": 2
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:07:32+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "3d81f183a40749ae",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 11,
-     "fiscal": 2,
-     "general": 18
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:07:32+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "weekly_tue",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-24T23:07:32+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11060,
-    "by_issuer": {
-     "DE": 2212,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 953,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-25",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-16"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 47,
-    "notes": {
-     "DE": "history file to 2026-11-23 (2361 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 953 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-24T22:16:27+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "telegram",
-    "chunks": 1,
-    "ok": 1,
-    "errors": [],
-    "messages": 1
-   }
-  },
-  {
-   "timestamp": "2026-11-24T22:16:26+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "f29223155ce68472",
-    "degraded": [],
-    "streaks": {
-     "central_bank": 11,
-     "fiscal": 2,
-     "general": 18
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-24T22:16:26+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "NEUTRAL",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-24T22:16:26+00:00",
-   "type": "EUR_V04",
-   "category": "system",
-   "details": {
-    "records": 11060,
-    "by_issuer": {
-     "DE": 2212,
-     "FR": 6418,
-     "ES": 587,
-     "IT": 953,
-     "EU": 554,
-     "ESM": 336
-    },
-    "last_settlement": {
-     "FR": "2026-10-21",
-     "DE": "2026-11-25",
-     "ESM": "2026-11-05",
-     "EU": "2026-11-26",
-     "ES": "2026-10-09",
-     "IT": "2026-11-16"
-    },
-    "de_lines": 279,
-    "de_calendar": 35,
-    "weeks": 46,
-    "notes": {
-     "DE": "history file to 2026-11-23 (2361 rows) + 0 current-year rows",
-     "FR": "fixture/proxy 2026-09-11",
-     "ES": "0 new auction pages",
-     "IT": "0 new PDFs, 953 records",
-     "EU_qlik": "engine: 2735 rows / 245 outstanding",
-     "EU": "qlik 540 records; news archive 188 (0 new pages; 0 news records not in qlik)",
-     "ESM": "336 bill records (0 new); outstanding list 116 issues",
-     "FR_syndications": "fixture/proxy 2026-09-11",
-     "FR_reviews": "fixture/proxy 2026-09-11",
-     "FR_buybacks": "91 review months archived (0 new PDFs this run)",
-     "IT_scadenze": "10 CSV links, 0 new snapshots []",
-     "ES_amort": "13.xlsx 10 rows; archive 2025-01→2026-10",
-     "bonds": "redemptions + coupons GROSS from 287 DE (1999→) + 61 EU (2020→) + 200 FR (1999→; buybacks by month from 71 reviews, 50/59 alive lines reconciled ±1 % to the AFT list of 2026-09-11) + 256 IT lines (MEF snapshots 2020-12-31→2026-10-31; BOT via the bill records, EMTN/GLOBAL excluded, 21 CCTeu without coupons); ES 10 redemption dates 2025-01→2026-10 (Bonos + Oblig. + Index., coupons NOT derived: 69 maturities without a known nominal); ESM one-sided"
-    },
-    "fr_recon": {
-     "asof": "2026-09-11",
-     "alive": 59,
-     "matched": 50,
-     "snapped": 1,
-     "rows": [
-      [
-       "FR001400NBC6",
-       40397.0,
-       30797.0,
-       -9600.0,
-       -23.76
-      ],
-      [
-       "FR001400PM68",
-       60789.0,
-       55618.0,
-       -5171.0,
-       -8.51
-      ],
-      [
-       "FR001400FYQ4",
-       24030.0,
-       26178.0,
-       2148.0,
-       8.94
-      ],
-      [
-       "FR0013250560",
-       40908.0,
-       38944.0,
-       -1964.0,
-       -4.8
-      ],
-      [
-       "FR0010371401",
-       29884.0,
-       28517.0,
-       -1367.0,
-       -4.57
-      ],
-      [
-       "FR0000187635",
-       35192.323,
-       36321.0,
-       1128.677,
-       3.21
-      ],
-      [
-       "FR0011317783",
-       61013.0,
-       60083.0,
-       -930.0,
-       -1.52
-      ],
-      [
-       "FR0014003513",
-       38448.0,
-       38048.0,
-       -400.0,
-       -1.04
-      ],
-      [
-       "FR0013200813",
-       36708.0,
-       36448.0,
-       -260.0,
-       -0.71
-      ],
-      [
-       "FR001400AIN5",
-       51178.0,
-       50978.0,
-       -200.0,
-       -0.39
-      ]
-     ],
-     "unmapped_buybacks": [
-      "OAT 8.25% 25/04/2022",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8,50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OAT 8.50% 25/04/2023",
-      "OATei 0,25% 07/25/2024",
-      "OAT 2.0% 24/09/2026"
-     ],
-     "buyback_months": [
-      "2019-01",
-      "2019-02",
-      "2019-03",
-      "2019-04",
-      "2019-05",
-      "2019-06",
-      "2019-08",
-      "2019-09",
-      "2019-10",
-      "2019-11",
-      "2019-12",
-      "2020-02",
-      "2020-03",
-      "2020-07",
-      "2020-08",
-      "2020-09",
-      "2020-12",
-      "2021-01",
-      "2021-02",
-      "2021-03",
-      "2021-04",
-      "2021-05",
-      "2021-10",
-      "2021-11",
-      "2021-12",
-      "2022-01",
-      "2022-02",
-      "2022-03",
-      "2022-04",
-      "2022-05",
-      "2022-06",
-      "2022-08",
-      "2022-09",
-      "2022-10",
-      "2022-11",
-      "2023-08",
-      "2023-09",
-      "2023-10",
-      "2023-11",
-      "2023-12",
-      "2024-01",
-      "2024-02",
-      "2024-03",
-      "2024-04",
-      "2024-05",
-      "2024-07",
-      "2024-08",
-      "2024-09",
-      "2024-10",
-      "2024-11",
-      "2024-12",
-      "2025-02",
-      "2025-03",
-      "2025-04",
-      "2025-05",
-      "2025-06",
-      "2025-07",
-      "2025-08",
-      "2025-09",
-      "2025-10",
-      "2025-11",
-      "2025-12",
-      "2026-01",
-      "2026-02",
-      "2026-03",
-      "2026-04",
-      "2026-05",
-      "2026-06",
-      "2026-07",
-      "2026-08",
-      "2026-09"
-     ]
-    },
-    "it_lines": {
-     "snapshots": [
-      "2020-12-31",
-      "2021-12-31",
-      "2022-12-31",
-      "2023-12-31",
-      "2024-12-31",
-      "2025-01-31",
-      "2025-02-28",
-      "2025-03-31",
-      "2025-04-30",
-      "2025-05-31",
-      "2025-06-30",
-      "2025-07-31",
-      "2025-08-31",
-      "2025-09-30",
-      "2025-10-31",
-      "2025-11-30",
-      "2025-12-31",
-      "2026-01-31",
-      "2026-02-28",
-      "2026-03-31",
-      "2026-04-30",
-      "2026-05-31",
-      "2026-06-30",
-      "2026-07-31",
-      "2026-08-31",
-      "2026-09-30",
-      "2026-10-31"
-     ],
-     "lines": 256,
-     "excluded": {
-      "BOT": 737,
-      "EMTN": 1271,
-      "GLOBAL": 147,
-      "EUROBOND": 50,
-      "Ispa": 140
-     },
-     "cct_no_coupon": 21,
-     "applied_from": "2022-03-14"
-    },
-    "es_redemptions": {
-     "from": "2025-01",
-     "to": "2026-10",
-     "months": 10,
-     "dated_by_records": 6,
-     "dated_month_end": 3,
-     "skipped_coupon_maturities": 69
     }
    }
   }
