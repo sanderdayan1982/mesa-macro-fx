@@ -34,3 +34,13 @@ Prueba en seco local en la box (sin red, `unshare -rn`, con navegador), 10-dic-2
 
 ## Reglas
 Sin `[skip netlify]`, sin secretos, sin IP, sin datos CME/ICE. Ningún lanzamiento manual. No se toca nada del NZD ni los clones del VPS.
+
+## CI de la #58 en modo informativo — run 48429020316 (head 35c3bb145)
+- `refresh-dryrun`: USD ✅ · EUR ✅ · GBP ✅ · NZD ✅ · CHF ✅ · CAD ❌ · JPY ❌ · AUD ❌.
+  - CAD: `tests_t548u_en` / t563u: «19 campos *_es dependientes del dato ausentes…».
+  - JPY: `t563u › tests_jpy_t581u_panel`: «'Unexplained residual' not found».
+  - AUD: `tests_v04 --ccy activation`: «FAIL aud central_bank: no hist_dir → skipped with a note»; `tests_t548u_en` / t563u: nota del vote_gate
+    «sf_repos_margin sin dato nuevo» sin inglés y 5 `*_es` dependientes.
+- `smoke`: rojo solo por `CHECK tests_nzd_t557u 1` (102 CHECK), el rojo conocido de main (B2 del NZD).
+- Los rojos de `refresh-dryrun` quedan visibles en su job pero no bloquean (continue-on-error a nivel de job). La conclusión del run es
+  failure solo por el job `smoke` (tests_nzd_t557u). main no tiene protección de rama ni checks obligatorios (`protected: false`).
