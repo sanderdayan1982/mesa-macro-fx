@@ -10,7 +10,12 @@ filas) se vuelve al estado normal sin tocar nada a mano.
 Dos niveles:
   · serie (append_history_csv, común a las 8 monedas): la serie descargada frente a su CSV de history/;
   · fichero por operación (GBP, ficheros del BoE): las filas de la descarga frente al archivo de filas de history/gbp/_boe_ops_rows/.
-En modo fixtures la regla está apagada (los tests y los goldens no se tocan)."""
+En modo fixtures la regla está apagada (los tests y los goldens no se tocan).
+
+t614u (orden de Sander 9-dic-2026, opción A) — la regla se extiende a las series que DESAPARECEN de verdad: las que están en history/
+con filas y la descarga no las trae (guard_missing). Se publica el último dato oficial guardado con «held_source_regression» (la serie
+no se borra del JSON) y se abre la misma incidencia en /mesa/ (kind «disappeared»). Las series que salen por estar ATRASADAS
+(la descarga las trae, pero antes de su publicación real) siguen la regla t514u (publish_clean), sin cambios."""
 from __future__ import annotations
 
 import json
@@ -103,6 +108,57 @@ def _event(level: str, source: str, name: str, verdict: dict, series: Sequence[s
     ev["note_en"] = ("source regressed (%s republished up to %s) · the last official value of %s is kept"
                      % (ev.get("publisher_en") or source, _day_en(ev["new_last"]), _day_en(ev["stored_last"])))
     return ev
+
+
+def _count_rows(path: str) -> Tuple[int, Optional[str], Optional[float]]:
+    """(rows, last date, last value) of a history/<ccy>/<name>.csv; (0, None, None) when absent or empty."""
+    import csv
+    rows: List[Tuple[str, float]] = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for r in csv.reader(f):
+                if len(r) == 2 and r[0] != "date":
+                    try:
+                        rows.append((r[0], float(r[1])))
+                    except ValueError:
+                        pass
+    if not rows:
+        return 0, None, None
+    rows.sort()
+    return len(rows), rows[-1][0], rows[-1][1]
+
+
+def guard_missing(hist_dir: str, got: Dict[str, Sequence], expected: Dict[str, Sequence[str]], source: str,
+                  publisher_es: Optional[str] = None, publisher_en: Optional[str] = None) -> List[dict]:
+    """t614u: series that DISAPPEAR. `expected` = data key → the config entry keys it feeds; `got` = what this download returned.
+    A key with rows in history/<ccy>/<key>.csv and nothing in `got` is a series that existed and did not arrive: it is NOT dropped,
+    the last stored official datum is published as held_source_regression and an incident is opened (kind «disappeared»).
+    Callers must pass only keys the download is certain to carry in full (an empty answer then means «gone», not «no new rows»);
+    a series that arrives, even late or with no new rows, never reaches here. Recovery is automatic: the next download that carries
+    the series records no event. No-op when the rule is off (fixtures mode)."""
+    if not enabled():
+        return []
+    opened = []
+    for name, entry_keys in expected.items():
+        if [p for p in (got or {}).get(name, []) if p[1] is not None]:
+            continue
+        if any(ev.get("name") == name for ev in _EVENTS):
+            continue
+        path = os.path.join(hist_dir, "%s.csv" % name)
+        n, last, value = _count_rows(path)
+        if not n:
+            continue  # never stored: nothing official to hold (a series that never existed is not «disappeared»)
+        ev = {"ccy": _STATE["ccy"], "level": "series", "kind": "disappeared", "source": "history/%s/%s" % (_STATE["ccy"], os.path.basename(path)),
+              "name": name, "series": [name] + list(entry_keys), "rows_before": n, "rows_after": 0, "stored_last": last, "new_last": None,
+              "lost_dates": [], "missing_after_new_last": [], "stored_value": value}
+        ev["note_es"] = ("la serie no llegó en la descarga (%s) · se mantiene el último dato oficial del %s"
+                         % (publisher_es or source, _day_es(last)))
+        ev["note_en"] = ("the series did not arrive in the download (%s) · the last official value of %s is kept"
+                         % (publisher_en or source, _day_en(last)))
+        ev["publisher_es"], ev["publisher_en"] = publisher_es or source, publisher_en or source
+        _EVENTS.append(ev)
+        opened.append(ev)
+    return opened
 
 
 def _revision_records(name: str, verdict: dict, source: str) -> List[dict]:
@@ -202,9 +258,13 @@ def apply_held(blocks: Dict[str, dict], today: Optional[str] = None) -> List[dic
                         e.update(value=ev["stored_value"], date=ev["stored_last"])  # the last official value kept in history/
                     e.update(status=HELD, source_regression={k: ev[k] for k in ("source", "rows_before", "rows_after", "stored_last", "new_last")},
                              note_es=ev["note_es"], note_en=ev["note_en"])
+                    if ev.get("kind"):
+                        e["source_regression"]["kind"] = ev["kind"]  # t614u: «disappeared»
                     if "calendar_status" in e:
                         e["calendar_status"] = HELD
                     marked.append("%s.%s.%s" % (bname, c, key))
+        if ev.get("kind") == "disappeared" and not marked:
+            continue  # t614u: a vanished series that feeds no published entry has nothing to hold and nothing to show
         inc = {k: v for k, v in ev.items() if k not in ("stored_value",)}
         inc["entries"] = marked
         if today:
