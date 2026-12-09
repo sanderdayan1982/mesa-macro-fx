@@ -311,6 +311,11 @@ TEXT_EN.update({
     "Σ nominal adjudicado ÷ (1 + rendimiento medio/100 × días/365), días = vencimiento − liquidación": "Σ allotted nominal ÷ (1 + average yield/100 × days/365), days = maturity − settlement",
 })
 PATTERNS_EN.insert(0, (re.compile(_MONTH_REF_RX_NZD), _month_ref))
+# t613u: «confirm_text» deja el estado como «SIN DATO NUEVO» a secas cuando no hay lectura de precio o la referencia B pasó su calendario;
+# la plantilla de arriba solo conocía «SIN DATO NUEVO para …», así que ese texto salía sin gemelo inglés y la barrera de publicación lo retenía.
+_MONTH_REF_NODATA_RX = r"(?P<subj>%s) \(referencia mensual de (?P<mo>[a-z]+) de (?P<y>\d{4})\): SIN DATO NUEVO" % "|".join(map(re.escape, _SUBJ_EN))
+PATTERNS_EN.insert(1, (re.compile(_MONTH_REF_NODATA_RX),
+                       lambda m: "%s (monthly reference for %s): NO NEW DATA" % (_SUBJ_EN[m["subj"]], _my(m))))
 PATTERNS_EN += [
     (re.compile(r"balance y flujos mensuales del RBNZ \(R1/R3/D10, (?P<mo>[a-z]+) de (?P<y>\d{4})\): " + _STATE_RX),
      lambda m: "RBNZ monthly balance sheet and flows (R1/R3/D10, %s): %s" % (_my(m), _state(m))),
