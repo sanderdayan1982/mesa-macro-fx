@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-09T00:12:04+00:00",
+ "generated_at": "2026-12-09T00:50:38+00:00",
  "as_of": "2026-12-08",
  "equivalence_quality": "medium-low",
  "equivalence_note": "No single treasury and no daily cash statement. Aggregate central government deposits at the Eurosystem (weekly WFS) are the TGA analog (small: 89bn, most governments hold cash outside the Eurosystem); Δ = drain/injection into excess liquidity. Issuance from the four big DMOs is the supply-side view; TARGET balances (monthly) measure fragmentation. Weighted low by construction.",
@@ -13,10 +13,12 @@
   "series_expected": 13,
   "last_fetch_ok": true,
   "errors": [
+   "ecb_weekly: ILM.W.U2.C.A050100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_weekly: ILM.W.U2.C.A050200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A050200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
    "ecb_weekly: ILM.W.U2.C.A070100.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070100.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
-   "ecb_weekly: ILM.W.U2.C.L050000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L050000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
+   "ecb_weekly: ILM.W.U2.C.A070200.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A070200.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_weekly: ILM.W.U2.C.A080000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.A080000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable",
+   "ecb_weekly: ILM.W.U2.C.L020000.U2.EUR: https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.L020000.U2.EUR: HTTP Error 503: Service Temporarily Unavailable"
   ],
   "series_pending": 1
  },
@@ -1086,18 +1088,17 @@
    "unit": "EUR millions",
    "frequency": "weekly",
    "status": "fresh",
-   "value": 227522.0,
-   "date": "2026-11-27",
-   "prev_value": 182676.0,
-   "prev_date": "2026-11-20",
-   "change_abs": 44846.0,
-   "change_pct": 24.5495,
-   "zscore": 3.6239,
+   "value": 185136.0,
+   "date": "2026-12-04",
+   "prev_value": 227522.0,
+   "prev_date": "2026-11-27",
+   "change_abs": -42386.0,
+   "change_pct": -18.6294,
+   "zscore": -0.4185,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    207643.0,
     203232.0,
     188657.0,
     198347.0,
@@ -1148,7 +1149,8 @@
     185140.0,
     185704.0,
     182676.0,
-    227522.0
+    227522.0,
+    185136.0
    ],
    "high_low": {
     "high": 232243.0,
@@ -1156,9 +1158,9 @@
     "low": 178625.0,
     "low_date": "2026-08-21"
    },
-   "age_days": 12,
-   "confidence": 85,
-   "latest_outlier": true,
+   "age_days": 5,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh",
    "display_only": true,
    "equivalence_note": "the government-deposit breakdown L050100 exists on the portal only since 2025-W45 (verified 2026-09-09); L050000 since 2015 gives the long-run scale (181,821 on 2026-W36 = 89,275 + 92,546)"
