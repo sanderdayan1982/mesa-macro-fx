@@ -1,0 +1,92 @@
+# t614u · prueba en seco sobre main viejo 8b1512ed5 (antes de la #55), 9-dic-2026 ~22:45 WAT (local, py3.13, sin red)
+
+DRYRUN USD ingest.run (sin red) rc=0 PASS
+DRYRUN USD ingest.validate rc=0 PASS
+DRYRUN USD tests_v04 --ccy activation rc=0 PASS
+DRYRUN USD tests_t548u_en rc=0 PASS
+DRYRUN USD t563u_refresh_gate --run-tests rc=0 PASS
+DRYRUN USD PASS
+
+DRYRUN EUR ingest.run (sin red) rc=0 PASS
+DRYRUN EUR ingest.validate rc=0 PASS
+DRYRUN EUR tests_v04 --ccy activation rc=0 PASS
+DRYRUN EUR tests_t548u_en rc=0 PASS
+DRYRUN EUR t563u_refresh_gate --run-tests rc=0 PASS
+DRYRUN EUR PASS
+
+DRYRUN GBP ingest.run (sin red) rc=0 PASS
+DRYRUN GBP ingest.validate rc=0 PASS
+DRYRUN GBP tests_v04 --ccy activation rc=0 PASS
+DRYRUN GBP tests_t548u_en rc=0 PASS
+DRYRUN GBP t563u_refresh_gate --run-tests rc=0 PASS
+DRYRUN GBP PASS
+
+DRYRUN JPY ingest.run (sin red) rc=0 PASS
+DRYRUN JPY ingest.validate rc=1 FAIL
+    SCHEMA fiscal signals/score -> None is not of type 'number'
+    fiscal        ERR as_of=2026-11-27 health=fresh signal=SIN DATO NUEVO
+DRYRUN JPY tests_v04 --ccy activation rc=0 PASS
+DRYRUN JPY tests_t548u_en rc=0 PASS
+DRYRUN JPY t563u_refresh_gate --run-tests rc=1 FAIL
+    GATE FAIL test tests_jpy_t581u_panel rc=1: FAIL: test_all_tabs_and_funding_chart (__main__.Panel.test_all_tabs_and_funding_chart) | FAILED (failures=1)
+    t563u refresh gate jpy: FAIL (1 fallos)
+DRYRUN JPY FAIL
+
+DRYRUN AUD ingest.run (sin red) rc=0 PASS
+DRYRUN AUD ingest.validate rc=1 FAIL
+    SCHEMA central_bank signals/score -> None is not of type 'number'
+    central_bank  ERR as_of=2026-12-08 health=fresh signal=SIN DATO NUEVO
+DRYRUN AUD tests_v04 --ccy activation rc=1 FAIL
+    FAIL aud central_bank: no hist_dir → skipped with a note
+    ok   notify: source error → one sanitized line, remembered by name
+    ok   notify: same source error within 24 h is silent
+    ok   jefe.norm_ppf vs scipy.stats.norm.ppf: max abs error 8.88e-16 over 17 points
+    ok   label: opposite terciles, a missing ranking or both mid → sin señal
+    1 failures
+DRYRUN AUD tests_t548u_en rc=1 FAIL
+    FAIL aud: textos sin inglés: ['regime.json.regimes.central_bank.print.note=vote gate t514u: sf_repos_margin sin dato nuevo']
+    FAIL 5 campos *_es dependientes del dato ausentes, vacíos o fuera del vocabulario: ['data/aud/central_bank.json/signals/alerts[3]/level_es: ruta dependiente esperada ausente', 'data/aud/central_bank.json/signals/alerts[3]/threshold_es: ruta dependiente esperada ausente', 'data/aud/central_bank.json/signals/label_es: ruta dependiente esperada ausente', 'data/aud/regime.json/regimes/central_bank/label_es: ruta dependiente esperada ausente', 'data/aud/regime.json/regimes/central_bank/v03_shadow/raw_regime_es: ruta dependiente esperada ausente']
+    FAIL aud: quality.labels_en_missing = ['regime.json.regimes.central_bank.print.note=vote gate t514u: sf_repos_margin sin dato nuevo']
+DRYRUN AUD t563u_refresh_gate --run-tests rc=1 FAIL
+    GATE FAIL quality.json labels_en_missing: «regime.json.regimes.central_bank.print.note=vote gate t514u: sf_repos_margin sin dato nuevo»
+    GATE FAIL regime.json regimes.central_bank.print.note_en missing (texto «vote gate t514u: sf_repos_margin sin dato nuevo»)
+    GATE FAIL pase del anotador inglés: sin inglés «regime.json.regimes.central_bank.print.note=vote gate t514u: sf_repos_margin sin dato nuevo»
+    GATE FAIL test tests_t548u_en rc=1: FAIL aud: textos sin inglés: ['regime.json.regimes.central_bank.print.note=vote gate t514u: sf_repos_margin sin dato nuevo'] | FAIL 5 campos *_es dependientes del dato ausentes, vacíos o fuera del vocabulario: ['data/aud/central_bank.json/signals/alerts[3]/level_es: ruta dependiente esperada ausente
+    t563u refresh gate aud: FAIL (4 fallos)
+DRYRUN AUD FAIL
+
+DRYRUN NZD ingest.run (sin red) rc=0 PASS
+DRYRUN NZD ingest.validate rc=1 FAIL
+    SCHEMA banking signals/score -> None is not of type 'number'
+    banking       ERR as_of=2026-12-04 health=fresh signal=NO DATA
+    SCHEMA rates signals/score -> None is not of type 'number'
+    rates         ERR as_of=2026-12-07 health=fresh signal=SIN DATO NUEVO
+DRYRUN NZD tests_v04 --ccy activation rc=0 PASS
+DRYRUN NZD tests_t548u_en rc=0 PASS
+DRYRUN NZD t563u_refresh_gate --run-tests rc=1 FAIL
+    GATE FAIL banking.json derived.volume_confirmation.text_en missing (texto «crédito, dinero y depósitos (referencia mensual de octubre de 2026): SIN DATO NU»)
+    GATE FAIL quality.json labels_en_missing: «banking.json.derived.volume_confirmation.text=crédito, dinero y depósitos (referencia mensual de octubre de 2026): SIN D»
+    GATE FAIL pase del anotador inglés: sin inglés «banking.json.derived.volume_confirmation.text=crédito, dinero y depósitos (referencia mensual de octubre de 2026): SIN D»
+    GATE FAIL test tests_nzd_t557u_panel rc=1: FAIL pestaña COMMAND: «_en missing» suelto en «… VOLUME CONFIRMATION (MONTHLY · REFERENCE) NO NEW DATA [text_en missing] B weight 0.15 HOUSING LENDING (BANKS +…»
+    t563u refresh gate nzd: FAIL (4 fallos)
+DRYRUN NZD FAIL
+
+DRYRUN CAD ingest.run (sin red) rc=0 PASS
+DRYRUN CAD ingest.validate rc=1 FAIL
+    SCHEMA rates signals/score -> None is not of type 'number'
+    rates         ERR as_of=2026-12-07 health=fresh signal=SIN DATO NUEVO
+DRYRUN CAD tests_v04 --ccy activation rc=0 PASS
+DRYRUN CAD tests_t548u_en rc=1 FAIL
+    FAIL 19 campos *_es dependientes del dato ausentes, vacíos o fuera del vocabulario: ['data/cad/fiscal.json/derived/boc_holdings_bonds_total/level_es: ruta dependiente esperada ausente', 'data/cad/fiscal.json/derived/boc_share_bonds/level_es: ruta dependiente esperada ausente', 'data/cad/fiscal.json/derived/boc_share_tbills/level_es: ruta dependiente esperada ausente', 'data/cad/fiscal.json/derived/bond_coupons_net_daily/level_es: ruta dependiente esperada ausente', 'data/cad/fiscal.json/derived/bond_redemptions_net_daily/level_es: ruta dependiente esperada ausente']
+DRYRUN CAD t563u_refresh_gate --run-tests rc=1 FAIL
+    GATE FAIL test tests_t548u_en rc=1: FAIL 19 campos *_es dependientes del dato ausentes, vacíos o fuera del vocabulario: ['data/cad/fiscal.json/derived/boc_holdings_bonds_total/level_es: ruta dependiente esperada ausente', 'data/cad/fiscal.json/derived/boc_share_bonds/level_es: ruta dependiente esperada ausente', 'data/cad/fiscal.json/
+    t563u refresh gate cad: FAIL (1 fallos)
+DRYRUN CAD FAIL
+
+DRYRUN CHF ingest.run (sin red) rc=2 PASS
+DRYRUN CHF ingest.validate rc=0 PASS
+DRYRUN CHF tests_v04 --ccy activation rc=0 PASS
+DRYRUN CHF tests_t548u_en rc=0 PASS
+DRYRUN CHF t563u_refresh_gate --run-tests rc=0 PASS
+DRYRUN CHF PASS
+
