@@ -1,14 +1,14 @@
 {
  "currency": "CAD",
- "generated_at": "2026-12-08T07:14:42+00:00",
+ "generated_at": "2026-12-10T20:47:43+00:00",
  "as_of": "2026-12-02",
  "config_version": "0.4.1",
- "regime": "FLOOR_FRICTION",
+ "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.496,
+ "weighted_score": 0.746,
  "block_scores": {
   "central_bank": 1.01,
-  "rates": 0.25,
+  "rates": 1.25,
   "fiscal": -0.105,
   "banking": 0.0
  },
@@ -181,7 +181,7 @@
     "raw": -430.0,
     "denominator": 81270.0,
     "denominator_date": "2026-12-02",
-    "today": "2026-12-08",
+    "today": "2026-12-10",
     "note": null
    },
    "v03_shadow": {
@@ -238,12 +238,12 @@
    "detail_en": "V36628 weekly z -0.3 (STABLE, datum 2026-12-02) · RG monthly INJECTS · NO CONTRADICTION"
   },
   "general": {
-   "regime": "FLOOR_FRICTION",
-   "confirmed": "FLOOR_FRICTION",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": 0.564,
    "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.56 shown for context",
-   "price_gate": "price gate: reserves ample AND friction confirmed",
+   "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
     "fiscal": 0.4
@@ -281,10 +281,10 @@
    },
    "level_weight": 1.0,
    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3",
-   "regime_es": "FRICCIÓN DE SUELO",
-   "confirmed_es": "FRICCIÓN DE SUELO",
-   "regime_en": "FLOOR FRICTION",
-   "confirmed_en": "FLOOR FRICTION",
+   "regime_es": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_en": "NEUTRAL",
    "rule_en": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.56 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
   }
@@ -298,12 +298,12 @@
   "reserves_level": "SAFE",
   "reserves_in_range": false,
   "reserves_above_range": true,
-  "spread_level": "WATCH",
-  "spread_bps": 3.8,
-  "friction_confirmed": true,
-  "spread_level_es": "FRICCIÓN",
+  "spread_level": "SAFE",
+  "spread_bps": 1.0,
+  "friction_confirmed": false,
+  "spread_level_es": "NORMAL",
   "reserves_level_es": "NORMAL",
-  "spread_level_en": "FRICTION",
+  "spread_level_en": "NORMAL",
   "reserves_level_en": "NORMAL"
  },
  "rules": {
@@ -319,17 +319,17 @@
    "name": "CAD Liquidity Tightening",
    "bias": "LIQUIDITY TIGHTENING",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 2,
    "unknown": 0,
    "required": [
     "rates.funding_stress_5d level >= WATCH"
    ],
-   "required_met": true,
+   "required_met": false,
    "details": [
     {
      "condition": "rates.funding_stress_5d level >= WATCH",
-     "met": true,
+     "met": false,
      "condition_en": "rates.funding_stress_5d level >= WATCH"
     },
     {
@@ -346,7 +346,7 @@
    "name": "Silent Fiscal Easing",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 2,
    "total": 3,
    "unknown": 0,
    "required": [
@@ -361,7 +361,7 @@
     },
     {
      "condition": "rates.overnight_minus_policy_bps <= 0",
-     "met": false,
+     "met": true,
      "condition_en": "rates.overnight_minus_policy_bps <= 0"
     },
     {
@@ -439,8 +439,8 @@
    "id": "L5",
    "name": "Curve Normalization",
    "bias": "CURVE NORMALIZATION",
-   "active": false,
-   "conditions_met": 1,
+   "active": true,
+   "conditions_met": 2,
    "total": 3,
    "unknown": 0,
    "required": [],
@@ -458,7 +458,7 @@
     },
     {
      "condition": "rates.overnight_minus_policy_bps <= 0",
-     "met": false,
+     "met": true,
      "condition_en": "rates.overnight_minus_policy_bps <= 0"
     }
    ],
@@ -497,11 +497,11 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "all",
   "backfill": false,
   "errors": []
  },
- "regime_es": "FRICCIÓN DE SUELO",
+ "regime_es": "NEUTRAL",
  "rules_es": {
   "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= ESTRÉS (t520u)",
   "FLOOR_FRICTION": "reserves within/above boc_target_range AND rates.funding_stress_5d >= FRICCIÓN (FRICCIÓN: CORRA − objetivo media 5 d > p80 de la era; t520u)",
@@ -512,7 +512,7 @@
  "flags_es": [
   "fase REPOSICIÓN"
  ],
- "regime_en": "FLOOR FRICTION",
+ "regime_en": "NEUTRAL",
  "rules_en": {
   "LIQUIDITY_SCARCITY": "reserves BELOW boc_target_range (absolute) AND rates.funding_stress_5d >= STRESS (t520u)",
   "FLOOR_FRICTION": "reserves within/above boc_target_range AND rates.funding_stress_5d >= FRICTION (FRICTION: CORRA − target 5-d mean > era p80; t520u)",
