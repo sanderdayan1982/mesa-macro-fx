@@ -1,16 +1,17 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-10T00:18:21+00:00",
- "as_of": "2026-12-08",
+ "generated_at": "2026-12-10T02:32:13+00:00",
+ "as_of": "2026-12-09",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.251,
+ "weighted_score": 0.226,
  "block_scores": {
   "central_bank": 0.67,
   "rates": 0.75,
   "fiscal": -1,
-  "banking": 0
+  "banking": 0,
+  "portfolio_flows": 0
  },
  "weights": {
   "central_bank": 0.3,
@@ -19,7 +20,7 @@
   "banking": 0.1,
   "portfolio_flows": 0.1
  },
- "blocks_used": 4,
+ "blocks_used": 5,
  "regimes": {
   "central_bank": {
    "regime": "NEUTRAL",
@@ -28,8 +29,8 @@
    "score": 0.67,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-12-08",
-   "detail": "CAB 3900600.0 · excess/required 25.55x (SAFE) · ΔCAB d/d -12600.0 · 20d -234100.0 (SAFE) · JGB purchases vs plan -0.014 · CLF 0.0",
+   "as_of": "2026-12-09",
+   "detail": "CAB 3891500.0 · excess/required 25.57x (SAFE) · ΔCAB d/d -9100.0 · 20d -244700.0 (SAFE) · JGB purchases vs plan -0.014 · CLF 0.0",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.75,
@@ -44,15 +45,11 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.585,
+    "effective_score": 0.613,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-08",
+    "as_of": "2026-12-09",
     "recent": [
-     [
-      "2026-12-01",
-      0.5
-     ],
      [
       "2026-12-02",
       0.5
@@ -71,6 +68,10 @@
      ],
      [
       "2026-12-08",
+      0.67
+     ],
+     [
+      "2026-12-09",
       0.67
      ]
     ],
@@ -153,7 +154,7 @@
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": 0.002,
-   "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 122 weeks < 150); dual score +0.00 shown for context",
+   "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 123 weeks < 150); dual score +0.00 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -181,7 +182,7 @@
    "v04_blocks": [],
    "agreement_only": true,
    "era_start": "2024-07-31",
-   "era_weeks": 122,
+   "era_weeks": 123,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
@@ -205,7 +206,7 @@
   "reserves_in_range": false,
   "reserves_above_range": true,
   "spread_level": "NORMAL",
-  "spread_bps": -2.22,
+  "spread_bps": -2.12,
   "friction_confirmed": false
  },
  "rules": {
@@ -378,7 +379,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily_provisional",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
