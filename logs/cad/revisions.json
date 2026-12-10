@@ -2,6 +2,24 @@
  "generated_at": "2026-12-10T20:47:43+00:00",
  "revisions": [
   {
+   "series": "net_issuance_private_v2_daily",
+   "date": "2026-12-03",
+   "old_value": -5000.0,
+   "new_value": -500.0,
+   "delta": 4500.0,
+   "delta_pct": 90.0,
+   "detected_at": "2026-12-10T20:47:42+00:00",
+   "source": "Banco de Canadá · Valet AUC_BOND_RESULTS (bono 5 años CA135087V434, emisión 3-dic, 5.000, BoC 0) + AUC_TBILL_C_RESULTS_DETAILS (letra CMB CA1350Z7FU32, subasta 27-nov, vto 3-dic, 4.500) + GOC_OUTSTANDING (4.500 en circulación el 2-dic, sin ella el 3-dic) + página de tenencias del BoC (0 en esa ISIN)",
+   "rule": "t634u_derived_recompute",
+   "kind": "recálculo derivado: vencimiento omitido",
+   "note": "No es una revisión de la fuente ni un error de unidades. El −5.000 omitía el vencimiento de 4.500 de la letra de gestión de caja CA1350Z7FU32 (subasta 27-nov, vto 3-dic, BoC 0): la foto de GOC_OUTSTANDING del 3-dic ya no la traía y, al llegar la del 8-dic, el archivo mensual la sustituyó y el 3-dic volvió a leerse con la del 30-nov. Cifra real: −5.000 (bono 5 años) + 4.500 (vencimiento CMB) = −500. Solo cambia la tarjeta de principal a 5 días; ningún voto ni régimen.",
+   "series_en": "net_issuance_private_v2_daily",
+   "source_en": "Bank of Canada · Valet AUC_BOND_RESULTS (5-year bond CA135087V434, issued 3-Dec, 5,000, BoC 0) + AUC_TBILL_C_RESULTS_DETAILS (CMB CA1350Z7FU32, auction 27-Nov, matures 3-Dec, 4,500) + GOC_OUTSTANDING (4,500 outstanding on 2-Dec, gone on 3-Dec) + BoC holdings page (0 in that ISIN)",
+   "rule_en": "t634u_derived_recompute",
+   "kind_en": "derived recompute: omitted maturity",
+   "note_en": "Not a source revision and not a units error. The −5,000 omitted the 4,500 maturity of cash management bill CA1350Z7FU32 (auction 27-Nov, matures 3-Dec, BoC 0): the 3-Dec GOC_OUTSTANDING snapshot no longer listed it and, when the 8-Dec one arrived, the monthly archive replaced it and 3-Dec was read again with the 30-Nov snapshot. Real figure: −5,000 (5-year bond) + 4,500 (CMB maturity) = −500. Only the 5-day principal card changes; no vote or regime."
+  },
+  {
    "series": "total_assets",
    "date": "2026-12-02",
    "old_value": 240688.0,
