@@ -37,15 +37,25 @@ def scrub(text: str) -> str:
     return text
 
 
+ERR_START = ("FAIL", "GATE FAIL", "SCHEMA", "MISSING", "HEARTBEAT", "ERROR")
+ERR_RX = re.compile(r"\s(ERR|FAIL)\b")
+MAX_LINES = 40
+
+
 def error_lines(output: str) -> list:
-    """líneas informativas del fallo: primero las «FAIL …» del test (la causa), si no la excepción final, si no la última línea"""
+    """t613u/t614u: TODAS las líneas de error de la barrera, en el orden de la salida (antes solo 3 «FAIL» y la última excepción, y el
+    validador, que imprime «SCHEMA …» y luego «<capa> ERR …», dejaba solo la última línea: el 9-dic no se veía la causa del NZD).
+    Cuenta como error: «FAIL…», «GATE FAIL…», «SCHEMA…», «MISSING…», «HEARTBEAT…», «ERROR…», las líneas de estado « ERR » del validador y
+    la excepción final. Si no hay ninguna, la última línea."""
     lines = [x.rstrip() for x in output.splitlines() if x.strip()]
-    fails = [x for x in lines if x.startswith("FAIL") or x.startswith("GATE FAIL")]
-    exc = [x for x in lines if EXC_RX.match(x.strip())]
-    picked = fails[:3] + (exc[-1:] if exc and exc[-1] not in fails else [])
+    # orden: primero las «FAIL …» (la causa, como antes), luego el resto de marcadores en el orden de la salida, al final la excepción
+    first = [x for x in lines if x.startswith(("FAIL", "GATE FAIL"))]
+    marks = [x for x in lines if x not in first and (x.strip().startswith(ERR_START) or ERR_RX.search(x))]
+    exc = [x for x in lines if x not in first and x not in marks and EXC_RX.match(x.strip())]
+    picked = first + marks + exc
     if not picked:
         picked = lines[-1:]
-    return [scrub(x)[:300] for x in picked]
+    return [scrub(x)[:300] for x in picked[:MAX_LINES]]
 
 
 def incident(ccy: str, barrier: str, rc: int, output: str, env=None) -> dict:
@@ -55,7 +65,7 @@ def incident(ccy: str, barrier: str, rc: int, output: str, env=None) -> dict:
     lines = error_lines(output)
     return {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "ccy": ccy, "barrier": barrier, "rc": rc,
             "run": run, "run_url": "%s/%s/actions/runs/%s" % (server, repo, run) if run and repo else None,
-            "line": lines[0] if lines else "", "lines": lines, "published": False, "kept": "last good data/%s" % ccy}
+            "line": (lines[0] if len(lines) == 1 else " | ".join(lines)[:600]) if lines else "", "lines": lines, "published": False, "kept": "last good data/%s" % ccy}
 
 
 def append_incident(root: str, ccy: str, inc: dict) -> str:

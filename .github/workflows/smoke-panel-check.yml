@@ -46,3 +46,46 @@ jobs:
           if [ "$total" -eq 0 ]; then echo "::error::smoke.sh no escribió ningún CHECK"; exit 1; fi
           if [ -n "$bad" ]; then echo "::error::CHECK distinto de 0:"; echo "$bad"; exit 1; fi
           echo "todos los CHECK en 0"
+
+  # t614u · orden de Sander 9-dic-2026 (punto 4): el smoke solo mira el dato ya publicado; la #46 (schema «else» → NZD) y el CAD
+  # (rates.json signals.label_es) llegaron a main por eso. Prueba en seco del refresco de las 8 monedas en cada PR: pipeline completo
+  # sin red con lo guardado (history/, logs/<ccy>/raw) en una copia temporal, las mismas barreras que el refresco real
+  # (ingest.validate, tests_v04 --ccy activation, tests_t548u_en, t563u_refresh_gate --run-tests), sin publicar ni commitear nada.
+  # Si el refresco de una moneda se rompe, su job sale en rojo con la moneda, la barrera y todas las líneas de error.
+  refresh-dryrun:
+    name: refresh-dryrun (${{ matrix.ccy }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # t627u · orden de Sander 10-dic-2026 (punto 1): la prueba en seco entra en main como INFORMATIVA. Corre en cada PR y escribe en el
+    # resumen del job el resultado por moneda y TODAS las líneas de error de cada barrera, pero no bloquea la fusión: un rojo de una
+    # moneda deja su job en rojo (visible) sin tumbar el run. Pasará a obligatoria (quitando esta línea) en su propia PR, con su acta,
+    # cuando las 8 monedas estén en verde.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        ccy: [usd, eur, gbp, jpy, aud, nzd, cad, chf]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-test.txt pyyaml numpy scipy
+
+      - name: Cache playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-1.65.3
+
+      - name: Install chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Allow a network-less namespace for the dry run (unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: "Refresh dry run (t614u: sin red, sin publicar)"
+        run: python tools/t614u_refresh_dryrun.py --ccy ${{ matrix.ccy }}

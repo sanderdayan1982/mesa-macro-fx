@@ -127,7 +127,7 @@ def clean_block(bname: str, blk: dict, only: Optional[set] = None) -> List[dict]
             e["status"] = st
             if "calendar_status" in e:
                 e["calendar_status"] = st
-            e["estado"] = "FRESCA" if st == "fresh" else "MANTENIDA (FUENTE RETROCEDIÓ)" if st == "held_source_regression" else "REFERENCIA"
+            e["estado"] = "FRESCA" if st == "fresh" else ("MANTENIDA (SERIE NO LLEGÓ)" if (e.get("source_regression") or {}).get("kind") == "disappeared" else "MANTENIDA (FUENTE RETROCEDIÓ)") if st == "held_source_regression" else "REFERENCIA"
             if isinstance(e.get("members"), dict):  # grouped cards (repo pressure): members carry their own state
                 for m, mv in e["members"].items():
                     if isinstance(mv, dict) and "status" in mv:
