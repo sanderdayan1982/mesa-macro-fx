@@ -1,16 +1,16 @@
 {
  "currency": "CHF",
- "generated_at": "2026-12-10T10:02:53+00:00",
+ "generated_at": "2026-12-11T03:03:12+00:00",
  "as_of": "2026-12-04",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.33,
+ "weighted_score": 0.465,
  "block_scores": {
   "central_bank": 0.7,
   "rates": 0,
-  "fiscal": 0.15,
-  "banking": 0
+  "fiscal": 0,
+  "banking": 1
  },
  "weights": {
   "central_bank": 0.45,
@@ -72,10 +72,10 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.15,
+   "score": 0,
    "label": "ESTABLE",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-04",
+   "as_of": "2026-12-11",
    "detail": "",
    "raw_regime": "NEUTRAL",
    "cuts": {
@@ -91,14 +91,18 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.15,
+    "effective_score": 0.075,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-04",
+    "as_of": "2026-12-11",
     "recent": [
      [
       "2026-12-04",
       0.15
+     ],
+     [
+      "2026-12-11",
+      0.0
      ]
     ],
     "pending_days": null,
@@ -106,10 +110,10 @@
    },
    "components": {
     "direction": {
-     "date": "2026-12-04",
-     "value": -111.75,
-     "p_low": -245.63,
-     "p_high": 123.15
+     "date": "2026-12-11",
+     "value": 45.4,
+     "p_low": -244.574,
+     "p_high": 120.92
     }
    }
   },
@@ -117,8 +121,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.48,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.48 shown for context",
+   "score": 0.42,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.42 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -146,7 +150,7 @@
    "v04_blocks": [],
    "agreement_only": true,
    "era_start": "2022-09-22",
-   "era_weeks": 219,
+   "era_weeks": 220,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
@@ -159,7 +163,8 @@
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
   "PHASE_STEADY",
-  "BANCO_CENTRAL_DIVERGENTE"
+  "BANCO_CENTRAL_DIVERGENTE",
+  "TRANSMISION_DIVERGENTE"
  ],
  "overlays": {},
  "inputs": {
@@ -322,7 +327,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly_thu",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
