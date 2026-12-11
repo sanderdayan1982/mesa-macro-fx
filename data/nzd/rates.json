@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-10T22:07:17+00:00",
+ "generated_at": "2026-12-11T04:01:31+00:00",
  "as_of": "2026-12-09",
  "equivalence_quality": "high",
  "equivalence_note": "B2 daily close (T-1, 15:00 NZT). Floor system: the overnight interbank rate should sit at/just above the OCR; it is published only on days with trades (sparse) → the daily stress spread is the 30-day bank bill − OCR with a persistence rule, corrected for hike pricing by the 90-day bill and 1-year swap; the OMO price is fixed (OCR + 10) so price stress shows up in ORRF use and bills, not in the operation | v0.2: B2 bank bills are NZFMA/LSEG closing rates (the 10:20 NZT BKBM fixing itself is published by NZFBF; public delayed feed unverified — pending); NZ OIS has no public feed (not available, not proxied)",
@@ -96,7 +96,7 @@
     "low": 2.75,
     "low_date": "2026-09-28"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -448,7 +448,7 @@
     "low": 2.75,
     "low_date": "2026-09-28"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -810,7 +810,7 @@
     "low": 3.25,
     "low_date": "2026-09-28"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -1172,8 +1172,8 @@
     "low": 2.28,
     "low_date": "2026-06-17"
    },
-   "age_days": 6,
-   "confidence": 100,
+   "age_days": 7,
+   "confidence": 85,
    "latest_outlier": false,
    "history": {
     "dates": [
@@ -1521,7 +1521,7 @@
     "low": 21115.0,
     "low_date": "2026-01-02"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -1738,7 +1738,7 @@
     "low": 16.0,
     "low_date": "2026-11-03"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -2117,7 +2117,7 @@
     "low": 2.0,
     "low_date": "2026-10-13"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -2504,7 +2504,7 @@
     "low": 0.04,
     "low_date": "2026-10-13"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -2854,7 +2854,7 @@
     "low": 36.0,
     "low_date": "2026-11-05"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -3229,7 +3229,7 @@
     "low": 71.0,
     "low_date": "2026-11-06"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -3609,7 +3609,7 @@
     "low": 18.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -3959,7 +3959,7 @@
     "low": 102.0,
     "low_date": "2026-10-29"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -4309,7 +4309,7 @@
     "low": 86.0,
     "low_date": "2026-11-27"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -4687,7 +4687,7 @@
     "low": 28.0,
     "low_date": "2026-10-01"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -5056,7 +5056,7 @@
     "low": -17.0,
     "low_date": "2026-10-15"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -5425,7 +5425,7 @@
     "low": -54.0787,
     "low_date": "2025-12-26"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -6143,7 +6143,7 @@
      "STRESS": 40,
      "CRISIS": 60
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "raw spread: +25 WATCH / +40 STRESS / +60 CRISIS (desk proposal); confirmation by overnight or ORRF",
     "level_es": "VIGILANCIA",
     "threshold_es": {
@@ -6168,7 +6168,7 @@
      "STRESS": 25,
      "CRISIS": 45
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "floor test on published days (+10 WATCH, +25 STRESS, ≤ −5 leak)",
     "level_es": "NORMAL",
     "threshold_es": {
@@ -6194,7 +6194,7 @@
      "STRESS_high": null,
      "STRESS_low": null
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "BKBM − OCR (V3.1): term premium + hike pricing",
     "level_es": "VIGILANCIA",
     "threshold_es": {
@@ -6222,7 +6222,7 @@
      "STRESS_high": null,
      "STRESS_low": null
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "swap 1y − OCR: context, never subtracted (N3)",
     "level_es": "NORMAL",
     "threshold_es": {
@@ -6250,7 +6250,7 @@
      "STRESS_high": null,
      "STRESS_low": null
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "NZGB curve slope",
     "level_es": "NORMAL",
     "threshold_es": {
@@ -6276,7 +6276,7 @@
      "WATCH": 50.0,
      "STRESS": 54.0
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "supply indigestion / offshore demand (p90 WATCH, p97 STRESS)",
     "level_es": "NORMAL",
     "threshold_es": {
@@ -6298,7 +6298,7 @@
      "WATCH": 15,
      "STRESS": 25
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "±15 bp WATCH, ±25 bp STRESS in 5 sessions",
     "level_es": "NORMAL",
     "threshold_es": {
@@ -7330,12 +7330,6 @@
     "label_en": "HIKE PRICING"
    },
    {
-    "date": "2026-11-05",
-    "label": "HIKE PRICING",
-    "score": 0.25,
-    "label_en": "HIKE PRICING"
-   },
-   {
     "date": "2026-11-11",
     "label": "HIKE PRICING",
     "score": 0.25,
@@ -7937,6 +7931,12 @@
    },
    {
     "date": "2026-12-03",
+    "label": "HIKE PRICING",
+    "score": 0.25,
+    "label_en": "HIKE PRICING"
+   },
+   {
+    "date": "2026-12-04",
     "label": "HIKE PRICING",
     "score": 0.25,
     "label_en": "HIKE PRICING"
