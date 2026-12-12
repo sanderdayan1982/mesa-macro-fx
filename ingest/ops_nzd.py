@@ -347,6 +347,12 @@ def net_issuance_private(tender_settled: Series, bill_matured: Series, coupons_p
     return _dense(_bucket(m), days)
 
 
+def net_issuance_private_ex_coupons(tender_settled: Series, bill_matured: Series, days: List[str], bond_redeemed: Optional[Series] = None,
+                                    bond_repurchased: Optional[Series] = None) -> Series:
+    """t612u (orden de Sander t621u, as GBP t604u): net issuance WITHOUT coupons; the market coupons are piece 1 (interest spending), own series"""
+    return net_issuance_private(tender_settled, bill_matured, [], days, bond_redeemed, bond_repurchased)
+
+
 # ───────────────────────── RBNZ D3 OMO per operation → settled / matured / calendar ─────────────────────────
 def omo_flows(rr_rows: List[dict], days: List[str]) -> Dict[str, Series]:
     inj: Dict[str, float] = defaultdict(float)

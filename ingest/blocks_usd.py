@@ -294,6 +294,7 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     D["tga_reserve_impact"]["badge"] = None if not imp else ("reserves add" if imp[-1][1] >= 0 else "reserves drain")
     ddod = S.diff_series(raw["debt_total"])
     D["debt_total_dod"] = entry("debt_total_dod", ddod, "Δ Total public debt d/d", "daily", unit, cfg, status="fresh" if ddod else "unavailable", z_window=30)
+    D["net_issuance_cash_5d"] = net_issuance_cash_card(cfg, di, dr)
     # MTD / FYTD net flows (from the DTS cumulative fields)
     for suf, lab in (("mtd", "Month to Date"), ("fytd", "Fiscal Year to Date")):
         g = lambda sid: S.clean(data.get(sid + "|" + suf, []))
@@ -398,6 +399,22 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     history = {"dates": dates, "rows": rows, "items": items, "seasonal": {d: _seasonal_flag(d) for d in dates if _seasonal_flag(d)},
                "signal_log": [{"date": d, "label": "inject" if v >= 0 else "drain", "score": v, "note": "NTF daily"} for d, v in ntf[-15:]][::-1]}
     return _base("USD", "fiscal", cfg, b, E, D, signals, history)
+
+
+NET_CASH_5D_ES = "Emisión neta de deuda en efectivo, 5 sesiones (DTS Table IIIB, total: no separa sector privado; − = drenaje)"
+NET_CASH_5D_EN = "Net cash debt issuance, 5 sessions (DTS Table IIIB, total: does not separate the private sector; − = drain)"
+
+
+def net_issuance_cash_card(cfg: dict, issues: Series, redemptions: Series) -> dict:
+    """t612u (orden de Sander t620u, 8-dic-2026): −(debt issues − debt redemptions) summed over the same five sessions the F4 summed,
+    panel sign (− = drain). Table IIIB is the total: it does not separate the private sector. Context for the F4: it does not vote."""
+    daily = S.merge_series(issues, redemptions, lambda i, r: abs(r) - abs(i))
+    five = S.rolling_sum(daily, 5)
+    e = entry("net_issuance_cash_5d", five, NET_CASH_5D_EN, "daily", cfg["units"]["balance_sheet"], cfg, "DTS:debt_issues − DTS:debt_redemptions",
+              status="fresh" if five else "unavailable",
+              equivalence_note="−(Σ5 public debt cash issues − Σ5 public debt cash redemptions), Table IIIB; total, no private-sector split; does not vote (t612u)")
+    e.update(label_en=NET_CASH_5D_EN, label_es=NET_CASH_5D_ES, sign="− = drain", display_only=True, votes=False)
+    return e
 
 
 # ═══════════════════════ 3 · BANKING TRANSMISSION (H.8 weekly) ═══════════════════════
