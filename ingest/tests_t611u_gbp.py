@@ -31,7 +31,9 @@ from ingest import gbp_t611u as G  # noqa: E402
 from ingest.run import append_history_csv, BOE_ROWS_GUARD  # noqa: E402
 
 CFG = json.load(open(os.path.join(ROOT, "config", "gbp.json"), encoding="utf-8"))
-SEED = os.path.join(ROOT, "history", "gbp", "_boe_ops_rows", "iltr.json")
+# t634u: de dato vivo a fixture. El fichero de operaciones ILTR del BoE tal como estaba al escribirse el test (468 filas hasta el 1-dic-2026,
+# commit 0f997c898); el archivo vivo cambia con cada refresco (el BoE ya volvió a publicar el fichero completo, 469 filas).
+SEED = os.path.join(ROOT, "ingest", "fixtures", "t611u", "gbp_boe_ops_rows", "iltr.json")
 NOTE_ES = "fuente retrocedió (BoE re-publicó hasta el 3-nov) · se mantiene el último dato oficial del 1-dic"
 
 

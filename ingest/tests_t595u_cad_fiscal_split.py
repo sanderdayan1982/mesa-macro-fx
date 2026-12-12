@@ -19,7 +19,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.environ.get("T595U_ROOT", ROOT)
 CFG = json.load(open(os.path.join(ROOT, "config", "cad.json")))
 SPEC = CFG["blocks"]["fiscal"]["fiscal_flow_ex_financing"]
-H = os.path.join(DATA, "history", "cad")
+# t634u: de dato vivo a fixture. [1]-[3] fijan cifras (principal +6 821,795, 1-dic, semanas cerradas): leen las series tal como estaban el
+# 8-dic-2026 (ingest/fixtures/t595u/history/cad, commit a03ca30b2, día en que se escribió el test), nunca history/cad vivo. Una revisión oficial
+# de la fuente (p. ej. la emisión neta del 3-dic) ya no rompe la lógica. [4] es coherencia entre ficheros publicados, sin cifras fijas: sigue vivo.
+H = os.path.join(ROOT, "ingest", "fixtures", "t595u", "history", "cad")
 EPS = 1e-6
 
 
