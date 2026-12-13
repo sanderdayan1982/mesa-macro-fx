@@ -274,6 +274,10 @@ def annotate_obj(obj, path="", missing=None, funding=False, lang="es"):
             obj[dst] = es
             if miss:
                 missing.append("%s.%s=%s" % (path, src, obj[src]))
+        elif src == "etiqueta" and isinstance(obj.get(src), str) and obj[src] in _ES_VALUES and dst not in obj:
+            # t677u: la etiqueta ya está en español y con tilde (INYECCIÓN) → no pasa por _is_code y etiqueta_es desaparecía de signals;
+            # el gemelo es el mismo texto (mismo criterio que la rama t536u de arriba). Sin tilde se sigue por la rama de arriba.
+            obj[dst] = obj[src]
     lab = obj.get("label")
     if isinstance(lab, str) and lab and (_is_code(lab) or lab in REGIME_ES or lab.replace(" ", "_") in REGIME_ES or lab.replace("_", " ") in REGIME_ES):
         if lab in REGIME_ES or lab.replace(" ", "_") in REGIME_ES or lab.replace("_", " ") in REGIME_ES:
