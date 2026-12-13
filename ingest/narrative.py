@@ -39,7 +39,7 @@ CHF_PHASE_ES = {"FX_EXPANSION": "EXPANSIÓN POR COMPRAS", "FX_CONTRACTION": "CON
 # en tablas aparte para no ampliar GEN_ENUM (enumeración del régimen general que leen gate.py y agent.json del CAD).
 TRANSMISSION_ES = {"GREEN": "RELAJA", "RED": "ENDURECE", "YELLOW": "ESTABLE", "NO SIGNAL": "SIN SEÑAL"}
 ROLE_ES = {"context": "CONTEXTO", "vote": "VOTA"}
-SIGNAL_ES = {"BAND_LOW": "BANDA BAJA", "BAND_HIGH": "BANDA ALTA", "BAND_MID": "BANDA MEDIA", **TRANSMISSION_ES}
+SIGNAL_ES = {"BAND_LOW": "BANDA BAJA", "BAND_HIGH": "BANDA ALTA", "BAND_MID": "BANDA MEDIA", "NEUTRAL": "NEUTRAL", **TRANSMISSION_ES}  # t677u: NEUTRAL (net_liquidity_wow_pct del AUD)
 # t541u: dependencia del repo (AUD) — mismo texto en central_bank.json (REPO_DEPENDENCE_ELEVATED + price_confirmation) y en regime.json (HEALTHY/STRESS)
 REPO_DEPENDENCE_ES = {"REPO_DEPENDENCE_HEALTHY": "DEPENDENCIA DEL REPO ELEVADA (sana: sin tensión de precio)",
                       "REPO_DEPENDENCE_STRESS": "DEPENDENCIA DEL REPO ELEVADA (con tensión de precio)"}
@@ -58,7 +58,7 @@ CHF_PHASE_EN = {"FX_EXPANSION": "EXPANSION THROUGH PURCHASES", "FX_CONTRACTION":
             "ABSORBING": "DRAIN THROUGH ABSORPTION", "SUPPLYING": "LIQUIDITY PROVISION"}
 TRANSMISSION_EN = {"GREEN": "EASING", "RED": "TIGHTENING", "YELLOW": "STABLE", "NO SIGNAL": "NO SIGNAL"}
 ROLE_EN = {"context": "CONTEXT", "vote": "VOTES"}
-SIGNAL_EN = {"BAND_LOW": "LOW BAND", "BAND_HIGH": "HIGH BAND", "BAND_MID": "MID BAND", **TRANSMISSION_EN}
+SIGNAL_EN = {"BAND_LOW": "LOW BAND", "BAND_HIGH": "HIGH BAND", "BAND_MID": "MID BAND", "NEUTRAL": "NEUTRAL", **TRANSMISSION_EN}  # t677u
 REPO_DEPENDENCE_EN = {"REPO_DEPENDENCE_HEALTHY": "REPO DEPENDENCE ELEVATED (healthy: no price stress)",
                       "REPO_DEPENDENCE_STRESS": "REPO DEPENDENCE ELEVATED (with price stress)"}
 # pares *_ES ↔ *_EN (mismas claves): sirven para el test de paridad y para pasar al inglés una etiqueta que el motor ya escribió en español
