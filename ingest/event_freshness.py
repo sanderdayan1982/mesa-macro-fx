@@ -241,6 +241,14 @@ def keep_announcements(path, snapshots, today):
         old_dates = set(old) if isinstance(old, list) else set()
         new = snapshots.get(key) or {}
         current_dates = set(new.get("dates", []))
+        if new.get("authoritative"):
+            # t686u: calendario completo de la fuente (p. ej. vencimientos por operación del RBA): no se mezclan días archivados que la
+            # fuente ya no tiene; solo se archivan sus fechas futuras
+            merged[key] = {"dates": sorted(current_dates), "verified": new.get("verified", False)}
+            upcoming = {day for day in current_dates if day >= today.isoformat()}
+            if upcoming:
+                archive[key] = sorted(upcoming)
+            continue
         merged[key] = {"dates": sorted(old_dates | current_dates), "verified": new.get("verified", False)}
         # Completed operations already live in the source archives. Save the dates
         # known in advance, which otherwise disappear from the current announcements.
