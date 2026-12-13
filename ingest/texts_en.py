@@ -158,6 +158,8 @@ TEXT_EN = {
     "BoC Valet diario · dato T publicado el mismo día hábil T (índice compuesto CORRA, 09:00 ET)": "BoC Valet daily · datum T published on the same business day T (CORRA compounded index, 09:00 ET)",
     "BoC Valet diario · dato T visible en Valet el día hábil T+2 (observado 2026-12-05: el viernes 4-dic el último era el 2-dic)": "BoC Valet daily · datum T visible in Valet on business day T+2 (observed 2026-12-05: on Friday 4-Dec the latest was 2-Dec)",
     "BoC banda operativa · cambia solo en fechas de decisión; vigente hasta el próximo cambio": "BoC operating band · changes only on decision dates; in force until the next change",
+    # t694u: gemela en inglés de la etiqueta ecb_step (#76, t689u)
+    "BCE tipos oficiales (DFR, MRO, MLF) · cambian solo en fechas de decisión del Consejo de Gobierno; vigentes hasta el próximo cambio": "ECB key rates (DFR, MRO, MLF) · change only on Governing Council decision dates; in force until the next change",
     "contexto (t520u: el nivel de funding es rates.funding_stress_5d)": "context (t520u: the funding level is rates.funding_stress_5d)",
     "CORRA − objetivo, media 5 d: > p80 fricción · > p97 + intervención = estrés": "CORRA − target, 5-d mean: > p80 friction · > p97 + intervention = stress",
 }
