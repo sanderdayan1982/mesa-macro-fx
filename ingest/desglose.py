@@ -254,9 +254,11 @@ def line(ccy: str, fi: dict, cb: dict, lang: str = "es") -> str:
             return "%s detenido: la identidad pieza 1 + pieza 2 = −Δcaja no cuadra (%s) · QT del banco central: %s." % (head, ", ".join(idc["failed"][:3]), p3)
         return "%s stopped: the identity piece 1 + piece 2 = −Δcash does not hold (%s) · central-bank QT: %s." % (head, ", ".join(idc["failed"][:3]), p3)
     if cash is None or p2 is None:
+        when_es = ("%s al %s" % (per, _day(d, lang))) if d else ("%s: sin dato publicado" % per)
+        when_en = ("%s to %s" % (per, _day(d, lang))) if d else ("%s: no published datum" % per)
         if es:
-            return "%s (%s al %s): saldo fiscal puro sin dato · gestión de deuda sin dato · QT del banco central: %s." % (head, per, _day(d, lang), p3)
-        return "%s (%s to %s): pure fiscal balance no datum · debt management no datum · central-bank QT: %s." % (head, per, _day(d, lang), p3)
+            return "%s (%s): saldo fiscal puro sin dato · gestión de deuda sin dato · QT del banco central: %s." % (head, when_es, p3)
+        return "%s (%s): pure fiscal balance no datum · debt management no datum · central-bank QT: %s." % (head, when_en, p3)
     div = UNITS[ccy][1]
     c_cash, c2 = _cents(cash, div), _cents(p2, div)
     c1 = c_cash - c2
