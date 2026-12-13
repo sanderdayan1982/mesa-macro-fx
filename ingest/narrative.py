@@ -110,6 +110,8 @@ for _n, _tes, _ten in PAIRS_ES_EN[::-1]:
     for _k, _v in _tes.items():
         if _k in _ten:
             ES_TO_EN[_v] = _ten[_k]
+# t686u: estados de una serie mantenida por la regla t611u/t614u (publish_clean) con su gemelo inglés
+ES_TO_EN.update({"MANTENIDA (SERIE NO LLEGÓ)": "HELD (SERIES DID NOT ARRIVE)", "MANTENIDA (FUENTE RETROCEDIÓ)": "HELD (SOURCE REGRESSED)"})
 _EN_VALUES = set().union(*(set(t.values()) for t in (REGIME_EN, LEVEL_EN_FUNDING, LEVEL_EN_SERIES, PHASE_EN, TRANSMISSION_EN, ROLE_EN, SIGNAL_EN)))
 
 _FUNDING_KEYS = {"funding_stress_5d"}
@@ -207,7 +209,7 @@ def annotate_obj(obj, path="", missing=None, funding=False, lang="es"):
         return missing
     name = path.rsplit(".", 1)[-1] if path else ""
     is_fund = funding or name in _FUNDING_KEYS or str(obj.get("metric") or "").split(".")[-1] in _FUNDING_KEYS
-    if "level" in obj and not isinstance(obj.get("level"), (dict, list)):
+    if "level" in obj and not isinstance(obj.get("level"), (dict, list)) and "source_regressions" not in path:  # t686u: «level» de una incidencia t611u (series/file) no es un nivel
         es, miss = translate_level(obj["level"], is_fund)
         obj["level_es"] = es
         if miss and obj["level"] not in (None, ""):
@@ -321,7 +323,7 @@ def _annotate_obj_en(obj, path, missing, funding):
         return missing
     name = path.rsplit(".", 1)[-1] if path else ""
     is_fund = funding or name in _FUNDING_KEYS or str(obj.get("metric") or "").split(".")[-1] in _FUNDING_KEYS
-    if "level" in obj and not isinstance(obj.get("level"), (dict, list)):
+    if "level" in obj and not isinstance(obj.get("level"), (dict, list)) and "source_regressions" not in path:  # t686u
         en, miss = translate_level(obj["level"], is_fund, "en")
         obj["level_en"] = en
         if miss and obj["level"] not in (None, ""):
