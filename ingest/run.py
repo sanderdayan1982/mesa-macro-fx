@@ -1199,7 +1199,8 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                     if not row.get("settlements") and saved.get("settlements") and row.get("result_href") == saved.get("result_href"):
                         row.update(settlements=saved["settlements"], settlement_date=saved["settlement_date"])
                     cached[key] = row
-                cal = sorted(cached.values(), key=lambda row: (row["date"], row["issue"]))
+                from .ops_jpy import dedupe_calendar  # t670u
+                cal = dedupe_calendar(sorted(cached.values(), key=lambda row: (row["date"], row["issue"])))
                 data["_auction_calendar"] = cal  # type: ignore  (list of dicts; not a Series — excluded from history CSVs)
                 if not fx:  # side archive so the lanes that do not fetch the calendar (provisional, ten-day, monthly) keep the entry
                     json.dump(cal, open(os.path.join(hist_dir, "_auction_calendar.json"), "w", encoding="utf-8"))
