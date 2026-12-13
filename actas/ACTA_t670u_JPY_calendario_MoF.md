@@ -50,3 +50,18 @@ Sander tiene más de 1.600 mensajes sin leer: un aviso por cada login SSH y por 
 
 - Refresco JPY daily en copia local con el arreglo: coverage_gaps [], mof_cut 2026-12-13, net_issuance_private_weekly fresh 2026-12-11.
 - tests_jpy_ops, t581u, t587u, t590u_qt, t594u_fiscal_puro, t581u_panel, t670u_calendar: OK. t563u_refresh_gate --ccy jpy --run-tests: PASS (0 fallos).
+
+## Publicación tras el arreglo: voto fiscal antes y después (13-dic-2026)
+
+- PR #61 fusionada: merge 3abbc377. Lanzamiento manual refresh-jpy lane=all: run 49100786790 (11:54 WAT, success) → commit a9e64a2 «data(jpy): all refresh 2026-12-13T10:57Z».
+- JPY quality.json generado 2026-12-13T10:56:51Z = 11:56:51 WAT; as_of fiscal 2026-12-11; as_of régimen 2026-12-10 (antes: generado 10-dic 20:02 WAT, as_of fiscal 2026-12-04).
+
+| | antes (4448ac9, último publicado 10-dic 20:04 WAT) | después (a9e64a2, 13-dic 11:57 WAT) |
+|---|---|---|
+| Voto fiscal | RED −1 DRAIN | RED −1 DRAIN |
+| Régimen | NEUTRAL / YELLOW | NEUTRAL / YELLOW |
+| weighted_score | 0.226 | 0.226 |
+| flags | BANCO_CENTRAL_DIVERGENTE, FISCAL_DIVERGENTE | BANCO_CENTRAL_DIVERGENTE, FISCAL_DIVERGENTE |
+
+Corrección: el 0.532 → 0.226 que se dio antes salía de mi prueba local SIN el arreglo (la capa fiscal retenida por el hueco falso) y nunca se publicó.
+Lo publicado no cambia voto, señal, score ni régimen. Ningún cálculo, umbral ni señal se modificó.
