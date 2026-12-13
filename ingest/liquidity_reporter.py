@@ -757,7 +757,7 @@ def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(ni5, 1000.0), 2, signed=True),
         )
     )
-    fi_msg += _aud_ex_financing_breakdown(fi, "es")  # t592u
+    # t592u: las piezas 1 y 2 del AUD van ahora en la línea Desglose común (t694u, ingest/desglose.py)
     return _bulletin(reg, cb_msg, fi_msg, es_d, ga_d, _direction(es_chg), _direction(ff_w))
 
 
@@ -940,7 +940,7 @@ def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
             _en_num(_div(ni5, 1000.0), 2, signed=True),
         )
     )
-    fi_msg += _aud_ex_financing_breakdown(fi, "en")  # t592u
+    # t592u: piezas 1 y 2 en la línea Desglose común (t694u)
     return {"cb_message": _message(cb_msg, "no data"), "treasury_message": _message(fi_msg, "no data")}
 
 
@@ -959,8 +959,13 @@ def build_en_for_ccy(ccy: str, root: str = ROOT) -> Optional[dict]:
     if c == "gbp":
         rt = _rj(os.path.join(d, "rates.json")) or {}
         bk = _rj(os.path.join(d, "banking.json")) or {}
-        return _build_gbp_t597u(cb, fi, rt, bk, reg, en=True)
-    return BUILDERS_EN[c](cb, fi, reg)
+        out = _build_gbp_t597u(cb, fi, rt, bk, reg, en=True)
+    else:
+        out = BUILDERS_EN[c](cb, fi, reg)
+    from . import desglose as DG  # t694u: gemela en inglés de la línea Desglose
+    if isinstance(out, dict):
+        out["treasury_message"] = out.get("treasury_message", "") + DG.line(c, fi, cb, "en")
+    return out
 
 
 def build_for_ccy(ccy: str, root: str = ROOT, write_agent: bool = True) -> dict:
@@ -976,6 +981,12 @@ def build_for_ccy(ccy: str, root: str = ROOT, write_agent: bool = True) -> dict:
         info = _build_gbp_t597u(cb, fi, rt, bk, reg)
     else:
         info = BUILDERS[c](cb, fi, reg)
+    # t694u (t677u punto 3, t686u): línea «Desglose» al final del bloque del Tesoro; LGFA del NZD en la línea del BC, sin voto.
+    from . import desglose as DG
+    info["treasury_message"] = info.get("treasury_message", "") + DG.line(c, fi, cb, "es")
+    info["treasury_breakdown_identity"] = DG.identity(c, fi, cb)
+    if c == "nzd":
+        info["cb_message"] = info.get("cb_message", "") + DG.lgfa_line(cb, "es")
     bulletin = {
         "ccy": c.upper(),
         "flag": FLAGS.get(c, ""),

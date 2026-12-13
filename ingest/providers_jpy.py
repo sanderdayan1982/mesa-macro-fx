@@ -265,6 +265,9 @@ class BojDailyCabProvider:
                     jp = rows.get(r - 1, {})
                     a, b = jp.get(col), row.get(col)
                     na, nb = isinstance(a, float), isinstance(b, float)
+                    # t694u (decisión BoJ «Loans» en blanco, escalera t687u): celda vacía = «sin dato» (None), nunca 0. El BoJ documenta
+                    # «"0": nil or less than a unit. Blanks in the time series: no figures or figures not available»
+                    # (https://www.boj.or.jp/en/statistics/outline/note/hanrei.htm): el blanco NO significa saldo cero. Acta t694u.
                     found[key] = (a if na else 0.0) + (b if nb else 0.0) if (na or nb) else None
                     break
         missing = [k for k in cls.REQUIRED if k not in found]
