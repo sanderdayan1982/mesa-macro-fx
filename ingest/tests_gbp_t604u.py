@@ -13,7 +13,8 @@ from .weekly_web_gbp import annotate, edition_url, merge_and_control, parse_edit
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config/gbp.json").read_text(encoding="utf-8"))
 FIX = ROOT / "ingest/fixtures/t604u"
-WEB_CODES = ("RPWB56A", "RPWB55A", "RPWB67A", "RPWB69A", "RPWZOQ4", "RPWZ4TL", "RPWZ4TM")
+# t680u (OWNER 13-dic-2026): RPWZ4TN y RPWB59A también desde la web del BoE
+WEB_CODES = ("RPWB56A", "RPWB55A", "RPWB67A", "RPWB69A", "RPWZOQ4", "RPWZ4TL", "RPWZ4TM", "RPWZ4TN", "RPWB59A")
 ORIGIN = "Decisión de Sander del 8-dic-2026 (t604u)"
 
 

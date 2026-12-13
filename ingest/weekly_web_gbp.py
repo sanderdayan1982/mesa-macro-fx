@@ -30,6 +30,33 @@ def _cells(row: str) -> List[str]:
             for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, re.S)]
 
 
+def _head_date(text: str) -> Optional[date]:
+    """t677u punto 2 (orden de Sander 13-dic-2026): la cabecera de la columna de referencia. La BoE la publicaba como «2 December 2026»
+    y desde la edición del 9-dic-2026 como «09-12-2026» (https://www.bankofengland.co.uk/weekly-report/2026/9-december-2026, leído el
+    13-dic-2026): el parser rechazaba la edición y las 31 series del Bank Return quedaban retenidas. Se aceptan los dos formatos y se
+    compara la FECHA (nunca se acepta otra edición). Cualquier otro formato sigue siendo un rechazo visible."""
+    t = (text or "").strip()
+    m = re.fullmatch(r"(\d{1,2})-(\d{1,2})-(\d{4})", t)
+    if m:
+        try:
+            return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+    m = re.fullmatch(r"(\d{1,2}) (\d{1,2}) (\d{4})", t)  # t680u: «12 08 2026» (edición del 12-ago-2026)
+    if m:
+        try:
+            return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+    m = re.fullmatch(r"(\d{1,2}) ([A-Za-z]+) (\d{4})", t)
+    if m and m.group(2).lower() in MONTHS:
+        try:
+            return date(int(m.group(3)), MONTHS.index(m.group(2).lower()) + 1, int(m.group(1)))
+        except ValueError:
+            return None
+    return None
+
+
 def parse_edition(page: str, reference: date, cfg: dict) -> Dict[str, float]:
     """{IADB code: £mn} for the reference column. Raises ValueError when the page is not the expected edition."""
     spec = cfg["t604u"]["weekly_report_web"]
@@ -39,7 +66,10 @@ def parse_edition(page: str, reference: date, cfg: dict) -> Dict[str, float]:
     rows = [_cells(r) for r in re.findall(r"<tr.*?</tr>", tables[0], re.S)]
     head = next((r for r in rows if len(r) >= 3 and r[1]), None)
     wanted = "%d %s %d" % (reference.day, MONTHS[reference.month - 1].capitalize(), reference.year)
-    if not head or head[1].lstrip("0") != wanted:
+    if head and _head_date(head[1]) is None:
+        # t680u: formato de cabecera nuevo e ilegible → alerta en voz alta (Telegram + check), nunca silencio
+        raise ValueError("UNREADABLE_HEADER weekly report page: header %r is not a known BoE date format" % head[1])
+    if not head or _head_date(head[1]) != reference:
         raise ValueError("weekly report page: first column is %r, expected %r" % (head[1] if head else None, wanted))
     labels = {re.sub(r"^-\s*", "", r[0]).strip().lower(): r[1] for r in rows if len(r) >= 2}
     out: Dict[str, float] = {}
@@ -105,6 +135,11 @@ def merge_and_control(cfg: dict, iadb_raw: Dict[str, list], merged: Dict[str, li
                     web_dates[target] = key
     tolerance = spec["tolerance_m"]["value"]
     rows, breaches = [], []
+    if str(note).startswith("UNREADABLE_HEADER"):
+        breaches.append({"code": "GBP_WEEKLY_HEADER_UNREADABLE", "date": key, "series": "weekly_report_web", "difference_m": None,
+                         "url": edition_url(reference, cfg),
+                         "cause_en": "BoE Weekly Report %s: unreadable header format (%s). The edition was not loaded; fix the parser." % (key, note),
+                         "cause_es": "BoE Weekly Report %s: formato de cabecera ilegible (%s). La edición no se cargó; hay que arreglar el parser." % (key, note)})
     for day in sorted(archive):
         for source, web in archive[day]["values"].items():
             for code in [source] + spec["same_line"].get(source, []):
@@ -117,6 +152,15 @@ def merge_and_control(cfg: dict, iadb_raw: Dict[str, list], merged: Dict[str, li
                                      "cause_en": "Weekly Report web %s on %s differs from IADB by %+.3f £mn (tolerance %s)." % (code, day, diff, tolerance),
                                      "cause_es": "Weekly Report web %s del %s difiere del IADB en %s M£ (tolerancia %s)." % (code, day, ("%+.3f" % diff).replace(".", ","), tolerance)})
     return {"reference": key, "fetch_note": note, "rows": rows, "breaches": breaches, "web_dates": web_dates}
+
+
+def alert_lines(control: dict) -> List[str]:
+    """t680u (orden de Sander 13-dic-2026): líneas de Telegram para cabecera ilegible y para cualquier diferencia web/IADB
+    (en fecha común manda el IADB: la web solo entra donde el IADB aún no sirve esa fecha)."""
+    out = []
+    for b in control.get("breaches", []):
+        out.append("<b>GBP · %s</b>\n%s" % (b["code"], b["cause_es"]))
+    return out
 
 
 def annotate(block: dict, cfg: dict, control: dict) -> None:
