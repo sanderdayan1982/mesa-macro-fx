@@ -821,6 +821,20 @@ def parse_mof_tbill_xls(path_or_bytes) -> List[dict]:
     return out
 
 
+def issue_base(issue) -> str:
+    """t670u: MoF calendar label without the issue number MoF adds once the auction is held: «30-year(92)» → «30-year»,
+    «Treasury Discount Bills (3-month)(1425)» → «treasury discount bills (3-month)»."""
+    return re.sub(r"\s*\(\d+\)\s*$", "", str(issue or "")).strip().lower()
+
+
+def dedupe_calendar(rows: List[dict]) -> List[dict]:
+    """t670u: drop a cached pre-result calendar row (no settlements, no result link) when a row of the same auction date and same
+    issue label (without the issue number) already carries the results. Before t670u both stayed in history/<ccy>/_auction_calendar.json
+    and the stale one was read as a settlement gap (JPY 30-year 2026-12-08 → mof_cut stuck at 2026-12-08, whole JPY refresh withheld)."""
+    resulted = {(r.get("date"), issue_base(r.get("issue"))) for r in rows if r.get("settlements") or r.get("result_href")}
+    return [r for r in rows if r.get("settlements") or r.get("result_href") or (r.get("date"), issue_base(r.get("issue"))) not in resulted]
+
+
 def merge_mof_results(jgb, bills, calendar, today):
     """Extend the XLS settlement coverage with complete MoF auction results by issue date."""
     # TB in the JGB workbook repeats records in the dedicated T-Bill workbook.
@@ -829,10 +843,13 @@ def merge_mof_results(jgb, bills, calendar, today):
     known = {(r["type_jp"], r["issue_no"], r["auction"], r.get("issue")) for r in jgb + bills}
     issue_terms = issue_map(jgb)
     extra_jgb, extra_bills, gaps = [], [], []
+    resulted = {(r["date"], issue_base(r.get("issue"))) for r in calendar if r.get("settlements")}
     for auction in sorted(calendar, key=lambda r: r["date"]):
         if auction["date"] > today:
             continue
         records = auction.get("settlements", [])
+        if not records and (auction["date"], issue_base(auction.get("issue"))) in resulted:
+            continue  # t670u: pre-result row («30-year») superseded by its numbered row with results («30-year(92)»), not a gap
         if not records:
             issue_day = auction.get("settlement_date") or auction["date"]
             if issue_day > cutoff:
