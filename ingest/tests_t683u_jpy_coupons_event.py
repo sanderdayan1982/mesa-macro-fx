@@ -1,6 +1,5 @@
 """t683u (JPY) · coupons_jgb_net es una serie de eventos (solo hay dato los días de pago de cupón): marcada «daily» salía stale/retenida entre pagos
-(último dato 2026-12-01 el 13-dic) aunque el próximo pago ya consta en jgb_coupons_net_ahead. Con próximo pago conocido está al día; sin él
-no se fuerza nada (sigue la regla de antes). Entradas fijas (t634u), fechas dentro del fixture, sin dato vivo."""
+(último dato 2026-12-01 el 13-dic) aunque el próximo pago ya consta en jgb_coupons_net_ahead. Como serie de eventos usa el periodo nominal «event» de config/jpy.json (400 d) y está al día entre pagos. Entradas fijas (t634u), fechas dentro del fixture, sin dato vivo."""
 from __future__ import annotations
 
 import copy
@@ -27,15 +26,9 @@ class JpyCouponsEvent(unittest.TestCase):
     def test_con_proximo_pago_esta_al_dia(self):
         e = _run(NI)
         self.assertEqual((e["status"], e["calendar_status"]), ("fresh", "fresh"))
-        self.assertEqual(e["next_publication"], "2026-12-21")
+        self.assertEqual(e["frequency"], "event")
         self.assertEqual(e["date"], "2026-12-01")
         self.assertEqual(e["value"], 120.0)  # el dato no cambia
-
-    def test_sin_proximo_pago_no_se_fuerza(self):
-        ni = dict(NI)
-        ni["jgb_coupons_net_ahead"] = []
-        e = _run(ni)
-        self.assertNotEqual(e["calendar_status"], "fresh")
 
 
 def main() -> int:
