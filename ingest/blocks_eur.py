@@ -47,7 +47,7 @@ def _entries(cfg: dict, block: str, data: Dict[str, Series], unit: str, pl: Dict
             ser = [(d, v) for d, v in ser if d[:7] <= today]
         e = entry(key, ser, sc["label"], fq, sc.get("unit", unit), cfg, sc.get("id"), sc.get("usd_analog"), status=None if sc.get("id") else "unavailable",
                   spec=th.get(key), prev_level=pl.get(key), z_window=30 if fq == "daily" else 26 if fq == "weekly" else 12 if fq == "monthly" else 8,
-                  lag_days=90 if fq == "quarterly" else 0)
+                  lag_days=90 if fq == "quarterly" else 0, freshness_calendar=sc.get("calendar"))  # t689u: ecb_step (tipos BCE)
         for f in ("display_only", "group"):
             if sc.get(f):
                 e[f] = sc[f]
@@ -98,12 +98,36 @@ def _anchor_spec(th: dict, excess_latest: Optional[float]) -> Tuple[dict, str]:
     return spec, "abundant-liquidity anchors (excess ≥ 1.5tn): WATCH > %s · STRESS ≥ %s · CRISIS ≥ %s" % (spec.get("watch_above"), spec.get("stress_above"), spec.get("crisis_above"))
 
 
+def _with_wfs71_recon(data: Dict[str, Series], b: dict) -> Dict[str, Series]:
+    """t689u: WFS71:RECON_ILM = WFS 7.1 (APP+PEPP+SMP, tabla en 0,1 bn) − ILM A070100 de la MISMA semana, con
+    wfs_71.reconcile_weekly_vs_ilm. Solo semanas con las dos patas; si falta una, no hay fila (sin dato, nunca 0)."""
+    sc = (b.get("series") or {}).get("app_pepp_wfs71_reconciliation") or {}
+    rid = sc.get("id")
+    ilm_id = ((b.get("series") or {}).get("monpol_securities") or {}).get("id") or "ILM.W.U2.C.A070100.U2.EUR"
+    if not rid or data.get(rid):
+        return data
+    from .wfs_71 import reconcile_weekly_vs_ilm
+    tot = {d: v for d, v in (data.get("WFS71:TOTAL") or []) if v is not None}
+    ilm = {d: v for d, v in (data.get(ilm_id) or []) if v is not None}
+    rows = []
+    for d in sorted(set(tot) & set(ilm)):
+        r = reconcile_weekly_vs_ilm(tot[d], ilm[d])
+        if r["diff_mn"] is not None:
+            rows.append((d, r["diff_mn"]))
+    if not rows:
+        return data
+    out = dict(data)
+    out[rid] = rows
+    return out
+
+
 # ═══════════════════════ 1 · EUROSYSTEM LIQUIDITY ═══════════════════════
 def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
     b = cfg["blocks"]["central_bank"]
     unit = cfg["units"]["balance_sheet"]
     pl = _prev_levels(prev)
     th = b.get("thresholds", {})
+    data = _with_wfs71_recon(data, b)
     E = _entries(cfg, "central_bank", data, unit, pl, th)
     raw = {k: _ser(data, sc) for k, sc in b["series"].items()}
     ex, df, ca, mrr, nliq, tomo, mlf = raw["excess_liquidity"], raw["deposit_facility"], raw["current_accounts"], raw["minimum_reserves"], raw["net_autonomous_factors"], raw["omo_takeup"], raw["mlf_usage"]

@@ -185,6 +185,11 @@ REAL_CALENDARS = {
     "boc_step_band": {"kind": "step",
                       "url": "https://www.bankofcanada.ca/valet/series/OPERATING.BAND.LO/json",
                       "label": "BoC banda operativa · cambia solo en fechas de decisión; vigente hasta el próximo cambio"},
+    # t689u (EUR): tipos oficiales del BCE (FM DFR / MRR_FR / MLFR). La serie solo tiene fila en las fechas de cambio; el nivel rige
+    # hasta la siguiente decisión del Consejo de Gobierno (config calendar.ecb_gc_monetary_policy_<año>). Igual que rba_step / boc_step_band.
+    "ecb_step": {"kind": "step", "holidays": "target_holidays",
+                 "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
+                 "label": "BCE tipos oficiales (DFR, MRO, MLF) · cambian solo en fechas de decisión del Consejo de Gobierno; vigentes hasta el próximo cambio"},
 }
 
 
