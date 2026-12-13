@@ -1023,8 +1023,16 @@ def _aud_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, hist_dir: str, o
                 schedules[kind + "_maturity"] = EF.schedule(recs.get(kind, []), "maturity")
             schedules["all_held"] = EF.schedule(combined, "held", verified=len(upcoming) == 3)
             schedules["all_settled"] = EF.schedule(combined, "settled", verified=len(upcoming) == 3)
-            if unw:
-                schedules["rba_maturity"] = EF.schedule([{"date": d} for d, amount in unw if amount], "date")
+            if unw or omo:
+                # t686u: omo_matured_daily sale de las operaciones del RBA (fecha + plazo de cada repo, a3-omo-repo-transaction-details), así
+                # que su calendario son esas fechas de vencimiento (pasadas y futuras), no el fichero de unwinds: el de unwinds es una
+                # proyección que el RBA revisa (días que pasan a 0, importes de 1 m$ sin operación detrás) y el archivo de anuncios
+                # guardaba días ya cancelados → la serie salía stale (10-dic-2026 «esperado» sin ningún vencimiento real).
+                implied = [d for d, v in (omo.get("omo_matured_daily") or []) if v] + [d for d, v in (omo.get("omo_maturities_implied_ahead") or []) if v]
+                if implied:
+                    schedules["rba_maturity"] = dict(EF.schedule([{"date": d} for d in implied], "date"), authoritative=True)
+                elif unw:
+                    schedules["rba_maturity"] = EF.schedule([{"date": d} for d, amount in unw if amount], "date")
             blocks["fiscal"]["_operation_schedules"] = schedules
         # ── round 2: RBA A3.1 holdings by line → Treasury Bond redemptions / coupons NET ──
         try:
