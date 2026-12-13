@@ -1909,6 +1909,47 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
                                              "bonds_outstanding": len(outstanding), "outstanding_asof": asof, "es_recon_months": len(recon_es), "proxy_weeks": len(px.get("proxy_weekly", []))})
 
 
+def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str, errors: List[str], oplog: str, fetch_text=None, direct=None, nz_today=None) -> dict:
+    """t628u / t686u: B2 del NZD desde el fichero del VPS en g8-macro-pipeline (fuente principal), con la descarga directa de la RBNZ
+    como respaldo comparado. Ver ingest/nzd_b2_pipeline.py. Devuelve el informe (también va al oplog)."""
+    from . import nzd_b2_pipeline as NB2
+    from . import source_regression as SR
+    fetch_text = fetch_text or NB2.http_text
+    nz_today = nz_today or NB2.auckland_today()
+    rep: dict = {}
+    got = None
+    try:
+        got, rep = NB2.read_pipeline(fetch_text, since, nz_today)
+    except Exception as e:  # noqa — un control que falla nunca se ignora
+        rep = {"source": "pipeline", "check_failed": str(e)[:300]}
+        errors.append("nzd_b2_pipeline: %s" % str(e)[:300])
+        print("::error::NZD B2 (fichero del VPS) no pasa el control t628u: %s" % str(e)[:300])
+    backup = None
+    try:
+        backup = direct() if direct else T.fetch("B2", "b/b2/hb2-daily-close.xlsx", since)
+    except Exception as e:  # noqa — la RBNZ bloquea los centros de datos: el respaldo suele fallar desde el runner
+        rep["backup_error"] = str(e)[:200]
+    if got is not None and backup:
+        diffs = NB2.compare(got, backup)
+        rep["backup_compared"] = True
+        if diffs:
+            rep["backup_diffs"] = diffs[:20]
+            errors.append("nzd_b2_backup_diff: %d diferencias VPS vs RBNZ directa (manda el VPS): %s" % (len(diffs), "; ".join(diffs[:3])))
+            print("::warning::NZD B2: %d diferencias entre el fichero del VPS y la RBNZ directa (manda el VPS)" % len(diffs))
+    if got is None and backup:
+        got, rep["source"] = backup, "rbnz_direct_backup"
+    if got is not None:
+        data.update(_merge_hist(hist_dir, got, list(got)))
+    # t614u: lo que el B2 debía traer y no llegó (control fallido o swaps que el VPS no publica) se mantiene con el último dato oficial
+    expected = {k: v for k, v in NB2.ENTRIES.items() if not (got or {}).get(k)}
+    if expected:
+        why_es = rep.get("check_failed") or "el %s no publica la serie" % NB2.PUBLISHER_ES
+        SR.guard_missing(hist_dir, got or {}, expected, NB2.PUBLISHER_ES, "%s (%s)" % (NB2.PUBLISHER_ES, why_es[:160]),
+                         "%s (%s)" % (NB2.PUBLISHER_EN, (rep.get("check_failed") or "series not published")[:160]))
+    E.log_event(oplog, "NZD_B2_SOURCE", "system", {k: v for k, v in rep.items() if k != "backup_diffs"})
+    return rep
+
+
 def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[str]) -> Dict[str, dict]:
     """NZD lanes (RBNZ stable XLSX URLs + NZDM HTML/XLSX; one request per file >= 1 s apart):
       daily / daily_retry  B2 (rates, T-1 15:00 NZT) + D12 (settlement cash, ORRF, FX swaps, BLF) + D3 (weekly OMO stock, LSAP sales)
@@ -1945,7 +1986,10 @@ def fetch_nzd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
 
     d3_rows = None
     if "daily" in lanes or "weekly_thu" in lanes:
-        _tbl("rbnz_b2", "B2", "b/b2/hb2-daily-close.xlsx", _since(1000, 45))
+        if fx:
+            _tbl("rbnz_b2", "B2", "b/b2/hb2-daily-close.xlsx", _since(1000, 45))
+        else:
+            _nzd_b2_from_pipeline(T, data, hist_dir, _since(1000, 45), errors, oplog)
         try:
             got, blf = PN.RbnzD12Provider(fixtures_dir=fx, raw_dir=raw_dir).fetch_d12(_since(1000, 45))
             data.update(_merge_hist(hist_dir, got, list(got)) if not fx else got)
