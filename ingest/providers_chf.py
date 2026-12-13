@@ -570,7 +570,10 @@ class SnbDailyOperationsProvider:
 
     @staticmethod
     def _date(value):
-        return date.fromisoformat("-".join(reversed(value.split(".")[:3])))
+        # t677u punto 4 (orden de Sander 13-dic-2026): el SNB escribe fechas sin cero a la izquierda («11.1.2027», «8.3.2027» en
+        # snb_bills_res.n.pdf, subasta del 10-dic-2026); date.fromisoformat las rechazaba y todo el informe de SNB Bills caía.
+        d, m, y = (int(x) for x in value.split(".")[:3])
+        return date(y, m, d)
 
     @classmethod
     def repos(cls, layout):
