@@ -150,6 +150,11 @@ from .providers_jpy import read_fixture, _sleep_gap, _snapshot
 from .series import Series, clean
 
 RBNZ_FILES = "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/"
+# t700u: respaldo ya registrado (capa G8NET /proxy/rbnz del dashboard, t334u, el mismo que usa el job B2 del VPS). La RBNZ
+# devuelve 403 a las IP de centro de datos (runner de GitHub); el relevo sirve el MISMO libro oficial sin tocarlo. Solo se usa si la
+# descarga directa falla, y antes que la instantánea guardada (que se queda vieja y deja D12/D3 en stale).
+RBNZ_RELAY_FILES = os.environ.get("G8_RBNZ_PROXY_BASE", "https://g8-institutional.netlify.app/proxy/rbnz").rstrip("/") + \
+    "/-/media/project/sites/rbnz/files/statistics/series/"
 NZDM = "https://debtmanagement.treasury.govt.nz"
 EPOCH = _dt.date(1899, 12, 30)
 
@@ -222,7 +227,14 @@ class RbnzTableProvider:
         self._last = _sleep_gap(self._last, self.MIN_GAP_S)
         try:
             blob = _http(RBNZ_FILES + path, binary=True)
-        except ProviderError:
+        except ProviderError as direct_err:
+            try:
+                blob = _http(RBNZ_RELAY_FILES + path, binary=True)
+                print("[nzd] %s: RBNZ directa falló (%s); libro oficial vía relevo G8NET t334u" % (tag, str(direct_err)[:80]))
+                _snapshot(self.raw_dir, tag + ".xlsx", blob)
+                return blob
+            except (ProviderError, FileNotFoundError):
+                pass
             snap = os.path.join(self.raw_dir, tag + ".xlsx") if self.raw_dir else None
             if snap and os.path.exists(snap):
                 with open(snap, "rb") as f:
