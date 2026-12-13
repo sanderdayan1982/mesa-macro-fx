@@ -9,7 +9,7 @@ import csv
 import json
 import os
 import sys
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timezone
 from . import blocks as B
 from . import engine as E
@@ -1917,6 +1917,27 @@ def _chf_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, ops_rows: list, 
                                              "bonds_outstanding": len(outstanding), "outstanding_asof": asof, "es_recon_months": len(recon_es), "proxy_weeks": len(px.get("proxy_weekly", []))})
 
 
+def _hist_series(hist_dir: str, key: str) -> List[Tuple[str, float]]:
+    """t694u: serie guardada en history/<ccy>/<key>.csv (date,value), sin filas vacías."""
+    import csv as _csv
+    path = os.path.join(hist_dir, "%s.csv" % key)
+    out = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            for r in list(_csv.reader(fh))[1:]:
+                if len(r) >= 2 and r[0] and r[1].strip() not in ("", "-"):
+                    try:
+                        out.append((r[0], float(r[1])))
+                    except ValueError:
+                        pass
+    return sorted(out)
+
+
+def _hist_last_date(hist_dir: str, key: str) -> Optional[str]:
+    s = _hist_series(hist_dir, key)
+    return s[-1][0] if s else None
+
+
 def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str, errors: List[str], oplog: str, fetch_text=None, direct=None, nz_today=None) -> dict:
     """t628u / t686u: B2 del NZD desde el fichero del VPS en g8-macro-pipeline (fuente principal), con la descarga directa de la RBNZ
     como respaldo comparado. Ver ingest/nzd_b2_pipeline.py. Devuelve el informe (también va al oplog)."""
@@ -1947,6 +1968,13 @@ def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str,
     if got is None and backup:
         got, rep["source"] = backup, "rbnz_direct_backup"
     if got is not None:
+        # t694u: OCR / ODR / ORRF después del último dato oficial (OCR del pipeline; ODR = OCR, ORRF = OCR + 50 pb, documentado por la RBNZ)
+        try:
+            hl = {k: _hist_last_date(hist_dir, k) for k in (NB2.OCR, NB2.ODR, NB2.ORRF)}
+            rep["corridor"] = NB2.complete_corridor(got, hl, _hist_series(hist_dir, NB2.OCR), fetch_text, nz_today)
+        except Exception as e:  # noqa — sin corredor nuevo se mantiene el último dato oficial (marcado por su fecha)
+            rep["corridor_error"] = str(e)[:200]
+            errors.append("nzd_ocr_corridor: %s" % str(e)[:200])
         data.update(_merge_hist(hist_dir, got, list(got)))
     # t614u: lo que el B2 debía traer y no llegó (control fallido o swaps que el VPS no publica) se mantiene con el último dato oficial
     expected = {k: v for k, v in NB2.ENTRIES.items() if not (got or {}).get(k)}

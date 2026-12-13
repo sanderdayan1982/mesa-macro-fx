@@ -47,6 +47,20 @@ ENTRIES = {
     "B2:INM.DS01.NZZC": ["INM.DS01.NZZC", "swap_1y"], "B2:INM.DS02.NZZC": ["INM.DS02.NZZC", "swap_2y", "mortgage_2y_approx"],
     "B2:INM.DS10.NZZC": ["INM.DS10.NZZC", "swap_10y"], "B2:INM.DS61.NZZC": ["INM.DS61.NZZC", "swap_2_10_spread_bps"],
 }
+# t694u: corredor de la OCR. Ficheros oficiales del B2 que el VPS publica desde el mismo libro (opcionales hasta que el job los suba).
+OPTIONAL.update({"NZD_OCR_RBNZ.csv": "B2:INM.DP1.N", "NZD_ODR_RBNZ.csv": "B2:INM.DD1.N", "NZD_ORRF_RBNZ.csv": "B2:INM.DD2.N"})
+OCR, ODR, ORRF = "B2:INM.DP1.N", "B2:INM.DD1.N", "B2:INM.DD2.N"
+# OCR de respaldo: data/NZD_OCR.csv de g8-macro-pipeline (BIS WS_CBPOL, prioridad RBNZ > BIS > policy_decisions, t655u). Solo
+# completa los días hábiles POSTERIORES al último dato oficial del B2 (nunca reescribe historia oficial de la RBNZ).
+OCR_POLICY_FILE = "NZD_OCR.csv"
+HEADER_OCR = ["DATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME"]
+# Corredor documentado por la RBNZ (decisión t694u por la escalera t687u, URL en el acta):
+#  · ODR = OCR: «we set the OCR — the interest rate that banks earn on their deposits with us»
+URL_ODR_DOC = "https://www.rbnz.govt.nz/monetary-policy/about-monetary-policy/the-official-cash-rate"
+#  · ORRF = OCR + 50 pb: «Overnight Reverse Repo Rate which is OCR plus 50 basis points» (Financial Markets Statement oct-2026)
+URL_ORRF_DOC = ("https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/"
+                "reserve-bank-financial-markets-statement-october-2026")
+ORRF_SPREAD = 0.5
 PUBLISHER_ES = "fichero B2 del VPS en g8-macro-pipeline"
 PUBLISHER_EN = "VPS B2 file in g8-macro-pipeline"
 
@@ -148,3 +162,53 @@ def http_text(name: str, timeout: int = 30) -> Optional[str]:
         if e.code == 404:
             return None
         raise B2CheckError("%s: HTTP %s en GitHub raw" % (name, e.code))
+
+
+def parse_ocr_policy(text: str) -> List[Tuple[str, float]]:
+    """NZD_OCR.csv (DATE YYYYMMDD,OPEN,HIGH,LOW,CLOSE,VOLUME) → [(YYYY-MM-DD, CLOSE)] en días hábiles; «-» o vacío = sin dato."""
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows or [c.strip() for c in rows[0]] != HEADER_OCR:
+        raise B2CheckError("%s: columnas %s, se esperaban %s" % (OCR_POLICY_FILE, rows[0] if rows else None, HEADER_OCR))
+    out = []
+    for r in rows[1:]:
+        if not r or not r[0].strip():
+            continue
+        try:
+            d = datetime.strptime(r[0].strip(), "%Y%m%d").date()
+        except ValueError:
+            raise B2CheckError("%s: fecha no válida «%s»" % (OCR_POLICY_FILE, r[0]))
+        if d.weekday() >= 5 or len(r) < 5 or r[4].strip() in ("", "-"):
+            continue
+        out.append((d.isoformat(), float(r[4])))
+    return sorted(out)
+
+
+def complete_corridor(got: Dict[str, List[Tuple[str, float]]], hist_last: Dict[str, Optional[str]], hist_ocr: List[Tuple[str, float]],
+                      fetch_text: Callable[[str], Optional[str]], nz_today: date) -> dict:
+    """t694u: completa OCR / ODR / ORRF después del último dato oficial del B2 (historia o fichero del VPS).
+    OCR: NZD_OCR.csv del pipeline (días hábiles > último oficial, ≤ hoy en Auckland). ODR = OCR y ORRF = OCR + 50 pb, como documenta la
+    RBNZ (URL_ODR_DOC, URL_ORRF_DOC), solo en fechas posteriores a su último dato oficial. Devuelve el informe (va al oplog)."""
+    rep: dict = {}
+
+    def last_of(key):
+        ds = [d for d in [hist_last.get(key), (got.get(key) or [(None,)])[-1][0]] if d]
+        return max(ds) if ds else ""
+
+    last_ocr = last_of(OCR)
+    txt = fetch_text(OCR_POLICY_FILE)
+    if txt is not None:
+        ext = [p for p in parse_ocr_policy(txt) if p[0] > last_ocr and p[0] <= nz_today.isoformat()]
+        if ext:
+            got[OCR] = sorted((got.get(OCR) or []) + ext)
+            rep["ocr_from_policy_file"] = {"file": OCR_POLICY_FILE, "from": ext[0][0], "to": ext[-1][0], "n": len(ext)}
+    else:
+        rep["ocr_policy_file_missing"] = True
+    ocr_all = dict(hist_ocr)
+    ocr_all.update(dict(got.get(OCR) or []))
+    for key, f, url in ((ODR, lambda v: v, URL_ODR_DOC), (ORRF, lambda v: round(v + ORRF_SPREAD, 6), URL_ORRF_DOC)):
+        lk = last_of(key)
+        der = [(d, f(v)) for d, v in sorted(ocr_all.items()) if d > lk]
+        if lk and der:
+            got[key] = sorted((got.get(key) or []) + der)
+            rep["derived_" + key] = {"from": der[0][0], "to": der[-1][0], "n": len(der), "rule": "OCR" if key == ODR else "OCR + 50 pb", "doc": url}
+    return rep
