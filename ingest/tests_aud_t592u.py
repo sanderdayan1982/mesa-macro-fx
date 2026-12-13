@@ -84,10 +84,22 @@ def ex_financing(fails):
         fails.append("la serie aparece en las entradas del voto")
     es = ag["liquidity_bulletin"]["treasury_message"]
     en = ag["liquidity_bulletin_en"]["treasury_message"]
-    if "· saldo fiscal puro −11,75 mm · gestión de deuda +3,56 mm (semana al 2-dic)" not in es:
-        fails.append("boletín ES sin el desglose: %s" % es[-160:])
-    if "· pure fiscal balance −11.75 bn · debt management +3.56 bn (week to 2-Dec)" not in en:
-        fails.append("boletín EN sin el desglose: %s" % en[-160:])
+    # t683u: antes fijaba las cifras de la semana del 2-dic en el dato vivo y se puso rojo al publicarse la semana del 9-dic (regla t634u:
+    # un test sobre dato vivo no fija cifras). Ahora las cifras esperadas salen del propio JSON (components_weekly en la fecha de la serie).
+    import re
+    e_fl = fi["derived"]["fiscal_flow_net_approx"]
+    cw = e_fl["components_weekly"]
+    i_w = cw["dates"].index(e_fl["date"])
+    pure_bn, debt_bn = round(cw["pure_fiscal_balance"][i_w] / 1000.0, 2), round(cw["debt_management_net_issuance"][i_w] / 1000.0, 2)
+    def _num(t, dec):
+        return float(t.replace("\u2212", "-").replace(".", "").replace(",", ".")) if dec == "," else float(t.replace("\u2212", "-").replace(",", ""))
+    for txt, dec, rx in ((es, ",", r"· saldo fiscal puro ([+\u2212-]?[\d.,]+) mm · gestión de deuda ([+\u2212-]?[\d.,]+) mm \(semana al (\d+)-(\w+)\)"),
+                         (en, ".", r"· pure fiscal balance ([+\u2212-]?[\d.,]+) bn · debt management ([+\u2212-]?[\d.,]+) bn \(week to (\d+)-(\w+)\)")):
+        m = re.search(rx, txt)
+        if not m:
+            fails.append("boletín %s sin el desglose: %s" % ("ES" if dec == "," else "EN", txt[-160:]))
+        elif abs(_num(m.group(1), dec) - pure_bn) > 0.006 or abs(_num(m.group(2), dec) - debt_bn) > 0.006 or int(m.group(3)) != int(e_fl["date"][8:10]):
+            fails.append("boletín %s: el desglose no coincide con components_weekly de %s (%s / %s)" % ("ES" if dec == "," else "EN", e_fl["date"], pure_bn, debt_bn))
 
 
 def a31(fails):

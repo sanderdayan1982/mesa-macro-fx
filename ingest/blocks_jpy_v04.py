@@ -151,7 +151,9 @@ def enrich_fiscal(block: dict, cfg: dict, daily: Dict[str, Dict[str, Series]], n
                      ("matured_tbill", "T-Bills matured (+; gross — not in mei)"), ("matured_jgb_net", "JGBs redeemed to the private sector (+; Σ issued − BoJ holding of the line)"),
                      ("matured_jgb_gross", "JGBs redeemed — gross"), ("coupons_jgb_net", "JGB coupons to the private sector (+; net of BoJ holdings by issue)")):
         ser = ni.get(k, [])
-        D[k] = entry(k, ser, label, "daily", unit, cfg, "mof:auction results XLS + boj:mei", status="fresh" if ser else "unavailable")
+        # t683u: los cupones solo existen en los días de pago (serie de eventos, no diaria): como «daily» se marcaba stale entre pagos (último 2026-12-01)
+        # aunque el próximo pago ya está en jgb_coupons_net_next_4w. Como «event» usa nominal_period_days.event (400 d) de config/jpy.json, igual que las demás series de eventos.
+        D[k] = entry(k, ser, label, "event" if k == "coupons_jgb_net" else "daily", unit, cfg, "mof:auction results XLS + boj:mei", status="fresh" if ser else "unavailable")
     nd = ni.get("net_issuance_private_daily", [])
     days = [d for d, _ in nd]
     def _dense_pos(sers, sign):
