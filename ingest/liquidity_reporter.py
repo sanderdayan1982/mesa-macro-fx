@@ -770,12 +770,15 @@ def _build_chf(cb: dict, fi: dict, reg: dict) -> dict:
     repos_stock = _val(cb, "series", "absorbing_repos")
     cb_dir = _cb_verb(reg, [(_chg(cb, "series", "snb_bills", 1), -1), (_chg(cb, "series", "absorbing_repos", 1), -1)],
                       "SNB Bills y repos", drain_word="absorbe liquidez")  # t677u: nunca del cambio de los depósitos a la vista
+    # t683u: sin dato de vencimientos → «sin dato de vencimientos semanales de SNB Bills» (antes «… por sin dato»)
+    bills_txt = ("vencimientos semanales de SNB Bills por CHF %s mm" % _es_num(_div(bills_w, 1000.0), 2)) if bills_w is not None \
+        else "sin dato de vencimientos semanales de SNB Bills"
     cb_msg = (
-        "🇨🇭 El Banco Nacional Suizo (SNB) %s: vencimientos semanales de SNB Bills por CHF %s mm (stock SNB Bills CHF %s mm, "
+        "🇨🇭 El Banco Nacional Suizo (SNB) %s: %s (stock SNB Bills CHF %s mm, "
         "repos de absorción CHF %s mm); los depósitos a la vista domésticos varían CHF %s mm en la semana hasta CHF %s mm (%s; %s)."
         % (
             cb_dir,
-            _es_num(_div(bills_w, 1000.0), 2),
+            bills_txt,
             _es_num(_div(bills_stock, 1000.0), 1),
             _es_num(_div(repos_stock, 1000.0), 1),
             _es_num(_div(sd_chg, 1000.0), 2, signed=True),
