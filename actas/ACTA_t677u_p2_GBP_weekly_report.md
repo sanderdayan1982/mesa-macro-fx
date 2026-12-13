@@ -9,7 +9,14 @@ Fecha: 13-dic-2026 (WAT). Rama `t677u-p2-gbp-weekly-report` desde main 2497b8a. 
 
 ## Arreglo permanente
 - `ingest/weekly_web_gbp.py`: `_head_date` acepta «D Month YYYY» y «DD-MM-YYYY» y compara la FECHA; otra edición o formato desconocido sigue rechazado de forma visible.
-- No se añaden filas nuevas de la página (RPWZ4TN, RPWB59A): rompería aserciones de tests_gbp_t604u; pendiente del OK de Sander. RPWZ4TK sale «-» en la página y se sigue saltando (nunca 0). RPWB72A (W&M) no está en la página: espera al IADB.
+- RPWZ4TN y RPWB59A: ver ampliación t680u. RPWZ4TK sale «-» en la página y se sigue saltando (nunca 0). RPWB72A (W&M) no está en la página: espera al IADB.
+
+## Ampliación t680u (orden de Sander 13-dic-2026 12:37 WAT)
+- `_head_date` acepta los cuatro formatos ya usados por la BoE: «2 December 2026»/«03 December 2025», «09-12-2026»/«09-09-2026», «12 08 2026» (12-ago-2026). Fixture fija por formato en `ingest/fixtures/t680u/` (páginas oficiales leídas el 13-dic-2026); el test comprueba que la fecha de la cabecera = la de la URL.
+- Cabecera ilegible → `UNREADABLE_HEADER` → check `GBP_WEEKLY_HEADER_UNREADABLE` en quality.checks, error en el run (`::error::`, lista errors) y Telegram inmediato (`notify.send`, tag gbp_weekly_web). Lo mismo para cualquier `GBP_WEEKLY_CONTROL_BREACH` (web ≠ IADB).
+- RPWZ4TN (Foreign currency reserve assets) y RPWB59A (Foreign currency public securities issued) entran desde la web (config/gbp.json t604u.weekly_report_web.rows). En fecha común manda el IADB (la web solo rellena donde el IADB no sirve aún esa fecha); test con fixture.
+- tests_gbp_t604u: solo cambia WEB_CODES (añade las dos series), con el comentario «t680u (OWNER 13-dic-2026): RPWZ4TN y RPWB59A también desde la web del BoE». RPWZ4TK («-») y RPWB72A (no está en la web) esperan al IADB; «-» nunca es 0.
+- Corrección del diagnóstico previo: con este parche la edición del 2-dic-2026 trae cabecera «2 December 2026» y la del 9-sep-2026 «09-09-2026»; el formato cambia entre ediciones, no una sola vez.
 
 ## Tests
 - Nuevo `ingest/tests_t677u_gbp_weekly_web.py` con fixture fija `ingest/fixtures/t677u/weekly_report_9-december-2026.html` (t634u): formatos de cabecera, parseo del 9-dic, rechazo de otras ediciones, merge con fecha real 2026-12-09 y W&M sin estimar. tests_gbp_t604u sigue en verde sin cambios.
@@ -120,3 +127,42 @@ Una PR por punto (1 a 5), cada una con:
 - Merge y regeneración de liquidity_report.json.
 
 Al final, los contadores totales.
+
+
+## Orden t680u (verbatim)
+
+# ORDEN t680u · 13-dic-2026 12:37 WAT · verbatim
+
+RESPUESTA A ENZO · t680u · GBP Bank Return · 13-dic-2026
+
+He comprobado la edición del 9-dic en bankofengland.co.uk:
+
+- reservas 663.200, STR 154.230;
+- Foreign currency public securities issued 28.154 (26.482 el 02-12);
+- Foreign currency reserve assets 26.686 (25.803 el 02-12).
+
+Coincide con lo que dices. Buen diagnóstico.
+
+1 · El parser tiene que aceptar TODOS los formatos de cabecera que ya ha usado el BoE
+
+No solo «2 December 2026» y «09-12-2026». En ediciones de 2026 ya aparecen al menos:
+
+- 2 December 2026 / 03 December 2025 (día y mes en texto);
+- 09-12-2026 / 09-09-2026 (dd-mm-aaaa);
+- 12 08 2026 (dd mm aaaa separado por espacios: edición del 12-ago-2026).
+
+Añade una fixture fija para cada uno de estos formatos y un test que compruebe que la fecha leída coincide con la de la URL de la edición (la URL es la referencia). Si la cabecera trae un formato nuevo que no se puede leer, el job tiene que fallar en voz alta con un aviso de Telegram, nunca dejar la serie en silencio una semana como ahora.
+
+2 · RPWZ4TN y RPWB59A desde la web: OK, con condiciones
+
+- RPWZ4TN = Foreign currency reserve assets; RPWB59A = Foreign currency public securities issued. Están en la página y cuadran exactas con el IADB del 02-12.
+- Puedes cambiar las aserciones de tests_gbp_t604u solo las que afectan a esas dos series, con el comentario «t680u (OWNER 13-dic-2026): RPWZ4TN y RPWB59A también desde la web del BoE».
+- Cuando el IADB publique la misma fecha, manda el IADB. Si la web y el IADB difieren en cualquier fecha común, aviso de Telegram y se usa el IADB.
+- RPWZ4TK («-» en la web) y RPWB72A (no está en la web) esperan al IADB. «-» nunca es 0.
+
+3 · Las demás de las 31
+
+En el informe, lista las 31 en tres grupos: las que vuelven con la web, las que vuelven con estas dos y las que esperan al IADB, con la fecha esperada del IADB para cada una.
+
+Después, suite completa y smoke en verde, merge y una ingesta de GBP. Comprueba en data/gbp/quality.json publicado cuántas retenidas quedan.
+

@@ -528,6 +528,16 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             # t604u: the BoE Weekly Report web page is the primary source of its seven series; IADB is the control
             from .weekly_web_gbp import merge_and_control
             web_control = merge_and_control(cfg, iadb_answer.get("weekly", {}), cb_raw, hist_dir, date.fromisoformat(today))
+            if web_control["breaches"]:  # t680u: cabecera ilegible o web ≠ IADB → aviso inmediato y error visible
+                from .weekly_web_gbp import alert_lines
+                from . import notify as NT
+                for b in web_control["breaches"]:
+                    errors.append("weekly_report_web: %s %s" % (b["code"], b["cause_en"]))
+                    print("::error::%s %s" % (b["code"], b["cause_en"]))
+                try:
+                    NT.send(alert_lines(web_control), tag="gbp_weekly_web")
+                except Exception as e:
+                    print("::error::GBP weekly web alert not sent: %s" % e)
         blocks["central_bank"] = BG.build_central_bank(cfg, cb_raw, prev.get("central_bank"))
         if web_control is not None:
             from .weekly_web_gbp import annotate
