@@ -1,6 +1,249 @@
 {
  "entries": [
   {
+   "timestamp": "2026-12-13T13:15:43+00:00",
+   "type": "NOTIFY",
+   "category": "system",
+   "details": {
+    "mode": "telegram",
+    "chunks": 1,
+    "ok": 1,
+    "errors": [],
+    "messages": 5
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:43+00:00",
+   "type": "AGENT_DAILY_LOG",
+   "category": "system",
+   "details": {
+    "gate": true,
+    "failures": [],
+    "hash": "d93e7794467617df",
+    "degraded": [
+     "F1: reserves unavailable",
+     "F2: monthly stock only (lsap_holdings)"
+    ],
+    "streaks": {
+     "central_bank": 1,
+     "fiscal": 1,
+     "general": 1
+    }
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "REFRESH_AUTO",
+   "category": "system",
+   "details": {
+    "lane": "all",
+    "backfill": false,
+    "blocks": [
+     "central_bank",
+     "fiscal",
+     "banking",
+     "rates"
+    ],
+    "errors": [],
+    "regime": "NO SIGNAL",
+    "new_revisions": 0
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "REGIME_CHANGE",
+   "category": "system",
+   "details": {
+    "old": "NEUTRAL",
+    "new": "NO SIGNAL"
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "VOTE_GATE",
+   "category": "fiscal",
+   "details": {
+    "withheld": [
+     "govt_cash_influence_residual"
+    ]
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "VOTE_GATE",
+   "category": "central_bank",
+   "details": {
+    "withheld": [
+     "settlement_cash_daily",
+     "omo_outstanding"
+    ]
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "SOURCE_REGRESSION",
+   "category": "system",
+   "details": {
+    "source": "history/nzd/B2:INM.DS61.NZZC.csv",
+    "rows_before": 745,
+    "rows_after": 0,
+    "stored_last": "2026-12-04",
+    "new_last": null
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "SOURCE_REGRESSION",
+   "category": "system",
+   "details": {
+    "source": "history/nzd/B2:INM.DS10.NZZC.csv",
+    "rows_before": 745,
+    "rows_after": 0,
+    "stored_last": "2026-12-04",
+    "new_last": null
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "SOURCE_REGRESSION",
+   "category": "system",
+   "details": {
+    "source": "history/nzd/B2:INM.DS02.NZZC.csv",
+    "rows_before": 745,
+    "rows_after": 0,
+    "stored_last": "2026-12-04",
+    "new_last": null
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "SOURCE_REGRESSION",
+   "category": "system",
+   "details": {
+    "source": "history/nzd/B2:INM.DS01.NZZC.csv",
+    "rows_before": 745,
+    "rows_after": 0,
+    "stored_last": "2026-12-04",
+    "new_last": null
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:42+00:00",
+   "type": "NZD_T557U",
+   "category": "system",
+   "details": {
+    "retired": [
+     "central_bank.lsap_sales_month",
+     "central_bank.settlement_balances_monthly",
+     "central_bank.monetary_base",
+     "central_bank.d10_net_reverse_repos",
+     "central_bank.d10_govt_cash_influence",
+     "fiscal.tbills_issued_month",
+     "fiscal.tbills_matured_month",
+     "fiscal.tender_schedule_month",
+     "fiscal.bonds_issued_month"
+    ],
+    "china_context": true,
+    "errors": [],
+    "funding_rows": 176,
+    "last_day": "2026-12-09"
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:15:39+00:00",
+   "type": "NZD_V04",
+   "category": "system",
+   "details": {
+    "tenders": 1845,
+    "omo_ops": 74,
+    "csa_days": 7949,
+    "bond_flows_two_sided_from": "2018-12-28",
+    "bond_month_ends": 96,
+    "lsap_lines": 16,
+    "lsap_unmapped": [],
+    "redemptions_vs_d10": [
+     [
+      "2024-05",
+      7391.0,
+      7391.0,
+      0.0
+     ],
+     [
+      "2025-04",
+      6942.0,
+      6982.0,
+      0.6
+     ],
+     [
+      "2025-09",
+      3066.9,
+      2244.0,
+      -26.8
+     ],
+     [
+      "2026-05",
+      7855.0,
+      6194.0,
+      -21.1
+     ]
+    ],
+    "d10_recon_months": 34,
+    "oia_recon_months": 22
+   }
+  },
+  {
+   "timestamp": "2026-12-13T13:12:59+00:00",
+   "type": "NZD_B2_SOURCE",
+   "category": "system",
+   "details": {
+    "source": "pipeline",
+    "min_expected": "2026-12-09",
+    "nz_today": "2026-12-14",
+    "last": {
+     "B2:INM.DB01.NZZV": "2026-12-10",
+     "B2:INM.DB02.NZZV": "2026-12-10",
+     "B2:INM.DB03.NZZV": "2026-12-10",
+     "B2:INM.DG101.NZZCF": "2026-12-10",
+     "B2:INM.DG102.NZZCF": "2026-12-10",
+     "B2:INM.DG105.NZZCF": "2026-12-10",
+     "B2:INM.DG110.NZZCF": "2026-12-10",
+     "B2:INM.DN.NZK": "2026-12-09"
+    },
+    "not_published": [
+     "B2:INM.DS01.NZZC",
+     "B2:INM.DS02.NZZC",
+     "B2:INM.DS10.NZZC",
+     "B2:INM.DS61.NZZC",
+     "B2:INM.DP1.N",
+     "B2:INM.DD1.N",
+     "B2:INM.DD2.N"
+    ],
+    "backup_compared": true,
+    "corridor": {
+     "ocr_from_policy_file": {
+      "file": "NZD_OCR.csv",
+      "from": "2026-12-07",
+      "to": "2026-12-11",
+      "n": 5
+     },
+     "derived_B2:INM.DD1.N": {
+      "from": "2026-12-07",
+      "to": "2026-12-11",
+      "n": 5,
+      "rule": "OCR",
+      "doc": "https://www.rbnz.govt.nz/monetary-policy/about-monetary-policy/the-official-cash-rate"
+     },
+     "derived_B2:INM.DD2.N": {
+      "from": "2026-12-07",
+      "to": "2026-12-11",
+      "n": 5,
+      "rule": "OCR + 50 pb",
+      "doc": "https://www.rbnz.govt.nz/financial-markets/domestic-markets/domestic-markets-media-releases-listing-page/2026/reserve-bank-financial-markets-statement-october-2026"
+     }
+    }
+   }
+  },
+  {
    "timestamp": "2026-12-11T22:59:55+00:00",
    "type": "NOTIFY",
    "category": "system",
@@ -10621,246 +10864,6 @@
      "fiscal": 4,
      "general": 1
     }
-   }
-  },
-  {
-   "timestamp": "2026-11-17T15:39:53+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [
-     "nzdm_bond_result[1017]: failed after 3 tries: HTTP 403 (blocked/throttled) for https://debtmanagement.treasury.govt.nz/tender/nominal-bond-tender-1017 — HTTP 403 headers={'Server': 'cloudflare', 'CF-RAY': 'a5bfd42e5fadc3eb-EWR'} body=\u0013*\u0017\u0000d�����~�np���D1l�>\u0004TT@\u0001E|�S@\u0011�P�9��~\u001a�T�Z}T\u0002�\u000e\u0010��n\f�g\u000eX�\u0003`G��\u001c�\u001a�5e'g���hc��?'⡛,1�Q\u0002�}�\u0013�,��j֯\t��7c�m\u0017n�P�R�}lj�\u0001��^=\u001cǭ�ɠ�Ș!DY���\u0010T5D_#ȋ`��ƯIe�K�\u0002��9���$>"
-    ],
-    "regime": "LIQUIDITY_INJECTION",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-17T15:39:53+00:00",
-   "type": "NZD_V04",
-   "category": "system",
-   "details": {
-    "tenders": 1827,
-    "omo_ops": 66,
-    "csa_days": 7949,
-    "bond_flows_two_sided_from": "2018-12-28",
-    "bond_month_ends": 95,
-    "lsap_lines": 16,
-    "lsap_unmapped": [],
-    "redemptions_vs_d10": [
-     [
-      "2024-05",
-      7391.0,
-      7391.0,
-      0.0
-     ],
-     [
-      "2025-04",
-      6942.0,
-      6982.0,
-      0.6
-     ],
-     [
-      "2025-09",
-      3066.9,
-      2244.0,
-      -26.8
-     ],
-     [
-      "2026-05",
-      7855.0,
-      6194.0,
-      -21.1
-     ]
-    ],
-    "d10_recon_months": 33,
-    "oia_recon_months": 22
-   }
-  },
-  {
-   "timestamp": "2026-11-17T15:39:39+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "nzdm_last_good_copy",
-    "error": "NZDM blocked (HTTP 403): served from the committed raw snapshots — nzdm_tbill_1897.html (snapshot 2026-11-17)"
-   }
-  },
-  {
-   "timestamp": "2026-11-17T15:39:39+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "nzdm_bond_result[1017]",
-    "error": "failed after 3 tries: HTTP 403 (blocked/throttled) for https://debtmanagement.treasury.govt.nz/tender/nominal-bond-tender-1017 — HTTP 403 headers={'Server': 'cloudflare', 'CF-RAY': 'a5bfd42e5fadc3eb-EWR'} body=\u0013*\u0017\u0000d�����~�np���D1l�>\u0004TT@\u0001E|�S@\u0011�P�9��~\u001a�T�Z}T\u0002�\u000e\u0010��n\f�g\u000eX�\u0003`G��\u001c�\u001a�5e'g���hc��?'⡛,1�Q\u0002�}�\u0013�,��j֯\t��7c�m\u0017n�P�R�}lj�\u0001��^=\u001cǭ�ɠ�Ș!DY���\u0010T5D_#ȋ`��ƯIe�K�\u0002��9���$>"
-   }
-  },
-  {
-   "timestamp": "2026-11-17T12:48:52+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "telegram",
-    "chunks": 1,
-    "ok": 1,
-    "errors": [],
-    "messages": 2
-   }
-  },
-  {
-   "timestamp": "2026-11-17T12:48:51+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "949115d43cea5245",
-    "degraded": [
-     "F2: monthly stock only (lsap_holdings)",
-     "F2: monthly flow only (lsap_sales_month)"
-    ],
-    "streaks": {
-     "central_bank": 1,
-     "fiscal": 4,
-     "general": 1
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-17T12:48:51+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "daily",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [
-     "nzdm_bond_result[1017]: failed after 3 tries: HTTP 403 (blocked/throttled) for https://debtmanagement.treasury.govt.nz/tender/nominal-bond-tender-1017 — HTTP 403 headers={'Server': 'cloudflare', 'CF-RAY': 'a5bed9a41f2f0a7d-IAD'} body=\u0013*\u0017\u0000d�����~�np��D���#(\u0012\r� /x (��`C\u0011��o�i|S-j�Q\t�\u0000�]�� �\u0015:\u0000v\u0014��!)\u0002Y5e'g���hc��?'⡛,1�Q\u0002���'�y6yմ�\u0013X�]{��.�8�`�3�SkjL\u0000��^5�$��ɠ�Ș �y�%�\u0004T5ğ#ȋ`��Ưq���.���6\u0017 ����\u0014+"
-    ],
-    "regime": "LIQUIDITY_INJECTION",
-    "new_revisions": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-17T12:48:51+00:00",
-   "type": "NZD_V04",
-   "category": "system",
-   "details": {
-    "tenders": 1827,
-    "omo_ops": 66,
-    "csa_days": 7949,
-    "bond_flows_two_sided_from": "2018-12-28",
-    "bond_month_ends": 95,
-    "lsap_lines": 16,
-    "lsap_unmapped": [],
-    "redemptions_vs_d10": [
-     [
-      "2024-05",
-      7391.0,
-      7391.0,
-      0.0
-     ],
-     [
-      "2025-04",
-      6942.0,
-      6982.0,
-      0.6
-     ],
-     [
-      "2025-09",
-      3066.9,
-      2244.0,
-      -26.8
-     ],
-     [
-      "2026-05",
-      7855.0,
-      6194.0,
-      -21.1
-     ]
-    ],
-    "d10_recon_months": 33,
-    "oia_recon_months": 22
-   }
-  },
-  {
-   "timestamp": "2026-11-17T12:48:37+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "nzdm_last_good_copy",
-    "error": "NZDM blocked (HTTP 403): served from the committed raw snapshots — nzdm_tbill_listing.html (snapshot 2026-11-17); nzdm_tbill_1897.html (snapshot 2026-11-17); nzdm_bond_listing.html (snapshot 2026-11-17)"
-   }
-  },
-  {
-   "timestamp": "2026-11-17T12:48:37+00:00",
-   "type": "SOURCE_ERROR",
-   "category": "system",
-   "details": {
-    "source": "nzdm_bond_result[1017]",
-    "error": "failed after 3 tries: HTTP 403 (blocked/throttled) for https://debtmanagement.treasury.govt.nz/tender/nominal-bond-tender-1017 — HTTP 403 headers={'Server': 'cloudflare', 'CF-RAY': 'a5bed9a41f2f0a7d-IAD'} body=\u0013*\u0017\u0000d�����~�np��D���#(\u0012\r� /x (��`C\u0011��o�i|S-j�Q\t�\u0000�]�� �\u0015:\u0000v\u0014��!)\u0002Y5e'g���hc��?'⡛,1�Q\u0002���'�y6yմ�\u0013X�]{��.�8�`�3�SkjL\u0000��^5�$��ɠ�Ș �y�%�\u0004T5ğ#ȋ`��Ưq���.���6\u0017 ����\u0014+"
-   }
-  },
-  {
-   "timestamp": "2026-11-17T11:24:04+00:00",
-   "type": "NOTIFY",
-   "category": "system",
-   "details": {
-    "mode": "none",
-    "chunks": 0,
-    "ok": 0,
-    "errors": [],
-    "messages": 0
-   }
-  },
-  {
-   "timestamp": "2026-11-17T11:24:04+00:00",
-   "type": "AGENT_DAILY_LOG",
-   "category": "system",
-   "details": {
-    "gate": true,
-    "failures": [],
-    "hash": "4ec01586da9528d9",
-    "degraded": [
-     "F2: monthly stock only (lsap_holdings)",
-     "F2: monthly flow only (lsap_sales_month)"
-    ],
-    "streaks": {
-     "central_bank": 1,
-     "fiscal": 4,
-     "general": 1
-    }
-   }
-  },
-  {
-   "timestamp": "2026-11-17T11:24:04+00:00",
-   "type": "REFRESH_AUTO",
-   "category": "system",
-   "details": {
-    "lane": "weekly_tue",
-    "backfill": false,
-    "blocks": [
-     "central_bank",
-     "fiscal",
-     "banking",
-     "rates"
-    ],
-    "errors": [],
-    "regime": "LIQUIDITY_INJECTION",
-    "new_revisions": 0
    }
   }
  ]
