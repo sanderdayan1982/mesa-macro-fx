@@ -162,6 +162,54 @@ def _tri(v: Optional[float], pos: str, neg: str, zero: str, missing: str) -> str
     return zero
 
 
+# ───────────── t677u punto 1 · orden de Sander 13-dic-2026: atribución MMT de la línea del banco central ─────────────
+# Las reservas (o depósitos a la vista / saldos de liquidación / exceso de liquidez) cambian por el BC, por el Tesoro y por los
+# factores autónomos: su variación total NUNCA da el verbo del banco central. El verbo sale del régimen confirmado de la capa
+# (regimes.central_bank, igual que _bulletin) o, sin régimen, solo de las operaciones propias del BC. Es presentación: votos,
+# regímenes y cb_direction no cambian. El cambio total se escribe como hecho neutro «(CB + Tesoro + autónomos)».
+CB_REGIME_VERBS = {
+    "es": {"INJECTION": "inyecta liquidez", "DRAIN": "drena liquidez", "NEUTRAL": "mantiene neutral su impulso de liquidez"},
+    "en": {"INJECTION": "injects liquidity", "DRAIN": "drains liquidity", "NEUTRAL": "keeps its liquidity impulse neutral"},
+}
+RESERVES_NEUTRAL = {"es": "CB + Tesoro + autónomos", "en": "CB + Treasury + autonomous factors"}
+
+
+def _cb_regime_state(reg: dict) -> Optional[str]:
+    state = ((reg or {}).get("regimes") or {}).get("central_bank") or {}
+    return state.get("confirmed") or state.get("regime")
+
+
+def _cb_verb(reg: dict, own_ops, ops_label: str, lang: str = "es", drain_word: Optional[str] = None) -> str:
+    """Verbo del BC: régimen confirmado de la capa; sin régimen, el signo de sus propias operaciones.
+    own_ops = [(variación, signo)] con signo +1 si la subida inyecta y −1 si drena (p. ej. ON RRP, SNB Bills).
+    Un dato ausente no es 0; signos opuestos no se suman (no se inventa un neto)."""
+    es = lang == "es"
+    verbs = dict(CB_REGIME_VERBS[lang])
+    if drain_word:
+        verbs["DRAIN"] = drain_word
+    state = _cb_regime_state(reg)
+    if state:
+        if state in verbs:
+            return "%s (régimen confirmado de la capa BC: %s; %s)" % (verbs[state], state, ops_label) if es else                 "%s (confirmed central-bank layer regime: %s; %s)" % (verbs[state], state, ops_label)
+        return ("no tiene régimen direccional confirmado (%s; %s)" % (state, ops_label) if es else
+                "has no confirmed directional regime (%s; %s)" % (state, ops_label))
+    signs = [(v * k) for v, k in own_ops if v is not None]
+    if not signs:
+        return ("sin dato de sus operaciones propias (%s)" % ops_label if es else
+                "no datum on its own operations (%s)" % ops_label)
+    if all(x == 0 for x in signs):
+        return ("mantiene estables sus operaciones propias (%s)" % ops_label if es else
+                "keeps its own operations stable (%s)" % ops_label)
+    if all(x >= 0 for x in signs):
+        return ("inyecta liquidez con sus operaciones propias (%s)" % ops_label if es else
+                "injects liquidity through its own operations (%s)" % ops_label)
+    if all(x <= 0 for x in signs):
+        return ("%s con sus operaciones propias (%s)" % (drain_word or "drena liquidez", ops_label) if es else
+                "%s through its own operations (%s)" % (drain_word or "drains liquidity", ops_label))
+    return ("opera en sentidos opuestos con sus operaciones propias (%s; sin neto)" % ops_label if es else
+            "operates in opposite directions through its own operations (%s; no net)" % ops_label)
+
+
 def _last_nonzero_from_csv(ccy: str, fname: str) -> Tuple[Optional[str], Optional[float]]:
     p = os.path.join(ROOT, "history", ccy, fname)
     if not os.path.exists(p):
@@ -339,20 +387,22 @@ def _build_usd(cb: dict, fi: dict, reg: dict) -> dict:
     rrp_dod = _val(cb, "derived", "on_rrp_dod")
     rrp_imp5 = _val(cb, "derived", "on_rrp_impulse_5d")
     tsy_chg = _chg(cb, "series", "treasury_securities", 1)
-    cb_dir = _tri(res_chg, "inyecta liquidez", "drena liquidez", "mantiene estables las reservas", "sin dato de variación de liquidez")
+    cb_dir = _cb_verb(reg, [(tsy_chg, 1), (rrp_dod, -1)], "SOMA y ON RRP")  # t677u: nunca del cambio de reservas
     cb_msg = (
-        "🇺🇸 La Reserva Federal (Fed) %s: las reservas bancarias (WRESBAL) varían %s US$%s mm en la semana hasta US$%s mm (%s), "
-        "con variación de Treasuries en cartera de US$%s mm y flujo diario en ON RRP de US$%s mm (impulso a reservas −ΔON_RRP en 5 sesiones de US$%s mm; stock ON RRP US$%s mm)."
+        "🇺🇸 La Reserva Federal (Fed) %s: variación de Treasuries en cartera SOMA de US$%s mm y flujo diario en ON RRP de US$%s mm "
+        "(impulso a reservas −ΔON_RRP en 5 sesiones de US$%s mm; stock ON RRP US$%s mm); "
+        "las reservas bancarias (WRESBAL) varían %s US$%s mm en la semana hasta US$%s mm (%s; %s)."
         % (
             cb_dir,
-            _ge_word(res_chg, "al alza en", "a la baja en", "sin dato,"),
-            _es_num(_div(res_chg, 1000.0, absolute=True), 1),
-            _es_num(_div(res_v, 1000.0), 1),
-            res_d,
             _es_num(_div(tsy_chg, 1000.0), 1, signed=True),
             _es_num(_div(rrp_dod, 1000.0), 1, signed=True),
             _es_num(_div(rrp_imp5, 1000.0), 1, signed=True),
             _es_num(_div(rrp_v, 1000.0), 1),
+            _ge_word(res_chg, "al alza en", "a la baja en", "sin dato,"),
+            _es_num(_div(res_chg, 1000.0, absolute=True), 1),
+            _es_num(_div(res_v, 1000.0), 1),
+            res_d,
+            RESERVES_NEUTRAL["es"],
         )
     )
 
@@ -397,18 +447,20 @@ def _build_eur(cb: dict, fi: dict, reg: dict) -> dict:
     mp_chg = _chg(cb, "series", "monpol_securities", 1)
     mro_v = _val(cb, "series", "mro_weekly")
     ltro_v = _val(cb, "series", "ltro_weekly")
-    cb_dir = _tri(ex_chg, "inyecta liquidez", "drena liquidez", "mantiene estable la liquidez", "sin dato de variación de liquidez")
+    cb_dir = _cb_verb(reg, [(mp_chg, 1), (_chg(cb, "series", "mro_weekly", 1), 1), (_chg(cb, "series", "ltro_weekly", 1), 1)],
+                      "APP/PEPP, MRO y LTRO")  # t677u: nunca del cambio del exceso de liquidez
     cb_msg = (
-        "🇪🇺 El Banco Central Europeo (BCE) %s: el exceso de liquidez varía €%s mm en la semana hasta €%s mm (%s), "
-        "con variación en la cartera de bonos de política monetaria de €%s mm y operaciones de refinanciación MRO (€%s mm) y LTRO (€%s mm)."
+        "🇪🇺 El Banco Central Europeo (BCE) %s: variación en la cartera de bonos de política monetaria (APP/PEPP) de €%s mm y "
+        "operaciones de refinanciación MRO (€%s mm) y LTRO (€%s mm); el exceso de liquidez varía €%s mm en la semana hasta €%s mm (%s; %s)."
         % (
             cb_dir,
-            _es_num(_div(ex_chg, 1000.0), 1, signed=True),
-            _es_num(_div(ex_v, 1000.0), 1),
-            ex_d,
             _es_num(_div(mp_chg, 1000.0), 1, signed=True),
             _es_num(_div(mro_v, 1000.0), 2),
             _es_num(_div(ltro_v, 1000.0), 2),
+            _es_num(_div(ex_chg, 1000.0), 1, signed=True),
+            _es_num(_div(ex_v, 1000.0), 1),
+            ex_d,
+            RESERVES_NEUTRAL["es"],
         )
     )
 
@@ -495,20 +547,21 @@ def _build_gbp(cb: dict, fi: dict, reg: dict) -> dict:
     iltr_v = _val(cb, "series", "ltr_lending")
     iltr_chg = _chg(cb, "series", "ltr_lending", 1)
     apf_chg = _chg(cb, "series", "apf_loan", 1)
-    cb_dir = _tri(res_chg, "inyecta liquidez", "drena liquidez", "mantiene estables las reservas", "sin dato de variación de liquidez")
+    cb_dir = _cb_verb(reg, [(str_chg, 1), (iltr_chg, 1), (apf_chg, 1)], "STR, ILTR y APF")  # t677u: nunca del cambio de reservas
     cb_msg = (
-        "🇬🇧 El Banco de Inglaterra (BoE) %s: las reservas bancarias varían £%s mm en la semana hasta £%s mm (%s), "
-        "mediante facilidades de repo STR (£%s mm vivos, Δ £%s mm) e ILTR (£%s mm vivos, Δ £%s mm) frente a la variación del préstamo APF (Δ £%s mm)."
+        "🇬🇧 El Banco de Inglaterra (BoE) %s: facilidades de repo STR (£%s mm vivos, Δ £%s mm) e ILTR (£%s mm vivos, Δ £%s mm) "
+        "y variación del préstamo APF (Δ £%s mm); las reservas bancarias varían £%s mm en la semana hasta £%s mm (%s; %s)."
         % (
             cb_dir,
-            _es_num(_div(res_chg, 1000.0), 2, signed=True),
-            _es_num(_div(res_v, 1000.0), 1),
-            res_d,
             _es_num(_div(str_v, 1000.0), 2),
             _es_num(_div(str_chg, 1000.0), 2, signed=True),
             _es_num(_div(iltr_v, 1000.0), 2),
             _es_num(_div(iltr_chg, 1000.0), 2, signed=True),
             _es_num(_div(apf_chg, 1000.0), 2, signed=True),
+            _es_num(_div(res_chg, 1000.0), 2, signed=True),
+            _es_num(_div(res_v, 1000.0), 1),
+            res_d,
+            RESERVES_NEUTRAL["es"],
         )
     )
 
@@ -546,18 +599,19 @@ def _build_cad(cb: dict, fi: dict, reg: dict) -> dict:
     repo_v = _val(cb, "series", "liquidity_repos")
     repo_chg = _chg(cb, "series", "liquidity_repos", 1)
     bonds_chg = _chg(cb, "series", "sovereign_bonds", 1)
-    cb_dir = _tri(res_chg, "inyecta liquidez", "drena liquidez", "mantiene estables los saldos de liquidación", "sin dato de variación de liquidez")
+    cb_dir = _cb_verb(reg, [(repo_chg, 1), (bonds_chg, 1)], "repos y bonos")  # t677u: nunca del cambio de reservas
     cb_msg = (
-        "🇨🇦 El Banco de Canadá (BoC) %s: las reservas (settlement balances) varían C$%s mm hasta C$%s mm (%s), "
-        "con repos de liquidez a plazo en C$%s mm (Δ C$%s mm) y variación de bonos soberanos en cartera de C$%s mm."
+        "🇨🇦 El Banco de Canadá (BoC) %s: repos de liquidez a plazo en C$%s mm (Δ C$%s mm) y variación de bonos soberanos en cartera de C$%s mm; "
+        "las reservas (settlement balances) varían C$%s mm hasta C$%s mm (%s; %s)."
         % (
             cb_dir,
-            _es_num(_div(res_chg, 1000.0), 2, signed=True),
-            _es_num(_div(res_v, 1000.0), 2),
-            res_d,
             _es_num(_div(repo_v, 1000.0), 2),
             _es_num(_div(repo_chg, 1000.0), 2, signed=True),
             _es_num(_div(bonds_chg, 1000.0), 2, signed=True),
+            _es_num(_div(res_chg, 1000.0), 2, signed=True),
+            _es_num(_div(res_v, 1000.0), 2),
+            res_d,
+            RESERVES_NEUTRAL["es"],
         )
     )
 
@@ -666,17 +720,18 @@ def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
     es_chg = _chg(cb, "series", "es_balances_daily", 1)
     omo_v = _val(cb, "derived", "omo_outstanding")
     inv_chg = _chg(cb, "series", "aud_investments", 1)
-    cb_dir = _tri(es_chg, "inyecta liquidez", "drena liquidez", "mantiene estables las cuentas ES", "sin dato de variación de liquidez")
+    cb_dir = _cb_verb(reg, [(_chg(cb, "derived", "omo_outstanding", 1), 1), (inv_chg, 1)], "OMO y bonos")  # t677u: nunca del cambio ES
     cb_msg = (
-        "🇦🇺 El Banco de la Reserva de Australia (RBA) %s: los saldos de liquidación (ES balances) varían A$%s mm hasta A$%s mm (%s), "
-        "con operaciones OMO vivas en A$%s mm y variación semanal de bonos en AUD de A$%s mm."
+        "🇦🇺 El Banco de la Reserva de Australia (RBA) %s: operaciones OMO vivas en A$%s mm y variación semanal de bonos en AUD de A$%s mm; "
+        "los saldos de liquidación (ES balances) varían A$%s mm hasta A$%s mm (%s; %s)."
         % (
             cb_dir,
+            _es_num(_div(omo_v, 1000.0), 2),
+            _es_num(_div(inv_chg, 1000.0), 2, signed=True),
             _es_num(_div(es_chg, 1000.0), 2, signed=True),
             _es_num(_div(es_v, 1000.0), 2),
             es_d,
-            _es_num(_div(omo_v, 1000.0), 2),
-            _es_num(_div(inv_chg, 1000.0), 2, signed=True),
+            RESERVES_NEUTRAL["es"],
         )
     )
 
@@ -713,18 +768,20 @@ def _build_chf(cb: dict, fi: dict, reg: dict) -> dict:
     bills_w = _val(cb, "derived", "bills_maturing_week")
     bills_stock = _val(cb, "series", "snb_bills")
     repos_stock = _val(cb, "series", "absorbing_repos")
-    cb_dir = _tri(sd_chg, "inyecta liquidez", "absorbe liquidez", "mantiene estables los depósitos a la vista", "sin dato de variación de liquidez")
+    cb_dir = _cb_verb(reg, [(_chg(cb, "series", "snb_bills", 1), -1), (_chg(cb, "series", "absorbing_repos", 1), -1)],
+                      "SNB Bills y repos", drain_word="absorbe liquidez")  # t677u: nunca del cambio de los depósitos a la vista
     cb_msg = (
-        "🇨🇭 El Banco Nacional Suizo (SNB) %s: los depósitos a la vista domésticos varían CHF %s mm en la semana hasta CHF %s mm (%s), "
-        "con vencimientos semanales de SNB Bills por CHF %s mm (stock SNB Bills CHF %s mm, repos de absorción CHF %s mm)."
+        "🇨🇭 El Banco Nacional Suizo (SNB) %s: vencimientos semanales de SNB Bills por CHF %s mm (stock SNB Bills CHF %s mm, "
+        "repos de absorción CHF %s mm); los depósitos a la vista domésticos varían CHF %s mm en la semana hasta CHF %s mm (%s; %s)."
         % (
             cb_dir,
-            _es_num(_div(sd_chg, 1000.0), 2, signed=True),
-            _es_num(_div(sd_v, 1000.0), 1),
-            sd_d,
             _es_num(_div(bills_w, 1000.0), 2),
             _es_num(_div(bills_stock, 1000.0), 1),
             _es_num(_div(repos_stock, 1000.0), 1),
+            _es_num(_div(sd_chg, 1000.0), 2, signed=True),
+            _es_num(_div(sd_v, 1000.0), 1),
+            sd_d,
+            RESERVES_NEUTRAL["es"],
         )
     )
 
@@ -787,18 +844,19 @@ def _build_cad_en(cb: dict, fi: dict, reg: dict) -> dict:
     repo_v = _val(cb, "series", "liquidity_repos")
     repo_chg = _chg(cb, "series", "liquidity_repos", 1)
     bonds_chg = _chg(cb, "series", "sovereign_bonds", 1)
-    cb_dir = _tri(res_chg, "injects liquidity", "drains liquidity", "keeps settlement balances stable", "no datum on the liquidity change")
+    cb_dir = _cb_verb(reg, [(repo_chg, 1), (bonds_chg, 1)], "repos and bonds", lang="en")  # t677u
     cb_msg = (
-        "🇨🇦 The Bank of Canada (BoC) %s: reserves (settlement balances) change C$%s bn to C$%s bn (%s), "
-        "with term liquidity repos at C$%s bn (Δ C$%s bn) and a change in sovereign bonds held of C$%s bn."
+        "🇨🇦 The Bank of Canada (BoC) %s: term liquidity repos at C$%s bn (Δ C$%s bn) and a change in sovereign bonds held of C$%s bn; "
+        "reserves (settlement balances) change C$%s bn to C$%s bn (%s; %s)."
         % (
             cb_dir,
-            _en_num(_div(res_chg, 1000.0), 2, signed=True),
-            _en_num(_div(res_v, 1000.0), 2),
-            res_d,
             _en_num(_div(repo_v, 1000.0), 2),
             _en_num(_div(repo_chg, 1000.0), 2, signed=True),
             _en_num(_div(bonds_chg, 1000.0), 2, signed=True),
+            _en_num(_div(res_chg, 1000.0), 2, signed=True),
+            _en_num(_div(res_v, 1000.0), 2),
+            res_d,
+            RESERVES_NEUTRAL["en"],
         )
     )
     ga_v = _val(cb, "series", "government_account")
@@ -843,17 +901,18 @@ def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
     es_chg = _chg(cb, "series", "es_balances_daily", 1)
     omo_v = _val(cb, "derived", "omo_outstanding")
     inv_chg = _chg(cb, "series", "aud_investments", 1)
-    cb_dir = _tri(es_chg, "injects liquidity", "drains liquidity", "keeps the ES accounts stable", "no datum on the liquidity change")
+    cb_dir = _cb_verb(reg, [(_chg(cb, "derived", "omo_outstanding", 1), 1), (inv_chg, 1)], "OMO and bonds", lang="en")  # t677u
     cb_msg = (
-        "🇦🇺 The Reserve Bank of Australia (RBA) %s: settlement balances (ES balances) change A$%s bn to A$%s bn (%s), "
-        "with OMO outstanding at A$%s bn and a weekly change in AUD bonds of A$%s bn."
+        "🇦🇺 The Reserve Bank of Australia (RBA) %s: OMO outstanding at A$%s bn and a weekly change in AUD bonds of A$%s bn; "
+        "settlement balances (ES balances) change A$%s bn to A$%s bn (%s; %s)."
         % (
             cb_dir,
+            _en_num(_div(omo_v, 1000.0), 2),
+            _en_num(_div(inv_chg, 1000.0), 2, signed=True),
             _en_num(_div(es_chg, 1000.0), 2, signed=True),
             _en_num(_div(es_v, 1000.0), 2),
             es_d,
-            _en_num(_div(omo_v, 1000.0), 2),
-            _en_num(_div(inv_chg, 1000.0), 2, signed=True),
+            RESERVES_NEUTRAL["en"],
         )
     )
     ga_v = _val(cb, "series", "government_account")
