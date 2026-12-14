@@ -147,7 +147,11 @@ def enrich_fiscal(block: dict, cfg: dict, iss: Dict[str, Series], cal: Dict[str,
         ser = iss.get(k, [])
         if k == "gilt_redeemed_apf" and cfg.get("t597u"):
             ser = [(day, value) for day, value in ser if value > 0]
-        D[k] = entry(k, ser, label, "daily", "ratio" if k == "tbill_cover" else unit, cfg, src, status="fresh" if ser else "unavailable")
+        # t705u: los cupones solo tienen fila en las fechas de pago (serie de eventos, no diaria): como «daily» salía stale/retenida entre pagos
+        # (último pago 2026-12-07; el calendario del DMO no debe ningún pago hasta enero). Calendario «step» (como nzdm_event/aofm_event): el último
+        # pago vale con su fecha real. No cambia valores, votos ni umbrales (display_only).
+        D[k] = entry(k, ser, label, "event" if k == "coupons_private_paid" else "daily", "ratio" if k == "tbill_cover" else unit, cfg, src,
+                     status="fresh" if ser else "unavailable", freshness_calendar="dmo_coupon_event" if k == "coupons_private_paid" else None)
     D["gilt_redeemed_apf"].update(frequency="event", display_only=True)
     D["net_issuance"] = net_issuance_card(cfg, iss.get("net_issuance_private_daily", []))
     if cfg.get("t604u"):
