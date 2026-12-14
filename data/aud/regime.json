@@ -1,7 +1,7 @@
 {
  "currency": "AUD",
- "generated_at": "2026-12-13T12:51:38+00:00",
- "as_of": "2026-12-10",
+ "generated_at": "2026-12-14T02:31:05+00:00",
+ "as_of": "2026-12-11",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
@@ -28,7 +28,7 @@
    "label": "INJECTION",
    "traffic_light": "GREEN",
    "as_of": "2026-12-09",
-   "detail": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d 1252.0 · liquidez del balance neutral · OMO/ES 0.2762 · SF+25 0.0",
+   "detail": "saldos ES NORMAL (por encima del rango de demanda) · ΔES d/d -2249.0 · liquidez del balance neutral · OMO/ES 0.2801 · SF+25 0.0",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.466,
@@ -114,32 +114,28 @@
     "raw": 245.0,
     "denominator": 161209.0,
     "denominator_date": "2026-12-09",
-    "today": "2026-12-13",
+    "today": "2026-12-14",
     "note": null
    },
    "v03_shadow": {
-    "regime": "DRAIN",
+    "regime": "NEUTRAL",
     "score": 0.7195,
-    "raw_regime": "DRAIN",
+    "raw_regime": "NEUTRAL",
     "cuts": {
      "injection_enter": 1.0,
      "injection_exit": 1.0,
      "drain_enter": 0.085,
      "drain_exit": 0.335
     },
-    "as_of": "2026-12-10",
+    "as_of": "2026-12-11",
     "state": {
-     "confirmed": "DRAIN",
-     "raw": "DRAIN",
-     "effective_score": 0.245,
+     "confirmed": "NEUTRAL",
+     "raw": "NEUTRAL",
+     "effective_score": 0.34,
      "candidate": null,
      "candidate_since": null,
-     "as_of": "2026-12-10",
+     "as_of": "2026-12-11",
      "recent": [
-      [
-       "2026-12-03",
-       0.15
-      ],
       [
        "2026-12-04",
        0.15
@@ -159,18 +155,22 @@
       [
        "2026-12-10",
        0.7195
+      ],
+      [
+       "2026-12-11",
+       0.7195
       ]
      ],
      "pending_days": null,
-     "raw_es": "DRENAJE",
-     "confirmed_es": "DRENAJE",
-     "raw_en": "DRAIN",
-     "confirmed_en": "DRAIN"
+     "raw_es": "NEUTRAL",
+     "confirmed_es": "NEUTRAL",
+     "raw_en": "NEUTRAL",
+     "confirmed_en": "NEUTRAL"
     },
-    "regime_es": "DRENAJE",
-    "raw_regime_es": "DRENAJE",
-    "regime_en": "DRAIN",
-    "raw_regime_en": "DRAIN"
+    "regime_es": "NEUTRAL",
+    "raw_regime_es": "NEUTRAL",
+    "regime_en": "NEUTRAL",
+    "raw_regime_en": "NEUTRAL"
    },
    "regime_es": "INYECCIÓN",
    "confirmed_es": "INYECCIÓN",
@@ -180,7 +180,7 @@
    "confirmed_en": "INJECTION",
    "raw_regime_en": "INJECTION",
    "label_en": "INJECTION",
-   "detail_en": "ES balances NORMAL (above the demand range) · ΔES d/d 1252.0 · balance-sheet liquidity neutral · OMO/ES 0.2762 · SF+25 0.0"
+   "detail_en": "ES balances NORMAL (above the demand range) · ΔES d/d -2249.0 · balance-sheet liquidity neutral · OMO/ES 0.2801 · SF+25 0.0"
   },
   "fiscal": {
    "regime": "NEUTRAL",
@@ -269,7 +269,7 @@
     "raw": 4422.0,
     "denominator": 161209.0,
     "denominator_date": "2026-12-09",
-    "today": "2026-12-13",
+    "today": "2026-12-14",
     "note": null
    },
    "v03_shadow": {
@@ -573,8 +573,8 @@
    "id": "L6",
    "name": "Transmission Break",
    "bias": "TRANSMISSION BREAK",
-   "active": false,
-   "conditions_met": 1,
+   "active": true,
+   "conditions_met": 2,
    "total": 3,
    "unknown": 0,
    "required": [],
@@ -587,7 +587,7 @@
     },
     {
      "condition": "rates.cash_market_dispersion_bps level >= WATCH",
-     "met": false,
+     "met": true,
      "condition_en": "rates.cash_market_dispersion_bps level >= WATCH"
     },
     {
@@ -601,7 +601,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "all",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  },
