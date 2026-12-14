@@ -2445,6 +2445,8 @@ def fetch_eur(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         append_history_csv(os.path.join(hist_dir, "%s.csv" % i.replace("/", "_").replace("|", "_").replace(" ", "_").replace(":", "_")), i, ser)
     if not fx:
         need = [i for b in all_blocks for i in _ids(b) if i not in data]
+        # t705u: _ids() descarta los ids con «:»; sin WFS71:* en esta lista, las lanes que no son weekly_tue perdían la pata semanal (WFS 7.1) y la conciliación salía «unavailable»
+        need += [i for i in ("WFS71:APP", "WFS71:PEPP", "WFS71:TOTAL") if i not in data]
         need += [i for i in ("APP:holdings", "PEPP:holdings", "APP:redemptions", "PEPP:redemptions", "DE:bid_to_cover", "DE:avg_yield", "DE:retention", "DE:volume", "DE:bills_bid_to_cover", "DE:bonds_bid_to_cover") if i not in data]
         data = _merge_hist_named(hist_dir, data, sorted(set(need)))
     de_rows = blocks.pop("_de_rows", None)
