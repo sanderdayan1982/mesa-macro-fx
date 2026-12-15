@@ -1,13 +1,13 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-15T03:00:45+00:00",
- "as_of": "2026-12-11",
+ "generated_at": "2026-12-15T04:01:44+00:00",
+ "as_of": "2026-12-14",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.482,
+ "weighted_score": 0.312,
  "block_scores": {
-  "central_bank": 0.7,
+  "central_bank": 0.275,
   "rates": 0.0,
   "fiscal": 0.5,
   "banking": 0.85
@@ -21,15 +21,15 @@
  "blocks_used": 4,
  "regimes": {
   "central_bank": {
-   "regime": "NEUTRAL",
-   "confirmed": "NEUTRAL",
+   "regime": "INJECTION",
+   "confirmed": "INJECTION",
    "canonical": "confirmed",
-   "score": 0.7,
-   "label": "INJECTION",
-   "traffic_light": "GREEN",
-   "as_of": "2026-12-11",
-   "detail": "settlement cash 31601.0 (5d 1323.0, 20d 1903.0, SAFE) · OMO stock 6508.0 (20.6%) · ORRF 0.0 · phase LSAP_UNWIND",
-   "raw_regime": "NEUTRAL",
+   "score": 0.275,
+   "label": "NEUTRAL",
+   "traffic_light": "YELLOW",
+   "as_of": "2026-12-14",
+   "detail": "settlement cash 32934.0 (5d 3651.0, 20d 111.0, SAFE) · OMO stock 6508.0 (19.8%) · ORRF 0.0 · phase LSAP_UNWIND",
+   "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.375,
     "injection_exit": 0.25,
@@ -43,17 +43,13 @@
     "drain_en": "frecuencia_de_era"
    },
    "state": {
-    "confirmed": "NEUTRAL",
-    "raw": "NEUTRAL",
-    "effective_score": 0.36,
+    "confirmed": "INJECTION",
+    "raw": "INJECTION",
+    "effective_score": 0.403,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-11",
+    "as_of": "2026-12-14",
     "recent": [
-     [
-      "2026-12-04",
-      0.0625
-     ],
      [
       "2026-12-07",
       0.4875
@@ -69,19 +65,23 @@
      [
       "2026-12-11",
       0.7
+     ],
+     [
+      "2026-12-14",
+      0.275
      ]
     ],
     "pending_days": null,
-    "raw_es": "NEUTRAL",
-    "confirmed_es": "NEUTRAL",
-    "raw_en": "NEUTRAL",
-    "confirmed_en": "NEUTRAL"
+    "raw_es": "INYECCIÓN",
+    "confirmed_es": "INYECCIÓN",
+    "raw_en": "INJECTION",
+    "confirmed_en": "INJECTION"
    },
    "components": {
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "settlement_cash_wow": 0.5,
+     "settlement_cash_wow": 0.0,
      "settlement_cash_20d": 0.5,
      "orrf_used": 0.0
     },
@@ -94,19 +94,19 @@
      -1.5,
      1.5
     ],
-    "score_v02": 1.0,
-    "score_flows_only": 1.0,
+    "score_v02": 0.5,
+    "score_flows_only": 0.5,
     "mode_en": "sum"
    },
-   "regime_es": "NEUTRAL",
-   "confirmed_es": "NEUTRAL",
-   "raw_regime_es": "NEUTRAL",
-   "label_es": "INYECCIÓN",
-   "regime_en": "NEUTRAL",
-   "confirmed_en": "NEUTRAL",
-   "raw_regime_en": "NEUTRAL",
-   "label_en": "INJECTION",
-   "detail_en": "settlement cash 31601.0 (5d 1323.0, 20d 1903.0, NORMAL) · OMO stock 6508.0 (20.6%) · ORRF 0.0 · phase LSAP_UNWIND"
+   "regime_es": "INYECCIÓN",
+   "confirmed_es": "INYECCIÓN",
+   "raw_regime_es": "INYECCIÓN",
+   "label_es": "NEUTRAL",
+   "regime_en": "INJECTION",
+   "confirmed_en": "INJECTION",
+   "raw_regime_en": "INJECTION",
+   "label_en": "NEUTRAL",
+   "detail_en": "settlement cash 32934.0 (5d 3651.0, 20d 111.0, NORMAL) · OMO stock 6508.0 (19.8%) · ORRF 0.0 · phase LSAP_UNWIND"
   },
   "fiscal": {
    "regime": "NEUTRAL",
@@ -115,8 +115,8 @@
    "score": 0.5,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-12-11",
-   "detail": "flujo fiscal implícito 4 semanas 2552.762 m (umbral ±2113.9) · semana 1877.304 m",
+   "as_of": "2026-12-14",
+   "detail": "flujo fiscal implícito 4 semanas 2552.762 m (umbral ±2113.9) · semana 1333.0 m",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.25,
@@ -133,15 +133,11 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.16,
+    "effective_score": 0.245,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-11",
+    "as_of": "2026-12-14",
     "recent": [
-     [
-      "2026-12-04",
-      0.075
-     ],
      [
       "2026-12-07",
       0.075
@@ -156,6 +152,10 @@
      ],
      [
       "2026-12-11",
+      0.5
+     ],
+     [
+      "2026-12-14",
       0.5
      ]
     ],
@@ -189,14 +189,14 @@
    "confirmed_en": "NEUTRAL",
    "raw_regime_en": "NEUTRAL",
    "label_en": "INJECTION",
-   "detail_en": "implied fiscal flow 4 weeks 2552.762 m (threshold ±2113.9) · week 1877.304 m"
+   "detail_en": "implied fiscal flow 4 weeks 2552.762 m (threshold ±2113.9) · week 1333.0 m"
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.62,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.62 shown for context",
+   "score": 0.365,
+   "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.36 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -237,7 +237,7 @@
    "confirmed_es": "NEUTRAL",
    "regime_en": "NEUTRAL",
    "confirmed_en": "NEUTRAL",
-   "rule_en": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.62 shown for context",
+   "rule_en": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.36 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)"
   }
  },
@@ -415,7 +415,7 @@
    "name": "Fiscal injection",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 3,
    "total": 4,
    "unknown": 0,
    "required": [
@@ -435,12 +435,12 @@
     },
     {
      "condition": "central_bank.settlement_cash_wow level >= WATCH",
-     "met": false,
+     "met": true,
      "condition_en": "central_bank.settlement_cash_wow level >= WATCH"
     },
     {
      "condition": "central_bank.residual_flow_5d_cum >= p80",
-     "met": false,
+     "met": true,
      "condition_en": "central_bank.residual_flow_5d_cum >= p80"
     }
    ],
@@ -479,7 +479,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly_tue",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  },
