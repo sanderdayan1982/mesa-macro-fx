@@ -1,15 +1,15 @@
 {
  "currency": "EUR",
- "generated_at": "2026-12-15T13:23:05+00:00",
+ "generated_at": "2026-12-15T14:22:51+00:00",
  "as_of": "2026-12-14",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": -0.123,
+ "weighted_score": -0.114,
  "block_scores": {
   "central_bank": -0.9,
   "rates": 0.2,
-  "fiscal": 0.18,
+  "fiscal": 0.24,
   "banking": 1.0
  },
  "weights": {
@@ -28,7 +28,7 @@
    "label": "DRAIN",
    "traffic_light": "RED",
    "as_of": "2026-12-14",
-   "detail": "excess liquidity 2007282.0 M (SAFE) · Δ5s -22997.0 (p23.12) · TOMO 48061.0 M (STRUCTURAL (no price confirmation)) · MLF 60.53911854 M · €STR−DFR -5.7 bp (SAFE) · MonPol 13w -126853.0 · phase QT · APP+PEPP rec RECONCILED",
+   "detail": "excess liquidity 2007282.0 M (SAFE) · Δ5s -22997.0 (p23.12) · TOMO 48061.0 M (STRUCTURAL (no price confirmation)) · MLF 60.53911854 M · €STR−DFR -5.7 bp (SAFE) · MonPol 13w -126147.0 · phase QT · APP+PEPP rec RECONCILED",
    "raw_regime": "DRAIN",
    "cuts": {
     "injection_enter": 0.02,
@@ -106,7 +106,7 @@
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
    "as_of": "2026-12-14",
-   "detail": "govt deposits 86490.0 M (Δw -25301.0, p2.08) · impulse 4w -50.0 (p37.78) · 13w 2785.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m 25893.0 · rule NEUTRAL",
+   "detail": "govt deposits 85831.0 M (Δw -659.0, p55.1) · impulse 4w 285.0 (p41.3) · 13w 8886.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m 25893.0 · rule NEUTRAL",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.1427,
@@ -164,7 +164,7 @@
     "mode": "weighted",
     "level_weight": 1.0,
     "flow": {
-     "impulse_4w_percentile": -0.41
+     "impulse_4w_percentile": -0.29
     },
     "level": {
      "structural_deficit": 1.0,
@@ -179,8 +179,8 @@
      -2.0,
      2.0
     ],
-    "score_v02": 0.18,
-    "score_flows_only": -0.2
+    "score_v02": 0.24,
+    "score_flows_only": -0.14
    },
    "engine": "0.4",
    "component": {
@@ -201,31 +201,31 @@
     "note": null
    },
    "v03_shadow": {
-    "regime": "INJECTION",
-    "score": 0.18,
-    "raw_regime": "INJECTION",
+    "regime": "NEUTRAL",
+    "score": 0.24,
+    "raw_regime": "NEUTRAL",
     "cuts": {
      "injection_enter": 0.59,
      "injection_exit": 0.46,
      "drain_enter": -0.02,
      "drain_exit": 0.1
     },
-    "as_of": "2026-12-08",
+    "as_of": "2026-12-11",
     "state": {
-     "confirmed": "INJECTION",
-     "raw": "INJECTION",
-     "effective_score": 0.475,
+     "confirmed": "NEUTRAL",
+     "raw": "NEUTRAL",
+     "effective_score": 0.21,
      "candidate": null,
      "candidate_since": null,
-     "as_of": "2026-12-08",
+     "as_of": "2026-12-11",
      "recent": [
-      [
-       "2026-12-01",
-       0.77
-      ],
       [
        "2026-12-08",
        0.18
+      ],
+      [
+       "2026-12-11",
+       0.24
       ]
      ],
      "pending_days": null
@@ -236,8 +236,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.576,
-   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.58 shown for context",
+   "score": -0.558,
+   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.56 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.7,
@@ -281,7 +281,6 @@
  "flags": [
   "PHASE_QT",
   "MRO_RELIANCE",
-  "GOVT_DEPOSIT_JUMP",
   "STRUCTURAL_DEFICIT_INJECTION",
   "COUNTRY_SPREAD_WATCH"
  ],
@@ -386,7 +385,7 @@
    "name": "Government cash drain",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 4,
    "unknown": 1,
    "required": [
@@ -404,7 +403,7 @@
     },
     {
      "condition": "fiscal.govt_deposits_wow level >= WATCH",
-     "met": true
+     "met": false
     },
     {
      "condition": "central_bank.excess_liquidity_wow level >= WATCH",
