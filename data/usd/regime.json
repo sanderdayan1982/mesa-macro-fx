@@ -1,14 +1,14 @@
 {
  "currency": "USD",
- "generated_at": "2026-12-16T10:00:51+00:00",
- "as_of": "2026-12-15",
+ "generated_at": "2026-12-16T20:18:06+00:00",
+ "as_of": "2026-12-16",
  "config_version": "0.1.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.565,
+ "weighted_score": 0.315,
  "block_scores": {
   "central_bank": -0.1,
-  "rates": 1.5,
+  "rates": 0.5,
   "fiscal": 0.6,
   "banking": 0.8
  },
@@ -21,15 +21,15 @@
  "blocks_used": 4,
  "regimes": {
   "central_bank": {
-   "regime": "DRAIN",
-   "confirmed": "DRAIN",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": -0.1,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-15",
+   "as_of": "2026-12-16",
    "detail": "WRESBAL NERVOUS · NL Δ% 1.7511 (NL UP) · TGA DRAIN WATCH · RRP LOW · Primary credit LOW · phase STEADY",
-   "raw_regime": "DRAIN",
+   "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.11,
     "injection_exit": 0.0,
@@ -41,17 +41,13 @@
     "drain": "frecuencia_de_era"
    },
    "state": {
-    "confirmed": "DRAIN",
-    "raw": "DRAIN",
-    "effective_score": -0.3,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": -0.2,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-16",
     "recent": [
-     [
-      "2026-12-08",
-      -0.7
-     ],
      [
       "2026-12-09",
       -0.7
@@ -70,6 +66,10 @@
      ],
      [
       "2026-12-15",
+      -0.1
+     ],
+     [
+      "2026-12-16",
       -0.1
      ]
     ],
@@ -177,7 +177,7 @@
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": 0.18,
-   "rule": "partial (DRAIN vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.18 shown for context",
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.18 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -205,7 +205,7 @@
    "v04_blocks": [],
    "agreement_only": true,
    "era_start": "2022-06-01",
-   "era_weeks": 236,
+   "era_weeks": 237,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
@@ -225,8 +225,8 @@
   "reserves_level": "WATCH",
   "reserves_in_range": false,
   "reserves_above_range": false,
-  "spread_level": "SAFE",
-  "spread_bps": -1.0,
+  "spread_level": "WATCH",
+  "spread_bps": 5.0,
   "friction_confirmed": false
  },
  "rules": {
@@ -242,7 +242,7 @@
    "name": "Ample reserves, calm floor",
    "bias": "NEUTRAL",
    "active": false,
-   "conditions_met": 2,
+   "conditions_met": 1,
    "total": 3,
    "unknown": 0,
    "required": [],
@@ -254,7 +254,7 @@
     },
     {
      "condition": "rates.sofr_minus_iorb_bps level == SAFE",
-     "met": true
+     "met": false
     },
     {
      "condition": "central_bank.on_rrp level == SAFE",
@@ -266,14 +266,14 @@
    "id": "L2",
    "name": "Reserve scarcity building (Sept-2019 pattern)",
    "bias": "RESERVE SCARCITY",
-   "active": false,
-   "conditions_met": 2,
+   "active": true,
+   "conditions_met": 3,
    "total": 3,
    "unknown": 0,
    "required": [
     "rates.sofr_minus_iorb_bps level >= WATCH"
    ],
-   "required_met": false,
+   "required_met": true,
    "details": [
     {
      "condition": "central_bank.reserves level >= WATCH",
@@ -281,7 +281,7 @@
     },
     {
      "condition": "rates.sofr_minus_iorb_bps level >= WATCH",
-     "met": false
+     "met": true
     },
     {
      "condition": "central_bank.tga level >= WATCH",
@@ -405,7 +405,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "all",
   "backfill": false,
   "errors": []
  }
