@@ -169,6 +169,13 @@ def canadian_operations(groups, available):
         "rg_auction": schedule(rg, "AUC_RGAM_AUCTION_DATE", verified="rgam" in available),
         "private_issued": schedule(issuance, "issue", verified={"tbill", "bond"} <= available),
         "private_matured": schedule(issuance, "maturity", verified={"tbill", "bond"} <= available),
+        # reparación 3 (16-dic-2026): vencimientos separados por instrumento (BoC Valet AUC_BOND_RESULTS / AUC_TBILL_RESULTS,
+        # campo *_MATURITY_DATE) y operaciones overnight OR/ORR (fechas de operación y vencimiento publicadas por el BoC).
+        "bond_matured": schedule(groups.get("bond", []), "AUC_BOND_MATURITY_DATE", verified="bond" in available),
+        "tbill_matured": schedule(groups.get("tbill", []), "AUC_TBILL_MATURITY_DATE", verified="tbill" in available),
+        "overnight_ops": schedule(groups.get("or", []) + groups.get("orr", []), "OR_SETTLEMENT_DATE", "OR_MATURITY_DATE",
+                                  "ORR_SETTLEMENT_DATE", "ORR_MATURITY_DATE",
+                                  verified=bool(groups.get("or") or groups.get("orr"))),
     }
 
 def australian_notices(html):
