@@ -2315,6 +2315,7 @@ def fetch_usd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
             _err(tag, e)
 
     H41 = ["WALCL", "TREAST", "WSHOMCB", "WLCFLPCL", "WTREGEN", "WRESBAL", "WMTSECL1"]
+    H41 = H41 + ["WDTGAL"]  # TGA nivel del miércoles para la liquidez neta (orden de Sander vía Rumi, 16-dic-2026)
     H8 = ["TOTBKCR", "TOTLL", "TOTCI", "DPSACBW027SBOG", "H8B3094NCBA"]
     if "daily" in lanes:
         _fred("fred_daily", ["RRPONTTLD"] + _ids("rates"), _since(4 * 365, 60))
@@ -2346,7 +2347,7 @@ def fetch_usd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     if not fx:
         need = [i for i in _ids("central_bank") + _ids("rates") + _ids("banking") + _ids("fiscal") if i not in data]
         need += [i + "|" + s for i in _ids("fiscal") if i.startswith("DTS:D|") or i.startswith("DTS:W|") or i in ("DTS:debt_issues", "DTS:debt_redemptions") for s in ("mtd", "fytd")]
-        need += ["DTS:tot_dep_tx", "DTS:tot_wd_tx"] + ["DTS:tot_dep_tx|" + s for s in ("mtd", "fytd")] + ["DTS:tot_wd_tx|" + s for s in ("mtd", "fytd")]
+        need += ["WDTGAL", "DTS:tot_dep_tx", "DTS:tot_wd_tx"] + ["DTS:tot_dep_tx|" + s for s in ("mtd", "fytd")] + ["DTS:tot_wd_tx|" + s for s in ("mtd", "fytd")]
         data = _merge_hist_named(hist_dir, data, sorted(set(n for n in need if n not in data)))
     blocks["central_bank"] = BU.build_central_bank(cfg, data, prev.get("central_bank"))
     blocks["fiscal"] = BU.build_fiscal(cfg, data, prev.get("fiscal"))

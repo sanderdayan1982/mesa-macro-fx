@@ -62,7 +62,7 @@
   "central_bank": {
    "title": "1 · Federal Reserve — H.4.1 balance sheet, reserves, drains (weekly) + ON RRP daily",
    "equivalence_quality": "high",
-   "equivalence_note": "H.4.1 Wednesday levels via FRED (Thu 16:30 ET = 22:30 WAT). Net Liquidity = WALCL − WTREGEN − RRPONTTLD (RRP = latest observation ≤ the H.4.1 date). All $M.",
+   "equivalence_note": "H.4.1 Wednesday levels via FRED (Thu 16:30 ET = 22:30 WAT). Net Liquidity = WALCL − WDTGAL − RRPONTTLD, Wednesday levels, same Wednesday only. All $M.",
    "series": {
     "total_assets": {
      "id": "WALCL",
@@ -118,7 +118,7 @@
    },
    "derived": {
     "net_liquidity": {
-     "formula": "WALCL − WTREGEN − RRPONTTLD on a common date only; a missing leg is absent (no carry-forward of an earlier ON RRP). orden INTEGRIDAD-01 de Sander 14-nov-2026",
+     "formula": "WALCL − WDTGAL (TGA Wednesday level) − RRPONTTLD on a common Wednesday only (orden de Sander vía Rumi, 16-dic-2026); a missing leg is absent (no carry-forward of an earlier ON RRP). orden INTEGRIDAD-01 de Sander 14-nov-2026",
      "unit": "USD millions"
     },
     "net_liquidity_wow_pct": {
