@@ -123,9 +123,11 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     raw = {k: _ser(data, sc) for k, sc in b["series"].items()}
     wa, tga, rrp, res, pc = raw["total_assets"], raw["tga"], raw["on_rrp"], raw["reserves"], raw["primary_credit"]
     D: Dict[str, dict] = {}
-    # Net Liquidity = WALCL − WTREGEN − RRPONTTLD only where all three print that exact date.
-    nl, comp_dates = net_liquidity_on_common_dates(wa, tga, rrp)
-    D["net_liquidity"] = entry("net_liquidity", nl, "Fed Net Liquidity = WALCL − TGA − ON RRP", "weekly", unit, cfg, usd_analog="WALCL − WTREGEN − RRPONTTLD",
+    # Orden de Sander (vía Rumi, 16-dic-2026): Net Liquidity = WALCL − TGA nivel del miércoles (WDTGAL) − ON RRP, mismo miércoles.
+    # WTREGEN (media semanal) ya no entra. Si WDTGAL no llega, la serie queda vacía («sin dato»), nunca se sustituye por la media.
+    tga_wed = list(data.get("WDTGAL") or [])
+    nl, comp_dates = net_liquidity_on_common_dates(wa, tga_wed, rrp)
+    D["net_liquidity"] = entry("net_liquidity", nl, "Fed Net Liquidity = WALCL − TGA − ON RRP", "weekly", unit, cfg, usd_analog="WALCL − WDTGAL − RRPONTTLD",
                                status="fresh" if nl else "unavailable", equivalence_note=b["derived"]["net_liquidity"]["formula"])
     D["net_liquidity"]["component_dates"] = comp_dates
     nlw = S.pct_change_series(nl)
