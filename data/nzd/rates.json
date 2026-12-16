@@ -3,7 +3,7 @@
  "block": "rates",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-15T22:28:47+00:00",
+ "generated_at": "2026-12-16T00:03:15+00:00",
  "as_of": "2026-12-14",
  "equivalence_quality": "high",
  "equivalence_note": "B2 daily close (T-1, 15:00 NZT). Floor system: the overnight interbank rate should sit at/just above the OCR; it is published only on days with trades (sparse) → the daily stress spread is the 30-day bank bill − OCR with a persistence rule, corrected for hike pricing by the 90-day bill and 1-year swap; the OMO price is fixed (OCR + 10) so price stress shows up in ORRF use and bills, not in the operation | v0.2: B2 bank bills are NZFMA/LSEG closing rates (the 10:20 NZT BKBM fixing itself is published by NZFBF; public delayed feed unverified — pending); NZ OIS has no public feed (not available, not proxied)",
@@ -96,7 +96,7 @@
     "low": 2.75,
     "low_date": "2026-10-01"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -447,7 +447,7 @@
     "low": 2.75,
     "low_date": "2026-10-01"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -704,7 +704,7 @@
    "published": "2026-12-15",
    "coherence": {
     "ok": true,
-    "date": "2026-12-11",
+    "date": "2026-12-14",
     "value": 3.0,
     "target": 3.0,
     "spread_bps": 0,
@@ -808,7 +808,7 @@
     "low": 3.25,
     "low_date": "2026-10-01"
    },
-   "age_days": 1,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -1065,7 +1065,7 @@
    "published": "2026-12-15",
    "coherence": {
     "ok": true,
-    "date": "2026-12-11",
+    "date": "2026-12-14",
     "value": 3.5,
     "target": 3.0,
     "spread_bps": 50,
@@ -1169,8 +1169,8 @@
     "low": 2.28,
     "low_date": "2026-06-17"
    },
-   "age_days": 6,
-   "confidence": 100,
+   "age_days": 7,
+   "confidence": 85,
    "latest_outlier": false,
    "history": {
     "dates": [
@@ -1453,17 +1453,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 3.17,
-   "date": "2026-12-11",
+   "date": "2026-12-14",
    "prev_value": 3.17,
-   "prev_date": "2026-12-10",
+   "prev_date": "2026-12-11",
    "change_abs": 0.0,
    "change_pct": 0.0,
-   "zscore": 2.0499,
+   "zscore": 1.86,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.02,
     3.0,
     3.0,
     3.02,
@@ -1514,6 +1513,7 @@
     3.13,
     3.14,
     3.17,
+    3.17,
     3.17
    ],
    "high_low": {
@@ -1522,12 +1522,11 @@
     "low": 2.91,
     "low_date": "2026-11-03"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -1646,10 +1645,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     2.54,
      2.54,
      2.55,
      2.58,
@@ -1768,15 +1767,16 @@
      3.13,
      3.14,
      3.17,
+     3.17,
      3.17
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -1785,11 +1785,15 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": "TURNING",
+    "momentum": null,
     "noise_min": 0.01,
     "readings": 5,
-    "trend": null,
-    "momentum_en": "TURNING"
+    "trend": [
+     3.181,
+     3.192,
+     3.203
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
   "bank_bill_60d": {
@@ -1800,17 +1804,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 3.24,
-   "date": "2026-12-11",
+   "date": "2026-12-14",
    "prev_value": 3.24,
-   "prev_date": "2026-12-10",
+   "prev_date": "2026-12-11",
    "change_abs": 0.0,
    "change_pct": 0.0,
-   "zscore": 1.8802,
+   "zscore": 1.7188,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.12,
     3.11,
     3.11,
     3.12,
@@ -1861,6 +1864,7 @@
     3.22,
     3.22,
     3.24,
+    3.24,
     3.24
    ],
    "high_low": {
@@ -1869,12 +1873,11 @@
     "low": 3.01,
     "low_date": "2026-11-05"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -1993,10 +1996,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     2.63,
      2.61,
      2.62,
      2.65,
@@ -2115,15 +2118,16 @@
      3.22,
      3.22,
      3.24,
+     3.24,
      3.24
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -2132,11 +2136,15 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": "TURNING",
+    "momentum": null,
     "noise_min": 0.01,
     "readings": 5,
-    "trend": null,
-    "momentum_en": "TURNING"
+    "trend": [
+     3.246,
+     3.252,
+     3.258
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
   "bank_bill_90d": {
@@ -2146,18 +2154,17 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 3.31,
-   "date": "2026-12-11",
-   "prev_value": 3.32,
-   "prev_date": "2026-12-10",
-   "change_abs": -0.01,
-   "change_pct": -0.3012,
-   "zscore": 1.5852,
+   "value": 3.32,
+   "date": "2026-12-14",
+   "prev_value": 3.31,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.01,
+   "change_pct": 0.3021,
+   "zscore": 1.6294,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.23,
     3.22,
     3.23,
     3.22,
@@ -2208,7 +2215,8 @@
     3.31,
     3.3,
     3.32,
-    3.31
+    3.31,
+    3.32
    ],
    "high_low": {
     "high": 3.37,
@@ -2216,12 +2224,11 @@
     "low": 3.11,
     "low_date": "2026-11-05"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -2340,10 +2347,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     2.72,
      2.69,
      2.69,
      2.72,
@@ -2462,15 +2469,16 @@
      3.31,
      3.3,
      3.32,
-     3.31
+     3.31,
+     3.32
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -2494,9 +2502,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 3.72,
-   "date": "2026-12-11",
+   "date": "2026-12-14",
    "prev_value": 3.72,
-   "prev_date": "2026-12-10",
+   "prev_date": "2026-12-11",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": 0.9635,
@@ -2504,7 +2512,6 @@
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.21,
     3.21,
     3.2,
     3.2,
@@ -2555,6 +2562,7 @@
     3.72,
     3.74,
     3.72,
+    3.72,
     3.72
    ],
    "high_low": {
@@ -2563,12 +2571,11 @@
     "low": 3.16,
     "low_date": "2026-10-29"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -2687,10 +2694,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     2.87,
      2.87,
      2.87,
      2.87,
@@ -2809,15 +2816,16 @@
      3.72,
      3.74,
      3.72,
+     3.72,
      3.72
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -2826,11 +2834,15 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": "TURNING",
+    "momentum": null,
     "noise_min": 0.01,
     "readings": 5,
-    "trend": null,
-    "momentum_en": "TURNING"
+    "trend": [
+     3.718,
+     3.716,
+     3.714
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
   "nzgb_2y": {
@@ -2841,17 +2853,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 3.84,
-   "date": "2026-12-11",
-   "prev_value": 3.86,
-   "prev_date": "2026-12-10",
-   "change_abs": -0.02,
-   "change_pct": -0.5181,
-   "zscore": -0.4641,
+   "date": "2026-12-14",
+   "prev_value": 3.84,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.0,
+   "change_pct": 0.0,
+   "zscore": -0.4125,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.85,
     3.89,
     3.84,
     3.83,
@@ -2902,6 +2913,7 @@
     3.86,
     3.88,
     3.86,
+    3.84,
     3.84
    ],
    "high_low": {
@@ -2910,12 +2922,11 @@
     "low": 3.77,
     "low_date": "2026-10-29"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -3034,10 +3045,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     3.28,
      3.3,
      3.31,
      3.31,
@@ -3156,15 +3167,16 @@
      3.86,
      3.88,
      3.86,
+     3.84,
      3.84
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -3173,15 +3185,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 0.02,
     "readings": 5,
-    "trend": [
-     3.83,
-     3.82,
-     3.81
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "nzgb_5y": {
@@ -3191,18 +3199,17 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 4.19,
-   "date": "2026-12-11",
-   "prev_value": 4.23,
-   "prev_date": "2026-12-10",
-   "change_abs": -0.04,
-   "change_pct": -0.9456,
-   "zscore": -0.6121,
+   "value": 4.2,
+   "date": "2026-12-14",
+   "prev_value": 4.19,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.01,
+   "change_pct": 0.2387,
+   "zscore": -0.446,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    4.5,
     4.55,
     4.5,
     4.49,
@@ -3253,7 +3260,8 @@
     4.24,
     4.25,
     4.23,
-    4.19
+    4.19,
+    4.2
    ],
    "high_low": {
     "high": 4.55,
@@ -3261,12 +3269,11 @@
     "low": 4.08,
     "low_date": "2026-11-10"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -3385,10 +3392,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     3.82,
      3.84,
      3.85,
      3.84,
@@ -3507,15 +3514,16 @@
      4.24,
      4.25,
      4.23,
-     4.19
+     4.19,
+     4.2
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -3524,15 +3532,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
-    "noise_min": 0.015,
+    "momentum": "TURNING",
+    "noise_min": 0.01,
     "readings": 5,
-    "trend": [
-     4.173,
-     4.156,
-     4.139
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "nzgb_10y": {
@@ -3543,17 +3547,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 4.62,
-   "date": "2026-12-11",
-   "prev_value": 4.66,
-   "prev_date": "2026-12-10",
-   "change_abs": -0.04,
-   "change_pct": -0.8584,
-   "zscore": -2.362,
+   "date": "2026-12-14",
+   "prev_value": 4.62,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.0,
+   "change_pct": 0.0,
+   "zscore": -2.1835,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    5.04,
     5.1,
     5.05,
     5.04,
@@ -3604,6 +3607,7 @@
     4.69,
     4.7,
     4.66,
+    4.62,
     4.62
    ],
    "high_low": {
@@ -3612,12 +3616,11 @@
     "low": 4.62,
     "low_date": "2026-12-11"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -3736,10 +3739,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     4.34,
      4.36,
      4.38,
      4.36,
@@ -3858,15 +3861,16 @@
      4.69,
      4.7,
      4.66,
+     4.62,
      4.62
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -3875,15 +3879,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 0.02,
     "readings": 5,
-    "trend": [
-     4.593,
-     4.566,
-     4.539
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "swap_1y": {
@@ -3893,18 +3893,17 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 3.64,
-   "date": "2026-12-11",
+   "value": 3.65,
+   "date": "2026-12-14",
    "prev_value": 3.64,
-   "prev_date": "2026-12-10",
-   "change_abs": 0.0,
-   "change_pct": 0.0,
-   "zscore": 1.2787,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.01,
+   "change_pct": 0.2747,
+   "zscore": 1.4232,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    3.73,
     3.74,
     3.7,
     3.69,
@@ -3955,7 +3954,8 @@
     3.63,
     3.65,
     3.64,
-    3.64
+    3.64,
+    3.65
    ],
    "high_low": {
     "high": 3.82,
@@ -3963,12 +3963,11 @@
     "low": 3.46,
     "low_date": "2026-11-06"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -4087,10 +4086,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     3.06,
      3.05,
      3.06,
      3.08,
@@ -4209,15 +4208,16 @@
      3.63,
      3.65,
      3.64,
-     3.64
+     3.64,
+     3.65
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -4240,18 +4240,17 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 3.78,
-   "date": "2026-12-11",
-   "prev_value": 3.8,
-   "prev_date": "2026-12-10",
-   "change_abs": -0.02,
-   "change_pct": -0.5263,
-   "zscore": -0.0663,
+   "value": 3.8,
+   "date": "2026-12-14",
+   "prev_value": 3.78,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.02,
+   "change_pct": 0.5291,
+   "zscore": 0.3446,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    4.05,
     4.08,
     4.01,
     4.0,
@@ -4302,7 +4301,8 @@
     3.8,
     3.82,
     3.8,
-    3.78
+    3.78,
+    3.8
    ],
    "high_low": {
     "high": 4.11,
@@ -4310,12 +4310,11 @@
     "low": 3.69,
     "low_date": "2026-11-06"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -4434,10 +4433,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     3.3,
      3.31,
      3.32,
      3.32,
@@ -4556,15 +4555,16 @@
      3.8,
      3.82,
      3.8,
-     3.78
+     3.78,
+     3.8
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -4573,15 +4573,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 0.02,
     "readings": 5,
-    "trend": [
-     3.772,
-     3.764,
-     3.756
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "swap_10y": {
@@ -4591,18 +4587,17 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 4.28,
-   "date": "2026-12-11",
-   "prev_value": 4.32,
-   "prev_date": "2026-12-10",
-   "change_abs": -0.04,
-   "change_pct": -0.9259,
-   "zscore": -1.7631,
+   "value": 4.29,
+   "date": "2026-12-14",
+   "prev_value": 4.28,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.01,
+   "change_pct": 0.2336,
+   "zscore": -1.5034,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    4.75,
     4.82,
     4.77,
     4.76,
@@ -4653,7 +4648,8 @@
     4.34,
     4.35,
     4.32,
-    4.28
+    4.28,
+    4.29
    ],
    "high_low": {
     "high": 4.82,
@@ -4661,12 +4657,11 @@
     "low": 4.28,
     "low_date": "2026-12-11"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -4785,10 +4780,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     4.0,
      4.01,
      4.03,
      4.0,
@@ -4907,15 +4902,16 @@
      4.34,
      4.35,
      4.32,
-     4.28
+     4.28,
+     4.29
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -4924,15 +4920,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 0.02,
     "readings": 5,
-    "trend": [
-     4.256,
-     4.232,
-     4.208
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "swap_2_10_spread_bps": {
@@ -4942,18 +4934,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 50.0,
-   "date": "2026-12-11",
-   "prev_value": 52.0,
-   "prev_date": "2026-12-10",
-   "change_abs": -2.0,
-   "change_pct": -3.8462,
-   "zscore": -3.0301,
+   "value": 49.0,
+   "date": "2026-12-14",
+   "prev_value": 50.0,
+   "prev_date": "2026-12-11",
+   "change_abs": -1.0,
+   "change_pct": -2.0,
+   "zscore": -2.8126,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    70.0,
     74.0,
     76.0,
     76.0,
@@ -5004,20 +4995,20 @@
     54.0,
     53.0,
     52.0,
-    50.0
+    50.0,
+    49.0
    ],
    "high_low": {
     "high": 78.0,
     "high_date": "2026-10-08",
-    "low": 50.0,
-    "low_date": "2026-12-11"
+    "low": 49.0,
+    "low_date": "2026-12-14"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -5136,10 +5127,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     70.0,
      70.0,
      71.0,
      68.0,
@@ -5258,15 +5249,16 @@
      54.0,
      53.0,
      52.0,
-     50.0
+     50.0,
+     49.0
     ]
    },
    "calendar_status": "fresh",
-   "next_publication": "2026-12-15",
+   "next_publication": "2026-12-16",
    "calendar": "rbnz_daily_t1",
    "calendar_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
-   "published": "2026-12-14",
+   "published": "2026-12-15",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -5279,9 +5271,9 @@
     "noise_min": 1.0,
     "readings": 5,
     "trend": [
-     48.4,
-     46.8,
-     45.2
+     47.7,
+     46.4,
+     45.1
     ],
     "trend_label_en": "trend if unchanged — not a forecast"
    }
@@ -5363,7 +5355,7 @@
     "low": 21115.0,
     "low_date": "2026-01-02"
    },
-   "age_days": 4,
+   "age_days": 5,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -5507,17 +5499,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 17.0,
-   "date": "2026-12-11",
+   "date": "2026-12-14",
    "prev_value": 17.0,
-   "prev_date": "2026-12-10",
+   "prev_date": "2026-12-11",
    "change_abs": 0.0,
    "change_pct": 0.0,
-   "zscore": -1.0621,
-   "percentile": 76.77,
+   "zscore": -1.053,
+   "percentile": 76.8,
    "window": "750d",
    "level": "WATCH",
    "sparkline": [
-    27.0,
     25.0,
     25.0,
     27.0,
@@ -5568,6 +5559,7 @@
     38.0,
     39.0,
     17.0,
+    17.0,
     17.0
    ],
    "high_low": {
@@ -5576,12 +5568,11 @@
     "low": 16.0,
     "low_date": "2026-11-03"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -5700,10 +5691,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     29.0,
      29.0,
      30.0,
      33.0,
@@ -5822,6 +5813,7 @@
      38.0,
      39.0,
      17.0,
+     17.0,
      17.0
     ]
    },
@@ -5871,11 +5863,15 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": "TURNING",
+    "momentum": null,
     "noise_min": 1.0,
     "readings": 5,
-    "trend": null,
-    "momentum_en": "TURNING"
+    "trend": [
+     10.6,
+     4.2,
+     -2.2
+    ],
+    "trend_label_en": "trend if unchanged — not a forecast"
    }
   },
   "overnight_interbank_minus_ocr_bps": {
@@ -5955,7 +5951,7 @@
     "low": 2.0,
     "low_date": "2026-10-13"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -6254,7 +6250,7 @@
    "label": "friction_confirmed (bills ≥ WATCH 3 sessions AND overnight ≥ OCR+10 or ORRF ≥ 100 m)",
    "value": false,
    "status": "fresh",
-   "date": "2026-12-11",
+   "date": "2026-12-14",
    "funding_stress_level": "WATCH",
    "estado": "FRESCA",
    "label_en": "friction_confirmed (bills ≥ WATCH 3 sessions AND overnight ≥ OCR+10 or ORRF ≥ 100 m)",
@@ -6346,7 +6342,7 @@
     "low": 0.04,
     "low_date": "2026-10-13"
    },
-   "age_days": 6,
+   "age_days": 7,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -6630,18 +6626,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 31.0,
-   "date": "2026-12-11",
-   "prev_value": 32.0,
-   "prev_date": "2026-12-10",
-   "change_abs": -1.0,
-   "change_pct": -3.125,
-   "zscore": -2.362,
-   "percentile": 78.77,
+   "value": 32.0,
+   "date": "2026-12-14",
+   "prev_value": 31.0,
+   "prev_date": "2026-12-11",
+   "change_abs": 1.0,
+   "change_pct": 3.2258,
+   "zscore": -1.9901,
+   "percentile": 79.07,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    48.0,
     47.0,
     48.0,
     47.0,
@@ -6692,7 +6687,8 @@
     56.0,
     55.0,
     32.0,
-    31.0
+    31.0,
+    32.0
    ],
    "high_low": {
     "high": 62.0,
@@ -6700,12 +6696,11 @@
     "low": 31.0,
     "low_date": "2026-12-11"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 92,
    "latest_outlier": true,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -6824,10 +6819,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     47.0,
      44.0,
      44.0,
      47.0,
@@ -6946,7 +6941,8 @@
      56.0,
      55.0,
      32.0,
-     31.0
+     31.0,
+     32.0
     ]
    },
    "calendar_status": "fresh",
@@ -6954,13 +6950,13 @@
     "method": "percentile",
     "two_sided": true,
     "levels": {
-     "WATCH_high": 44.2,
+     "WATCH_high": 44.1,
      "WATCH_low": -20.0,
      "STRESS_high": null,
      "STRESS_low": null
     },
     "window": "750d",
-    "n": 749,
+    "n": 750,
     "levels_es": {
      "WATCH_high": "WATCH_high",
      "WATCH_low": "WATCH_low",
@@ -6990,15 +6986,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 1.0,
     "readings": 5,
-    "trend": [
-     23.8,
-     16.6,
-     9.4
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "hike_pricing_bps": {
@@ -7008,18 +7000,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 64.0,
-   "date": "2026-12-11",
+   "value": 65.0,
+   "date": "2026-12-14",
    "prev_value": 64.0,
-   "prev_date": "2026-12-10",
-   "change_abs": 0.0,
-   "change_pct": 0.0,
-   "zscore": -2.8798,
-   "percentile": 75.97,
+   "prev_date": "2026-12-11",
+   "change_abs": 1.0,
+   "change_pct": 1.5625,
+   "zscore": -2.3264,
+   "percentile": 76.0,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    98.0,
     99.0,
     95.0,
     94.0,
@@ -7070,7 +7061,8 @@
     88.0,
     90.0,
     64.0,
-    64.0
+    64.0,
+    65.0
    ],
    "high_low": {
     "high": 107.0,
@@ -7078,12 +7070,11 @@
     "low": 64.0,
     "low_date": "2026-12-10"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -7202,10 +7193,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     81.0,
      80.0,
      81.0,
      83.0,
@@ -7324,7 +7315,8 @@
      88.0,
      90.0,
      64.0,
-     64.0
+     64.0,
+     65.0
     ]
    },
    "calendar_status": "fresh",
@@ -7338,7 +7330,7 @@
      "STRESS_low": null
     },
     "window": "750d",
-    "n": 749,
+    "n": 750,
     "levels_es": {
      "WATCH_high": "WATCH_high",
      "WATCH_low": "WATCH_low",
@@ -7384,18 +7376,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 14.0,
-   "date": "2026-12-11",
-   "prev_value": 15.0,
-   "prev_date": "2026-12-10",
-   "change_abs": -1.0,
-   "change_pct": -6.6667,
-   "zscore": -2.7499,
+   "value": 15.0,
+   "date": "2026-12-14",
+   "prev_value": 14.0,
+   "prev_date": "2026-12-11",
+   "change_abs": 1.0,
+   "change_pct": 7.1429,
+   "zscore": -2.0185,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    21.0,
     22.0,
     23.0,
     20.0,
@@ -7446,7 +7437,8 @@
     18.0,
     16.0,
     15.0,
-    14.0
+    14.0,
+    15.0
    ],
    "high_low": {
     "high": 25.0,
@@ -7454,12 +7446,11 @@
     "low": 14.0,
     "low_date": "2026-12-11"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -7578,10 +7569,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     18.0,
      15.0,
      14.0,
      14.0,
@@ -7700,7 +7691,8 @@
      18.0,
      16.0,
      15.0,
-     14.0
+     14.0,
+     15.0
     ]
    },
    "calendar_status": "fresh",
@@ -7720,15 +7712,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 1.0,
     "readings": 5,
-    "trend": [
-     12.9,
-     11.8,
-     10.7
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "nzgb_2y_minus_ocr_bps": {
@@ -7739,17 +7727,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 84.0,
-   "date": "2026-12-11",
-   "prev_value": 86.0,
-   "prev_date": "2026-12-10",
-   "change_abs": -2.0,
-   "change_pct": -2.3256,
-   "zscore": -3.6424,
+   "date": "2026-12-14",
+   "prev_value": 84.0,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.0,
+   "change_pct": 0.0,
+   "zscore": -2.99,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    110.0,
     114.0,
     109.0,
     108.0,
@@ -7800,6 +7787,7 @@
     111.0,
     113.0,
     86.0,
+    84.0,
     84.0
    ],
    "high_low": {
@@ -7808,12 +7796,11 @@
     "low": 84.0,
     "low_date": "2026-12-11"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 92,
    "latest_outlier": true,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -7932,10 +7919,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     103.0,
      105.0,
      106.0,
      106.0,
@@ -8054,6 +8041,7 @@
      111.0,
      113.0,
      86.0,
+     84.0,
      84.0
     ]
    },
@@ -8074,15 +8062,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 2.0,
     "readings": 5,
-    "trend": [
-     75.5,
-     67.0,
-     58.5
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "curve_10y_2y_bps": {
@@ -8093,17 +8077,16 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 78.0,
-   "date": "2026-12-11",
-   "prev_value": 80.0,
-   "prev_date": "2026-12-10",
-   "change_abs": -2.0,
-   "change_pct": -2.5,
-   "zscore": -2.913,
-   "percentile": 33.64,
+   "date": "2026-12-14",
+   "prev_value": 78.0,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.0,
+   "change_pct": 0.0,
+   "zscore": -2.4994,
+   "percentile": 33.73,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    119.0,
     121.0,
     121.0,
     121.0,
@@ -8154,6 +8137,7 @@
     83.0,
     82.0,
     80.0,
+    78.0,
     78.0
    ],
    "high_low": {
@@ -8162,12 +8146,11 @@
     "low": 78.0,
     "low_date": "2026-12-11"
    },
-   "age_days": 4,
-   "confidence": 92,
-   "latest_outlier": true,
+   "age_days": 2,
+   "confidence": 100,
+   "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -8286,10 +8269,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     106.0,
      106.0,
      107.0,
      105.0,
@@ -8408,6 +8391,7 @@
      83.0,
      82.0,
      80.0,
+     78.0,
      78.0
     ]
    },
@@ -8422,7 +8406,7 @@
      "STRESS_low": null
     },
     "window": "750d",
-    "n": 749,
+    "n": 750,
     "levels_es": {
      "WATCH_high": "WATCH_high",
      "WATCH_low": "WATCH_low",
@@ -8452,15 +8436,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 1.0,
     "readings": 5,
-    "trend": [
-     76.3,
-     74.6,
-     72.9
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "bond_swap_spread_10y_bps": {
@@ -8470,18 +8450,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": 34.0,
-   "date": "2026-12-11",
+   "value": 33.0,
+   "date": "2026-12-14",
    "prev_value": 34.0,
-   "prev_date": "2026-12-10",
-   "change_abs": 0.0,
-   "change_pct": 0.0,
-   "zscore": -1.8883,
-   "percentile": 41.52,
+   "prev_date": "2026-12-11",
+   "change_abs": -1.0,
+   "change_pct": -2.9412,
+   "zscore": -2.1996,
+   "percentile": 39.47,
    "window": "750d",
    "level": "SAFE",
    "sparkline": [
-    29.0,
     28.0,
     28.0,
     28.0,
@@ -8532,7 +8511,8 @@
     35.0,
     35.0,
     34.0,
-    34.0
+    34.0,
+    33.0
    ],
    "high_low": {
     "high": 41.0,
@@ -8540,12 +8520,11 @@
     "low": 28.0,
     "low_date": "2026-10-01"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -8664,10 +8643,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     34.0,
      35.0,
      35.0,
      36.0,
@@ -8786,7 +8765,8 @@
      35.0,
      35.0,
      34.0,
-     34.0
+     34.0,
+     33.0
     ]
    },
    "calendar_status": "fresh",
@@ -8797,7 +8777,7 @@
      "STRESS": 54.0
     },
     "window": "750d",
-    "n": 749,
+    "n": 750,
     "era_anchor": "2022-07-01",
     "era_thin": false,
     "levels_es": {
@@ -8839,18 +8819,17 @@
    "unit": "bps",
    "frequency": "daily",
    "status": "fresh",
-   "value": -16.0,
-   "date": "2026-12-11",
-   "prev_value": -12.0,
-   "prev_date": "2026-12-10",
-   "change_abs": -4.0,
-   "change_pct": -33.3333,
-   "zscore": -1.3884,
+   "value": -12.0,
+   "date": "2026-12-14",
+   "prev_value": -16.0,
+   "prev_date": "2026-12-11",
+   "change_abs": 4.0,
+   "change_pct": 25.0,
+   "zscore": -0.8813,
    "percentile": null,
    "window": null,
-   "level": "WATCH",
+   "level": "SAFE",
    "sparkline": [
-    12.0,
     3.0,
     -6.0,
     -9.0,
@@ -8901,7 +8880,8 @@
     -5.0,
     -10.0,
     -12.0,
-    -16.0
+    -16.0,
+    -12.0
    ],
    "high_low": {
     "high": 14.0,
@@ -8909,12 +8889,11 @@
     "low": -17.0,
     "low_date": "2026-10-15"
    },
-   "age_days": 4,
+   "age_days": 2,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -9033,10 +9012,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     -10.0,
      -8.0,
      -7.0,
      -6.0,
@@ -9155,7 +9134,8 @@
      -5.0,
      -10.0,
      -12.0,
-     -16.0
+     -16.0,
+     -12.0
     ]
    },
    "calendar_status": "fresh",
@@ -9183,22 +9163,18 @@
    "calendar_label": "RBNZ diario (D12, D3, B2) · dato T publicado el día hábil T+1 desde las 15:00 de NZ (≈03:00 WAT en verano de NZ)",
    "published": "2026-12-15",
    "estado": "FRESCA",
-   "level_es": "VIGILANCIA",
-   "level_en": "WATCH",
+   "level_es": "NORMAL",
+   "level_en": "NORMAL",
    "label_en": "NZGB 10y Δ 5 sessions (bp)",
    "unit_en": "bps",
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 3.0,
     "readings": 5,
-    "trend": [
-     -19.7,
-     -23.4,
-     -27.1
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "turnover_wow_pct": {
@@ -9278,7 +9254,7 @@
     "low": -54.0787,
     "low_date": "2025-12-26"
    },
-   "age_days": 4,
+   "age_days": 5,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
@@ -9424,15 +9400,14 @@
    "frequency": "daily",
    "status": "fresh",
    "withheld_cause": null,
-   "value": 7.8,
-   "date": "2026-12-11",
+   "value": 8.25,
+   "date": "2026-12-14",
    "prev_value": 7.8,
-   "prev_date": "2026-12-10",
-   "change_abs": 0.0,
+   "prev_date": "2026-12-11",
+   "change_abs": 0.45,
    "daily_bps": 9.0,
-   "obs_in_window": 5,
+   "obs_in_window": 4,
    "window_dates": [
-    "2026-11-30",
     "2026-12-01",
     "2026-12-04",
     "2026-12-08",
@@ -9450,11 +9425,11 @@
     "n": 65,
     "min_n": 120,
     "p70": 7.4,
-    "p80": 7.6667,
+    "p80": 7.68336,
     "p90": 8.4,
     "p97": 8.8,
     "levels": {
-     "FRICCIÓN (> p80 y > 0 pb)": 7.6667,
+     "FRICCIÓN (> p80 y > 0 pb)": 7.68336,
      "ESTRÉS (> p97 + persistencia)": 8.8
     },
     "stress_gates": "ESTRÉS además exige m5 ≥ +10 pb y dato del día > p80, y nunca con era_thin",
@@ -9480,7 +9455,6 @@
     "era_thin_blocks_stress": true
    },
    "sparkline": [
-    7.0,
     5.3333,
     5.3333,
     6.25,
@@ -9531,11 +9505,11 @@
     7.4,
     7.8,
     7.8,
-    7.8
+    7.8,
+    8.25
    ],
    "history": {
     "dates": [
-     "2026-06-25",
      "2026-06-26",
      "2026-06-29",
      "2026-06-30",
@@ -9654,10 +9628,10 @@
      "2026-12-08",
      "2026-12-09",
      "2026-12-10",
-     "2026-12-11"
+     "2026-12-11",
+     "2026-12-14"
     ],
     "values": [
-     4.75,
      4.6667,
      5.5,
      6.0,
@@ -9776,7 +9750,8 @@
      7.4,
      7.8,
      7.8,
-     7.8
+     7.8,
+     8.25
     ]
    },
    "rule": "FRICCIÓN: m5 > p80 y > 0 (salida ≤ p70) · ESTRÉS: m5 > p97 + persistencia (intervención en la ventana y dato > 0) + m5 ≥ +10 pb + dato > p80, nunca con era_thin (salida si m5 ≤ p90 o dato ≤ p80)",
@@ -9801,15 +9776,11 @@
    "calendar_label_en": "RBNZ daily (D12, D3, B2) · datum T published on business day T+1 from 15:00 NZ (≈03:00 WAT in the NZ summer)",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 0.35,
     "readings": 5,
-    "trend": [
-     7.96,
-     8.12,
-     8.28
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "china_exports_3m_yoy": {
@@ -9957,27 +9928,27 @@
    "FUNDING_FRICTION",
    "ERA_THIN"
   ],
-  "detail": "bill 30d − OCR 17.0 bp (WATCH) · overnight − OCR 9.0 (2026-12-09) · hike pricing 64.0 bp · 2y − OCR 84.0 · 10y − 2y 78.0 · bond-swap 10y 34.0 · turnover 97056.0",
+  "detail": "bill 30d − OCR 17.0 bp (WATCH) · overnight − OCR 9.0 (2026-12-09) · hike pricing 65.0 bp · 2y − OCR 84.0 · 10y − 2y 78.0 · bond-swap 10y 33.0 · turnover 97056.0",
   "alerts": [
    {
     "metric": "funding_stress_5d",
     "level": "WATCH",
     "nivel": "FRICCIÓN",
-    "value": 7.8,
+    "value": 8.25,
     "threshold": {
-     "FRICCIÓN (> p80 y > 0 pb)": 7.6667,
+     "FRICCIÓN (> p80 y > 0 pb)": 7.68336,
      "ESTRÉS (> p97 + persistencia)": 8.8
     },
     "status": "fresh",
     "action_hint": "overnight − OCR, media de 5 observaciones en ≤ 10 días hábiles: > p80 y > 0 fricción · ESTRÉS con p97 + persistencia + ≥ +10 pb (nunca con era_thin)",
     "level_es": "FRICCIÓN",
     "threshold_es": {
-     "FRICCIÓN (> p80 y > 0 pb)": 7.6667,
+     "FRICCIÓN (> p80 y > 0 pb)": 7.68336,
      "ESTRÉS (> p97 + persistencia)": 8.8
     },
     "level_en": "FRICTION",
     "threshold_en": {
-     "FRICTION (> p80 and > 0 bp)": 7.6667,
+     "FRICTION (> p80 and > 0 bp)": 7.68336,
      "STRESS (> p97 + persistence)": 8.8
     },
     "nivel_en": "FRICTION",
@@ -10017,7 +9988,7 @@
      "STRESS": 25,
      "CRISIS": 45
     },
-    "status": "fresh",
+    "status": "stale",
     "action_hint": "floor test on published days (+10 WATCH, +25 STRESS, ≤ −5 leak)",
     "level_es": "NORMAL",
     "threshold_es": {
@@ -10036,9 +10007,9 @@
    {
     "metric": "bank_bill_90d_minus_ocr_bps",
     "level": "SAFE",
-    "value": 31.0,
+    "value": 32.0,
     "threshold": {
-     "WATCH_high": 44.2,
+     "WATCH_high": 44.1,
      "WATCH_low": -20.0,
      "STRESS_high": null,
      "STRESS_low": null
@@ -10047,14 +10018,14 @@
     "action_hint": "BKBM − OCR (V3.1): term premium + hike pricing",
     "level_es": "NORMAL",
     "threshold_es": {
-     "WATCH_high": 44.2,
+     "WATCH_high": 44.1,
      "WATCH_low": -20.0,
      "STRESS_high": null,
      "STRESS_low": null
     },
     "level_en": "NORMAL",
     "threshold_en": {
-     "WATCH_high": 44.2,
+     "WATCH_high": 44.1,
      "WATCH_low": -20.0,
      "STRESS_high": null,
      "STRESS_low": null
@@ -10064,7 +10035,7 @@
    {
     "metric": "hike_pricing_bps",
     "level": "SAFE",
-    "value": 64.0,
+    "value": 65.0,
     "threshold": {
      "WATCH_high": 90.0,
      "WATCH_low": -77.0,
@@ -10120,7 +10091,7 @@
    {
     "metric": "bond_swap_spread_10y_bps",
     "level": "SAFE",
-    "value": 34.0,
+    "value": 33.0,
     "threshold": {
      "WATCH": 50.0,
      "STRESS": 54.0
@@ -10141,20 +10112,20 @@
    },
    {
     "metric": "nzgb_10y_5d_change_bps",
-    "level": "WATCH",
-    "value": -16.0,
+    "level": "SAFE",
+    "value": -12.0,
     "threshold": {
      "WATCH": 15,
      "STRESS": 25
     },
     "status": "fresh",
     "action_hint": "±15 bp WATCH, ±25 bp STRESS in 5 sessions",
-    "level_es": "VIGILANCIA",
+    "level_es": "NORMAL",
     "threshold_es": {
      "VIGILANCIA": 15,
      "ESTRÉS": 25
     },
-    "level_en": "WATCH",
+    "level_en": "NORMAL",
     "threshold_en": {
      "WATCH": 15,
      "STRESS": 25
@@ -10165,8 +10136,8 @@
   "funding_stress": {
    "level": "WATCH",
    "nivel": "FRICCIÓN",
-   "value": 7.8,
-   "date": "2026-12-11",
+   "value": 8.25,
+   "date": "2026-12-14",
    "era_thin": true,
    "level_es": "VIGILANCIA",
    "level_en": "WATCH",
@@ -10177,11 +10148,10 @@
    "FUNDING_FRICTION",
    "ERA_THIN"
   ],
-  "detail_en": "bill 30d − OCR 17.0 bp (WATCH) · overnight − OCR 9.0 (2026-12-09) · hike pricing 64.0 bp · 2y − OCR 84.0 · 10y − 2y 78.0 · bond-swap 10y 34.0 · turnover 97056.0"
+  "detail_en": "bill 30d − OCR 17.0 bp (WATCH) · overnight − OCR 9.0 (2026-12-09) · hike pricing 65.0 bp · 2y − OCR 84.0 · 10y − 2y 78.0 · bond-swap 10y 33.0 · turnover 97056.0"
  },
  "history": {
   "dates": [
-   "2026-06-25",
    "2026-06-26",
    "2026-06-29",
    "2026-06-30",
@@ -10300,11 +10270,11 @@
    "2026-12-08",
    "2026-12-09",
    "2026-12-10",
-   "2026-12-11"
+   "2026-12-11",
+   "2026-12-14"
   ],
   "rows": {
    "ocr": [
-    2.25,
     2.25,
     2.25,
     2.25,
@@ -10423,10 +10393,10 @@
     2.75,
     2.75,
     3.0,
+    3.0,
     3.0
    ],
    "bank_bill_30d": [
-    2.54,
     2.54,
     2.55,
     2.58,
@@ -10545,10 +10515,10 @@
     3.13,
     3.14,
     3.17,
+    3.17,
     3.17
    ],
    "bank_bill_30d_minus_ocr_bps": [
-    29.0,
     29.0,
     30.0,
     33.0,
@@ -10667,10 +10637,10 @@
     38.0,
     39.0,
     17.0,
+    17.0,
     17.0
    ],
    "overnight_interbank_minus_ocr_bps": [
-    5.0,
     null,
     8.0,
     8.0,
@@ -10789,10 +10759,10 @@
     8.0,
     9.0,
     null,
+    null,
     null
    ],
    "bank_bill_90d_minus_ocr_bps": [
-    47.0,
     44.0,
     44.0,
     47.0,
@@ -10911,10 +10881,10 @@
     56.0,
     55.0,
     32.0,
-    31.0
+    31.0,
+    32.0
    ],
    "hike_pricing_bps": [
-    81.0,
     80.0,
     81.0,
     83.0,
@@ -11033,10 +11003,10 @@
     88.0,
     90.0,
     64.0,
-    64.0
+    64.0,
+    65.0
    ],
    "nzgb_2y": [
-    3.28,
     3.3,
     3.31,
     3.31,
@@ -11155,10 +11125,10 @@
     3.86,
     3.88,
     3.86,
+    3.84,
     3.84
    ],
    "nzgb_10y": [
-    4.34,
     4.36,
     4.38,
     4.36,
@@ -11277,10 +11247,10 @@
     4.69,
     4.7,
     4.66,
+    4.62,
     4.62
    ],
    "curve_10y_2y_bps": [
-    106.0,
     106.0,
     107.0,
     105.0,
@@ -11399,10 +11369,10 @@
     83.0,
     82.0,
     80.0,
+    78.0,
     78.0
    ],
    "bond_swap_spread_10y_bps": [
-    34.0,
     35.0,
     35.0,
     36.0,
@@ -11521,16 +11491,11 @@
     35.0,
     35.0,
     34.0,
-    34.0
+    34.0,
+    33.0
    ]
   },
   "signal_log": [
-   {
-    "date": "2026-11-12",
-    "label": "HIKE PRICING",
-    "score": 0.25,
-    "label_en": "HIKE PRICING"
-   },
    {
     "date": "2026-11-12",
     "label": "HIKE PRICING",
@@ -12241,6 +12206,12 @@
    },
    {
     "date": "2026-12-11",
+    "label": "WATCH",
+    "score": 0.0,
+    "label_en": "WATCH"
+   },
+   {
+    "date": "2026-12-14",
     "label": "WATCH",
     "score": 0.0,
     "label_en": "WATCH"
