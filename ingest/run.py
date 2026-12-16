@@ -3082,6 +3082,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         schedules.update(block.pop("_operation_schedules", {}))
     today = date.today()
     schedules = EF.keep_announcements(os.path.join(hist_dir, "_operation_schedules.json"), schedules, today)
+    if ccy == "cad":
+        # reparación 3: la banda operativa solo cambia en los anuncios de política del BoC (calendario oficial en config/cad.json)
+        _bd = sorted({d for k, v in (cfg.get("calendar") or {}).items() if k.startswith("boc_decision_dates_") and isinstance(v, list) for d in v})
+        if _bd:
+            schedules["boc_decisions"] = {"dates": _bd, "verified": True}
     unknown_calendars = EF.apply(cfg, blocks, schedules, today)
     source_regressions = SR.apply_held(blocks, today.isoformat())  # t611u §1.1: held_source_regression, never «fresh»
     if ccy == "gbp":
