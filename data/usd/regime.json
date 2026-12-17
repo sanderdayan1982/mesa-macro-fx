@@ -1,14 +1,14 @@
 {
  "currency": "USD",
- "generated_at": "2026-12-17T02:56:24+00:00",
- "as_of": "2026-12-16",
+ "generated_at": "2026-12-17T20:21:53+00:00",
+ "as_of": "2026-12-17",
  "config_version": "0.1.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.16,
+ "weighted_score": 0.41,
  "block_scores": {
   "central_bank": -0.1,
-  "rates": 0.5,
+  "rates": 1.5,
   "fiscal": -0.02,
   "banking": 0.8
  },
@@ -27,7 +27,7 @@
    "score": -0.1,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-16",
+   "as_of": "2026-12-17",
    "detail": "WRESBAL NERVOUS · NL Δ% 2.2024 (NL UP) · TGA DRAIN WATCH · RRP LOW · Primary credit LOW · phase STEADY",
    "raw_regime": "NEUTRAL",
    "cuts": {
@@ -43,15 +43,11 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.2,
+    "effective_score": -0.1,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-16",
+    "as_of": "2026-12-17",
     "recent": [
-     [
-      "2026-12-09",
-      -0.7
-     ],
      [
       "2026-12-10",
       -0.1
@@ -70,6 +66,10 @@
      ],
      [
       "2026-12-16",
+      -0.1
+     ],
+     [
+      "2026-12-17",
       -0.1
      ]
     ],
@@ -225,8 +225,8 @@
   "reserves_level": "WATCH",
   "reserves_in_range": false,
   "reserves_above_range": false,
-  "spread_level": "WATCH",
-  "spread_bps": 5.0,
+  "spread_level": "SAFE",
+  "spread_bps": 3.0,
   "friction_confirmed": false
  },
  "rules": {
@@ -242,7 +242,7 @@
    "name": "Ample reserves, calm floor",
    "bias": "NEUTRAL",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 2,
    "total": 3,
    "unknown": 0,
    "required": [],
@@ -254,7 +254,7 @@
     },
     {
      "condition": "rates.sofr_minus_iorb_bps level == SAFE",
-     "met": false
+     "met": true
     },
     {
      "condition": "central_bank.on_rrp level == SAFE",
@@ -266,14 +266,14 @@
    "id": "L2",
    "name": "Reserve scarcity building (Sept-2019 pattern)",
    "bias": "RESERVE SCARCITY",
-   "active": true,
-   "conditions_met": 3,
+   "active": false,
+   "conditions_met": 2,
    "total": 3,
    "unknown": 0,
    "required": [
     "rates.sofr_minus_iorb_bps level >= WATCH"
    ],
-   "required_met": true,
+   "required_met": false,
    "details": [
     {
      "condition": "central_bank.reserves level >= WATCH",
@@ -281,7 +281,7 @@
     },
     {
      "condition": "rates.sofr_minus_iorb_bps level >= WATCH",
-     "met": true
+     "met": false
     },
     {
      "condition": "central_bank.tga level >= WATCH",
