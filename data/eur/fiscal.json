@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.1",
- "generated_at": "2026-12-17T09:47:25+00:00",
+ "generated_at": "2026-12-17T12:09:00+00:00",
  "as_of": "2026-12-11",
  "equivalence_quality": "medium-low",
  "equivalence_note": "No single treasury and no daily cash statement. Aggregate central government deposits at the Eurosystem (weekly WFS) are the TGA analog (small: 89bn, most governments hold cash outside the Eurosystem); Δ = drain/injection into excess liquidity. Issuance from the four big DMOs is the supply-side view; TARGET balances (monthly) measure fragmentation. Weighted low by construction.",
@@ -12,7 +12,9 @@
   "series_loaded": 14,
   "series_expected": 13,
   "last_fetch_ok": true,
-  "errors": [],
+  "errors": [
+   "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bonds-2026_en"
+  ],
   "series_pending": 1
  },
  "series": {
@@ -3235,11 +3237,32 @@
   },
   "de_supply_next_4w": {
    "label": "German supply next 4 weeks (issuance outlook; value date = auction + 2)",
-   "value": null,
+   "value": 28000.0,
    "unit": "EUR millions",
-   "status": "unavailable",
+   "status": "fresh",
    "date": "2026-12-17",
-   "calendar": [],
+   "calendar": [
+    [
+     "2027-01-06",
+     4000.0
+    ],
+    [
+     "2027-01-07",
+     6000.0
+    ],
+    [
+     "2027-01-08",
+     5500.0
+    ],
+    [
+     "2027-01-13",
+     7000.0
+    ],
+    [
+     "2027-01-14",
+     5500.0
+    ]
+   ],
    "note": "planned volumes; retention unknown until the auction"
   },
   "de_redemptions_gross_next_12m": {
