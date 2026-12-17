@@ -26,7 +26,8 @@ from ingest.run import BOE_ROWS_GUARD  # noqa: E402
 CFG = json.load(open(os.path.join(ROOT, "config", "gbp.json"), encoding="utf-8"))
 CAL = CFG["t597u"]["calendar"]["iltr"]
 PAGE = open(os.path.join(ROOT, "ingest", "fixtures", "t611u", "boe_moneyops2_2026-12-08.html"), encoding="iso-8859-1").read()
-SEED = json.load(open(os.path.join(ROOT, "history", "gbp", "_boe_ops_rows", "iltr.json"), encoding="utf-8"))["rows"]
+# t634u: de dato vivo a fixture (fichero ILTR del BoE de 468 filas hasta el 1-dic-2026, como al escribirse el test; el archivo vivo ya trae el 8-dic).
+SEED = json.load(open(os.path.join(ROOT, "ingest", "fixtures", "t611u", "gbp_boe_ops_rows", "iltr.json"), encoding="utf-8"))["rows"]
 NIGHT = datetime(2026, 12, 8, 22, 0, tzinfo=timezone.utc)
 
 
