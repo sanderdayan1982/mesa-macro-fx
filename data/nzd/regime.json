@@ -1,7 +1,7 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-16T21:09:19+00:00",
- "as_of": "2026-12-15",
+ "generated_at": "2026-12-17T03:01:28+00:00",
+ "as_of": "2026-12-17",
  "config_version": "0.4.0",
  "regime": "LIQUIDITY_INJECTION",
  "traffic_light": "GREEN",
@@ -27,8 +27,8 @@
    "score": 0.275,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-15",
-   "detail": "settlement cash 33411.0 (5d 4055.0, 20d 290.0, SAFE) · OMO stock 6508.0 (19.5%) · ORRF 6.0 · phase LSAP_UNWIND",
+   "as_of": "2026-12-17",
+   "detail": "settlement cash 34542.0 (5d 4577.0, 20d 655.0, SAFE) · OMO stock 6508.0 (18.8%) · ORRF 0.0 · phase LSAP_UNWIND",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.375,
@@ -45,15 +45,11 @@
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
-    "effective_score": 0.36,
+    "effective_score": 0.445,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-17",
     "recent": [
-     [
-      "2026-12-08",
-      -0.15
-     ],
      [
       "2026-12-10",
       0.7
@@ -68,6 +64,10 @@
      ],
      [
       "2026-12-15",
+      0.275
+     ],
+     [
+      "2026-12-17",
       0.275
      ]
     ],
@@ -106,7 +106,7 @@
    "confirmed_en": "INJECTION",
    "raw_regime_en": "INJECTION",
    "label_en": "NEUTRAL",
-   "detail_en": "settlement cash 33411.0 (5d 4055.0, 20d 290.0, NORMAL) · OMO stock 6508.0 (19.5%) · ORRF 6.0 · phase LSAP_UNWIND"
+   "detail_en": "settlement cash 34542.0 (5d 4577.0, 20d 655.0, NORMAL) · OMO stock 6508.0 (18.8%) · ORRF 0.0 · phase LSAP_UNWIND"
   },
   "fiscal": {
    "regime": "INJECTION",
@@ -115,8 +115,8 @@
    "score": 0.5,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-12-15",
-   "detail": "flujo fiscal implícito 4 semanas 2552.762 m (umbral ±2113.9) · semana 2160.0 m",
+   "as_of": "2026-12-17",
+   "detail": "flujo fiscal implícito 4 semanas 2552.762 m (umbral ±2113.9) · semana 3291.0 m",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.25,
@@ -133,15 +133,11 @@
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
-    "effective_score": 0.33,
+    "effective_score": 0.415,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-17",
     "recent": [
-     [
-      "2026-12-08",
-      0.075
-     ],
      [
       "2026-12-10",
       0.075
@@ -156,6 +152,10 @@
      ],
      [
       "2026-12-15",
+      0.5
+     ],
+     [
+      "2026-12-17",
       0.5
      ]
     ],
@@ -189,7 +189,7 @@
    "confirmed_en": "INJECTION",
    "raw_regime_en": "INJECTION",
    "label_en": "INJECTION",
-   "detail_en": "implied fiscal flow 4 weeks 2552.762 m (threshold ±2113.9) · week 2160.0 m"
+   "detail_en": "implied fiscal flow 4 weeks 2552.762 m (threshold ±2113.9) · week 3291.0 m"
   },
   "general": {
    "regime": "LIQUIDITY_INJECTION",
@@ -243,7 +243,7 @@
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
-  "PHASE_QT",
+  "PHASE_ESTABLE",
   "BANCO_CENTRAL_DIVERGENTE",
   "FUNDING_FRICTION",
   "ERA_THIN"
@@ -341,7 +341,7 @@
    "name": "Funding stress",
    "bias": "FUNDING STRESS",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 4,
    "unknown": 1,
    "required": [
@@ -356,7 +356,7 @@
     },
     {
      "condition": "central_bank.orrf_usage_daily > 0",
-     "met": true,
+     "met": false,
      "condition_en": "central_bank.orrf_usage_daily > 0"
     },
     {
@@ -479,7 +479,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "all",
+  "lane": "weekly_thu",
   "backfill": false,
   "errors": []
  },
@@ -492,7 +492,7 @@
   "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
  },
  "flags_es": [
-  "fase QT",
+  "fase ESTABLE",
   "BANCO_CENTRAL_DIVERGENTE",
   "FUNDING_FRICTION",
   "ERA_THIN"
@@ -506,7 +506,7 @@
   "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
  },
  "flags_en": [
-  "phase QT",
+  "phase STEADY",
   "CENTRAL_BANK_DIVERGENT",
   "FUNDING_FRICTION",
   "ERA_THIN"
