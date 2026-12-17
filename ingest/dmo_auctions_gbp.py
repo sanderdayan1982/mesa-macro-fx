@@ -210,4 +210,5 @@ def apply(cfg: dict, blocks: dict, hist_dir: Optional[str], offline: bool = Fals
         e["route_note"] = got["note"]
     if got["route"] == "last_good_copy":
         e["status"] = "stale" if e.get("status") == "fresh" else e.get("status")
+    e.setdefault("label_en", label)  # barrera t563u: toda serie publicada lleva label_en
     fiscal["series"]["dmo_gilt_auction"] = e

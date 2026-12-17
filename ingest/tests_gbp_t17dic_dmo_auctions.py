@@ -59,6 +59,7 @@ def test_apply_publishes_cash_with_cover_tail_apart(tmp_path=None):
     assert e["bid_to_cover"] == 3.24 and e["tail_bp"] == 0.3
     assert e["display_only"] is True and "withheld_cause" not in e
     assert e["unit"] == "GBP millions"
+    assert e.get("label_en")
 
 
 def test_no_source_keeps_withheld_entry():
