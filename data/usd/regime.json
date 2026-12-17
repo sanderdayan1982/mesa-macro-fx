@@ -1,13 +1,13 @@
 {
  "currency": "USD",
- "generated_at": "2026-12-17T21:21:58+00:00",
+ "generated_at": "2026-12-17T21:41:55+00:00",
  "as_of": "2026-12-17",
  "config_version": "0.1.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.585,
+ "weighted_score": 0.265,
  "block_scores": {
-  "central_bank": -0.1,
+  "central_bank": -0.9,
   "rates": 1.5,
   "fiscal": 0.68,
   "banking": 0.8
@@ -24,11 +24,11 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.1,
-   "label": "NEUTRAL",
-   "traffic_light": "YELLOW",
+   "score": -0.9,
+   "label": "DRAIN",
+   "traffic_light": "RED",
    "as_of": "2026-12-17",
-   "detail": "WRESBAL NERVOUS · NL Δ% 2.2024 (NL UP) · TGA DRAIN WATCH · RRP LOW · Primary credit LOW · phase STEADY",
+   "detail": "WRESBAL NERVOUS · NL Δ% -1.7634 (NL DOWN) · TGA DRAIN WATCH · RRP LOW · Primary credit LOW · phase STEADY",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.11,
@@ -43,7 +43,7 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": -0.1,
+    "effective_score": -0.233,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-17",
@@ -70,7 +70,7 @@
      ],
      [
       "2026-12-17",
-      -0.1
+      -0.9
      ]
     ],
     "pending_days": null
@@ -79,7 +79,7 @@
     "mode": "mean2",
     "level_weight": 1.0,
     "flow": {
-     "net_liquidity_band": 1.0,
+     "net_liquidity_band": -1.0,
      "tga_status": -0.5
     },
     "level": {
@@ -92,8 +92,8 @@
      -2.0,
      2.0
     ],
-    "score_v02": -0.1,
-    "score_flows_only": 0.2
+    "score_v02": -0.9,
+    "score_flows_only": -0.6
    }
   },
   "fiscal": {
@@ -176,8 +176,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.212,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.21 shown for context",
+   "score": -0.268,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.27 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -321,7 +321,7 @@
    "name": "Treasury drain (TGA rebuild)",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 2,
    "total": 4,
    "unknown": 1,
    "required": [
@@ -343,7 +343,7 @@
     },
     {
      "condition": "central_bank.net_liquidity_wow_pct <= band_low",
-     "met": false
+     "met": true
     }
    ]
   },
@@ -352,7 +352,7 @@
    "name": "Fiscal injection / TGA drawdown",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 4,
    "unknown": 1,
    "required": [
@@ -370,7 +370,7 @@
     },
     {
      "condition": "central_bank.net_liquidity_wow_pct >= band_high",
-     "met": true
+     "met": false
     },
     {
      "condition": "fiscal.net_treasury_flow level >= WATCH",
@@ -405,7 +405,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "weekly_thu",
   "backfill": false,
   "errors": []
  }
