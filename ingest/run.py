@@ -10,7 +10,7 @@ import json
 import os
 import sys
 from typing import Dict, List, Optional, Tuple
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from . import blocks as B
 from . import engine as E
 from .providers import ValetProvider, StatCanProvider, ReceiverGeneralProvider, IadbProvider, OnsProvider, RbaProvider, ProviderError, fetch_rss
@@ -128,6 +128,52 @@ def _merge_hist(hist_dir: str, got: Dict[str, Series], ids: List[str]) -> Dict[s
     return got
 
 
+def _reconcile_step_history(valet, cfg: dict, hist_dir: str, rates_raw: Dict[str, Series], oplog: str, start_full: str,
+                            max_removed: int = 3, recent_days: int = 120) -> List[str]:
+    """t17dic (orden de Rumi, 17-dic-2026): las series escalón de Valet (banda operativa OPERATING.BAND.LO/HI) solo tienen fila en
+    cada cambio. El 15-dic Valet publicó un día erróneo (2026-12-14 con la banda anterior 2.45/2.75) y luego lo retiró al revisar;
+    el history append-only se quedó con esa fila fantasma y el depósito publicado volvió a 2.45 cuando la banda oficial vigente
+    desde el 10-dic es 2.70/3.00. Regla: en cada refresco se baja la serie escalón completa (son pocas filas) y el history queda
+    igual que la fuente oficial. Solo se quitan filas que la fuente ya no publica si son recientes (<= recent_days) y pocas
+    (<= max_removed): una descarga truncada nunca borra historia. Devuelve las fechas quitadas."""
+    step_ids = [s["id"] for s in cfg["blocks"]["rates"]["series"].values() if s.get("step") and s.get("id")]
+    if not step_ids:
+        return []
+    try:
+        full = valet.fetch(step_ids, start_date=start_full)
+    except ProviderError as e:
+        E.log_event(oplog, "SOURCE_ERROR", "system", {"source": "valet step series", "error": str(e)})
+        return []
+    removed_all: List[str] = []
+    cutoff = (datetime.now(timezone.utc).date() - timedelta(days=recent_days)).isoformat()
+    for i in step_ids:
+        src = clean(full.get(i, []))
+        if not src:
+            continue
+        p = os.path.join(hist_dir, "%s.csv" % i)
+        old: Dict[str, float] = {}
+        if os.path.exists(p):
+            old = {r[0]: float(r[1]) for r in csv.reader(open(p, encoding="utf-8")) if len(r) == 2 and r[0] != "date"}
+        src_d = dict(src)
+        removed = sorted(d for d in old if d not in src_d)
+        if removed and (len(removed) > max_removed or min(removed) < cutoff):
+            E.log_event(oplog, "STEP_HISTORY_KEPT", "system", {"series": i, "absent_in_source": removed[:10],
+                                                                "reason": "too many or too old: possible truncated download, history kept"})
+            continue
+        if removed or any(old.get(d) != v for d, v in src):
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["date", i])
+                for d, v in src:
+                    w.writerow([d, v])
+            if removed:
+                E.log_event(oplog, "STEP_HISTORY_RECONCILED", "system", {"series": i, "removed_dates": removed,
+                                                                        "source": "Valet %s (serie completa)" % i})
+                removed_all += ["%s:%s" % (i, d) for d in removed]
+        rates_raw[i] = src
+    return removed_all
+
+
 def fetch_cad(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[str]) -> Dict[str, dict]:
     blocks: Dict[str, dict] = {k: v for k, v in prev.items() if v}
     valet = ValetProvider(cfg["sources"]["valet"]["base_url"], fixtures_dir=a.fixtures)
@@ -159,6 +205,8 @@ def fetch_cad(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     if "weekly" in lanes or "daily" in lanes:
         ids = series_ids(cfg, "rates")
         rates_raw = fetch_valet(ids)
+        if not a.fixtures:
+            _reconcile_step_history(valet, cfg, hist_dir, rates_raw, oplog, cfg["sources"]["valet"]["params"]["backfill"].split("=")[1])
         blocks["rates"] = B.build_rates(cfg, rates_raw, prev.get("rates"))
         for i in ids:
             append_history_csv(os.path.join(hist_dir, "%s.csv" % i), i, rates_raw.get(i, []))
