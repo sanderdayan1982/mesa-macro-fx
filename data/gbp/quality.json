@@ -1,6 +1,6 @@
 {
  "currency": "GBP",
- "generated_at": "2026-12-17T10:31:26+00:00",
+ "generated_at": "2026-12-17T11:58:55+00:00",
  "series": {
   "central_bank.reserves": {
    "freshness": "fresh",
@@ -220,6 +220,16 @@
    },
    "last_valid_date": "2026-10-31",
    "age_days": 46,
+   "latest_outlier": false
+  },
+  "fiscal.dmo_gilt_auction": {
+   "freshness": "fresh",
+   "confidence": {
+    "score": 100,
+    "tier": "HIGH"
+   },
+   "last_valid_date": "2026-12-10",
+   "age_days": 7,
    "latest_outlier": false
   },
   "banking.m4_ex": {
@@ -504,12 +514,12 @@
   }
  },
  "system": {
-  "average": 96,
-  "abv90": 47,
-  "blw70": 1,
+  "average": 98,
+  "abv90": 48,
+  "blw70": 0,
   "lowest": {
-   "series": "fiscal.dmo_gilt_auction",
-   "score": 0
+   "series": "central_bank.osf_lending_usage",
+   "score": 70
   }
  },
  "errors": [],
@@ -563,38 +573,8 @@
    "cause_es": "La diferencia del efectivo limpio de GB00BWBR1N39 rebasa la tolerancia de control (cálculo propio menos DMO +520,7578125 M£)."
   }
  ],
- "withheld": [
-  {
-   "block": "fiscal",
-   "key": "dmo_gilt_auction",
-   "label": "DMO gilt auctions (bid-to-cover and tail)",
-   "source_id": "DMO:D2.1A",
-   "status": "unavailable",
-   "calendar_status": "unavailable",
-   "date": null,
-   "next_publication": null,
-   "cause": "fuente bloqueada por captcha (DMO)",
-   "label_en": "DMO gilt auctions (bid-to-cover and tail)",
-   "cause_en": "source blocked by CAPTCHA (DMO)"
-  }
- ],
- "retenidas": [
-  {
-   "serie": "DMO gilt auctions (bid-to-cover and tail)",
-   "codigo": "DMO:D2.1A",
-   "capa": "2 · Tesoro / fiscal",
-   "bloque": "fiscal",
-   "clave": "dmo_gilt_auction",
-   "ultimo_dato": null,
-   "debia_publicarse": null,
-   "causa": "fuente bloqueada por captcha (DMO)",
-   "fuera_del_voto_desde": "2026-12-08",
-   "entrada_de_voto": false,
-   "serie_en": "DMO gilt auctions (bid-to-cover and tail)",
-   "capa_en": "Treasury",
-   "causa_en": "source blocked by CAPTCHA (DMO)"
-  }
- ],
+ "withheld": [],
+ "retenidas": [],
  "vote_gate": [],
  "publish_rule": {
   "allowed": [
