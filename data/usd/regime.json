@@ -1,15 +1,15 @@
 {
  "currency": "USD",
- "generated_at": "2026-12-17T20:41:51+00:00",
+ "generated_at": "2026-12-17T21:21:58+00:00",
  "as_of": "2026-12-17",
  "config_version": "0.1.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.41,
+ "weighted_score": 0.585,
  "block_scores": {
   "central_bank": -0.1,
   "rates": 1.5,
-  "fiscal": -0.02,
+  "fiscal": 0.68,
   "banking": 0.8
  },
  "weights": {
@@ -100,11 +100,11 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.02,
-   "label": "NEUTRAL",
-   "traffic_light": "YELLOW",
-   "as_of": "2026-12-15",
-   "detail": "NTF -38213.0 (notable drain) · Z -1.8932 · 7d -31885.0 · 60d 646794.0 (Z250 1.2643) · FYTD 631409.0 vs prior FY 36.72% · structural 1.88 · surprise -1.92 · TGA close 935705.0 · −ΔTGA -87932.0 · Mid-Month Settl.",
+   "score": 0.68,
+   "label": "INJECTION",
+   "traffic_light": "GREEN",
+   "as_of": "2026-12-16",
+   "detail": "NTF 9696.0 (within normal range) · Z -0.0497 · 7d -7957.0 · 60d 659723.0 (Z250 1.3294) · FYTD 641106.0 vs prior FY 42.34% · structural 1.91 · surprise -0.54 · TGA close 924399.0 · −ΔTGA 11306.0 · Mid-Month Settl.",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 1.215,
@@ -119,15 +119,11 @@
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
-    "effective_score": 0.837,
+    "effective_score": 0.792,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-16",
     "recent": [
-     [
-      "2026-12-08",
-      0.95
-     ],
      [
       "2026-12-09",
       1.35
@@ -147,6 +143,10 @@
      [
       "2026-12-15",
       -0.02
+     ],
+     [
+      "2026-12-16",
+      0.68
      ]
     ],
     "pending_days": null
@@ -155,10 +155,10 @@
     "mode": "weighted",
     "level_weight": 1.0,
     "flow": {
-     "daily_surprise": -1.92
+     "daily_surprise": -0.54
     },
     "level": {
-     "structural_ntf_60d": 1.88
+     "structural_ntf_60d": 1.91
     },
     "weights": {
      "structural_ntf_60d": 0.5,
@@ -168,16 +168,16 @@
      -2.0,
      2.0
     ],
-    "score_v02": -0.02,
-    "score_flows_only": -0.96
+    "score_v02": 0.68,
+    "score_flows_only": -0.27
    }
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.068,
-   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.07 shown for context",
+   "score": 0.212,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.21 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -352,7 +352,7 @@
    "name": "Fiscal injection / TGA drawdown",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 2,
+   "conditions_met": 1,
    "total": 4,
    "unknown": 1,
    "required": [
@@ -374,7 +374,7 @@
     },
     {
      "condition": "fiscal.net_treasury_flow level >= WATCH",
-     "met": true
+     "met": false
     }
    ]
   },
@@ -405,7 +405,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly_thu",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
