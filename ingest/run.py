@@ -636,6 +636,12 @@ def fetch_gbp(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     finalize(cfg, blocks, None if a.fixtures else hist_dir)
     from .gbp_t611u import apply as t611u_apply  # t611u §1.2, §2.1–2.4: descriptive labels and states (no vote)
     t611u_apply(cfg, blocks)
+    # t17dic (orden de Rumi, 17-dic-2026): subastas de gilts DMO D2.1A por la exportación xls oficial (respaldo: PDF D2.1A).
+    from .dmo_auctions_gbp import apply as dmo_auctions_apply
+    try:
+        dmo_auctions_apply(cfg, blocks, hist_dir, offline=bool(a.fixtures))
+    except Exception as e:  # noqa — nunca tumba el refresco; la serie queda como estaba (retenida)
+        errors.append("dmo_gilt_auction: %s" % e)
     return blocks
 
 
