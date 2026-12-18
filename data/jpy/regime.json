@@ -1,15 +1,15 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-17T15:58:35+00:00",
- "as_of": "2026-12-16",
+ "generated_at": "2026-12-18T02:32:21+00:00",
+ "as_of": "2026-12-17",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.226,
+ "weighted_score": 0.626,
  "block_scores": {
   "central_bank": 0.67,
   "rates": 0.75,
-  "fiscal": -1,
+  "fiscal": 1,
   "banking": 0,
   "portfolio_flows": 0
  },
@@ -29,8 +29,8 @@
    "score": 0.67,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-12-16",
-   "detail": "CAB 3906900.0 · excess/required 25.9x (SAFE) · ΔCAB d/d 2300.0 · 20d -226900.0 (SAFE) · JGB purchases vs plan 0.075 · CLF 0.0",
+   "as_of": "2026-12-17",
+   "detail": "CAB 3895600.0 · excess/required 25.83x (SAFE) · ΔCAB d/d -11300.0 · 20d -216800.0 (SAFE) · JGB purchases vs plan 0.169 · CLF 0.0",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.75,
@@ -48,12 +48,8 @@
     "effective_score": 0.67,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-16",
+    "as_of": "2026-12-17",
     "recent": [
-     [
-      "2026-12-09",
-      0.67
-     ],
      [
       "2026-12-10",
       0.67
@@ -72,6 +68,10 @@
      ],
      [
       "2026-12-16",
+      0.67
+     ],
+     [
+      "2026-12-17",
       0.67
      ]
     ],
@@ -97,15 +97,15 @@
    }
   },
   "fiscal": {
-   "regime": "DRAIN",
-   "confirmed": "DRAIN",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -1,
-   "label": "DRAIN",
-   "traffic_light": "RED",
-   "as_of": "2026-12-11",
-   "detail": "Net issuance to the private sector (completed weeks, − = drain): -939.619 JPY 100m (display: tn = 10^12), week ending 2026-12-11",
-   "raw_regime": "DRAIN",
+   "score": 1,
+   "label": "INJECTION",
+   "traffic_light": "GREEN",
+   "as_of": "2026-12-18",
+   "detail": "Net issuance to the private sector (completed weeks, − = drain): +854.634 JPY 100m (display: tn = 10^12), week ending 2026-12-18",
+   "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.25,
     "injection_exit": 0.25,
@@ -118,20 +118,20 @@
     "origin": "Corte de capa de la mesa ±0,25 (config/chf.json regime.dual.block_thresholds.fiscal: injection_enter 0,25 / drain_enter −0,25), el que en el CHF hizo que la media 0,272 confirmara INYECCIÓN (actas/ACTA_CHF_PROXIES_20261205.md, regla común t579u). Sustituye al 0,5 rechazado. Decisión de Sander del 7-dic-2026 (t584u)."
    },
    "state": {
-    "confirmed": "DRAIN",
-    "raw": "DRAIN",
-    "effective_score": -1.0,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": 0.0,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-11",
+    "as_of": "2026-12-18",
     "recent": [
-     [
-      "2026-12-04",
-      -1.0
-     ],
      [
       "2026-12-11",
       -1.0
+     ],
+     [
+      "2026-12-18",
+      1.0
      ]
     ],
     "pending_days": null,
@@ -141,7 +141,7 @@
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "net_issuance_weekly_direction": -1.0
+     "net_issuance_weekly_direction": 1.0
     },
     "level": {},
     "weights": {},
@@ -149,16 +149,16 @@
      -2.0,
      2.0
     ],
-    "score_v02": -1.0,
-    "score_flows_only": -1.0
+    "score_v02": 1.0,
+    "score_flows_only": 1.0
    }
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.002,
-   "rule": "partial (NEUTRAL vs DRAIN) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 124 weeks < 150); dual score +0.00 shown for context",
+   "score": 0.802,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 124 weeks < 150); dual score +0.80 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -200,7 +200,6 @@
  "flags": [
   "BOJ_CREDIT_DEPENDENCE_ELEVATED",
   "BANCO_CENTRAL_DIVERGENTE",
-  "SUPER_LONG_SUPPLY_AHEAD",
   "FISCAL_DIVERGENTE"
  ],
  "overlays": {
@@ -281,22 +280,22 @@
    "id": "L3",
    "name": "Fiscal Drain (tax / issuance settlement)",
    "bias": "FISCAL DRAIN",
-   "active": true,
-   "conditions_met": 2,
+   "active": false,
+   "conditions_met": 0,
    "total": 3,
    "unknown": 0,
    "required": [
     "regime.fiscal == DRAIN"
    ],
-   "required_met": true,
+   "required_met": false,
    "details": [
     {
      "condition": "regime.fiscal == DRAIN",
-     "met": true
+     "met": false
     },
     {
      "condition": "fiscal.net_issuance_private_weekly < 0",
-     "met": true
+     "met": false
     },
     {
      "condition": "central_bank.cab_dod level >= WATCH",
@@ -357,7 +356,7 @@
    "name": "Fiscal Injection + Ample",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 2,
    "total": 4,
    "unknown": 0,
    "required": [
@@ -371,7 +370,7 @@
     },
     {
      "condition": "fiscal.net_issuance_private_weekly > 0",
-     "met": false
+     "met": true
     },
     {
      "condition": "central_bank.cab_20d_change > 0",
@@ -385,7 +384,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily_provisional",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
