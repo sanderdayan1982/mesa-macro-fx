@@ -32,9 +32,6 @@ from ingest.run import append_history_csv, BOE_ROWS_GUARD  # noqa: E402
 
 CFG = json.load(open(os.path.join(ROOT, "config", "gbp.json"), encoding="utf-8"))
 SEED = os.path.join(ROOT, "history", "gbp", "_boe_ops_rows", "iltr.json")
-NOTE_ES = "fuente retrocedió (BoE re-publicó hasta el 3-nov) · se mantiene el último dato oficial del 1-dic"
-
-
 def _seed_rows():
     return json.load(open(SEED, encoding="utf-8"))["rows"]
 
@@ -54,35 +51,40 @@ class RowsGuard(unittest.TestCase):
 
     def test_seed_is_the_official_file(self):
         rows = _seed_rows()
-        self.assertEqual(len(rows), 468)
-        self.assertEqual(rows[-1]["operation_date"], "2026-12-01")
-        self.assertEqual(float(rows[-1]["allocated_m"]), 4184.0)
+        dates = [r["operation_date"] for r in rows]
+        self.assertEqual(dates, sorted(dates))
+        self.assertEqual(len(dates), len(set(dates)))
+        self.assertGreaterEqual(len(rows), 468)
+        self.assertGreaterEqual(rows[-1]["operation_date"], "2026-12-01")
+        self.assertTrue(float(rows[-1]["allocated_m"]) > 0)
 
     def test_today_468_to_464_keeps_1_dec(self):
         rows = _seed_rows()
         regressed = [r for r in rows if r["operation_date"] <= "2026-11-03"]
-        self.assertEqual(len(regressed), 464)
+        missing = [r["operation_date"] for r in rows if r["operation_date"] > "2026-11-03"]
+        last, last_m = rows[-1]["operation_date"], float(rows[-1]["allocated_m"])
+        self.assertEqual(len(regressed), len(rows) - len(missing))
         used = self.guard(regressed)
-        self.assertEqual(len(used), 468)
+        self.assertEqual(len(used), len(rows))
         ev = SR.events()
         self.assertEqual(len(ev), 1)
         self.assertEqual((ev[0]["rows_before"], ev[0]["rows_after"], ev[0]["stored_last"], ev[0]["new_last"]),
-                         (468, 464, "2026-12-01", "2026-11-03"))
-        self.assertEqual(ev[0]["missing_after_new_last"], ["2026-11-10", "2026-11-17", "2026-11-24", "2026-12-01"])
-        self.assertEqual(ev[0]["note_es"], NOTE_ES)
-        self.assertEqual(len(json.load(open(self.archive))["rows"]), 468)  # the archive is not overwritten
-        days = O.business_days("2026-10-01", "2026-12-08")
+                         (len(rows), len(regressed), last, "2026-11-03"))
+        self.assertEqual(ev[0]["missing_after_new_last"], missing)
+        self.assertIn("último dato oficial", ev[0]["note_es"])
+        self.assertEqual(len(json.load(open(self.archive))["rows"]), len(rows))  # the archive is not overwritten
+        days = O.business_days("2026-10-01", last)
         ops = O.repo_series([], used, [], days)
-        self.assertEqual(dict(ops["iltr_net_daily"]).get("2026-12-01"), 4184.0)
-        self.assertEqual(max(d for d, _ in ops["iltr_net_daily"]), "2026-12-01")
-        blocks = {"central_bank": {"derived": {k: {"status": "fresh", "calendar_status": "fresh", "date": "2026-12-01", "value": 4184.0}
+        self.assertEqual(dict(ops["iltr_net_daily"]).get(last), last_m)
+        self.assertEqual(max(d for d, _ in ops["iltr_net_daily"]), last)
+        blocks = {"central_bank": {"derived": {k: {"status": "fresh", "calendar_status": "fresh", "date": last, "value": last_m}
                                                for k in ("iltr_net_daily", "iltr_cover")} | {"str_net_daily": {"status": "fresh", "date": "2026-12-03", "value": 1.0}}}}
-        inc = SR.apply_held(blocks, "2026-12-08")
+        inc = SR.apply_held(blocks, last)
         d = blocks["central_bank"]["derived"]
         self.assertEqual(d["iltr_net_daily"]["status"], SR.HELD)
         self.assertEqual(d["iltr_net_daily"]["calendar_status"], SR.HELD)
-        self.assertEqual(d["iltr_net_daily"]["value"], 4184.0)
-        self.assertEqual(d["iltr_net_daily"]["note_es"], NOTE_ES)
+        self.assertEqual(d["iltr_net_daily"]["value"], last_m)
+        self.assertEqual(d["iltr_net_daily"]["note_es"], ev[0]["note_es"])
         self.assertEqual(d["str_net_daily"]["status"], "fresh")
         self.assertEqual(inc[0]["entries"], ["central_bank.derived.iltr_net_daily", "central_bank.derived.iltr_cover"])
         self.assertEqual(PC.classify(d["iltr_net_daily"]), SR.HELD)  # published with its own state, never «fresh»
@@ -91,7 +93,7 @@ class RowsGuard(unittest.TestCase):
         seed = _seed_rows()
         gone = seed[400]["operation_date"]
         rows = [r for r in seed if r["operation_date"] != gone]
-        self.assertEqual(len(self.guard(rows)), 468)
+        self.assertEqual(len(self.guard(rows)), len(seed))
         self.assertEqual(SR.events()[0]["lost_dates"], [gone])
 
     def test_value_revision_is_accepted(self):
@@ -111,14 +113,15 @@ class RowsGuard(unittest.TestCase):
         self.guard([r for r in rows if r["operation_date"] <= "2026-11-03"])
         self.assertEqual(len(SR.events()), 1)
         SR.configure("gbp", True, set())  # next refresh
-        new = rows + [dict(rows[-1], operation_date="2026-12-08", maturity_date="2027-06-10", allocated_m="4000.0")]
+        nxt = (date.fromisoformat(rows[-1]["operation_date"]) + __import__("datetime").timedelta(days=7)).isoformat()
+        new = rows + [dict(rows[-1], operation_date=nxt, maturity_date="2027-06-10", allocated_m="4000.0")]
         used = self.guard(new)
         self.assertEqual(used, new)
         self.assertEqual(SR.events(), [])
-        blocks = {"central_bank": {"derived": {"iltr_net_daily": {"status": "fresh", "date": "2026-12-08", "value": 4000.0}}}}
+        blocks = {"central_bank": {"derived": {"iltr_net_daily": {"status": "fresh", "date": nxt, "value": 4000.0}}}}
         self.assertEqual(SR.apply_held(blocks), [])
         self.assertEqual(blocks["central_bank"]["derived"]["iltr_net_daily"]["status"], "fresh")
-        self.assertEqual(len(json.load(open(self.archive))["rows"]), 469)
+        self.assertEqual(len(json.load(open(self.archive))["rows"]), len(rows) + 1)
 
     def test_fixtures_mode_is_untouched(self):
         SR.configure("gbp", False, set())

@@ -579,7 +579,10 @@ def main_activation() -> int:
         for b in blocks_ok:
             r3 = reg3["regimes"][b]
             if cfg["regime"]["dual"]["v04"][b]["component"]["kind"] != "dweekly":
-                check(r3["score"] is None and "history dir" in (r3["print"]["note"] or ""), "%s %s: no hist_dir → skipped with a note" % (ccy, b), fails)
+                note3 = r3["print"]["note"] or ""
+                # Sin archivo el print se omite. Si la compuerta de voto ya dejó la capa sin dato, la nota es la de esa compuerta.
+                check(r3["score"] is None and ("history dir" in note3 or note3.startswith("vote gate t514u:")),
+                      "%s %s: no hist_dir → skipped with a note" % (ccy, b), fails)
     # 3 · revert restores dual.version 0.3 (round trip on the file, restored byte for byte afterwards)
     cp = os.path.join(ROOT, "config", "cad.json")
     raw = open(cp, encoding="utf-8").read()

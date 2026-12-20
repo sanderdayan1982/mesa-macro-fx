@@ -441,28 +441,42 @@ def _cad_holdings(cfg: dict, a, gp, hist_dir: str, days: List[str], errors: List
         outstanding = H.goc_outstanding_from_csv(os.path.join(a.fixtures, "GOC_OUTSTANDING_latest.csv"))
         hist_rows, out_hist = rows, outstanding
     else:
-        rows = H.parse_boc_holdings_html(_pget(page_url, as_json=False, timeout=60))
-        hist_rows = H.merge_holdings_archive(h_arch, rows)
-        have = {r["asof"][:7] for r in hist_rows}
-        want = [n for n in H.blob_names() if n[13:20].replace("_", "-") not in have]
-        if a.backfill or len(have) < 3:
-            got = 0
-            for n in want[-120:]:
-                try:
-                    hist_rows = H.merge_holdings_archive(h_arch, H.parse_boc_holdings_html(_pget(H.blob_url(n), as_json=False, timeout=60)))
-                    got += 1
-                except Exception as e:  # noqa
-                    errors.append("boc_holdings_blob[%s]: %s" % (n, str(e)[:80]))
-                    if got == 0 and len(errors) > 3:
-                        break
-                _time.sleep(0.6)
-            note["blobs_fetched"] = got
-        else:
-            note["blobs_pending"] = len(want)
-        since = (date.today() - timedelta(days=21)).isoformat()
-        obs = gp.fetch("GOC_OUTSTANDING", start_date=since)
-        outstanding = H.parse_goc_outstanding(obs)
-        out_hist = _merge_outstanding_archive(o_arch, outstanding)
+        try:
+            rows = H.parse_boc_holdings_html(_pget(page_url, as_json=False, timeout=60))
+            hist_rows = H.merge_holdings_archive(h_arch, rows)
+            have = {r["asof"][:7] for r in hist_rows}
+            want = [n for n in H.blob_names() if n[13:20].replace("_", "-") not in have]
+            if a.backfill or len(have) < 3:
+                got = 0
+                for n in want[-120:]:
+                    try:
+                        hist_rows = H.merge_holdings_archive(h_arch, H.parse_boc_holdings_html(_pget(H.blob_url(n), as_json=False, timeout=60)))
+                        got += 1
+                    except Exception as e:  # noqa
+                        errors.append("boc_holdings_blob[%s]: %s" % (n, str(e)[:80]))
+                        if got == 0 and len(errors) > 3:
+                            break
+                    _time.sleep(0.6)
+                note["blobs_fetched"] = got
+            else:
+                note["blobs_pending"] = len(want)
+            since = (date.today() - timedelta(days=21)).isoformat()
+            obs = gp.fetch("GOC_OUTSTANDING", start_date=since)
+            outstanding = H.parse_goc_outstanding(obs)
+            out_hist = _merge_outstanding_archive(o_arch, outstanding)
+        except Exception as e:  # noqa — la descarga falló: se usa el archivo ya guardado, con su fecha real
+            errors.append("boc_holdings: %s" % e)
+            hist_rows = H.read_holdings_archive(h_arch)
+            if not hist_rows:
+                raise
+            latest = max(r["asof"] for r in hist_rows)
+            rows = [r for r in hist_rows if r["asof"] == latest]
+            out_hist = _merge_outstanding_archive(o_arch, [])
+            if not out_hist:
+                raise
+            latest_o = max(r["asof"] for r in out_hist)
+            outstanding = [r for r in out_hist if r["asof"] == latest_o]
+            note["fallback"] = "archive"
     netcal = H.net_calendar(outstanding, rows)
     nethist = H.net_daily_history(hist_rows, out_hist, days)
     ha = netcal.get("holdings_asof", [])
@@ -1296,6 +1310,19 @@ def fetch_jpy(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
                 data["_auction_calendar"] = json.load(open(pc, encoding="utf-8"))  # type: ignore
             except Exception:  # noqa
                 pass
+    # Si la descarga del calendario falló y el archivo guardado ya cubre ese mes, el corte no retrocede:
+    # las liquidaciones guardadas siguen siendo el último dato oficial, con su fecha.
+    if data.get("_auction_calendar") and data.get("_auction_calendar_errors"):
+        covered = {str(r.get("date") or "")[2:4] + str(r.get("date") or "")[5:7]
+                   for r in data["_auction_calendar"] if r.get("date")}
+        kept = []
+        for msg in data["_auction_calendar_errors"]:
+            if isinstance(msg, str) and msg.startswith("calendar "):
+                month = msg.split()[1].rstrip(":")
+                if month in covered:
+                    continue
+            kept.append(msg)
+        data["_auction_calendar_errors"] = kept
     # ── monthly: API + MoF receipts ──
     if "monthly" in lanes or (a.backfill and "daily" in lanes):
         api = PJ.BojApiProvider(src["boj_api"]["base"], fixtures_dir=fx, raw_dir=raw_dir)

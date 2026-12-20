@@ -386,6 +386,8 @@ TEXT_EN.update({
     "fallo en la fuente (serie degradada)": "source failure (degraded series)",
     "la fuente publica un valor incoherente con el objetivo": "the source publishes a value inconsistent with the target",
     "aproximación no aprobada / no vota: no se publica": "unapproved proxy, excluded from voting and publication",
+    "DMO D1A · cupones de gilts en las fechas de pago de cada línea (dividend dates); el último pago vale con su fecha real hasta el siguiente; no caduca por antigüedad (t705u)":
+        "DMO D1A · gilt coupons on each line's payment dates (dividend dates); the latest payment stands with its real date until the next one; it does not expire by age (t705u)",
 })
 PATTERNS_EN += [
     (re.compile(r"la fuente no ha publicado según su calendario real \(último dato (?P<last>[^,)]+)(?:, próxima publicación esperada (?P<next>[^)]+))?\)"),
@@ -399,6 +401,8 @@ PATTERNS_EN += [
      lambda m: "t541u: column %s in %s is blank throughout the window and the RBA does not report zero → no data" % (m["col"], m["file"])),
     (re.compile(r"menos de (?P<count>\d+) observaciones del overnight en los últimos (?P<days>\d+) días hábiles: sin dato hoy \(no vota\)"),
      lambda m: "fewer than %s overnight observations in the last %s business days: no data today (excluded from voting)" % (m["count"], m["days"])),
+    (re.compile(r"vote gate t514u: (?P<keys>.+) sin dato nuevo"),
+     lambda m: "vote gate t514u: %s no new data" % m["keys"]),
 ]
 
 

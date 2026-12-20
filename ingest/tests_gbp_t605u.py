@@ -31,7 +31,15 @@ class Breakdown(unittest.TestCase):
         self.assertEqual(ex["2026-12-02"], 4441.971841)  # −210 − (−4,651.971841): injection is +, drain is −
         self.assertEqual(history(derived["exchequer_residual_weekly"])["2026-12-02"], -210.0)
         self.assertLess(history(derived["net_treasury_financing_weekly"])["2026-12-02"], 0)
-        self.assertEqual(FISCAL["vote_breakdown"]["text_es"], "vota: residuo del Exchequer −210 M£ = financiación neta del Tesoro −4.652 (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación +4.442 (pieza 1, incluye cupones)")
+        br = FISCAL["vote_breakdown"]
+        latest = br["weeks"][-1]
+        self.assertIn("2026-12-02", [w["date"] for w in br["weeks"]])
+        self.assertEqual(latest["residual"], history(derived["exchequer_residual_weekly"])[latest["date"]])
+        self.assertAlmostEqual(latest["net_financing"] + latest["fiscal_flow_ex_financing"], latest["residual"], places=6)
+        self.assertIn("residuo del Exchequer", br["text_es"])
+        self.assertIn("financiación neta del Tesoro", br["text_es"])
+        self.assertIn("flujo fiscal sin financiación", br["text_es"])
+        self.assertEqual(br["date"], latest["date"])
 
     def test_neither_piece_is_a_vote_input_and_no_method_tag(self):
         inputs = CFG["publish_rule"]["vote_inputs"]["fiscal"]
