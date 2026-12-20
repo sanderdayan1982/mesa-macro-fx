@@ -26,7 +26,9 @@ from ingest.run import BOE_ROWS_GUARD  # noqa: E402
 CFG = json.load(open(os.path.join(ROOT, "config", "gbp.json"), encoding="utf-8"))
 CAL = CFG["t597u"]["calendar"]["iltr"]
 PAGE = open(os.path.join(ROOT, "ingest", "fixtures", "t611u", "boe_moneyops2_2026-12-08.html"), encoding="iso-8859-1").read()
-SEED = json.load(open(os.path.join(ROOT, "history", "gbp", "_boe_ops_rows", "iltr.json"), encoding="utf-8"))["rows"]
+# El escenario del 8-dic parte del archivo oficial hasta el 1-dic; las operaciones posteriores del BoE no cambian ese caso.
+SEED = [r for r in json.load(open(os.path.join(ROOT, "history", "gbp", "_boe_ops_rows", "iltr.json"), encoding="utf-8"))["rows"]
+        if r["operation_date"] <= "2026-12-01"]
 NIGHT = datetime(2026, 12, 8, 22, 0, tzinfo=timezone.utc)
 
 

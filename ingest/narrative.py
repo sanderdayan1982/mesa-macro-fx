@@ -72,12 +72,12 @@ NOTE_ES_WORDS = [(r"\bSAFE\b", "NORMAL"), (r"\bWATCH\b", "VIGILANCIA"), (r"\bSTR
                  (r"\bNEUTRAL\b", "neutral"), (r"\babove demand range\b", "por encima del rango de demanda"), (r"\binside demand range\b", "dentro del rango de demanda"),
                  (r"\bbelow demand range\b", "por debajo del rango de demanda"), (r"\bBS liq\b", "liquidez del balance"), (r"(?<!saldos )\bES\b(?= NORMAL| VIGILANCIA| ESTRÉS)", "saldos ES")]
 # Unión para régimen / bloque (mismo texto que ya usaban narrative y notify).
-REGIME_ES = {**REG_ES, **GEN_ES}
+REGIME_ES = {**REG_ES, **GEN_ES, "SIN DATO NUEVO": "SIN DATO NUEVO"}
 for _k, _v in list(REGIME_ES.items()):
     _alt = _k.replace("_", " ")
     if _alt not in REGIME_ES:
         REGIME_ES[_alt] = _v
-REGIME_EN = {**REG_EN, **GEN_EN}  # t547u
+REGIME_EN = {**REG_EN, **GEN_EN, "SIN DATO NUEVO": "NO NEW DATA"}  # t547u
 for _k, _v in list(REGIME_EN.items()):
     _alt = _k.replace("_", " ")
     if _alt not in REGIME_EN:

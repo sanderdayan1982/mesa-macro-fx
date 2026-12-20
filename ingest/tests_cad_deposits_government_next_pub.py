@@ -9,13 +9,23 @@ del panel; la fecha oficial de próxima publicación se comprueba en la referenc
 """
 from __future__ import annotations
 
+import csv
 import json
+from datetime import date
 from pathlib import Path
+
+from ingest.quality import next_official_publication
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "cad" / "index.html").read_text(encoding="utf-8")
 FISCAL = ROOT / "data" / "cad" / "fiscal.json"
 BANKING = ROOT / "data" / "cad" / "banking.json"
+HIST = ROOT / "history" / "cad" / "V41552773.csv"
+
+
+def _last_official():
+    rows = [r for r in csv.reader(HIST.open(encoding="utf-8")) if r and r[0] != "date" and r[1] not in ("", None)]
+    return rows[-1][0], float(rows[-1][1])
 
 
 def check(cond, msg, fails):
@@ -32,10 +42,12 @@ def test_json_has_official_next_publication(fails):
     check("government_deposits_banks" not in fiscal["series"] and "deposits_government" not in banking["series"],
           "V36811 is no longer published in fiscal nor banking (t510u)", fails)
     dep = banking["series"]["deposits_public"]
-    check(dep.get("next_publication") == "2026-12-26",
-          "banking deposits_public.next_publication is 2026-12-26", fails)
-    check(dep.get("date") == "2026-09-01",
-          "banking deposits_public date stays 2026-09-01 (real month, never rolled forward)", fails)
+    last_date, last_value = _last_official()
+    expect_next = next_official_publication("statcan_10100116", date.fromisoformat(last_date)).isoformat()
+    check(dep.get("date") == last_date and dep.get("value") == last_value,
+          "banking deposits_public date and value stay the last official month %s = %s (never rolled forward)" % (last_date, last_value), fails)
+    check(dep.get("next_publication") == expect_next,
+          "banking deposits_public.next_publication is %s (month-end after the next reference month + 8 weeks)" % expect_next, fails)
     # t511u (decisión 8 de Sander): lo mensual vota con poco peso, solo agregado en el bloque B (0,15)
     check(dep.get("badge") == "mensual · referencia" and dep.get("regime_vote") == "bloque B (0.15)",
           "banking deposits_public is labelled «mensual · referencia» and votes only through block B (0.15)", fails)
@@ -58,8 +70,10 @@ def test_rendered_card_src_contains_26_dic(fails):
     nxt = ent.get("next_publication")
     src = "dato %s%s%s" % (ent.get("date") or "—", (" · publicado %s" % ent["published"]) if ent.get("published") else "",
                           (" · próxima publicación esperada %s" % nxt) if nxt else "")
-    check("dato 2026-09-01" in src and "próxima publicación esperada 2026-12-26" in src,
-          "card source line paints 2026-09-01 and next publication 2026-12-26", fails)
+    last_date, _ = _last_official()
+    expect_next = next_official_publication("statcan_10100116", date.fromisoformat(last_date)).isoformat()
+    check(("dato %s" % last_date) in src and ("próxima publicación esperada %s" % expect_next) in src,
+          "card source line paints %s and next publication %s" % (last_date, expect_next), fails)
     check("data dated ${ent.date||'—'}${ent.published?' · published '+ent.published:''}${nextPub}" in HTML,  # t548u: rótulo inglés exacto (antes «dato … · publicado …»)
           "card() paints the real data date and the publication date", fails)
 

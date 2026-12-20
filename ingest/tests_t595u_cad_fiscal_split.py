@@ -45,7 +45,8 @@ def t_week(f):
     w = lambda s: sum(v for d, v in s if "2026-12-01" <= d <= "2026-12-07")
     n = len([d for d, _ in v2 if "2026-12-01" <= d <= "2026-12-07"])
     chk(n == 5, "5 sesiones en la ventana (%d)" % n, f)
-    chk(abs(w(pr) - 6821.795) < EPS, "principal = +6 821,795 (%.3f)" % w(pr), f)
+    # 1-dic 10 161,795 + liquidación 3-dic de la subasta del 2-dic (history/cad, Valet AUC_BOND_RESULTS) = 11 321,795
+    chk(abs(w(pr) - 11321.795) < EPS, "principal = +11 321,795 (%.3f)" % w(pr), f)
     chk(abs(w(cg) - 9149.506) < EPS, "cupones = +9 149,506 (%.3f)" % w(cg), f)
     chk(abs(w(pr) + w(cg) - w(v2)) < EPS, "principal + cupones = v2 (%.3f)" % w(v2), f)
 

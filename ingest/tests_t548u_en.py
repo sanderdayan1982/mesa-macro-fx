@@ -164,6 +164,37 @@ def is_withheld_series_path(path, root):
     return bool(s) and (s[1], s[2]) in withheld_series(root, s[0])
 
 
+_ALERT_PATH_RX = re.compile(r"^data/([^/]+)/([^/.]+)\.json/signals/alerts\[(\d+)\]/")
+
+
+def _twin_is_null(path, root):
+    """Si el código gemelo es null (capa sin señal), su *_es no se escribe: no hay texto que traducir."""
+    if not path.endswith("_es"):
+        return False
+    try:
+        parent = _get_in(root, path.rsplit("/", 1)[0])
+    except (KeyError, IndexError, TypeError, OSError):
+        return False
+    leaf = path.rsplit("/", 1)[1][:-3]
+    return isinstance(parent, dict) and leaf in parent and parent[leaf] is None
+
+
+def _alert_dropped_with_withheld(path, root):
+    """publish_clean quita la alerta de una serie retenida: el índice del fixture puede quedar fuera de la lista actual.
+    Solo vale si ese bloque tiene series retenidas y el índice ya no existe; las alertas que siguen deben traer sus *_es."""
+    m = _ALERT_PATH_RX.match(path)
+    if not m:
+        return False
+    ccy, block, idx = m.group(1), m.group(2), int(m.group(3))
+    if not any(b == block for b, _k in withheld_series(root, ccy)):
+        return False
+    try:
+        alerts = _get_in(root, "data/%s/%s.json/signals/alerts" % (ccy, block))
+    except (KeyError, IndexError, TypeError, OSError):
+        return False
+    return isinstance(alerts, list) and idx >= len(alerts)
+
+
 def _check_data_dependent(path, root):
     """None si el campo dependiente del dato cumple (existe, no vacío, vocabulario); si no, el motivo."""
     leaf = re.sub(r"\[\d+\]$", "", path.rsplit("/", 1)[-1])
@@ -247,7 +278,7 @@ def check_section3(root=ROOT, fixture=None):
     # t593u: los dependientes del dato «deben existir»: cada ruta esperada (guardada en el fixture, solo rutas) tiene que estar.
     # Ausencia legítima: la ruta es de una serie que quality.json lista como retenida (t566u tib_settled; t596u generalizada a toda serie retenida).
     for p in expected_dep:
-        if p not in current and _check_data_dependent(p, root) is not None:
+        if p not in current and _check_data_dependent(p, root) is not None and not _alert_dropped_with_withheld(p, root) and not _twin_is_null(p, root):
             dep_bad.append("%s: ruta dependiente esperada ausente" % p)
     for p in dep:
         why = _check_data_dependent(p, root)

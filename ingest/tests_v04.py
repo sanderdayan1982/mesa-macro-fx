@@ -557,11 +557,20 @@ def main_activation() -> int:
         # first v0.4 run starts from confirmed NEUTRAL even when the previous regime.json carries a v0.3 state on another side
         b0 = next((b for b in sorted(blocks_ok) if reg["regimes"][b]["score"] is not None and "v03_shadow" in reg["regimes"][b]), None)
         if b0:
-            d0 = (date.fromisoformat(min(reg["regimes"][b0]["as_of"], reg["regimes"][b0]["v03_shadow"]["as_of"])) - timedelta(days=1)).isoformat()
-            prev = {"regimes": {b0: {"state": {"confirmed": "INJECTION", "recent": [[d0, 1e6]]}, "as_of": d0}}}  # a v0.3 state (no engine tag)
+            # Each engine keeps only prints inside its persistence window (entry_days, 7). v0.4 and v0.3 as_of can differ by a
+            # full week (CAD fiscal: weekly govt_delta vs the later v0.3 fiscal print), so min(as_of)−1 can fall out of the
+            # later shadow window even though the shadow correctly continues the v0.3 state. Plant one sentinel the day
+            # before each as_of so a carried print stays visible in that engine's window.
+            as4 = reg["regimes"][b0]["as_of"]
+            as3 = reg["regimes"][b0]["v03_shadow"]["as_of"]
+            d4 = (date.fromisoformat(as4[:10]) - timedelta(days=1)).isoformat()
+            d3 = (date.fromisoformat(as3[:10]) - timedelta(days=1)).isoformat()
+            prev_recent = [[d4, 1e6]] if d4 == d3 else sorted([[d4, 1e6], [d3, 2e6]])
+            shadow_mark = 1e6 if d4 == d3 else 2e6
+            prev = {"regimes": {b0: {"state": {"confirmed": "INJECTION", "recent": prev_recent}, "as_of": min(d4, d3)}}}  # a v0.3 state (no engine tag)
             reg2 = E.classify_regime(cfg, blocks, prev, hist_dir=os.path.join(ROOT, "history", ccy))
             r2 = reg2["regimes"][b0]
-            check([list(x) for x in r2["state"]["recent"]] == [[reg["regimes"][b0]["as_of"], r2["score"]]] and r2["regime"] == reg["regimes"][b0]["regime"] and 1e6 in [v for _, v in r2["v03_shadow"]["state"]["recent"]],
+            check([list(x) for x in r2["state"]["recent"]] == [[as4, r2["score"]]] and r2["regime"] == reg["regimes"][b0]["regime"] and shadow_mark in [v for _, v in r2["v03_shadow"]["state"]["recent"]],
                   "%s %s: a v0.3 state is not carried into the v0.4 hysteresis (first v0.4 run starts from NEUTRAL); the shadow continues it" % (ccy, b0), fails)
             reg3 = E.classify_regime(cfg, blocks, reg2, hist_dir=os.path.join(ROOT, "history", ccy))
             check([list(x) for x in reg3["regimes"][b0]["state"]["recent"]] == [list(x) for x in r2["state"]["recent"]] and reg3["regimes"][b0]["state"].get("engine") == "0.4", "%s %s: the v0.4 state continues from a v0.4 regime.json" % (ccy, b0), fails)
@@ -570,7 +579,10 @@ def main_activation() -> int:
         for b in blocks_ok:
             r3 = reg3["regimes"][b]
             if cfg["regime"]["dual"]["v04"][b]["component"]["kind"] != "dweekly":
-                check(r3["score"] is None and "history dir" in (r3["print"]["note"] or ""), "%s %s: no hist_dir → skipped with a note" % (ccy, b), fails)
+                note3 = r3["print"]["note"] or ""
+                # Sin archivo el print se omite. Si la compuerta de voto ya dejó la capa sin dato, la nota es la de esa compuerta.
+                check(r3["score"] is None and ("history dir" in note3 or note3.startswith("vote gate t514u:")),
+                      "%s %s: no hist_dir → skipped with a note" % (ccy, b), fails)
     # 3 · revert restores dual.version 0.3 (round trip on the file, restored byte for byte afterwards)
     cp = os.path.join(ROOT, "config", "cad.json")
     raw = open(cp, encoding="utf-8").read()

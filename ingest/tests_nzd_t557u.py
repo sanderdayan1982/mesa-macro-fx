@@ -157,7 +157,16 @@ def t_calendar_day11():
     r = Q.real_calendar_freshness(date(2026, 12, 3), date(2026, 12, 4), "rbnz_daily_t1", CFG)
     check(r["status"] == "fresh", "diario T+1")
     m = data("banking")["derived"].get("mortgage_2y_approx") or {}
-    check(m.get("status") == "fresh", "la hipoteca aproximada hereda del swap diario, no del B21 mensual")
+    if m:
+        check(m.get("status") == "fresh" and m.get("calendar") == "rbnz_daily_t1",
+              "la hipoteca aproximada hereda del swap diario, no del B21 mensual")
+    else:
+        # publish_clean retira la serie cuando el swap diario aún no ha salido: el calendario sigue siendo el diario, no el B21.
+        q = data("quality")
+        held = [w for w in (q.get("withheld") or []) if w.get("key") == "mortgage_2y_approx"]
+        swap = [w for w in (q.get("withheld") or []) if w.get("key") == "swap_2y"]
+        check(bool(held) and bool(swap),
+              "la hipoteca aproximada hereda del swap diario, no del B21 mensual (retenida con el swap 2A)")
 
 
 def t_ocr_coherence():
