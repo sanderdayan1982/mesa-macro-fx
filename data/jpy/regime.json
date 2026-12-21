@@ -1,14 +1,14 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-18T15:55:26+00:00",
- "as_of": "2026-12-17",
+ "generated_at": "2026-12-21T02:32:19+00:00",
+ "as_of": "2026-12-18",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.626,
+ "weighted_score": 0.401,
  "block_scores": {
   "central_bank": 0.67,
-  "rates": 0.75,
+  "rates": 0.0,
   "fiscal": 1,
   "banking": 0,
   "portfolio_flows": 0
@@ -29,8 +29,8 @@
    "score": 0.67,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-12-17",
-   "detail": "CAB 3895600.0 · excess/required 25.83x (SAFE) · ΔCAB d/d -11300.0 · 20d -216800.0 (SAFE) · JGB purchases vs plan 0.169 · CLF 0.0",
+   "as_of": "2026-12-18",
+   "detail": "CAB 3890200.0 · excess/required 25.84x (SAFE) · ΔCAB d/d -5400.0 · 20d -205800.0 (SAFE) · JGB purchases vs plan 0.169 · CLF 0.0",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.75,
@@ -48,12 +48,8 @@
     "effective_score": 0.67,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-17",
+    "as_of": "2026-12-18",
     "recent": [
-     [
-      "2026-12-10",
-      0.67
-     ],
      [
       "2026-12-11",
       0.67
@@ -72,6 +68,10 @@
      ],
      [
       "2026-12-17",
+      0.67
+     ],
+     [
+      "2026-12-18",
       0.67
      ]
     ],
@@ -200,11 +200,12 @@
  "flags": [
   "BOJ_CREDIT_DEPENDENCE_ELEVATED",
   "BANCO_CENTRAL_DIVERGENTE",
-  "FISCAL_DIVERGENTE"
+  "FISCAL_DIVERGENTE",
+  "GC_ABOVE_FLOOR"
  ],
  "overlays": {
-  "QT_STRESS": null,
-  "QT_STRESS_conditions_met": 0
+  "QT_STRESS": "QT_STRESS_LOW",
+  "QT_STRESS_conditions_met": 1
  },
  "inputs": {
   "reserves_level": "SAFE",
@@ -254,17 +255,17 @@
    "name": "JGB Collateral Squeeze",
    "bias": "COLLATERAL SQUEEZE",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 3,
    "unknown": 0,
    "required": [
     "rates.gc_minus_ioer_bps level >= WATCH"
    ],
-   "required_met": false,
+   "required_met": true,
    "details": [
     {
      "condition": "rates.gc_minus_ioer_bps level >= WATCH",
-     "met": false
+     "met": true
     },
     {
      "condition": "central_bank.slf_daily >= p95",
@@ -308,7 +309,7 @@
    "name": "Funding Stress",
    "bias": "FUNDING STRESS",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 3,
    "unknown": 1,
    "required": [
@@ -326,7 +327,7 @@
     },
     {
      "condition": "rates.gc_minus_ioer_bps level >= WATCH",
-     "met": false
+     "met": true
     }
    ]
   },
@@ -384,7 +385,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily_provisional",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
