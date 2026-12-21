@@ -3,8 +3,8 @@
  "block": "banking",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-21T04:01:03+00:00",
- "as_of": "2026-12-18",
+ "generated_at": "2026-12-21T04:02:30+00:00",
+ "as_of": "2026-12-17",
  "equivalence_quality": "medium",
  "equivalence_note": "Monthly, released on the last day of the following month (C5/C50) and ~3rd (L2). Housing credit is the domestic money-creation engine (V3.1 idea kept); core funding ratio = structural funding health (minimum 75%) | v0.2: the slowest block of the desk (no weekly credit since 2021) — accepted, not disguised with proxies (N8)",
  "source_health": {
@@ -1494,17 +1494,18 @@
    "unit": "%",
    "frequency": "daily",
    "status": "fresh",
-   "value": 5.4011,
-   "date": "2026-12-18",
-   "prev_value": 5.3511,
-   "prev_date": "2026-12-17",
-   "change_abs": 0.05,
-   "change_pct": 0.9344,
-   "zscore": 0.744,
+   "value": 5.3511,
+   "date": "2026-12-17",
+   "prev_value": 5.3411,
+   "prev_date": "2026-12-16",
+   "change_abs": 0.01,
+   "change_pct": 0.1872,
+   "zscore": -0.3663,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
+    5.719,
     5.709,
     5.699,
     5.679,
@@ -1555,8 +1556,7 @@
     5.3711,
     5.3511,
     5.3411,
-    5.3511,
-    5.4011
+    5.3511
    ],
    "high_low": {
     "high": 5.779,
@@ -1564,11 +1564,12 @@
     "low": 5.2961,
     "low_date": "2026-11-06"
    },
-   "age_days": 3,
+   "age_days": 4,
    "confidence": 100,
    "latest_outlier": false,
    "history": {
     "dates": [
+     "2026-07-01",
      "2026-07-02",
      "2026-07-03",
      "2026-07-06",
@@ -1687,10 +1688,10 @@
      "2026-12-14",
      "2026-12-15",
      "2026-12-16",
-     "2026-12-17",
-     "2026-12-18"
+     "2026-12-17"
     ],
     "values": [
+     5.099,
      5.129,
      5.119,
      5.099,
@@ -1809,8 +1810,7 @@
      5.3711,
      5.3511,
      5.3411,
-     5.3511,
-     5.4011
+     5.3511
     ]
    },
    "calendar_status": "fresh",
@@ -1841,31 +1841,27 @@
    "formula_en": "the day's 2Y swap (B2 INM.DS02.NZZC) + mean of (B21 2Y − monthly mean of the 2Y swap) over the previous 12 months; margin recomputed with each B21",
    "estado_en": "FRESH",
    "chart": {
-    "momentum": null,
+    "momentum": "TURNING",
     "noise_min": 0.02,
     "readings": 5,
-    "trend": [
-     5.4071,
-     5.4131,
-     5.4191
-    ],
-    "trend_label_en": "trend if unchanged — not a forecast"
+    "trend": null,
+    "momentum_en": "TURNING"
    }
   },
   "transmission_signal": {
    "label": "Transmisión por precio (bloque A)",
    "value": null,
-   "signal": "YELLOW",
-   "price_direction": "ESTABLE",
+   "signal": "GREEN",
+   "price_direction": "RELAJA",
    "status": "fresh",
-   "date": "2026-12-18",
+   "date": "2026-12-17",
    "rule": "bloque A por precio: hipoteca especial 2 años aproximada y BKBM 90 d − OCR, cambio a 28 días, mayoría (blocks.price_direction, mínimo 2 válidas)",
    "valid_series": 2,
    "per_series": {
     "mortgage_2y_approx": {
-     "date": "2026-12-18",
-     "ref_date": "2026-11-20",
-     "change_bps": 3.5
+     "date": "2026-12-17",
+     "ref_date": "2026-11-19",
+     "change_bps": -3.5
     },
     "bkbm90_minus_ocr": {
      "date": "2026-12-17",
@@ -1873,12 +1869,12 @@
      "change_bps": -13.0
     }
    },
-   "score_a": 0.0,
+   "score_a": 1.0,
    "estado": "FRESCA",
-   "signal_es": "ESTABLE",
-   "signal_en": "STABLE",
+   "signal_es": "RELAJA",
+   "signal_en": "EASING",
    "label_en": "Price transmission (block A)",
-   "price_direction_en": "STEADY",
+   "price_direction_en": "EASING",
    "rule_en": "price-based A block: approximate 2-year special mortgage and BKBM 90d − OCR, 28-day change, majority (blocks.price_direction, minimum 2 valid)",
    "estado_en": "FRESH"
   },
@@ -1887,7 +1883,7 @@
    "value": null,
    "state": "SIN CONTRADICCIÓN",
    "volume_direction": "ESTABLE",
-   "price_direction": "ESTABLE",
+   "price_direction": "RELAJA",
    "ref_month": "2026-10",
    "text": "crédito, dinero y depósitos (referencia mensual de octubre de 2026): SIN CONTRADICCIÓN con la transmisión por precio (no es confirmación)",
    "flag": null,
@@ -1979,22 +1975,22 @@
    "label_en": "Volume confirmation (block B, monthly · reference)",
    "state_en": "NO CONTRADICTION",
    "volume_direction_en": "STEADY",
-   "price_direction_en": "STEADY",
+   "price_direction_en": "EASING",
    "text_en": "credit, money and deposits (monthly reference for October 2026): NO CONTRADICTION with the price transmission (not a confirmation)",
    "estado_en": "FRESH"
   }
  },
  "signals": {
-  "traffic_light": "YELLOW",
-  "score": 0.0,
-  "label": "YELLOW",
+  "traffic_light": "GREEN",
+  "score": 0.85,
+  "label": "GREEN",
   "flags": [],
-  "detail": "hipoteca 2A aprox 5.4011 % · BKBM90 − OCR 33.0 pb · ESTABLE · volumen SIN CONTRADICCIÓN",
+  "detail": "hipoteca 2A aprox 5.3511 % · BKBM90 − OCR 33.0 pb · RELAJA · volumen SIN CONTRADICCIÓN",
   "alerts": [
    {
     "metric": "transmission_signal",
     "level": "SAFE",
-    "direction": "ESTABLE",
+    "direction": "RELAJA",
     "value": null,
     "threshold": {
      "WATCH": "price direction TIGHTENS (28-day change, majority of 2)"
@@ -2009,7 +2005,7 @@
     "threshold_en": {
      "WATCH": "price direction TIGHTENS (28-day change, majority of 2)"
     },
-    "direction_en": "STEADY",
+    "direction_en": "EASING",
     "action_hint_en": "price transmission (approx 2Y mortgage + BKBM90 − OCR)"
    },
    {
@@ -2039,12 +2035,12 @@
   "mix": {
    "A": 0.85,
    "B": 0.15,
-   "score_a": 0.0,
+   "score_a": 1.0,
    "score_b": 0.0,
    "b_current": true
   },
-  "label_en": "YELLOW",
-  "detail_en": "approx 2Y mortgage 5.4011 % · BKBM90 − OCR 33.0 bp · STABLE · volume NO CONTRADICTION",
+  "label_en": "GREEN",
+  "detail_en": "approx 2Y mortgage 5.3511 % · BKBM90 − OCR 33.0 bp · EASES · volume NO CONTRADICTION",
   "confidence_en": "high",
   "b_confirmation_en": "NO CONTRADICTION"
  },
