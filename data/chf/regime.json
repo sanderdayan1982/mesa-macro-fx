@@ -1,13 +1,13 @@
 {
  "currency": "CHF",
- "generated_at": "2026-12-18T20:21:43+00:00",
- "as_of": "2026-12-11",
+ "generated_at": "2026-12-21T09:46:05+00:00",
+ "as_of": "2026-12-18",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.6,
+ "weighted_score": -0.3,
  "block_scores": {
-  "central_bank": 1,
+  "central_bank": -1,
   "rates": 0,
   "fiscal": 0,
   "banking": 1
@@ -21,15 +21,15 @@
  "blocks_used": 4,
  "regimes": {
   "central_bank": {
-   "regime": "INJECTION",
-   "confirmed": "INJECTION",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 1,
-   "label": "INYECTA",
-   "traffic_light": "GREEN",
-   "as_of": "2026-12-11",
+   "score": -1,
+   "label": "DRENA",
+   "traffic_light": "RED",
+   "as_of": "2026-12-18",
    "detail": "",
-   "raw_regime": "INJECTION",
+   "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.5,
     "injection_exit": 0.5,
@@ -41,30 +41,30 @@
     "drain": "frecuencia_de_era"
    },
    "state": {
-    "confirmed": "INJECTION",
-    "raw": "INJECTION",
-    "effective_score": 0.85,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": 0.0,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-11",
+    "as_of": "2026-12-18",
     "recent": [
-     [
-      "2026-12-04",
-      0.7
-     ],
      [
       "2026-12-11",
       1.0
+     ],
+     [
+      "2026-12-18",
+      -1.0
      ]
     ],
     "pending_days": null
    },
    "components": {
     "direction": {
-     "date": "2026-12-11",
-     "value": 3955.0,
-     "p_low": -3090.8,
-     "p_high": 3530.0
+     "date": "2026-12-18",
+     "value": -4161.0,
+     "p_low": -2990.6,
+     "p_high": 3564.2
     }
    }
   },
@@ -121,8 +121,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.6,
-   "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.60 shown for context",
+   "score": -0.6,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.60 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -187,8 +187,8 @@
    "id": "L1",
    "name": "Reserve Creation",
    "bias": "RESERVE CREATION",
-   "active": true,
-   "conditions_met": 2,
+   "active": false,
+   "conditions_met": 0,
    "total": 3,
    "unknown": 0,
    "required": [],
@@ -196,7 +196,7 @@
    "details": [
     {
      "condition": "regime.central_bank == INJECTION",
-     "met": true
+     "met": false
     },
     {
      "condition": "central_bank.b_confirmation == CONFIRMA",
@@ -204,7 +204,7 @@
     },
     {
      "condition": "central_bank.sight_deposits_wow level >= WATCH",
-     "met": true
+     "met": false
     }
    ]
   },
@@ -327,7 +327,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "weekly",
   "backfill": false,
   "errors": []
  }
