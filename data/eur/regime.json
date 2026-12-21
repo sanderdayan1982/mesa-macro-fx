@@ -1,6 +1,6 @@
 {
  "currency": "EUR",
- "generated_at": "2026-12-18T19:06:54+00:00",
+ "generated_at": "2026-12-21T08:52:34+00:00",
  "as_of": "2026-12-17",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
@@ -28,7 +28,7 @@
    "label": "DRAIN",
    "traffic_light": "RED",
    "as_of": "2026-12-17",
-   "detail": "excess liquidity 1965360.0 M (SAFE) · Δ5s -68903.0 (p0.35) · TOMO 54334.0 M (STRUCTURAL (no price confirmation)) · MLF 101.76731647 M · €STR−DFR -5.7 bp (SAFE) · MonPol 13w -126147.0 · phase QT · APP+PEPP rec RECONCILED",
+   "detail": "excess liquidity 1965360.0 M (SAFE) · Δ5s -68903.0 (p0.35) · TOMO 54334.0 M (STRUCTURAL (no price confirmation)) · MLF 101.76731647 M · €STR−DFR -5.3 bp (SAFE) · MonPol 13w -126147.0 · phase QT · APP+PEPP rec RECONCILED",
    "raw_regime": "DRAIN",
    "cuts": {
     "injection_enter": 0.02,
@@ -105,7 +105,7 @@
    "score": 0.6529,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-17",
+   "as_of": "2026-12-18",
    "detail": "govt deposits 85831.0 M (Δw -659.0, p55.1) · impulse 4w 285.0 (p41.3) · 13w 8886.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m 25893.0 · rule NEUTRAL",
    "raw_regime": "INJECTION",
    "cuts": {
@@ -127,15 +127,11 @@
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
-    "effective_score": 1.332,
+    "effective_score": 1.15,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-17",
+    "as_of": "2026-12-18",
     "recent": [
-     [
-      "2026-12-10",
-      1.7492
-     ],
      [
       "2026-12-11",
       1.2598
@@ -154,6 +150,10 @@
      ],
      [
       "2026-12-17",
+      0.6529
+     ],
+     [
+      "2026-12-18",
       0.6529
      ]
     ],
@@ -197,7 +197,7 @@
     "raw": 12831.329,
     "denominator": 1965360.0,
     "denominator_date": "2026-12-17",
-    "today": "2026-12-18",
+    "today": "2026-12-21",
     "note": null
    },
    "v03_shadow": {
@@ -290,7 +290,7 @@
   "reserves_in_range": true,
   "reserves_above_range": false,
   "spread_level": "SAFE",
-  "spread_bps": -5.7,
+  "spread_bps": -5.3,
   "friction_confirmed": false
  },
  "rules": {
@@ -444,8 +444,10 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly",
+  "lane": "daily",
   "backfill": false,
-  "errors": []
+  "errors": [
+   "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
+  ]
  }
 }
