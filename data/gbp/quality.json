@@ -1,6 +1,6 @@
 {
  "currency": "GBP",
- "generated_at": "2026-12-22T16:18:23+00:00",
+ "generated_at": "2026-12-22T17:39:01+00:00",
  "series": {
   "central_bank.reserves": {
    "freshness": "fresh",
@@ -90,10 +90,7 @@
    },
    "last_valid_date": "2026-09-15",
    "age_days": 98,
-   "latest_outlier": false,
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
+   "latest_outlier": false
   },
   "central_bank.iltr": {
    "freshness": "fresh",
@@ -498,7 +495,7 @@
  },
  "system": {
   "average": 97,
-  "abv90": 44,
+  "abv90": 45,
   "blw70": 0,
   "lowest": {
    "series": "central_bank.osf_lending_usage",
@@ -543,49 +540,19 @@
   "latest_iadb_observation": "2026-12-16",
   "origin": "Decisión de Sander del 8-dic-2026 (t603u): expected publication = next England and Wales business day after the Wednesday reference (normally Thursday), unless listed in exceptions; a weekly series is stale once expected date + 1 business day has passed with no datum. Examples: https://www.bankofengland.co.uk/weekly-report/2026/2-december-2026 (published 3 December 2026), https://www.bankofengland.co.uk/weekly-report/2026/18-november-2026 (19 November 2026)."
  },
- "checks": [],
- "event_calendars": {
-  "central_bank.derived.str_net_daily": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
-  "central_bank.derived.iltr_net_daily": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
-  "central_bank.derived.iltr_cover": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
-  "central_bank.series.apf_gilt_sales_by_bucket": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
-  "central_bank.derived.apf_sales_daily": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
-  "central_bank.derived.apf_sales_5d": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
-  "central_bank.derived.ctrf_net_daily": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
-  },
-  "fiscal.series.dmo_tbill_tender": {
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified"
+ "checks": [
+  {
+   "code": "GBP_FINANCING_CONTROL_BREACH",
+   "date": "2026-12-09",
+   "trade_date": "2026-12-08",
+   "isin": "GB00BWBR1N39",
+   "kind": "auction",
+   "difference_m": 520.7578125,
+   "tolerance_m": 1.0,
+   "cause_en": "GB00BWBR1N39 clean cash difference exceeds the control tolerance (own calculation minus DMO +520.7578125 GBP million).",
+   "cause_es": "La diferencia del efectivo limpio de GB00BWBR1N39 rebasa la tolerancia de control (cálculo propio menos DMO +520,7578125 M£)."
   }
- },
+ ],
  "withheld": [
   {
    "block": "fiscal",
@@ -602,19 +569,6 @@
   },
   {
    "block": "fiscal",
-   "key": "dmo_tbill_tender",
-   "label": "DMO T-bill tender: cover / yield",
-   "source_id": null,
-   "status": "unavailable",
-   "calendar_status": "unavailable",
-   "date": null,
-   "next_publication": null,
-   "cause": "sin dato de la fuente en esta ejecución",
-   "label_en": "DMO T-bill tender: cover / yield",
-   "cause_en": "no data from the source in this run"
-  },
-  {
-   "block": "fiscal",
    "key": "fiscal_flow_ex_financing_weekly",
    "label": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
    "source_id": "derived:exchequer_residual_weekly-net_treasury_financing_weekly",
@@ -625,6 +579,71 @@
    "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-09, próxima publicación esperada 2026-12-17)",
    "label_en": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
    "cause_en": "the source has not published according to its schedule (latest observation 2026-12-09, next release expected 2026-12-17)"
+  },
+  {
+   "block": "banking",
+   "key": "ois_2y",
+   "label": "GBP OIS spot yield (2 years)",
+   "source_id": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip",
+   "status": "stale",
+   "calendar_status": "stale",
+   "date": "2026-12-17",
+   "next_publication": "2026-12-21",
+   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "label_en": "GBP OIS spot yield (2 years)",
+   "cause_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
+  },
+  {
+   "block": "banking",
+   "key": "ois_5y",
+   "label": "GBP OIS spot yield (5 years)",
+   "source_id": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip",
+   "status": "stale",
+   "calendar_status": "stale",
+   "date": "2026-12-17",
+   "next_publication": "2026-12-21",
+   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "label_en": "GBP OIS spot yield (5 years)",
+   "cause_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
+  },
+  {
+   "block": "banking",
+   "key": "bond_5y",
+   "label": "5Y nominal par yield",
+   "source_id": "IUDSNPY",
+   "status": "stale",
+   "calendar_status": "stale",
+   "date": "2026-12-17",
+   "next_publication": "2026-12-21",
+   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "label_en": "5Y nominal par yield",
+   "cause_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
+  },
+  {
+   "block": "banking",
+   "key": "price_transmission",
+   "label": "Price transmission",
+   "source_id": "derived:SONIA spread, OIS 2y, OIS 5y, IUDSNPY",
+   "status": "stale",
+   "calendar_status": "stale",
+   "date": "2026-12-17",
+   "next_publication": "2026-12-21",
+   "cause": "A dated source price is unavailable",
+   "label_en": "Price transmission",
+   "cause_en": "A dated source price is unavailable"
+  },
+  {
+   "block": "rates",
+   "key": "bond_5y",
+   "label": "5Y nominal par yield",
+   "source_id": "IUDSNPY",
+   "status": "stale",
+   "calendar_status": "stale",
+   "date": "2026-12-17",
+   "next_publication": "2026-12-21",
+   "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "label_en": "5Y nominal par yield",
+   "cause_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
   }
  ],
  "retenidas": [
@@ -644,21 +663,6 @@
    "causa_en": "the source has not published according to its schedule (latest observation 2026-12-10)"
   },
   {
-   "serie": "DMO T-bill tender: cover / yield",
-   "codigo": "dmo_tbill_tender",
-   "capa": "2 · Tesoro / fiscal",
-   "bloque": "fiscal",
-   "clave": "dmo_tbill_tender",
-   "ultimo_dato": null,
-   "debia_publicarse": null,
-   "causa": "sin dato de la fuente en esta ejecución",
-   "fuera_del_voto_desde": "2026-12-22",
-   "entrada_de_voto": false,
-   "serie_en": "DMO T-bill tender: cover / yield",
-   "capa_en": "Treasury",
-   "causa_en": "no data from the source in this run"
-  },
-  {
    "serie": "Fiscal flow ex financing (piece 1: spending − taxes + coupons; + = injection)",
    "codigo": "derived:exchequer_residual_weekly-net_treasury_financing_weekly",
    "capa": "2 · Tesoro / fiscal",
@@ -674,19 +678,79 @@
    "causa_en": "the source has not published according to its schedule (latest observation 2026-12-09, next release expected 2026-12-17)"
   },
   {
-   "serie": "price_transmission",
+   "serie": "GBP OIS spot yield (2 years)",
+   "codigo": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip",
+   "capa": "3 · Banca",
+   "bloque": "banking",
+   "clave": "ois_2y",
+   "ultimo_dato": "2026-12-17",
+   "debia_publicarse": "2026-12-21",
+   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "fuera_del_voto_desde": "2026-12-22",
+   "entrada_de_voto": false,
+   "serie_en": "GBP OIS spot yield (2 years)",
+   "capa_en": "Price transmission",
+   "causa_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
+  },
+  {
+   "serie": "GBP OIS spot yield (5 years)",
+   "codigo": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip",
+   "capa": "3 · Banca",
+   "bloque": "banking",
+   "clave": "ois_5y",
+   "ultimo_dato": "2026-12-17",
+   "debia_publicarse": "2026-12-21",
+   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "fuera_del_voto_desde": "2026-12-22",
+   "entrada_de_voto": false,
+   "serie_en": "GBP OIS spot yield (5 years)",
+   "capa_en": "Price transmission",
+   "causa_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
+  },
+  {
+   "serie": "5Y nominal par yield",
+   "codigo": "IUDSNPY",
+   "capa": "3 · Banca",
+   "bloque": "banking",
+   "clave": "bond_5y",
+   "ultimo_dato": "2026-12-17",
+   "debia_publicarse": "2026-12-21",
+   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "fuera_del_voto_desde": "2026-12-22",
+   "entrada_de_voto": false,
+   "serie_en": "5Y nominal par yield",
+   "capa_en": "Price transmission",
+   "causa_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
+  },
+  {
+   "serie": "Price transmission",
    "codigo": "derived:SONIA spread, OIS 2y, OIS 5y, IUDSNPY",
    "capa": "3 · Banca",
    "bloque": "banking",
    "clave": "price_transmission",
    "ultimo_dato": "2026-12-17",
    "debia_publicarse": "2026-12-21",
-   "causa": "sin dato de la fuente en esta ejecución",
+   "causa": "A dated source price is unavailable",
    "fuera_del_voto_desde": "2026-12-22",
    "entrada_de_voto": true,
-   "serie_en": "price_transmission",
+   "serie_en": "Price transmission",
    "capa_en": "Price transmission",
-   "causa_en": "A current input for the layer is unavailable."
+   "causa_en": "A dated source price is unavailable"
+  },
+  {
+   "serie": "5Y nominal par yield",
+   "codigo": "IUDSNPY",
+   "capa": "4 · Tipos",
+   "bloque": "rates",
+   "clave": "bond_5y",
+   "ultimo_dato": "2026-12-17",
+   "debia_publicarse": "2026-12-21",
+   "causa": "la fuente no ha publicado según su calendario real (último dato 2026-12-17, próxima publicación esperada 2026-12-21)",
+   "fuera_del_voto_desde": "2026-12-22",
+   "entrada_de_voto": false,
+   "serie_en": "5Y nominal par yield",
+   "capa_en": "Rates",
+   "causa_en": "the source has not published according to its schedule (latest observation 2026-12-17, next release expected 2026-12-21)"
   }
  ],
  "vote_gate": [
@@ -695,10 +759,11 @@
    "inputs": [
     {
      "key": "price_transmission",
-     "label": null,
-     "date": null,
-     "cause": "sin dato de la fuente en esta ejecución",
-     "cause_en": "no data from the source in this run"
+     "label": "Price transmission",
+     "date": "2026-12-17",
+     "cause": "A dated source price is unavailable",
+     "label_en": "Price transmission",
+     "cause_en": "A dated source price is unavailable"
     }
    ]
   }
