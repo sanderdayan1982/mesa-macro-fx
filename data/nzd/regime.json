@@ -1,13 +1,13 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-22T03:00:57+00:00",
+ "generated_at": "2026-12-22T04:01:53+00:00",
  "as_of": "2026-12-21",
  "config_version": "0.4.0",
- "regime": "LIQUIDITY_INJECTION",
- "traffic_light": "GREEN",
- "weighted_score": 0.27,
+ "regime": "NEUTRAL",
+ "traffic_light": "YELLOW",
+ "weighted_score": 0.1,
  "block_scores": {
-  "central_bank": 0.4875,
+  "central_bank": 0.0625,
   "rates": 0.0,
   "fiscal": 0.5,
   "banking": 0.0
@@ -21,15 +21,15 @@
  "blocks_used": 4,
  "regimes": {
   "central_bank": {
-   "regime": "INJECTION",
-   "confirmed": "INJECTION",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.4875,
-   "label": "INJECTION",
-   "traffic_light": "GREEN",
+   "score": 0.0625,
+   "label": "NEUTRAL",
+   "traffic_light": "YELLOW",
    "as_of": "2026-12-21",
-   "detail": "settlement cash 35097.0 (5d 3496.0, 20d 6162.0, SAFE) · OMO stock 7973.0 (22.7%) · ORRF 0.0 · phase LSAP_UNWIND",
-   "raw_regime": "INJECTION",
+   "detail": "settlement cash 32655.0 (5d -279.0, 20d 3704.0, SAFE) · OMO stock 7973.0 (24.4%) · ORRF 0.0 · phase LSAP_UNWIND",
+   "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.375,
     "injection_exit": 0.25,
@@ -43,9 +43,9 @@
     "drain_en": "frecuencia_de_era"
    },
    "state": {
-    "confirmed": "INJECTION",
-    "raw": "INJECTION",
-    "effective_score": 0.328,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": 0.222,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-21",
@@ -64,20 +64,20 @@
      ],
      [
       "2026-12-21",
-      0.4875
+      0.0625
      ]
     ],
     "pending_days": null,
-    "raw_es": "INYECCIÓN",
-    "confirmed_es": "INYECCIÓN",
-    "raw_en": "INJECTION",
-    "confirmed_en": "INJECTION"
+    "raw_es": "NEUTRAL",
+    "confirmed_es": "NEUTRAL",
+    "raw_en": "NEUTRAL",
+    "confirmed_en": "NEUTRAL"
    },
    "components": {
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "settlement_cash_wow": 0.5,
+     "settlement_cash_wow": 0.0,
      "settlement_cash_20d": 0.5,
      "orrf_used": 0.0
     },
@@ -90,19 +90,19 @@
      -1.5,
      1.5
     ],
-    "score_v02": 0.75,
-    "score_flows_only": 1.0,
+    "score_v02": 0.25,
+    "score_flows_only": 0.5,
     "mode_en": "sum"
    },
-   "regime_es": "INYECCIÓN",
-   "confirmed_es": "INYECCIÓN",
-   "raw_regime_es": "INYECCIÓN",
-   "label_es": "INYECCIÓN",
-   "regime_en": "INJECTION",
-   "confirmed_en": "INJECTION",
-   "raw_regime_en": "INJECTION",
-   "label_en": "INJECTION",
-   "detail_en": "settlement cash 35097.0 (5d 3496.0, 20d 6162.0, NORMAL) · OMO stock 7973.0 (22.7%) · ORRF 0.0 · phase LSAP_UNWIND"
+   "regime_es": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "raw_regime_es": "NEUTRAL",
+   "label_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_en": "NEUTRAL",
+   "raw_regime_en": "NEUTRAL",
+   "label_en": "NEUTRAL",
+   "detail_en": "settlement cash 32655.0 (5d -279.0, 20d 3704.0, NORMAL) · OMO stock 7973.0 (24.4%) · ORRF 0.0 · phase LSAP_UNWIND"
   },
   "fiscal": {
    "regime": "INJECTION",
@@ -112,7 +112,7 @@
    "label": "INJECTION",
    "traffic_light": "GREEN",
    "as_of": "2026-12-21",
-   "detail": "flujo fiscal implícito 4 semanas 4517.572 m (umbral ±2111.9) · semana 2381.0 m",
+   "detail": "flujo fiscal implícito 4 semanas 4517.572 m (umbral ±2111.9) · semana -2547.0 m",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.25,
@@ -181,14 +181,14 @@
    "confirmed_en": "INJECTION",
    "raw_regime_en": "INJECTION",
    "label_en": "INJECTION",
-   "detail_en": "implied fiscal flow 4 weeks 4517.572 m (threshold ±2111.9) · week 2381.0 m"
+   "detail_en": "implied fiscal flow 4 weeks 4517.572 m (threshold ±2111.9) · week -2547.0 m"
   },
   "general": {
-   "regime": "LIQUIDITY_INJECTION",
-   "confirmed": "LIQUIDITY_INJECTION",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.492,
-   "rule": "agreement: both inject",
+   "score": 0.238,
+   "rule": "partial (NEUTRAL vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.24 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -225,11 +225,11 @@
    },
    "level_weight": 1.0,
    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)",
-   "regime_es": "INYECCIÓN DE LIQUIDEZ",
-   "confirmed_es": "INYECCIÓN DE LIQUIDEZ",
-   "regime_en": "LIQUIDITY INJECTION",
-   "confirmed_en": "LIQUIDITY INJECTION",
-   "rule_en": "agreement: both inject",
+   "regime_es": "NEUTRAL",
+   "confirmed_es": "NEUTRAL",
+   "regime_en": "NEUTRAL",
+   "confirmed_en": "NEUTRAL",
+   "rule_en": "partial (NEUTRAL vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.24 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)"
   }
  },
@@ -237,6 +237,7 @@
  "flags": [
   "PHASE_REPOSICION",
   "OMO_RELIANCE_RISING",
+  "LSAP_SALE_DAY",
   "BANCO_CENTRAL_DIVERGENTE",
   "ERA_THIN",
   "OMO_DEPENDENCE"
@@ -472,11 +473,11 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly_tue",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  },
- "regime_es": "INYECCIÓN DE LIQUIDEZ",
+ "regime_es": "NEUTRAL",
  "rules_es": {
   "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: bank_bill_30d_minus_ocr_bps ≥ ESTRÉS persistent AND friction_confirmed (overnight ≥ OCR + 10 or ORRF used) AND NOT (bill_curve_slope_bps > 0 and hike_pricing_bps ≥ p80); settlement cash anchors are dead-man switches, never triggers (N1/N3)",
   "FLOOR_FRICTION": "reserves ample AND friction_confirmed",
@@ -487,11 +488,12 @@
  "flags_es": [
   "fase REPOSICIÓN",
   "OMO_RELIANCE_RISING",
+  "LSAP_SALE_DAY",
   "BANCO_CENTRAL_DIVERGENTE",
   "ERA_THIN",
   "OMO_DEPENDENCE"
  ],
- "regime_en": "LIQUIDITY INJECTION",
+ "regime_en": "NEUTRAL",
  "rules_en": {
   "LIQUIDITY_SCARCITY": "PRICE-GATED ONLY: bank_bill_30d_minus_ocr_bps ≥ STRESS persistent AND friction_confirmed (overnight ≥ OCR + 10 or ORRF used) AND NOT (bill_curve_slope_bps > 0 and hike_pricing_bps ≥ p80); settlement cash anchors are dead-man switches, never triggers (N1/N3)",
   "FLOOR_FRICTION": "reserves ample AND friction_confirmed",
@@ -502,6 +504,7 @@
  "flags_en": [
   "phase REPLENISHMENT",
   "OMO_RELIANCE_RISING",
+  "LSAP_SALE_DAY",
   "CENTRAL_BANK_DIVERGENT",
   "ERA_THIN",
   "OMO_DEPENDENCE"
