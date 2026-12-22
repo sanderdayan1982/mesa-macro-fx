@@ -225,10 +225,19 @@ def build_weekly(cfg, rows, archive, gilt_redemptions, today, *, apf_maturities=
     bill_issues, bill_maturities, missing_bill_cash = bill_cash(rows["d22d"], last)
     latest_bill_settlement = max((_iso(r.get("issue_date")) or "" for r in rows["d22d"]), default="")
     latest_gilt_settlement = max((_iso(r.get("settlement")) or "" for r in rows["d21e"]), default="")
-    settled_through = min(last, latest_bill_settlement, latest_gilt_settlement)
     for day, value in gilt_redemptions:
         if value and day not in gilt_maturities and day not in missing_gilt_cash:
             missing_gilt_cash[day].append("private gilt redemption cash unavailable")
+    # D2.1E only advances on a gilt auction settlement. During an official DMO pause the
+    # last auction can sit weeks behind D1A / D2.2D. If D2.1E loaded, D1A covers `last`,
+    # and D1A shows no unpriced gilt change after that last gilt settlement, a zero-auction
+    # week is complete: cap only by bills and D1A, never invent a later gilt auction.
+    d1a_covers_last = bool(archive) and max(archive) >= last
+    unpriced_gilt_after = any(day > latest_gilt_settlement for day in missing_gilt_cash) if latest_gilt_settlement else True
+    if rows.get("d21e") and d1a_covers_last and latest_gilt_settlement and not unpriced_gilt_after:
+        settled_through = min(last, latest_bill_settlement) if latest_bill_settlement else last
+    else:
+        settled_through = min(last, latest_bill_settlement, latest_gilt_settlement)
     day = date.fromisoformat(first)
     day -= timedelta(days=(day.weekday() - 3) % 7)
     closed = uk_holidays(cfg)

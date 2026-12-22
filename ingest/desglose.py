@@ -206,7 +206,7 @@ def _piece3(ccy: str, fi: dict, cb: dict, lang: str) -> str:
             if isinstance(sv, (int, float)) else ("ventas APF sin dato" if es else "APF sales no datum"))
         return "%s · %s %s" % (sales, "vencimientos de gilts del APF" if es else "APF-held gilt redemptions", _amount_or_missing(r, ccy, lang))
     if ccy == "jpy":
-        return ("%s · amortizaciones de JGB del BoJ − compras" if es else "%s · BoJ JGB redemptions − purchases") % _amount_or_missing(_e(cb, "boj_jgb_runoff_daily"), ccy, lang)
+        return ("%s · compras − amortizaciones de JGB del BoJ" if es else "%s · BoJ JGB purchases − redemptions") % _amount_or_missing(_e(cb, "boj_jgb_runoff_daily"), ccy, lang)
     if ccy == "cad":
         h = _hist(fi, "boc_holdings_bonds_total")
         ds = sorted(h)
