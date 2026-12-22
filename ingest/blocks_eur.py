@@ -10,7 +10,7 @@
                    AAA curve 10−2, periphery premium (all-EA − AAA), BTP/OAT/Bonos − Bund monthly, EURIBOR 3M − DFR, EUR/USD
 No triangulation of thresholds beyond the matrix: every anchor is either the desk proposal recorded in the config or an institutional citation."""
 from __future__ import annotations
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 from . import series as S
 from .series import Series
@@ -19,6 +19,7 @@ from .scoring import Comps
 from .blocks import entry, clamp_status, _prev_levels, _alert, _health, _base as _base0
 from .blocks_gbp import _ser
 from .blocks_usd import _freq, _latest_at_or_before, _clamp, _lvl
+from .quality import evaluate_series
 
 LEVEL_SCORE = {"SAFE": 0.5, "WATCH": -0.5, "STRESS": -1.5, "CRISIS": -2.0}
 
@@ -35,19 +36,36 @@ def _fq(f: str) -> str:
     return "quarterly" if f.startswith("quarter") else "event" if f.startswith("event") else _freq(f)
 
 
-def _entries(cfg: dict, block: str, data: Dict[str, Series], unit: str, pl: Dict[str, str], th: dict) -> Dict[str, dict]:
+def _entries(cfg: dict, block: str, data: Dict[str, Series], unit: str, pl: Dict[str, str], th: dict,
+             as_of: Optional[str] = None) -> Dict[str, dict]:
     E: Dict[str, dict] = {}
+    today = as_of or datetime.now(timezone.utc).date().isoformat()
+    now = datetime.strptime(today, "%Y-%m-%d").replace(tzinfo=timezone.utc) if as_of else None
     for key, sc in cfg["blocks"][block]["series"].items():
         ser = _ser(data, sc)
         fq = _fq(sc.get("freq", "weekly"))
         if fq == "quarterly":   # portal quarter end → quarter start, with the ~90-day publication lag allowed in freshness
             ser = [((d[:5] + {"03": "01", "06": "04", "09": "07", "12": "10"}.get(d[5:7], d[5:7]) + "-01"), v) for d, v in ser]
         if sc.get("schedule"):  # forward-looking schedule (redemptions): the entry shows the current month; the block keeps the full path
-            today = date.today().isoformat()[:7]
-            ser = [(d, v) for d, v in ser if d[:7] <= today]
+            ser = [(d, v) for d, v in ser if d[:7] <= date.today().isoformat()[:7]]
+        nxt = None
+        q = None
+        lag = 90 if fq == "quarterly" else 0
+        if sc.get("calendar") == "ecb_step":
+            # FM date-of-changes incluye el escalón anunciado antes de su fecha efectiva: el vigente es date <= ejecución.
+            # La serie completa sigue en `data` para spreads emparejados por fecha (_spread / _latest_at_or_before).
+            cleaned = S.clean(ser)
+            ahead = [(d, v) for d, v in cleaned if d > today]
+            ser = [(d, v) for d, v in cleaned if d <= today]
+            nxt = ahead[0] if ahead else None
+            if as_of:
+                q = evaluate_series(key, ser, fq, cfg, lag_days=lag, calendar="ecb_step", now=now)
         e = entry(key, ser, sc["label"], fq, sc.get("unit", unit), cfg, sc.get("id"), sc.get("usd_analog"), status=None if sc.get("id") else "unavailable",
                   spec=th.get(key), prev_level=pl.get(key), z_window=30 if fq == "daily" else 26 if fq == "weekly" else 12 if fq == "monthly" else 8,
-                  lag_days=90 if fq == "quarterly" else 0, freshness_calendar=sc.get("calendar"))  # t689u: ecb_step (tipos BCE)
+                  lag_days=lag, freshness_calendar=sc.get("calendar"), quality=q)  # t689u: ecb_step (tipos BCE)
+        if nxt is not None:
+            e["next_effective_date"] = nxt[0]
+            e["next_value"] = nxt[1]
         for f in ("display_only", "group"):
             if sc.get(f):
                 e[f] = sc[f]
@@ -424,11 +442,12 @@ def build_banking(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = Non
 
 
 # ═══════════════════════ 4 · RATES & MONEY MARKET ═══════════════════════
-def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None, cb_block: Optional[dict] = None) -> dict:
+def build_rates(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None, cb_block: Optional[dict] = None,
+                as_of: Optional[str] = None) -> dict:
     b = cfg["blocks"]["rates"]
     pl = _prev_levels(prev)
     th = b.get("thresholds", {})
-    E = _entries(cfg, "rates", data, "percent", pl, th)
+    E = _entries(cfg, "rates", data, "percent", pl, th, as_of=as_of)
     raw = {k: _ser(data, sc) for k, sc in b["series"].items()}
     estr, dfr, mlf, mro = raw["estr"], raw["dfr"], raw["mlf_rate"], raw["mro_rate"]
     ex = _ser(data, cfg["blocks"]["central_bank"]["series"]["excess_liquidity"])
