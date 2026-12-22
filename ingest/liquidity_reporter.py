@@ -73,6 +73,12 @@ def _val(blk: dict, sec: str, key: str) -> Optional[float]:
     return float(v) if isinstance(v, (int, float)) else None
 
 
+def _aud_net_issuance_5d(fi: dict) -> Optional[float]:
+    """AUD fiscal publishes net_issuance_private_5d; keep net_issuance_5d if a later block writes it."""
+    v = _val(fi, "derived", "net_issuance_5d")
+    return v if v is not None else _val(fi, "derived", "net_issuance_private_5d")
+
+
 def _chg(blk: dict, sec: str, key: str, n: int = 1) -> Optional[float]:
     e = _entry(blk, sec, key)
     if n == 1 and isinstance(e.get("change_abs"), (int, float)):
@@ -738,7 +744,7 @@ def _build_aud(cb: dict, fi: dict, reg: dict) -> dict:
     ga_v = _val(cb, "series", "government_account")
     ga_d = _dt(cb, "series", "government_account")
     ff_w = _val(fi, "derived", "fiscal_flow_weekly")
-    ni5 = _val(fi, "derived", "net_issuance_5d")
+    ni5 = _aud_net_issuance_5d(fi)
     if ff_w is None:
         fi_action = "no publica el flujo semanal de su cuenta en el RBA (sin dato"
     elif ff_w < 0:
@@ -921,7 +927,7 @@ def _build_aud_en(cb: dict, fi: dict, reg: dict) -> dict:
     ga_v = _val(cb, "series", "government_account")
     ga_d = _dt(cb, "series", "government_account")
     ff_w = _val(fi, "derived", "fiscal_flow_weekly")
-    ni5 = _val(fi, "derived", "net_issuance_5d")
+    ni5 = _aud_net_issuance_5d(fi)
     if ff_w is None:
         fi_action = "does not publish the weekly flow of its RBA account (no datum"
     elif ff_w < 0:

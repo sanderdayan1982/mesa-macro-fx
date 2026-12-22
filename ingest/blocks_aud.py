@@ -119,7 +119,11 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     phase = "RUN_OFF" if ch is not None and ch < -2000 else "STEADY"
     D["balance_sheet_phase"] = {"label": "Balance-sheet phase", "value": None, "phase": phase, "status": "fresh", "date": E["aud_investments"]["date"],
                                 "note": "passive run-off of the bond portfolio; reserves replaced on demand via weekly full-allotment OMO (target + 10 bp)"}
-    sfm = E["sf_repos_margin"]["value"] or 0.0
+    # blank A3 cell → value None (no_data); missing key must not raise. Flag/score still treat absence as no usage.
+    sfm_e = E.get("sf_repos_margin") if isinstance(E.get("sf_repos_margin"), dict) else {}
+    sfm = sfm_e.get("value")
+    if sfm is None:
+        sfm = 0.0
     flags: List[str] = []
     if sfm > 0:
         flags.append("STANDING_FACILITY_USED")
@@ -136,7 +140,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
         C.event("standing_facility", -2.0)
     score = C.score()
     alerts = [_alert("es_balances_daily", E["es_balances_daily"], "below the RBA demand range 70–105bn = scarcity zone (price must confirm)"),
-              _alert("sf_repos_margin", E["sf_repos_margin"], "standing facility at +25 bp > 0 = a bank paid the ceiling"),
+              _alert("sf_repos_margin", sfm_e or {"level": "NO DATA", "value": None, "status": "unavailable"}, "standing facility at +25 bp > 0 = a bank paid the ceiling"),
               _alert("es_balances_dod", D["es_balances_dod"], "daily ES drop below p10 = drain day (tax/issuance/AOFM)"),
               _alert("omo_share_of_es", D["omo_share_of_es"], "informational unless AONIA > target")]
     label = "NO SIGNAL" if not es else ("INJECTION" if score >= 0.5 else "DRAIN" if score <= -0.5 else "NEUTRAL")
