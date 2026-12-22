@@ -3,13 +3,13 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2026-12-22T09:44:41+00:00",
+ "generated_at": "2026-12-22T11:00:18+00:00",
  "as_of": "2026-12-21",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily cash statement (DTS analog) in New Zealand. Daily footprint = desk derivation autonomous_flow_daily (Layer 1); weekly = NZDM tender results (issuance drain on T+3 settlement) and the monthly tender schedule (known drain dates); monthly = R3 Crown settlement accounts (14th) and D10 government cash influence (end of following month); Treasury monthly financial statements ~6 weeks lag = confirmation. Weight 0.15 | v0.2: NZDM HTML result pages at 14:35 NZT (T-bills T+1, bonds T+3) are the primary weekly source; residual daily flow is coincident/noisy with a reconciliation band",
  "source_health": {
   "status": "fresh",
-  "series_loaded": 15,
+  "series_loaded": 16,
   "series_expected": 19,
   "last_fetch_ok": true,
   "errors": [],
@@ -1113,9 +1113,6 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-10",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -1273,9 +1270,6 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-10",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -1433,9 +1427,6 @@
    "calendar_url": "https://debtmanagement.treasury.govt.nz/investor-resources/data",
    "calendar_label": "NZDM · eventos (subastas, sindicaciones, vencimientos, recompras): el último evento vale con su fecha real; no caduca por antigüedad",
    "published": "2026-12-10",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -2997,9 +2988,6 @@
    },
    "in_range": null,
    "secondary_level": "SAFE",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -3226,9 +3214,6 @@
     "note_en": "capped at WATCH unless 2 of the last 3 tenders (N6)"
    },
    "secondary_level": "SAFE",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -4033,9 +4018,6 @@
     ]
    },
    "calendar_status": "fresh",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -4728,9 +4710,6 @@
     ]
    },
    "calendar_status": "fresh",
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -6507,9 +6486,6 @@
    "formula": "subastas aceptadas (nominales + indexados, T+3) + sindicaciones, por fecha de liquidación; sin emisión fuera de mercado (t559u 5)",
    "validacion": "",
    "settling_ahead": [],
-   "calendar_unknown": true,
-   "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
-   "calendar_unknown_en": "Official operations schedule could not be verified",
    "estado": "FRESCA",
    "level_es": "NORMAL",
    "level_en": "NORMAL",
@@ -7614,7 +7590,7 @@
   },
   "tender_schedule_weekly": {
    "label": "Subastas anunciadas (oferta prevista, no adjudicación)",
-   "value": 500.0,
+   "value": 1200.0,
    "unit": "NZD millions (display: bn = 10^9)",
    "status": "fresh",
    "date": "2027-01-18",
@@ -7629,11 +7605,25 @@
      "numero": "1901"
     },
     {
+     "tipo": "bond",
+     "subasta": "2027-01-21",
+     "liquidacion": "2027-01-26",
+     "volumen": 350.0,
+     "numero": "1022"
+    },
+    {
      "tipo": "tbill",
      "subasta": "2027-01-26",
      "liquidacion": "2027-01-27",
      "volumen": 250.0,
      "numero": "1902"
+    },
+    {
+     "tipo": "bond",
+     "subasta": "2027-01-28",
+     "liquidacion": "2027-02-02",
+     "volumen": 350.0,
+     "numero": "1023"
     }
    ],
    "calendar_label": "bonos: 11:30 NZ del primer día hábil de la semana; letras: 11:30 NZ del día hábil anterior a la subasta",
@@ -9173,6 +9163,24 @@
     "tender": "2027-01-26",
     "settlement": "2027-01-27",
     "kind": "tbill"
+   },
+   {
+    "number": "1022",
+    "lines": "",
+    "volume": 350.0,
+    "announcement": "2027-01-18",
+    "tender": "2027-01-21",
+    "settlement": "2027-01-26",
+    "kind": "bond"
+   },
+   {
+    "number": "1023",
+    "lines": "",
+    "volume": 350.0,
+    "announcement": "2027-01-25",
+    "tender": "2027-01-28",
+    "settlement": "2027-02-02",
+    "kind": "bond"
    }
   ],
   "signal_log": [
@@ -9315,10 +9323,10 @@
     "label_en": "INJECTION"
    },
    {
-    "date": "2026-09-30",
-    "label": "INJECTION",
-    "score": 0.5,
-    "label_en": "INJECTION"
+    "date": "2026-10-30",
+    "label": "NEUTRAL",
+    "score": 0.0,
+    "label_en": "NEUTRAL"
    },
    {
     "date": "2026-10-30",
