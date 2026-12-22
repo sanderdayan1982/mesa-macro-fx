@@ -19,5 +19,6 @@
 ## Nota de publicación
 - `central_bank.sf_repos_margin` sigue en `publish_rule.vote_inputs`. Cuando el refresco lo retenga por celda vacía, la compuerta t514u sacará la capa BC del voto hasta que A3 vuelva a informar un uso. Eso no se altera aquí: quitar la serie del voto sería metodología.
 
-## Comprobaciones
-- Fuente A3 consultada el 2026-12-22. Tests nuevos y `tests_t548u_identity` en Python 3.11. Smoke completo en el acta de cierre de la PR.
+## Comprobaciones (2026-12-22, Python 3.11.18)
+- `ingest.tests_aud_tech_fixes`: 0 fallos. `ingest.tests_aud_t541u_open_repo`: 0. `ingest.tests_t548u_identity`: 42 salidas OK (solo cambia `aud/liquidity_bulletin.json` del fixture congelado: «sin dato» → A$−4,92 mm).
+- `bash tools/smoke.sh`: 122 CHECK, todos en 0.
