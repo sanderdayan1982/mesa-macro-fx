@@ -22,3 +22,9 @@
 - Test nuevo: falla en el código previo (`_entries` publicaba DFR 2,75 / 2026-12-23 / age_days −1 el 22-dic) y pasa tras el recorte.
 - `bash tools/smoke.sh`: 121 CHECK; 119 en 0. Rojos `tests_gbp_t605u` y `tests_gbp_t606u` (faltan `fiscal_flow_ex_financing_weekly` y `exchequer_residual_provisional` en el JSON GBP publicado): iguales en `main`, ajenos a este cambio. `tests_eur_ecb_step_in_force` y `tests_t689u_eur_ecb_step_wfs71` en 0. `tests_t548u_identity` en 0.
 - El JSON publicado de EUR no se reescribe a mano: el recorte entra en el siguiente `refresh-eur`.
+
+## Seguimiento · tests GBP t605u / t606u (misma PR, commit aparte)
+- CI de la #91: `smoke` rojo solo por `tests_gbp_t605u` y `tests_gbp_t606u`, igual que en `main`.
+- `data/gbp/quality.json` (2026-12-21T19:54:42Z): `fiscal_flow_ex_financing_weekly` está en `withheld`, status stale, fecha 2026-12-09, causa «la fuente no ha publicado según su calendario real (último dato 2026-12-09, próxima publicación esperada 2026-12-17)». El residuo semanal publicado va al 2026-12-16; la financiación neta, al 2026-12-09 (REFERENCIA). La pieza 1 se fecha en la última semana común y la regla t514u la retiene. No se toca `data/` ni el motor.
+- Los tests de fixture fija siguen enteros. Sobre el JSON publicado, la ausencia solo se acepta si `quality.withheld` declara la serie con causa y fecha; si falta sin esa declaración, el test falla. Casos añadidos para serie presente, retenida declarada y ausencia no declarada.
+- `exchequer_residual_provisional` tampoco está en el JSON publicado: `provisional_card` exige pieza 1 de la misma semana que el residuo oficial (2026-12-16) y no imputa. Esa clave no figura en `quality.withheld`. Con la regla pedida, los tests de la tarjeta provisional siguen fallando; no se maquilla esa ausencia.
