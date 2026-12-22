@@ -10,6 +10,39 @@ from .provisional_gbp import KEY, aggregates, attach, measured_history, provisio
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config/gbp.json").read_text(encoding="utf-8"))
 FISCAL = json.loads((ROOT / "data/gbp/fiscal.json").read_text(encoding="utf-8"))
+QUALITY = json.loads((ROOT / "data/gbp/quality.json").read_text(encoding="utf-8"))
+FLOW = "fiscal_flow_ex_financing_weekly"
+
+
+def withheld_row(quality, key, block="fiscal"):
+    for row in quality.get("withheld") or []:
+        if isinstance(row, dict) and row.get("block") == block and row.get("key") == key:
+            return row
+    return None
+
+
+def published_or_withheld(derived, key, quality):
+    """Live JSON: the card, or None only when quality.withheld declares it with cause and date."""
+    card = derived.get(key)
+    if card is not None:
+        return card
+    row = withheld_row(quality, key)
+    if not row or not row.get("cause") or not row.get("date"):
+        raise AssertionError("%s missing from published fiscal JSON and not declared in quality.withheld with cause and date" % key)
+    return None
+
+
+def provisional_published_or_absent(fiscal, quality):
+    """The provisional card, or None only when piece 1 is withheld on a week before the official residual."""
+    card = (fiscal.get("derived") or {}).get(KEY)
+    if card is not None:
+        return card
+    row = withheld_row(quality, FLOW)
+    residual_date = ((fiscal.get("derived") or {}).get("exchequer_residual_weekly") or {}).get("date")
+    if not row or not row.get("cause") or not row.get("date") or not residual_date or not (row["date"] < residual_date):
+        raise AssertionError(
+            "%s missing from published fiscal JSON without piece 1 withheld on an earlier week than the official residual" % KEY)
+    return None
 
 
 def history(card):
@@ -24,11 +57,21 @@ def weeks(n, start="2026-11-04"):
 class Provisional(unittest.TestCase):
     def test_not_a_vote_input_and_no_method_tag(self):
         self.assertEqual(CFG["publish_rule"]["vote_inputs"]["fiscal"], ["exchequer_residual_weekly"])
-        card = FISCAL["derived"][KEY]
+        self.assertEqual(FISCAL["signals"]["method_tag"], "gbp_t599u_exchequer_weekly")
+        card = provisional_published_or_absent(FISCAL, QUALITY)
+        if card is None:
+            return
         self.assertTrue(card["display_only"])
         self.assertFalse(card["votes"])
         self.assertNotIn("method_tag", card)
-        self.assertEqual(FISCAL["signals"]["method_tag"], "gbp_t599u_exchequer_weekly")
+        self.assertEqual(card["label_es"], "estimación provisional · no vota")
+        self.assertEqual(card["label_en"], "provisional estimate · not voting")
+
+    def test_fixture_card_is_display_only_and_does_not_vote(self):
+        card = self.card(3)
+        self.assertTrue(card["display_only"])
+        self.assertFalse(card["votes"])
+        self.assertNotIn("method_tag", card)
         self.assertEqual(card["label_es"], "estimación provisional · no vota")
         self.assertEqual(card["label_en"], "provisional estimate · not voting")
 
@@ -93,10 +136,14 @@ class Provisional(unittest.TestCase):
 
     def test_published_history_reconstruction_matches_the_pieces(self):
         derived = FISCAL["derived"]
-        residual, financing, flow = (history(derived[k]) for k in ("exchequer_residual_weekly", "net_treasury_financing_weekly", "fiscal_flow_ex_financing_weekly"))
+        flow_card = published_or_withheld(derived, FLOW, QUALITY)
+        residual, financing = (history(derived[k]) for k in ("exchequer_residual_weekly", "net_treasury_financing_weekly"))
         table = FISCAL["provisional_error"]
         self.assertEqual(table["unmeasurable_weeks"], ["2026-09-16"])
         self.assertGreaterEqual(table["weeks_measured"], 8)
+        if flow_card is None:
+            return
+        flow = history(flow_card)
         for row in table["weeks"]:
             previous = row["piece1_week"]
             self.assertLess(previous, row["week"])
@@ -119,9 +166,61 @@ class Provisional(unittest.TestCase):
 
 class T607u(unittest.TestCase):
     def test_sessions_field_holds_the_covered_sessions(self):
-        card = FISCAL["derived"][KEY]
+        card = provisional_published_or_absent(FISCAL, QUALITY)
+        if card is None:
+            return
         self.assertEqual(card["sessions"], "%d de %d" % (card["sessions_covered"], card["sessions_expected"]))
         self.assertEqual(card["sessions_en"], "%d of %d" % (card["sessions_covered"], card["sessions_expected"]))
+
+    def test_fixture_sessions_field_holds_the_covered_sessions(self):
+        fiscal = {"_financing_validation": [], "_open_weeks": [
+            {"date": "2026-12-09", "expected_sessions": 5,
+             "session_cash": {"2026-12-03": -100.0, "2026-12-04": -200.0, "2026-12-05": -300.0},
+             "net_financing_cash": None}]}
+        card = provisional_card(CFG, fiscal, {"date": "2026-12-02"}, {}, {"date": "2026-12-02", "value": 4441.971841})
+        self.assertEqual(card["sessions"], "%d de %d" % (card["sessions_covered"], card["sessions_expected"]))
+        self.assertEqual(card["sessions_en"], "%d of %d" % (card["sessions_covered"], card["sessions_expected"]))
+
+    def test_provisional_absent_when_piece_1_withheld_on_an_earlier_week(self):
+        fiscal = {"derived": {"exchequer_residual_weekly": {"date": "2026-12-16"}}}
+        quality = {"withheld": [{"block": "fiscal", "key": FLOW,
+                                 "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-09)",
+                                 "date": "2026-12-09"}]}
+        self.assertIsNone(provisional_published_or_absent(fiscal, quality))
+
+    def test_provisional_absent_without_piece_1_withheld_fails(self):
+        fiscal = {"derived": {"exchequer_residual_weekly": {"date": "2026-12-16"}}}
+        with self.assertRaises(AssertionError):
+            provisional_published_or_absent(fiscal, {"withheld": []})
+        with self.assertRaises(AssertionError):
+            provisional_published_or_absent(fiscal, {"withheld": [{"block": "fiscal", "key": FLOW, "date": "2026-12-09"}]})
+
+    def test_provisional_absent_when_piece_1_is_the_same_week_fails(self):
+        fiscal = {"derived": {"exchequer_residual_weekly": {"date": "2026-12-16"}}}
+        quality = {"withheld": [{"block": "fiscal", "key": FLOW,
+                                 "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-16)",
+                                 "date": "2026-12-16"}]}
+        with self.assertRaises(AssertionError):
+            provisional_published_or_absent(fiscal, quality)
+
+    def test_published_series_present_keeps_the_card(self):
+        card = {"display_only": True, "votes": False, "sessions": "3 de 5", "sessions_covered": 3, "sessions_expected": 5}
+        got = published_or_withheld({KEY: card}, KEY, {"withheld": []})
+        self.assertIs(got, card)
+
+    def test_published_series_absent_only_if_withheld_with_cause_and_date(self):
+        quality = {"withheld": [{"block": "fiscal", "key": KEY, "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-09)", "date": "2026-12-09"}]}
+        self.assertIsNone(published_or_withheld({}, KEY, quality))
+        quality_flow = {"withheld": [{"block": "fiscal", "key": FLOW, "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-09)", "date": "2026-12-09"}]}
+        self.assertIsNone(published_or_withheld({}, FLOW, quality_flow))
+
+    def test_published_series_absent_without_withheld_declaration_fails(self):
+        with self.assertRaises(AssertionError):
+            published_or_withheld({}, KEY, {"withheld": []})
+        with self.assertRaises(AssertionError):
+            published_or_withheld({}, FLOW, {"withheld": [{"block": "fiscal", "key": FLOW, "date": "2026-12-09"}]})
+        with self.assertRaises(AssertionError):
+            published_or_withheld({}, KEY, {"withheld": [{"block": "fiscal", "key": KEY, "cause": "retenida"}]})
 
     def test_unmeasurable_week_is_shown_with_its_reason_and_not_filled(self):
         table = FISCAL["provisional_error"]

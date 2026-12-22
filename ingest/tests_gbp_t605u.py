@@ -9,31 +9,61 @@ from .blocks_gbp_t597u import _exact_decimals, _sign_text, fiscal_breakdown
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config/gbp.json").read_text(encoding="utf-8"))
 FISCAL = json.loads((ROOT / "data/gbp/fiscal.json").read_text(encoding="utf-8"))
+QUALITY = json.loads((ROOT / "data/gbp/quality.json").read_text(encoding="utf-8"))
+FLOW = "fiscal_flow_ex_financing_weekly"
 
 
 def history(card):
     return dict(zip(card["history"]["dates"], card["history"]["values"]))
 
 
+def withheld_row(quality, key, block="fiscal"):
+    for row in quality.get("withheld") or []:
+        if isinstance(row, dict) and row.get("block") == block and row.get("key") == key:
+            return row
+    return None
+
+
+def published_or_withheld(derived, key, quality):
+    """Live JSON: the card, or None only when quality.withheld declares it with cause and date."""
+    card = derived.get(key)
+    if card is not None:
+        return card
+    row = withheld_row(quality, key)
+    if not row or not row.get("cause") or not row.get("date"):
+        raise AssertionError("%s missing from published fiscal JSON and not declared in quality.withheld with cause and date" % key)
+    return None
+
+
 class Breakdown(unittest.TestCase):
     def test_identity_zero_tolerance_over_the_whole_common_history(self):
         derived = FISCAL["derived"]
-        residual, financing, ex = (history(derived[k]) for k in ("exchequer_residual_weekly", "net_treasury_financing_weekly", "fiscal_flow_ex_financing_weekly"))
+        flow = published_or_withheld(derived, FLOW, QUALITY)
+        residual, financing = (history(derived[k]) for k in ("exchequer_residual_weekly", "net_treasury_financing_weekly"))
         common = sorted(set(residual) & set(financing))
         self.assertGreaterEqual(len(common), 12)
+        if flow is None:
+            return
+        ex = history(flow)
         self.assertEqual(sorted(ex), common)
         for day in common:
             self.assertEqual(Decimal(str(financing[day])) + Decimal(str(ex[day])), Decimal(str(residual[day])), day)
 
     def test_sign_and_2_december_values(self):
         derived = FISCAL["derived"]
-        ex = history(derived["fiscal_flow_ex_financing_weekly"])
-        self.assertEqual(ex["2026-12-02"], 4441.971841)  # −210 − (−4,651.971841): injection is +, drain is −
+        flow = published_or_withheld(derived, FLOW, QUALITY)
         self.assertEqual(history(derived["exchequer_residual_weekly"])["2026-12-02"], -210.0)
         self.assertLess(history(derived["net_treasury_financing_weekly"])["2026-12-02"], 0)
         br = FISCAL["vote_breakdown"]
-        latest = br["weeks"][-1]
         self.assertIn("2026-12-02", [w["date"] for w in br["weeks"]])
+        week = next(w for w in br["weeks"] if w["date"] == "2026-12-02")
+        self.assertEqual(week["fiscal_flow_ex_financing"], 4441.971841)  # −210 − (−4,651.971841): injection is +, drain is −
+        self.assertAlmostEqual(week["net_financing"] + week["fiscal_flow_ex_financing"], week["residual"], places=6)
+        if flow is None:
+            return
+        ex = history(flow)
+        self.assertEqual(ex["2026-12-02"], 4441.971841)
+        latest = br["weeks"][-1]
         self.assertEqual(latest["residual"], history(derived["exchequer_residual_weekly"])[latest["date"]])
         self.assertAlmostEqual(latest["net_financing"] + latest["fiscal_flow_ex_financing"], latest["residual"], places=6)
         self.assertIn("residuo del Exchequer", br["text_es"])
@@ -46,9 +76,35 @@ class Breakdown(unittest.TestCase):
         self.assertEqual(inputs, ["exchequer_residual_weekly"])
         for key in ("fiscal_flow_ex_financing_weekly", "net_treasury_financing_weekly"):
             self.assertNotIn(key, inputs)
-            self.assertTrue(FISCAL["derived"][key]["display_only"])
+        self.assertTrue(FISCAL["derived"]["net_treasury_financing_weekly"]["display_only"])
         self.assertEqual(FISCAL["signals"]["method_tag"], "gbp_t599u_exchequer_weekly")
-        self.assertNotIn("method_tag", FISCAL["derived"]["fiscal_flow_ex_financing_weekly"])
+        flow = published_or_withheld(FISCAL["derived"], FLOW, QUALITY)
+        if flow is None:
+            return
+        self.assertTrue(flow["display_only"])
+        self.assertNotIn("method_tag", flow)
+
+    def test_published_flow_present_keeps_the_identity(self):
+        derived = {
+            "exchequer_residual_weekly": {"history": {"dates": ["2026-12-02"], "values": [-210.0]}},
+            "net_treasury_financing_weekly": {"history": {"dates": ["2026-12-02"], "values": [-4651.971841]}},
+            FLOW: {"history": {"dates": ["2026-12-02"], "values": [4441.971841]}, "display_only": True},
+        }
+        flow = published_or_withheld(derived, FLOW, {"withheld": []})
+        self.assertEqual(history(flow)["2026-12-02"], 4441.971841)
+        self.assertEqual(Decimal("-4651.971841") + Decimal("4441.971841"), Decimal("-210.0"))
+
+    def test_published_flow_absent_only_if_withheld_with_cause_and_date(self):
+        quality = {"withheld": [{"block": "fiscal", "key": FLOW, "cause": "la fuente no ha publicado según su calendario real (último dato 2026-12-09)", "date": "2026-12-09"}]}
+        self.assertIsNone(published_or_withheld({}, FLOW, quality))
+
+    def test_published_flow_absent_without_withheld_declaration_fails(self):
+        with self.assertRaises(AssertionError):
+            published_or_withheld({}, FLOW, {"withheld": []})
+        with self.assertRaises(AssertionError):
+            published_or_withheld({}, FLOW, {"withheld": [{"block": "fiscal", "key": FLOW, "date": "2026-12-09"}]})
+        with self.assertRaises(AssertionError):
+            published_or_withheld({}, FLOW, {"withheld": [{"block": "fiscal", "key": FLOW, "cause": "retenida"}]})
 
     def build(self, residual, financing, sales=None, last="2026-12-02"):
         dates = ["2026-11-18", "2026-11-25", last]
