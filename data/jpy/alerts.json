@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T19:20:34+00:00",
+ "generated_at": "2026-12-22T02:32:37+00:00",
  "alerts": [
   {
    "id": "alert_2026-09-11T012739+0000_jgb_purchases_vs_plan",
@@ -221,8 +221,33 @@
    "value": 25.0,
    "level": "WATCH",
    "message": "collateral: rates.gc_minus_ioer_bps (level >= WATCH)",
-   "status": "active",
-   "last_seen": "2026-12-21T19:20:33+00:00"
+   "status": "resolved",
+   "last_seen": "2026-12-21T19:20:33+00:00",
+   "resolved_at": "2026-12-22T02:32:37+00:00"
+  },
+  {
+   "id": "alert_2026-12-22T023237+0000_jgb_10y_spike",
+   "rule_id": "jgb_10y_spike",
+   "timestamp": "2026-12-22T02:32:37+00:00",
+   "severity": "WARNING",
+   "category": "curve",
+   "metric": "rates.jgb_10y_5d_change_bps",
+   "value": 15.3,
+   "level": "WATCH",
+   "message": "curve: rates.jgb_10y_5d_change_bps (level >= WATCH)",
+   "status": "active"
+  },
+  {
+   "id": "alert_2026-12-22T023237+0000_fiscal_big_day",
+   "rule_id": "fiscal_big_day",
+   "timestamp": "2026-12-22T02:32:37+00:00",
+   "severity": "INFO",
+   "category": "fiscal",
+   "metric": "fiscal.fiscal_flow_zscore",
+   "value": 3.6081,
+   "level": "STRESS",
+   "message": "fiscal: fiscal.fiscal_flow_zscore (abs >= 2)",
+   "status": "active"
   }
  ]
 }
