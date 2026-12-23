@@ -1,14 +1,14 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-22T17:05:36+00:00",
- "as_of": "2026-12-21",
+ "generated_at": "2026-12-23T02:32:26+00:00",
+ "as_of": "2026-12-22",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.551,
+ "weighted_score": 0.626,
  "block_scores": {
   "central_bank": 0.67,
-  "rates": 0.5,
+  "rates": 0.75,
   "fiscal": 1,
   "banking": 0,
   "portfolio_flows": 0
@@ -29,8 +29,8 @@
    "score": 0.67,
    "label": "INJECTION",
    "traffic_light": "GREEN",
-   "as_of": "2026-12-21",
-   "detail": "CAB 3974300.0 · excess/required 26.29x (SAFE) · ΔCAB d/d 84100.0 · 20d -127300.0 (SAFE) · JGB purchases vs plan 0.169 · CLF 0.0",
+   "as_of": "2026-12-22",
+   "detail": "CAB 3965600.0 · excess/required 26.31x (SAFE) · ΔCAB d/d -8700.0 · 20d -132500.0 (SAFE) · JGB purchases vs plan 0.169 · CLF 0.0",
    "raw_regime": "NEUTRAL",
    "cuts": {
     "injection_enter": 0.75,
@@ -48,12 +48,8 @@
     "effective_score": 0.67,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-21",
+    "as_of": "2026-12-22",
     "recent": [
-     [
-      "2026-12-14",
-      0.67
-     ],
      [
       "2026-12-15",
       0.67
@@ -72,6 +68,10 @@
      ],
      [
       "2026-12-21",
+      0.67
+     ],
+     [
+      "2026-12-22",
       0.67
      ]
     ],
@@ -200,7 +200,6 @@
  "flags": [
   "BOJ_CREDIT_DEPENDENCE_ELEVATED",
   "BANCO_CENTRAL_DIVERGENTE",
-  "FISCAL_BIG_DAY",
   "FISCAL_DIVERGENTE"
  ],
  "overlays": {
@@ -212,7 +211,7 @@
   "reserves_in_range": false,
   "reserves_above_range": true,
   "spread_level": "NORMAL",
-  "spread_bps": -2.24,
+  "spread_bps": -2.26,
   "friction_confirmed": false
  },
  "rules": {
@@ -336,7 +335,7 @@
    "name": "JGB yield spike",
    "bias": "YIELD REPRICING",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 2,
    "unknown": 0,
    "required": [],
@@ -344,7 +343,7 @@
    "details": [
     {
      "condition": "rates.jgb_10y_5d_change_bps level >= WATCH",
-     "met": true
+     "met": false
     },
     {
      "condition": "rates.curve_30y_10y_bps level >= WATCH",
@@ -385,7 +384,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily_provisional",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
