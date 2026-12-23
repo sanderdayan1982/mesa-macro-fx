@@ -32,6 +32,7 @@ the FR monthly file is bridged by the HTML months; IT/ES/EU archives grow with e
 Nothing here decides a regime (shadow components only)."""
 from __future__ import annotations
 import csv
+import html as _html
 import io
 import os
 import re
@@ -400,11 +401,35 @@ def es_parse_auction_page(html: str, title: str, nid: str) -> List[dict]:
 
 
 def es_parse_listing(html: str) -> List[dict]:
-    """(date, title, href, nid) from the paginated listing"""
-    out = []
-    for m in re.finditer(r'<a[^>]+href="([^"]*resultado-ultimas-subastas/[^"]*\?nid=(\d+))"[^>]*>(.*?)</a>(.{0,400}?)(\d{2}/\d{2}/\d{4})', html, flags=re.S):
-        out.append({"href": m.group(1), "nid": m.group(2), "title": re.sub(r"<[^>]+>|\s+", " ", m.group(3)).strip(), "date": _iso(m.group(5))})
+    """(date, title, href, nid) from the paginated listing (supports legacy nid= and Liferay entryId=)."""
+    out, seen = [], set()
+    patterns = (
+        r'<a[^>]+href="([^"]*resultado-ultimas-subastas/[^"]*\?nid=(\d+))"[^>]*>(.*?)</a>(.{0,400}?)(\d{2}/\d{2}/\d{4})',
+        r'<a[^>]+href="([^"]*entryId=(\d+)[^"]*)"[^>]*>(.*?)</a>(.{0,400}?)(\d{2}/\d{2}/\d{4})',
+    )
+    for pat in patterns:
+        for m in re.finditer(pat, html, flags=re.S):
+            nid = m.group(2)
+            if nid in seen:
+                continue
+            seen.add(nid)
+            out.append({
+                "href": _html.unescape(m.group(1)),
+                "nid": nid,
+                "title": re.sub(r"<[^>]+>|\s+", " ", m.group(3)).strip(),
+                "date": _iso(m.group(5)),
+            })
     return out
+
+
+def es_page_url(html: str, page_index: int) -> str:
+    """Return URL for 0-based page_index; for Liferay pagination (>0), extract _cur=<page_index+1> from page 0 HTML."""
+    if page_index <= 0:
+        return ES_LIST % 0
+    m = re.search(r'href="([^"]*_cur=%d(?:&amp;|&|"))' % (page_index + 1), html)
+    if m:
+        return _html.unescape(m.group(1).rstrip('"'))
+    return ES_LIST % page_index
 
 
 # ═══════════════════════ IT — MEF PDFs ═══════════════════════

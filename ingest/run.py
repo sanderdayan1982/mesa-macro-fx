@@ -2699,16 +2699,39 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
                 _time.sleep(1.0)
             recs += fr_html
             notes["FR"] = "history file to %s; HTML months %s" % (last_x, ",".join("%d-%02d" % m for m in months[-4:]))
-        except Exception:  # noqa: BLE001 — Cloudflare 403 on the AFT pages; fixture below, not a SOURCE_ERROR
-            # Documented capture. issuance_records.csv already holds the auction flows; merge_records keeps them.
-            fr_hist = O.fr_records_from_xlsx(open(os.path.join(hx, "aft_hist_mlt_2026-09.xlsx"), "rb").read(), None)
-            for fn in ("aft_latest_auctions_2026-08.html", "aft_latest_auctions_2026-09.html"):
-                pth = os.path.join(hx, fn)
-                if os.path.exists(pth):
-                    got_html = O.fr_records_from_html(open(pth, encoding="utf-8").read())
-                    fr_html += got_html
-                    recs += got_html
-            notes["FR"] = "fixture/proxy 2026-09-11"
+        except Exception:  # noqa: BLE001 — Cloudflare 403 on direct AFT; try Wayback official captures first, then fixture
+            wb_ok = False
+            try:
+                def _wb_latest(pat_url: str, binary: bool = False):
+                    cdx = json.loads(_get("https://web.archive.org/cdx/search/cdx?url=%s&output=json&limit=-1&filter=statuscode:200" % pat_url, timeout=25))
+                    if len(cdx) >= 2:
+                        ts, orig = cdx[-1][1], cdx[-1][2]
+                        return ts, _get("https://web.archive.org/web/%sid_/%s" % (ts, orig), binary=binary, timeout=40)
+                    return None, None
+                ts_oat, b_oat = _wb_latest("www.aft.gouv.fr/*_hist_mlt.xlsx", binary=True)
+                ts_btf, b_btf = _wb_latest("www.aft.gouv.fr/*_hist_btf.xlsx", binary=True)
+                if b_oat or b_btf:
+                    fr_hist = O.fr_records_from_xlsx(b_oat, b_btf)
+                    recs += fr_hist
+                ts_html, h_lat = _wb_latest("www.aft.gouv.fr/en/dernieres-adjudications", binary=False)
+                if h_lat:
+                    fr_html = O.fr_records_from_html(h_lat)
+                    recs += fr_html
+                if fr_hist or fr_html:
+                    wb_ok = True
+                    last_wb = max((r["settlement"] for r in (fr_hist + fr_html)), default="")
+                    notes["FR"] = "wayback AFT official (oat=%s html=%s) to %s" % (ts_oat or "-", ts_html or "-", last_wb)
+            except Exception:  # noqa: BLE001
+                wb_ok = False
+            if not wb_ok:
+                fr_hist = O.fr_records_from_xlsx(open(os.path.join(hx, "aft_hist_mlt_2026-09.xlsx"), "rb").read(), None)
+                for fn in ("aft_latest_auctions_2026-08.html", "aft_latest_auctions_2026-09.html"):
+                    pth = os.path.join(hx, fn)
+                    if os.path.exists(pth):
+                        got_html = O.fr_records_from_html(open(pth, encoding="utf-8").read())
+                        fr_html += got_html
+                        recs += got_html
+                notes["FR"] = "fixture/proxy 2026-09-11"
     # ── ES ──
     es_arch = os.path.join(hist_dir, "es_tesoro_auctions.csv")
     if fx:
@@ -2719,15 +2742,27 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
                 import shutil
                 os.makedirs(hist_dir, exist_ok=True)
                 shutil.copy(os.path.join(hx, "es_tesoro_auctions.csv"), es_arch)  # seed with the 2022→2026-09 crawl
-            known = {r["nid"] for r in csv.DictReader(open(es_arch, encoding="utf-8"))} if os.path.exists(es_arch) else set()
+            existing_es = list(csv.DictReader(open(es_arch, encoding="utf-8"))) if os.path.exists(es_arch) else []
+            known = {r["nid"] for r in existing_es}
+            known_keys = {(r.get("auction", ""), r.get("title", "").strip().lower(), r.get("maturity", "")) for r in existing_es}
             new_rows = []
+            page0_html = ""
             for page in range(0, 3 if a.backfill else 2):
-                items = O.es_parse_listing(_get(O.ES_LIST % page))
+                list_url = O.ES_LIST % 0 if page == 0 else O.es_page_url(page0_html, page)
+                list_html = _get(list_url)
+                if page == 0:
+                    page0_html = list_html
+                items = O.es_parse_listing(list_html)
                 for it in items:
                     if it["nid"] in known:
                         continue
-                    html = _get(O.ES_BASE + it["href"])
+                    det_url = it["href"] if it["href"].startswith("http") else O.ES_BASE + it["href"]
+                    html = _get(det_url)
                     for r in O.es_parse_auction_page(html, it["title"], it["nid"]):
+                        dkey = (r["auction"], it["title"].strip().lower(), r["maturity"])
+                        if dkey in known_keys:
+                            continue
+                        known_keys.add(dkey)
                         new_rows.append({"nid": it["nid"], "list_date": it["date"], "title": it["title"], "plazo": "", "denominacion": "", "auction": r["auction"], "maturity": r["maturity"],
                                          "settlement": r["settlement"], "nominal_bid": "", "nominal_alloc": r["nominal"], "nominal_2nd": 0, "cash_alloc": r["cash"], "cash_2nd": 0,
                                          "btc": r["cover"] if r["cover"] is not None else "", "avg_yield": r["yield"] if r["yield"] is not None else "", "marginal_yield": ""})
