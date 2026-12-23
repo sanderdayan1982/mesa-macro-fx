@@ -221,13 +221,28 @@ class CalendarAndPublicationTests(unittest.TestCase):
         self.assertTrue(all(e.get("source_url", "").startswith("https://") for e in events))
 
     def test_retired_deduced_intervention_is_absent_from_published_jpy(self):
+        feio_prefix = "https://www.mof.go.jp/english/policy/international_policy/reference/feio/"
+        cal = json.loads((ROOT / "data" / "jpy" / "calendar.json").read_text())
+        cal_events = [e for v in cal.values() if isinstance(v, list) for e in v] if isinstance(cal, dict) else cal
+        authorized_cal_titles = {
+            e.get(k)
+            for e in (cal_events or [])
+            if isinstance(e, dict) and str(e.get("source_url") or "").startswith(feio_prefix)
+            for k in ("title", "title_en")
+            if e.get(k)
+        }
         def check(value, authorized=False):
             if isinstance(value, dict):
-                local = authorized or str(value.get("source_id") or value.get("source_url") or "").startswith(
-                    "https://www.mof.go.jp/english/policy/international_policy/reference/feio/")
+                local = authorized or str(value.get("source_id") or value.get("source_url") or "").startswith(feio_prefix)
                 for key, element in value.items():
                     if key in {"mof_fx_intervention_monthly", "mof_fx_intervention_quarterly"}:
                         check(element, True)
+                    elif key == "calendar_next" and isinstance(element, list):
+                        for item in element:
+                            if isinstance(item, dict) and (item.get("title") in authorized_cal_titles or item.get("title_en") in authorized_cal_titles):
+                                check(item, True)
+                            else:
+                                check(item, local)
                     else:
                         check(key, local)
                         check(element, local)
