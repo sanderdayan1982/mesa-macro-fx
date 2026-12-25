@@ -300,6 +300,9 @@ def main_eur() -> int:
     fake = '<table><tr><th>Plazo</th><td>10 AÑOS</td></tr><tr><th>Fecha subasta</th><td>03/09/2026</td></tr><tr><th>Fecha vencimiento</th><td>30/04/2036</td></tr><tr><th>Fecha de liquidación</th><td>08/09/2026</td></tr><tr><th>Nominal adjudicado</th><td>1.996,03</td></tr><tr><th>Nominal adjudicado (2ª vuelta)</th><td>415.35</td></tr><tr><th>Efectivo adjudicado</th><td>1.949,81</td></tr><tr><th>Efectivo adjudicado (2ª vuelta)</th><td>405.71</td></tr><tr><th>Ratio de cobertura</th><td>2,29</td></tr><tr><th>Tipo de interés medio</th><td>3,736</td></tr></table>'
     p = U.es_parse_auction_page(fake, "Subasta de Obligaciones a 10 años", "46359")[0]
     check(abs(p["nominal"] - 2411.38) < 0.01 and abs(p["cash"] - 2355.52) < 0.01 and p["cover"] == 2.29, "ES page parser handles '1.996,03' and '415.35' number styles on the same page", fails)
+    fake_list = '<li class="subastas-historico__item"><a class="subastas-historico__link" href="https://www.tesoro.es/deuda-publica/subastas/resultados-subastas-anteriores?p_p_id=x&amp;_x_entryId=305295&amp;_x_type=BONOS"> Subasta de Bonos a 5 años </a><div class="subastas-historico__date">10/12/2026</div></li>'
+    es_it = U.es_parse_listing(fake_list)
+    check(len(es_it) == 1 and es_it[0]["nid"] == "305295" and "&amp;" not in es_it[0]["href"] and es_it[0]["date"] == "2026-12-10", "ES listing parser supports Liferay entryId links and unescapes &amp;", fails)
     from . import ops_eu_qlik as Q
     from . import ops_esm as ESM
     qr = Q.records_from_fixture_csv(os.path.join(hx, "eu_transactions_qlik_2026-09-10.csv"))

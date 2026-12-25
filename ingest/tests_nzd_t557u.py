@@ -85,9 +85,14 @@ def t_window_gaps():
     check(ok and all(3 <= len(r["window"]) <= 5 for r in ok), "m5 debe usar entre 3 y 5 observaciones")
     rows, _ = synth(30, 999, 0)
     check(all(len(r["window"]) == 5 for r in rows[5:] if r["mean5_bps"] is not None), "con dato diario m5 usa las últimas 5")
-    fs = data("rates")["derived"]["funding_stress_5d"]
+    fs = data("rates")["derived"].get("funding_stress_5d")
     check(SPEC["window"] == {**SPEC["window"], "last_observations": 5, "max_business_days": 10, "min_observations": 3}, "config: ventana 5/10/3")
-    check("history" in fs and len(fs["history"]["dates"]) == len(fs["history"]["values"]), "historia del funding mal formada")
+    if fs is not None:
+        check("history" in fs and len(fs["history"]["dates"]) == len(fs["history"]["values"]), "historia del funding mal formada")
+    else:
+        ret = data("quality").get("retenidas") or []
+        check(any(r.get("bloque") == "rates" and r.get("clave") == "funding_stress_5d" for r in ret),
+              "funding_stress_5d ausente de derived y no consta en quality.retenidas")
 
 
 def t_lgfa_nzdm():
