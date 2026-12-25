@@ -1437,7 +1437,89 @@ MECHANISM_EN = {  # t547u: gemela inglesa de MECHANISM (mismas claves)
 }
 
 
-def f5_regime(ccy: str, regime: dict, streak: int, L: Ledger, spec: dict) -> Tuple[str, str]:
+def _issuance_5d(blocks: Optional[dict]) -> Optional[dict]:
+    fi = (blocks or {}).get("fiscal") or {}
+    derived = fi.get("derived") or {}
+    for key in ("net_issuance_private_5d", "net_issuance_5d", "net_issuance_principal_5d"):
+        entry = derived.get(key)
+        if isinstance(entry, dict) and isinstance(entry.get("value"), (int, float)):
+            return entry
+    return None
+
+
+def _omo_5d(blocks: Optional[dict]) -> Optional[float]:
+    cb = (blocks or {}).get("central_bank") or {}
+    entry = (cb.get("derived") or {}).get("omo_net_5d")
+    if isinstance(entry, dict) and isinstance(entry.get("value"), (int, float)):
+        return float(entry["value"])
+    return None
+
+
+def _fiscal_lags_reserves(regime: dict, blocks: Optional[dict]) -> bool:
+    R = regime.get("regimes") or {}
+    fi_asof = (R.get("fiscal") or {}).get("as_of") or ((blocks or {}).get("fiscal") or {}).get("as_of")
+    cb_asof = (R.get("central_bank") or {}).get("as_of") or ((blocks or {}).get("central_bank") or {}).get("as_of")
+    reserves = (((blocks or {}).get("central_bank") or {}).get("series") or {})
+    for key in ("es_balances_daily", "reserves", "settlement_cash_daily"):
+        day = (reserves.get(key) or {}).get("date")
+        if day:
+            cb_asof = max(x for x in (cb_asof, day) if x)
+            break
+    return bool(fi_asof and cb_asof and fi_asof < cb_asof)
+
+
+def _issuance_dominates(blocks: Optional[dict]) -> bool:
+    iss = _issuance_5d(blocks)
+    if not iss:
+        return False
+    omo = _omo_5d(blocks)
+    if omo is None:
+        return False
+    return abs(float(iss["value"])) > abs(omo)
+
+
+def _qualify_neutral_treasury(cb: str, fi: str, regime: dict, blocks: Optional[dict], L: Ledger, spec: dict) -> Optional[str]:
+    """Honest F5 when Treasury votes NEUTRAL: do not attribute the reserve move exclusively to the CB."""
+    if fi != "NEUTRAL" or cb not in ("INJECTION", "DRAIN"):
+        return None
+    lag = _fiscal_lags_reserves(regime, blocks)
+    dominates = _issuance_dominates(blocks)
+    # DRAIN+NEUTRAL keeps the default mechanism unless issuance dominates or the fiscal clock is
+    # materially behind reserves. A one-day lag is the ordinary weekly/daily offset and must not
+    # rewrite the frozen t548u identity sentences.
+    lag_days = 0
+    if lag:
+        R = regime.get("regimes") or {}
+        fi_asof = (R.get("fiscal") or {}).get("as_of") or ((blocks or {}).get("fiscal") or {}).get("as_of")
+        cb_asof = (R.get("central_bank") or {}).get("as_of") or ((blocks or {}).get("central_bank") or {}).get("as_of")
+        try:
+            lag_days = (date.fromisoformat(cb_asof) - date.fromisoformat(fi_asof)).days
+        except (TypeError, ValueError):
+            lag_days = 0
+    if cb == "DRAIN" and not (dominates or lag_days >= 2):
+        return None
+    R = regime.get("regimes") or {}
+    fi_asof = (R.get("fiscal") or {}).get("as_of") or ((blocks or {}).get("fiscal") or {}).get("as_of") or "—"
+    cb_vote = _reg_txt(cb)
+    fi_vote = _reg_txt(fi)
+    parts = [_t("el bloque BC vota %s y el bloque Tesoro vota %s a su as-of %s",
+                "the CB block votes %s and the Treasury block votes %s as of %s") % (cb_vote, fi_vote, fi_asof)]
+    iss = _issuance_5d(blocks)
+    if iss:
+        token = _money(L, float(iss["value"]), spec, "fiscal.derived.net_issuance_private_5d.value")
+        day = iss.get("date") or "—"
+        parts.append(_t("la emisión neta del Tesoro en 5 sesiones (− = drena) registra %s (%s)",
+                        "5-session net Treasury issuance (− = drain) prints %s (%s)") % (token, day))
+    if lag:
+        cb_asof = (R.get("central_bank") or {}).get("as_of") or ((blocks or {}).get("central_bank") or {}).get("as_of")
+        parts.append(_t("el as-of fiscal va por detrás de las reservas (%s)",
+                        "the fiscal as-of lags reserves (%s)") % (cb_asof or "—"))
+    parts.append(_t("la lectura de reservas no se atribuye solo al BC",
+                    "the reserve reading is not attributed to the CB alone"))
+    return "; ".join(parts)
+
+
+def f5_regime(ccy: str, regime: dict, streak: int, L: Ledger, spec: dict, blocks: Optional[dict] = None) -> Tuple[str, str]:
     R = regime.get("regimes", {})
     g = R.get("general") or {}
     label = g.get("regime") or regime.get("regime") or "NO SIGNAL"
@@ -1445,6 +1527,9 @@ def f5_regime(ccy: str, regime: dict, streak: int, L: Ledger, spec: dict) -> Tup
     fi = (R.get("fiscal") or {}).get("regime", "NO DATA")
     missing = [n for n, r in ((_t("BC", "CB"), cb), (_t("Tesoro", "Treasury"), fi)) if r in ("NO SIGNAL", "NO DATA")]
     mech = (MECHANISM_EN if _LANG[0] == "en" else MECHANISM).get((cb, fi), (_t("sin lectura de mecanismo: %s sin dato en esta pasada, sin acuerdo posible entre bloques; el régimen general no se mueve por ausencia de datos", "no mechanism reading: %s without data in this pass, no agreement possible between blocks; the general regime does not move for lack of data") % _t(" y ", " and ").join(missing)) if missing else _t("sin lectura de mecanismo: falta el régimen de un bloque", "no mechanism reading: one block's regime is missing"))
+    qualified = _qualify_neutral_treasury(cb, fi, regime, blocks, L, spec)
+    if qualified:
+        mech = qualified
     s = _t("F5. Régimen general del motor: %s (%s lectura consecutiva); %s", "F5. Engine general regime: %s (%s consecutive reading); %s") % (_gen_txt(label), _ordinal(streak, L, "streaks.general"), mech)
     gate = g.get("price_gate")
     if gate:
@@ -1660,12 +1745,12 @@ def _build(ccy: str, blocks: dict, regime: dict, prev_agent: Optional[dict], jef
          f2_portfolio(ccy, blocks, L, spec),
          f3_treasury(ccy, blocks, regime, streaks["fiscal"], L, spec),
          f4_issuance(ccy, blocks, L, spec)]
-    f5, glabel = f5_regime(ccy, regime, streaks["general"], L, spec)
+    f5, glabel = f5_regime(ccy, regime, streaks["general"], L, spec, blocks)
     F += [f5, f6_price(ccy, blocks, L, spec), f7_jefe(ccy, jefe, L, spec)]
     if ccy == "gbp" and blocks.get("rates", {}).get("method_tag") == "gbp_t597u_funding":
         from .blocks_gbp_t597u import narrative_slots
         L = Ledger()
-        f5, glabel = f5_regime(ccy, regime, streaks["general"], L, spec)
+        f5, glabel = f5_regime(ccy, regime, streaks["general"], L, spec, blocks)
         head, F = narrative_slots(blocks, regime, streaks, L, f5, head)
     gl = {**spec["glossary"], **unit_glossary}  # units are expanded at first use like any sigla («mm» = mil millones, never millones)
     text = expand_acronyms("\n".join([head] + F), gl, L)

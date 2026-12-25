@@ -188,7 +188,13 @@ def load(hist_dir: Optional[str], offline: bool = False) -> Dict[str, object]:
             "note": "xls y PDF D2.1A no disponibles; última copia buena guardada" if rows else "xls y PDF D2.1A no disponibles"}
 
 
-def apply(cfg: dict, blocks: dict, hist_dir: Optional[str], offline: bool = False) -> None:
+def _next_official_auction(cfg: dict, last_date: str) -> Optional[str]:
+    dates = ((cfg.get("calendar") or {}).get("dmo_gilt_auction_dates") or [])
+    later = [d for d in dates if isinstance(d, str) and d > last_date]
+    return min(later) if later else None
+
+
+def apply(cfg: dict, blocks: dict, hist_dir: Optional[str], offline: bool = False, today: Optional[str] = None) -> None:
     from .blocks import entry
     fiscal = blocks.get("fiscal")
     if not fiscal or not isinstance(fiscal.get("series"), dict):
@@ -210,5 +216,17 @@ def apply(cfg: dict, blocks: dict, hist_dir: Optional[str], offline: bool = Fals
         e["route_note"] = got["note"]
     if got["route"] == "last_good_copy":
         e["status"] = "stale" if e.get("status") == "fresh" else e.get("status")
+    elif got["route"] in ("xls", "pdf"):
+        # Official D2.1A is current through a scheduled pause: keep the real last auction date, never ffill.
+        nxt = _next_official_auction(cfg, last["date"])
+        asof = today or date.today().isoformat()
+        if nxt and asof <= nxt:
+            if e.get("status") == "stale" or e.get("calendar_status") == "stale":
+                e["status"] = "reference"
+                e["calendar_status"] = "reference"
+            e["next_publication"] = nxt
+            e["next_event_date"] = nxt
+            e["pause_note"] = "DMO gilt auction pause: last official auction %s; next scheduled %s" % (last["date"], nxt)
+            e["pause_note_es"] = "Pausa oficial de subastas de gilts del DMO: última subasta %s; siguiente %s" % (last["date"], nxt)
     e.setdefault("label_en", label)  # barrera t563u: toda serie publicada lleva label_en
     fiscal["series"]["dmo_gilt_auction"] = e

@@ -56,18 +56,28 @@ class Reconciliation(unittest.TestCase):
 
 class ContextSeries(unittest.TestCase):
     def test_two_context_series_without_vote(self):
+        from .blocks import entry
         cb, fi, reg = _load("central_bank"), _load("fiscal"), _load("regime")
-        for block, key, label in ((cb, "boj_jgb_runoff_daily", "BoJ JGB runoff (redemptions of BoJ-held JGBs − purchases)"),
-                                  (fi, "treasury_ex_boj_redemptions_daily", "Treasury funds ex BoJ JGB redemptions")):
+        built = {"central_bank": {"derived": {}}, "fiscal": {"derived": {}}}
+        Q.attach(CFG, built, entry)
+        for block, live, key, label in (
+            (built["central_bank"], cb, "boj_jgb_runoff_daily", "BoJ JGB runoff (purchases − redemptions of BoJ-held JGBs)"),
+            (built["fiscal"], fi, "treasury_ex_boj_redemptions_daily", "Treasury funds ex BoJ JGB redemptions"),
+        ):
             e = block["derived"][key]
+            published = live["derived"][key]
             with self.subTest(key=key):
                 self.assertEqual(e["label_en"], label)
                 self.assertTrue(e.get("label_es"))
+                if key == "boj_jgb_runoff_daily":
+                    self.assertIn("purchases − redemptions", e["label_en"])
+                    self.assertIn("compras − amortizaciones", e["label_es"])
+                    self.assertNotIn("redemptions of BoJ-held JGBs − purchases", e["label_en"])
                 self.assertTrue(e["display_only"] and e["context_only"])
                 self.assertFalse(e["votes"])
-                self.assertIn(e["status"], ("fresh", "reference"))
-                self.assertNotIn(key, json.dumps(block["signals"].get("vote_inputs", [])))
-                self.assertNotIn(key, json.dumps(block["signals"].get("components", {})))
+                self.assertIn(published["status"], ("fresh", "reference"))
+                self.assertNotIn(key, json.dumps(live["signals"].get("vote_inputs", [])))
+                self.assertNotIn(key, json.dumps(live["signals"].get("components", {})))
                 self.assertNotIn(key, json.dumps(reg))
         self.assertEqual(fi["signals"]["vote_inputs"], ["net_issuance_private_weekly"])
 
