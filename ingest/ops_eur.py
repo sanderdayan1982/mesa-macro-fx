@@ -32,6 +32,7 @@ the FR monthly file is bridged by the HTML months; IT/ES/EU archives grow with e
 Nothing here decides a regime (shadow components only)."""
 from __future__ import annotations
 import csv
+import html as _html
 import io
 import os
 import re
@@ -394,17 +395,29 @@ def es_parse_auction_page(html: str, title: str, nid: str) -> List[dict]:
             a, s = _iso(g("Fecha subasta")), _iso(g("Fecha de liquidación"))
             if not a or not s or not nom:
                 continue
+            while date.fromisoformat(s).weekday() >= 5:  # the page prints a Saturday for the Wednesday auctions of 9-Dec-2026; they settle on Friday (4 of 4 precedents)
+                s = (date.fromisoformat(s) - timedelta(days=1)).isoformat()
             out.append({"issuer": "ES", "kind": "bill" if "letras" in title.lower() else "bond", "isin": "", "auction": a, "settlement": s, "maturity": _iso(g("Fecha vencimiento")) or "",
                         "nominal": round(nom, 3), "cash": round(cash or nom, 3), "cover": _num(g("Ratio de cobertura"), dec=","), "yield": _num(g("Tipo de interés medio"), dec=","), "source": "tesoro_nid_%s" % nid})
     return out
 
 
 def es_parse_listing(html: str) -> List[dict]:
-    """(date, title, href, nid) from the paginated listing"""
-    out = []
-    for m in re.finditer(r'<a[^>]+href="([^"]*resultado-ultimas-subastas/[^"]*\?nid=(\d+))"[^>]*>(.*?)</a>(.{0,400}?)(\d{2}/\d{2}/\d{4})', html, flags=re.S):
-        out.append({"href": m.group(1), "nid": m.group(2), "title": re.sub(r"<[^>]+>|\s+", " ", m.group(3)).strip(), "date": _iso(m.group(5))})
+    """(date, title, href, nid) from the paginated listing: legacy nid= links and the entryId= links of the site since Oct-2026"""
+    out, seen = [], set()
+    for link in (r'[^"]*resultado-ultimas-subastas/[^"]*\?nid=(\d+)', r'[^"]*entryId=(\d+)[^"]*'):
+        for m in re.finditer(r'<a[^>]+href="(%s)"[^>]*>(.*?)</a>(.{0,400}?)(\d{2}/\d{2}/\d{4})' % link, html, flags=re.S):
+            if m.group(2) in seen:
+                continue
+            seen.add(m.group(2))
+            out.append({"href": _html.unescape(m.group(1)), "nid": m.group(2), "title": re.sub(r"<[^>]+>|\s+", " ", m.group(3)).strip(), "date": _iso(m.group(5))})
     return out
+
+
+def es_page_url(first_page_html: str, page: int) -> str:
+    """URL of the 0-based listing page: the site's own pagination link (_cur=page+1) when the first page carries it, else the legacy ?page="""
+    m = re.search(r'href="([^"]*_cur=%d(?:&[^"]*)?)"' % (page + 1), first_page_html) if page > 0 else None
+    return _html.unescape(m.group(1)) if m else ES_LIST % page
 
 
 # ═══════════════════════ IT — MEF PDFs ═══════════════════════
@@ -498,10 +511,10 @@ def bond_redemptions_coupons(lines: List[dict], days: List[str], today: Optional
         m, c, iss = l.get("maturity"), l.get("coupon") or 0.0, l["issuer"]
         if not tr or not m:
             continue
-        start = max(days[0], l.get("from") or "")
+        start, stop = max(days[0], l.get("from") or ""), min(today, l.get("to") or today)
         outstanding = lambda d: sum(n for vd, n in tr if vd <= d)
         pay = roll_bd(m)
-        if start <= pay <= today and outstanding(m):
+        if start <= pay <= stop and outstanding(m):
             red[iss][pay] += outstanding(m)
         if not c:
             continue
@@ -520,7 +533,7 @@ def bond_redemptions_coupons(lines: List[dict], days: List[str], today: Optional
                 continue
             frac = min(1.0, (date.fromisoformat(cd) - date.fromisoformat(first)).days / (365.0 * months / 12.0)) if frac is None else 1.0  # first coupon pro-rata, then full
             pay = roll_bd(cd)
-            if start <= pay <= today:
+            if start <= pay <= stop:
                 cpn[iss][pay] += outstanding(cd) * c / 100.0 * months / 12.0 * frac
     out: Dict[str, Series] = {}
     all_red: Dict[str, float] = defaultdict(float)
@@ -537,8 +550,33 @@ def bond_redemptions_coupons(lines: List[dict], days: List[str], today: Optional
     return out
 
 
-def issuance_flows(recs: List[dict], days: List[str], lines: Optional[List[dict]] = None) -> Dict[str, Series]:
-    """net_issuance_private_daily = − settled + bill maturities + bond redemptions + coupons (the last two from `lines`, GROSS, see bond_redemptions_coupons)"""
+CORE_ISSUERS = ("DE", "FR", "IT", "ES")  # without one of these the euro-area Treasury flow has no vote
+GAP_MARGIN_DAYS = 5
+
+
+def coverage_ends(recs: List[dict], today: str) -> Dict[str, str]:
+    """{issuer: last settlement date} for the issuers whose auction results stopped arriving (lote 1, orden de Sander, 26-dic-2026).
+    An issuer is late when the days since its last settlement exceed the longest silence it has had itself in the last three years plus
+    GAP_MARGIN_DAYS. The Christmas pause (gaps that touch 10-Dec → 20-Jan) only counts while today is inside that window."""
+    in_pause = lambda d: d[5:] >= "12-10" or d[5:] <= "01-20"
+    since = "%d%s" % (int(today[:4]) - 3, today[4:])
+    out: Dict[str, str] = {}
+    for iss in sorted({r["issuer"] for r in recs}):
+        ds = sorted({r["settlement"] for r in recs if r["issuer"] == iss and r.get("settlement") and since <= r["settlement"]})
+        done = [d for d in ds if d <= today]
+        if not done or done[-1] != ds[-1]:
+            continue  # nothing recent to judge, or a known settlement still ahead: the source is alive
+        gap = lambda a, b: (date.fromisoformat(b) - date.fromisoformat(a)).days
+        gaps = [gap(a, b) for a, b in zip(done, done[1:]) if in_pause(today) or not (in_pause(a) or in_pause(b))]
+        if len(gaps) >= 10 and gap(done[-1], today) > max(gaps) + GAP_MARGIN_DAYS:
+            out[iss] = done[-1]
+    return out
+
+
+def issuance_flows(recs: List[dict], days: List[str], lines: Optional[List[dict]] = None, ends: Optional[Dict[str, str]] = None) -> Dict[str, Series]:
+    """net_issuance_private_daily = − settled + bill maturities + bond redemptions + coupons (the last two from `lines`, GROSS, see bond_redemptions_coupons).
+    `ends` (coverage_ends): after that date the issuer leaves BOTH sides — its maturities never enter without its auctions."""
+    ends = ends or {}
     today = min(date.today().isoformat(), days[-1]) if days else date.today().isoformat()  # the flow cut never runs past the grid
     settled: Dict[str, float] = defaultdict(float)
     by_iss: Dict[str, Dict[str, float]] = defaultdict(lambda: defaultdict(float))
@@ -552,7 +590,7 @@ def issuance_flows(recs: List[dict], days: List[str], lines: Optional[List[dict]
         cash = cash or nom
         settled[s] += cash
         by_iss[r["issuer"]][s] += cash
-        if r.get("kind") == "bill" and r.get("maturity"):
+        if r.get("kind") == "bill" and r.get("maturity") and not (r["issuer"] in ends and ends[r["issuer"]] < r["maturity"] <= today):
             bill_mat[r["maturity"]] += nom
             bill_by_iss[r["issuer"]][r["maturity"]] += nom
         c = _num(r.get("cover"))
@@ -565,7 +603,7 @@ def issuance_flows(recs: List[dict], days: List[str], lines: Optional[List[dict]
     for d, v in bill_mat.items():
         if d <= today:
             net[d] += v
-    bonds = bond_redemptions_coupons(lines or [], days, today)
+    bonds = bond_redemptions_coupons([dict(l, to=ends[l["issuer"]]) if l["issuer"] in ends else l for l in lines or []], days, today)
     for k in ("bond_redeemed_all", "coupons_paid_all"):
         for d, v in bonds[k]:
             net[d] += v

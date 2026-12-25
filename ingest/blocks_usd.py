@@ -134,6 +134,18 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     D["net_liquidity_wow_pct"] = entry("net_liquidity_wow_pct", nlw, "Net Liquidity Δ% w/w (≥ +2% NL UP · ≤ −2% NL DOWN; heurística heredada, sin dirección)", "weekly", "%", cfg, status="fresh" if nlw else "unavailable")
     sb = signal_band(D["net_liquidity_wow_pct"]["value"], nlw, th["net_liquidity_wow_pct"], "weekly")
     D["net_liquidity_wow_pct"].update({"signal": sb["signal"], "percentile": sb["percentile"], "thresholds": sb.get("thresholds", {})})
+    # Lote 1 (orden de Sander, 26-dic-2026): el voto de la Fed lee solo operaciones de la Fed. La caja del Tesoro (TGA) no entra: su
+    # efecto en reservas (−ΔTGA) y el flujo fiscal viven en el bloque del Tesoro. Net Liquidity y TGA siguen publicadas, sin voto.
+    ops = [(d, round(float(w) - float(r), 1)) for d, w in wa for r in [_value_on(rrp, d)] if w is not None and r is not None]
+    D["fed_operations"] = entry("fed_operations", ops, "Fed operations = WALCL − ON RRP (Treasury cash excluded)", "weekly", unit, cfg,
+                                status="fresh" if ops else "unavailable", equivalence_note=b["derived"]["fed_operations"]["formula"])
+    opw = S.pct_change_series(ops)
+    D["fed_operations_wow_pct"] = entry("fed_operations_wow_pct", opw, "Fed operations Δ% w/w (Fed vote; Treasury cash excluded)", "weekly", "%", cfg, status="fresh" if opw else "unavailable")
+    osb = signal_band(D["fed_operations_wow_pct"]["value"], opw, th["fed_operations_wow_pct"], "weekly")
+    ov = D["fed_operations_wow_pct"]["value"]
+    if ov is not None and ((osb["signal"] == "BAND_HIGH" and ov <= 0) or (osb["signal"] == "BAND_LOW" and ov >= 0)):
+        osb["signal"] = "NEUTRAL"  # a percentile alone never says «adds» on a week the Fed drained, nor the opposite
+    D["fed_operations_wow_pct"].update({"signal": osb["signal"], "percentile": osb["percentile"], "thresholds": osb.get("thresholds", {})})
     # H.4.1 status badges (exact rules)
     rv = E["reserves"]["value"]
     r_status = None if rv is None else "CRITICAL" if rv < 2500000 else "NERVOUS" if rv < 3000000 else "AMPLE"
@@ -170,8 +182,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
         flags.append("TGA_HEAVY_DRAIN")
     C = Comps(cfg, "mean2")
     C.level("reserves_status", {"AMPLE": 0.5, "NERVOUS": -1.0, "CRITICAL": -2.0}.get(r_status, 0.0))
-    C.flow("net_liquidity_band", 1.0 if sb["signal"] == "BAND_HIGH" else -1.0 if sb["signal"] == "BAND_LOW" else 0.0)
-    C.flow("tga_status", {"SAFE": 0.25, "DRAIN WATCH": -0.5, "HEAVY DRAIN": -1.0}.get(t_status, 0.0))
+    C.flow("fed_operations_band", 1.0 if osb["signal"] == "BAND_HIGH" else -1.0 if osb["signal"] == "BAND_LOW" else 0.0)
     C.level("rrp_status", -0.5 if D["rrp_status"]["badge"] == "WATCH" else 0.25)
     C.level("phase", {"QT": -0.25, "QE": 0.5}.get(phase, 0.0))
     if D["primary_credit_wow_pct"]["badge"] == "PANIC":
@@ -195,6 +206,8 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     label = "NO SIGNAL" if not res else ("INJECTION" if score >= 0.5 else "DRAIN" if score <= -0.5 else "NEUTRAL")
     tl = "NONE" if not res else "GREEN" if score >= 0.5 else "RED" if score <= -0.75 else "YELLOW"
     signals = {"traffic_light": tl, "score": score, "label": label, "flags": flags, "components": C.to_dict(),
+               # lote 1: the vote changed method; the replay of the new method to 16-Dec-2026 reads NEUTRAL (ACTA_LOTE1_20261226)
+               "method_tag": "fed_operations_v1", "method_seed": "NEUTRAL",
                "components_v04": dict(C04_CB.to_dict(), note="shadow (U1): daily −ΔON_RRP 5-session impulse in % of WRESBAL + H.4.1 weekly components"),
                "detail": "WRESBAL %s · NL Δ%% %s (%s) · TGA %s · RRP %s · Primary credit %s · phase %s" % (
                    r_status, D["net_liquidity_wow_pct"]["value"], NL_TXT.get(sb["signal"], sb["signal"]), t_status, D["rrp_status"]["badge"], D["primary_credit_wow_pct"]["badge"], phase),

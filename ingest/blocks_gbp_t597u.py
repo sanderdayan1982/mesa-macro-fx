@@ -161,7 +161,9 @@ def fiscal_flow(cfg, block, today):
     history = card.get("history", {})
     series = zip(history.get("dates", []), history.get("values", []))
     reading = next((row for row in fiscal_bands(cfg, series) if row["date"] == day), {})
-    complete = bool(day and day <= today.isoformat() < freshness["next_publication"])
+    # lote 1 (orden de Sander, 26-dic-2026): the week votes for as long as its card is fresh (t603u: expected publication + 1 business day of
+    # IADB margin). Until now the vote went out on the publication day itself, before the source could have the new week.
+    complete = bool(day and day <= today.isoformat() <= freshness["iadb_grace_through"])
     score = reading.get("score") if complete else None
     detail = cfg["t597u"]["layers"]["fiscal"]["A"]
     _vote(block, score, detail, "gbp_t599u_exchequer_weekly")

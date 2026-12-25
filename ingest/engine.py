@@ -139,7 +139,8 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
         if tag and (prev_state or {}).get("method_tag") != tag:
             # t578u: the block's vote changed method (CHF fiscal: net issuance instead of auction cover); prints of the old method
             # do not enter the smoothing mean — the confirmed regime is kept and the clock restarts on the new series
-            prev_state = {"confirmed": (prev_state or {}).get("confirmed")}
+            # lote 1 (26-dic-2026): when the new method was replayed, the replay's own regime is the starting point, not the old method's
+            prev_state = {"confirmed": b["signals"].get("method_seed") or (prev_state or {}).get("confirmed")}
         st = block_regime_step(sc, cuts, prev_state, b.get("as_of"), dual.get("persistence"))
         if tag:
             st["method_tag"] = tag
@@ -171,6 +172,9 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
                "state": st, "components": v3.get("components"), "engine": "0.4", "component": comp, "selected": spec.get("selected"),
                "print": {k: pr[k] for k in ("raw", "denominator", "denominator_date", "today", "note")},
                "v03_shadow": {"regime": v3["regime"], "score": v3["score"], "raw_regime": v3.get("raw_regime"), "cuts": v3.get("cuts"), "as_of": v3.get("as_of"), "state": v3.get("state")}}
+        gap = (blocks.get(name) or {}).get("coverage_gap") or {}
+        if gap and not gap.get("votes"):
+            out["coverage_note"], out["coverage_note_es"] = gap["note"], gap["note_es"]  # lote 1: the page says why the layer is silent
         if pr["score"] is None:
             out["last_confirmed"], out["last_as_of"] = st["confirmed"], prev.get("as_of")
         return out
@@ -182,7 +186,25 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
             return _blk_v04(name, spec, prev)
         return _blk_v03(name, prev.get("state") or {})
 
-    cbr, fir = _blk("central_bank"), _blk("fiscal")
+    def _sign_guard(name: str, out: dict) -> dict:
+        """Lote 1 (orden de Sander, 26-dic-2026), lente MMT/Mosler: the cuts are relative to the block's own era, so on their own they can
+        call DRAIN a deficit that is still adding net financial assets, only slower than usual. A side needs the sign of its own flow:
+        otherwise the published regime is NEUTRAL and the relative reading is kept in relative_pace. The hysteresis state is not touched."""
+        g = (dual.get("sign_guard") or {}).get(name)
+        if not isinstance(g, dict) or out["regime"] not in ("INJECTION", "DRAIN"):
+            return out
+        e = _get(blocks, g["metric"])
+        v = e.get("value")
+        if v is None or (out["regime"] == "DRAIN") == (v < 0):
+            return out
+        rel = out["regime"]
+        out.update({"regime": "NEUTRAL", "confirmed": "NEUTRAL",
+                    "relative_pace": {"side": rel, "metric": g["metric"], "value": v, "date": e.get("date"), "unit": e.get("unit"),
+                                      "label": g["label_slow"] if rel == "DRAIN" else g["label_fast"],
+                                      "label_es": g["label_slow_es"] if rel == "DRAIN" else g["label_fast_es"]}})
+        return out
+
+    cbr, fir = _sign_guard("central_bank", _blk("central_bank")), _sign_guard("fiscal", _blk("fiscal"))
     dw = dual.get("weights") or {"central_bank": 0.6, "fiscal": 0.4}
     gth = dual.get("general_thresholds") or {"injection": 0.5, "drain": -0.5}
     era_start = dual.get("era_start")

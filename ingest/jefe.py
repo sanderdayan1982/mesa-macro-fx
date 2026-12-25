@@ -357,15 +357,32 @@ def compute(as_of: Optional[str] = None, root: str = ROOT) -> dict:
 
 COMPRESSED = "sin señal (compresión)"
 WEEKLY_CSV = os.path.join("history", "mesa", "jefe_weekly.csv")
+WEEKLY_REVISED_CSV = os.path.join("history", "mesa", "jefe_weekly_revised.csv")
 WEEKLY_COLS = ["friday", "ccy", "rank_bc", "d13_pct", "z_bc", "rank_tr", "v13", "z_tr", "label", "label_tercile", "low_dispersion", "stamp", "generated_at"]
 
 
 def archive_weekly(j: dict, root: str = ROOT) -> dict:
-    """Frozen weekly track record (idea E, round 2): one row per (Friday, currency) with both Z, ranks and labels; the last
-    write of a Friday wins (the ranking known at that Friday's close). Read later by the pre-registered out-of-sample test."""
+    """Frozen weekly track record (idea E, round 2): one row per (Friday, currency) with both Z, ranks and labels. Read later by the
+    pre-registered out-of-sample test («última escritura del día»).
+    Lote 1 (orden de Sander, 26-dic-2026): the frozen file accepts a Friday only on that same UTC date (its last write wins) or, if no
+    run wrote it that day, once from the first later run; after that it is never touched. Every later recomputation of the same Friday
+    goes to jefe_weekly_revised.csv, which holds the latest revised reading and is not read by the test."""
     if j.get("status") != "ok":
         return {"archived": False}
+    fri = j["as_of_friday"]
+    day = str(j.get("generated_at") or datetime.now(timezone.utc).isoformat())[:10]
+    frozen = True
     p = os.path.join(root, WEEKLY_CSV)
+    if day != fri and os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            frozen = not any(r.get("friday") == fri for r in csv.DictReader(f))
+    out = _write_weekly(j, os.path.join(root, WEEKLY_REVISED_CSV))
+    if frozen:
+        out = _write_weekly(j, p)
+    return dict(out, archived=True, frozen_written=frozen)
+
+
+def _write_weekly(j: dict, p: str) -> dict:
     os.makedirs(os.path.dirname(p), exist_ok=True)
     rows: List[dict] = []
     if os.path.exists(p):
@@ -386,7 +403,7 @@ def archive_weekly(j: dict, root: str = ROOT) -> dict:
         w = csv.DictWriter(f, fieldnames=WEEKLY_COLS)
         w.writeheader()
         w.writerows(rows)
-    return {"archived": True, "fridays": len({r["friday"] for r in rows})}
+    return {"fridays": len({r["friday"] for r in rows})}
 
 
 def live_tracking(root: str = ROOT) -> dict:
@@ -398,7 +415,7 @@ def live_tracking(root: str = ROOT) -> dict:
             fridays = sorted({r["friday"] for r in csv.DictReader(f) if r.get("friday")})
     return {"started": LIVE_TRACKING_START, "archive": WEEKLY_CSV, "fridays_archived": len(fridays), "first": fridays[0] if fridays else None,
             "last": fridays[-1] if fridays else None, "oos_test_at_fridays": 26,
-            "rule": "ranking congelado cada viernes (última escritura del día); test fuera de muestra prerregistrado (PREREGISTRO_T1T2_V04_Y_OOS.md) a las 26 semanas: IC de las Z archivadas contra el retorno residual a 13 s, mismo método, una mirada"}
+            "rule": "ranking congelado cada viernes (última escritura del día); test fuera de muestra prerregistrado (PREREGISTRO_T1T2_V04_Y_OOS.md) con 26 viernes archivados cuyo retorno a 13 s ya se conoce (≈ 39 semanas desde el arranque): IC de las Z archivadas contra el retorno residual, mismo método, una mirada"}
 
 
 def stamp(j: dict) -> str:

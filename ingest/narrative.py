@@ -1337,6 +1337,11 @@ def f3_treasury(ccy: str, blocks: dict, regime: dict, streak: int, L: Ledger, sp
     if fl:
         parts.append("%s: %s" % (fi["label"], ", ".join(fl)))
     parts.append(_t("régimen del Tesoro: %s, %s lectura consecutiva%s", "Treasury regime: %s, %s consecutive reading%s") % (_reg_txt(reg), _ordinal(streak, L, "streaks.fiscal"), _engine_tag(regime, "fiscal", L)))
+    fr = regime.get("regimes", {}).get("fiscal") or {}
+    if fr.get("relative_pace"):  # lote 1: relative to its own pace is not the sign of the flow
+        parts.append(_t(fr["relative_pace"]["label_es"].lower(), fr["relative_pace"]["label"].lower()))
+    if fr.get("coverage_note"):
+        parts.append(_t(fr["coverage_note_es"], fr["coverage_note"]).rstrip("."))
     return "F3. %s — %s." % (spec["tsy"], "; ".join(parts))
 
 

@@ -127,3 +127,31 @@ def enrich_fiscal_eu_esm(block: dict, cfg: dict, eu_cal: Dict[str, Series], esm_
     D["esm_bills_note"] = {"label": "ESM bill auctions (Bundesbank EBS)", "value": None, "status": "fresh", "date": date.today().isoformat(),
                            "note": notes.get("ESM", "fixture: one auction (1-Sep-2026, value date 3-Sep-2026)")}
     return block
+
+
+FLOW_KEYS = ("net_issuance_private_daily", "net_issuance_private_5d", "net_issuance_private_weekly", "fiscal_impulse_v04_weekly",
+             "issued_gross", "redeemed_gross", "settled_all", "bills_matured_all", "bond_redeemed_all", "coupons_paid_all")
+
+
+def mark_coverage(block: dict, ends: Dict[str, str], core: tuple) -> dict:
+    """Lote 1 (orden de Sander, 26-dic-2026): an issuer whose auctions stopped arriving is out of both sides of the flow (ops_eur.coverage_ends).
+    The number stays on the page as an estimate of the countries that remain, and says who is missing. If the missing one is a core issuer the
+    v0.4 layer does not vote: replayed 2024-01 → 2026-09, the reading without France matched the full one on 60 % of the days only."""
+    if not ends:
+        return block
+    gap = ", ".join("%s since %s" % (i, ends[i]) for i in sorted(ends))
+    gap_es = ", ".join("%s desde %s" % (i, ends[i]) for i in sorted(ends))
+    for k in FLOW_KEYS:
+        e = block["derived"].get(k)
+        if not e or e.get("value") is None:
+            continue
+        e["label"] = "%s · EST: without %s" % (e["label"], gap)
+        e["estimated"], e["coverage_gap"] = True, dict(ends)
+    missing = [i for i in core if i in ends]
+    block["coverage_gap"] = {"issuers": dict(ends), "votes": not missing, "note": "Auction results missing: %s. The flow counts neither side of that issuer after that date%s." % (
+        gap, "; the Treasury layer does not vote until they return" if missing else ""),
+        "note_es": "Faltan resultados de subastas: %s. El flujo no cuenta ninguna de las dos caras de ese emisor desde esa fecha%s." % (
+        gap_es, "; la capa Tesoro no vota hasta que vuelvan" if missing else "")}
+    if missing:
+        block["signals"]["vote_gate"] = {"withheld": ["issuance_%s" % i for i in missing], "previous_label": block["signals"].get("label"), "cause": block["coverage_gap"]["note"]}
+    return block
