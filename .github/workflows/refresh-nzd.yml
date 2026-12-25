@@ -31,7 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1 }
+        with:
+          fetch-depth: 1
+          # p21dic0500: partir siempre de la punta de main, no del SHA del evento. El 21-dic-2026 weekly_mon (workflow_dispatch
+          # lanzado a la vez que daily) esperó en concurrency pero sacó e18b46e, anterior al daily 1686090, y publicó encima.
+          ref: main
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install -r requirements.txt
@@ -111,6 +115,14 @@ jobs:
               git checkout "$OURS" -- "${paths[@]}"
               git commit -m "$MSG" || true
             fi
+            # p21dic0500: un refresco NZD nunca publica fuentes oficiales más antiguas que las de main (libro B2/D12/D3 y filas
+            # de history/nzd perdidas el 21-dic-2026 al recuperar el rebase con un árbol viejo). Solo conserva lo ya publicado.
+            git fetch origin ${{ github.ref_name }}
+            rm -f /tmp/nzd_keep_newer.txt
+            python tools/nzd_keep_newer_sources.py --ref origin/${{ github.ref_name }} --changed-list /tmp/nzd_keep_newer.txt || echo "::warning::nzd_keep_newer_sources falló; se publica sin esa comprobación"
+            # solo los ficheros que la guardia modificó (nunca otros cambios sin preparar del árbol)
+            if [ -s /tmp/nzd_keep_newer.txt ]; then while IFS= read -r f; do [ -n "$f" ] && git add -- "$f"; done < /tmp/nzd_keep_newer.txt; fi
+            if ! git diff --cached --quiet; then git commit -m "$MSG [nzd-keep-newer]"; fi
             if git push; then exit 0; fi
             sleep $((10 * i))
           done
