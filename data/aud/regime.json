@@ -1,16 +1,16 @@
 {
  "currency": "AUD",
- "generated_at": "2026-12-25T02:31:07+00:00",
+ "generated_at": "2026-12-25T08:01:39+00:00",
  "as_of": "2026-12-23",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.52,
+ "weighted_score": 0.55,
  "block_scores": {
   "central_bank": 0.7195,
   "rates": 0.5,
   "fiscal": 0.15,
-  "banking": 0.7
+  "banking": 1.0
  },
  "weights": {
   "central_bank": 0.4,
@@ -377,8 +377,7 @@
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
   "PHASE_REPOSICION",
-  "REPO_DEPENDENCE_HEALTHY",
-  "TRANSMISION_DIVERGENTE"
+  "REPO_DEPENDENCE_HEALTHY"
  ],
  "overlays": {},
  "inputs": {
@@ -574,7 +573,7 @@
    "name": "Transmission Break",
    "bias": "TRANSMISSION BREAK",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 3,
    "unknown": 0,
    "required": [],
@@ -592,7 +591,7 @@
     },
     {
      "condition": "banking.volume_confirmation == CONTRADICE",
-     "met": true,
+     "met": false,
      "condition_en": "banking.volume_confirmation == CONTRADICE"
     }
    ],
@@ -601,7 +600,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "weekly",
   "backfill": false,
   "errors": []
  },
@@ -615,8 +614,7 @@
  },
  "flags_es": [
   "fase REPOSICIÓN",
-  "DEPENDENCIA DEL REPO ELEVADA (sana: sin tensión de precio)",
-  "TRANSMISION_DIVERGENTE"
+  "DEPENDENCIA DEL REPO ELEVADA (sana: sin tensión de precio)"
  ],
  "regime_en": "NEUTRAL",
  "rules_en": {
@@ -628,7 +626,6 @@
  },
  "flags_en": [
   "phase REPLENISHMENT",
-  "REPO DEPENDENCE ELEVATED (healthy: no price stress)",
-  "TRANSMISSION_DIVERGENT"
+  "REPO DEPENDENCE ELEVATED (healthy: no price stress)"
  ]
 }
