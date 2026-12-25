@@ -103,7 +103,7 @@ def snapshot(ccy: str, root: str = ROOT) -> dict:
     r = _rj(os.path.join(d, "regime.json")) or {}
     a = _rj(os.path.join(d, "agent.json")) or {}
     R = r.get("regimes", {})
-    return {"as_of": r.get("as_of"), "generated_at": r.get("generated_at"),
+    return {"as_of": r.get("as_of"), "generated_at": r.get("generated_at"), "method_version": r.get("method_version"),
             "general": (R.get("general") or {}).get("regime") or r.get("regime"),
             "central_bank": (R.get("central_bank") or {}).get("confirmed") or (R.get("central_bank") or {}).get("regime"),
             "fiscal": (R.get("fiscal") or {}).get("confirmed") or (R.get("fiscal") or {}).get("regime"),
@@ -144,17 +144,23 @@ def events_for(ccy: str, cur: dict, prev: Optional[dict], jefe: dict, jefe_prev:
     out: List[str] = []
     if prev is None:
         return []  # first run (or lost state): the state is written silently; the digest carries the picture
-    if on("regime_change_general") and cur["general"] != prev.get("general"):
+    migration = bool(cur.get("method_version")) and cur.get("method_version") != prev.get("method_version")
+    if migration:  # lote 1: MODEL_MIGRATION, one technical notice instead of the regime alerts of that run
+        moved = [(n, prev.get(k), cur.get(k)) for n, k in (("general", "general"), (BN["central_bank"], "central_bank"), (BN["fiscal"], "fiscal")) if cur.get(k) != prev.get(k)]
+        if moved:
+            out.append("<b>%s · CAMBIO DE MÉTODO</b> (aviso técnico, no es un movimiento del mercado): %s" % (
+                C, "; ".join("%s %s → %s" % (esc(n), esc(REG_ES.get(a, a)), esc(REG_ES.get(b, b))) for n, a, b in moved)))
+    if on("regime_change_general") and not migration and cur["general"] != prev.get("general"):
         miss = [BN.get(b, b) for b in ("central_bank", "fiscal") if cur.get(b) in ("NO SIGNAL", "NO DATA", None)]
         warn = ("⚠ %s sin dato en esta pasada → sin acuerdo posible entre bloques; el cambio refleja la ausencia de un bloque, no un flujo.\n" % " y ".join(miss)) if miss else ""
         out.append("<b>%s · RÉGIMEN GENERAL</b>: %s → <b>%s</b> (as-of %s)\n%s%s" % (C, esc(REG_ES.get(prev.get("general"), prev.get("general"))), esc(REG_ES.get(cur["general"], cur["general"])), esc(cur["as_of"]), warn, esc(cur.get("F5") or "")))
-    if on("regime_change_block"):
+    if on("regime_change_block") and not migration:
         for b in ("central_bank", "fiscal"):
             if cur[b] != prev.get(b):
                 out.append("<b>%s · %s</b>: %s → <b>%s</b> (as-of %s)\n%s" % (C, BN[b], esc(REG_ES.get(prev.get(b), prev.get("general"))), esc(REG_ES.get(cur[b], cur[b])), esc(cur["blocks_asof"].get(b) or cur["as_of"]), esc(cur.get("F1") if b == "central_bank" else "")))
     lb = cur.get("liquidity_bulletin") or {}
     plb = (prev.get("liquidity_bulletin") or {}) if isinstance(prev, dict) else {}
-    if on("liquidity_flow_change") and lb:
+    if on("liquidity_flow_change") and lb and not migration:
         # Never alert by comparing a missing side (None): an absent flow is not a «giro».
         # orden INTEGRIDAD-01 de Sander 14-nov-2026.
         def _differs(a, b) -> bool:
@@ -403,7 +409,7 @@ def run_events(ccy: str, root: str = ROOT) -> dict:
     jefe_prev = _rj(jp)
     msgs = events_for(ccy, cur, prev, jefe, jefe_prev, cfg)
     res = send(msgs, root, tag="event:%s" % ccy) if msgs else {"mode": "none", "chunks": 0, "ok": 0, "errors": []}
-    state = {k: cur[k] for k in ("as_of", "generated_at", "general", "central_bank", "fiscal", "gate", "hash", "blocks", "errors", "liquidity_bulletin", "auto_repair_actions")}
+    state = {k: cur[k] for k in ("as_of", "generated_at", "method_version", "general", "central_bank", "fiscal", "gate", "hash", "blocks", "errors", "liquidity_bulletin", "auto_repair_actions")}
     state["errors_sent"] = cur.get("errors_sent") or {}
     state["notified_at"] = _now()
     _wj(sp, state)

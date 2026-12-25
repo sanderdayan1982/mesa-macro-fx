@@ -2723,7 +2723,7 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
             known = {r["nid"] for r in stored}
             lots = {(r["auction"], r["maturity"]) for r in stored}  # the site renumbered its pages: one lot = auction date + maturity
             last_es = max((r["auction"] for r in stored), default="")
-            new_rows = []
+            new_rows, moved = [], []
             first_page = ""
             for page in range(0, 8):  # back to the last stored auction (two pages at least)
                 listing = _get(O.es_page_url(first_page, page))
@@ -2743,6 +2743,9 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
                         if (r["auction"], r["maturity"]) in lots:
                             continue
                         lots.add((r["auction"], r["maturity"]))
+                        if r["settlement_printed"] != r["settlement"]:
+                            moved.append({"auction": r["auction"], "maturity": r["maturity"], "settlement_printed": r["settlement_printed"],
+                                          "settlement_used": r["settlement"], "basis": r["settlement_basis"]})
                         new_rows.append({"nid": it["nid"], "list_date": it["date"], "title": it["title"], "plazo": "", "denominacion": "", "auction": r["auction"], "maturity": r["maturity"],
                                          "settlement": r["settlement"], "nominal_bid": "", "nominal_alloc": r["nominal"], "nominal_2nd": 0, "cash_alloc": r["cash"], "cash_2nd": 0,
                                          "btc": r["cover"] if r["cover"] is not None else "", "avg_yield": r["yield"] if r["yield"] is not None else "", "marginal_yield": ""})
@@ -2759,6 +2762,14 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
                         w.writeheader()
                     for r in new_rows:
                         w.writerow(r)
+            if moved:  # printed date, date used and how sure it is
+                adj = os.path.join(hist_dir, "es_settlement_adjusted.csv")
+                exists = os.path.exists(adj)
+                with open(adj, "a", newline="", encoding="utf-8") as f:
+                    w = csv.DictWriter(f, fieldnames=list(moved[0].keys()))
+                    if not exists:
+                        w.writeheader()
+                    w.writerows(moved)
             recs += O.es_records_from_csv(es_arch)
             notes["ES"] = "%d new auction pages" % len(new_rows)
         except Exception as e:  # noqa
@@ -3248,7 +3259,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     for g in gated:
         E.log_event(oplog, "VOTE_GATE", g["block"], {"withheld": [x["key"] for x in g["inputs"]]})
     # ── regime, scenarios, alerts, revisions ──
-    regime = E.classify_regime(cfg, blocks, load_json(os.path.join(data_dir, "regime.json")), hist_dir=hist_dir)  # hist_dir: v0.4 components read the archive
+    regime_before = load_json(os.path.join(data_dir, "regime.json")) or {}
+    regime = E.classify_regime(cfg, blocks, regime_before or None, hist_dir=hist_dir)  # hist_dir: v0.4 components read the archive
     pt = fiscal_flows_score_point(regime)  # jefe de mesa v2 (Treasury column): archive the v0.3 fiscal flows-only score
     if pt:
         append_history_csv(os.path.join(hist_dir, "fiscal_flows_score.csv"), "fiscal_flows_score", [pt])
@@ -3287,7 +3299,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     rh["weeks"] = rh["weeks"][-52:]
     prev_reg = rh.get("current")
     if prev_reg and prev_reg != regime["regime"]:
-        rh["changelog"].insert(0, {"timestamp": E.now_iso(), "old": prev_reg, "new": regime["regime"], "score": regime["weighted_score"], "cause": "DATA_DRIVEN"})
+        rh["changelog"].insert(0, {"timestamp": E.now_iso(), "old": prev_reg, "new": regime["regime"], "score": regime["weighted_score"],
+                                   "cause": "DATA_DRIVEN" if regime.get("method_version") == regime_before.get("method_version") else "MODEL_MIGRATION"})
         rh["changelog"] = rh["changelog"][:50]
         E.log_event(oplog, "REGIME_CHANGE", "system", {"old": prev_reg, "new": regime["regime"]})
     rh["current"] = regime["regime"]

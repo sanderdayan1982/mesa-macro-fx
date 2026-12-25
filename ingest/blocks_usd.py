@@ -137,10 +137,10 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     # Lote 1 (orden de Sander, 26-dic-2026): el voto de la Fed lee solo operaciones de la Fed. La caja del Tesoro (TGA) no entra: su
     # efecto en reservas (−ΔTGA) y el flujo fiscal viven en el bloque del Tesoro. Net Liquidity y TGA siguen publicadas, sin voto.
     ops = [(d, round(float(w) - float(r), 1)) for d, w in wa for r in [_value_on(rrp, d)] if w is not None and r is not None]
-    D["fed_operations"] = entry("fed_operations", ops, "Fed operations = WALCL − ON RRP (Treasury cash excluded)", "weekly", unit, cfg,
+    D["fed_operations"] = entry("fed_operations", ops, "Fed balance-sheet impulse, ex TGA = WALCL − ON RRP", "weekly", unit, cfg,
                                 status="fresh" if ops else "unavailable", equivalence_note=b["derived"]["fed_operations"]["formula"])
     opw = S.pct_change_series(ops)
-    D["fed_operations_wow_pct"] = entry("fed_operations_wow_pct", opw, "Fed operations Δ% w/w (Fed vote; Treasury cash excluded)", "weekly", "%", cfg, status="fresh" if opw else "unavailable")
+    D["fed_operations_wow_pct"] = entry("fed_operations_wow_pct", opw, "Fed balance-sheet impulse, ex TGA, Δ% w/w (Fed vote)", "weekly", "%", cfg, status="fresh" if opw else "unavailable")
     osb = signal_band(D["fed_operations_wow_pct"]["value"], opw, th["fed_operations_wow_pct"], "weekly")
     ov = D["fed_operations_wow_pct"]["value"]
     if ov is not None and ((osb["signal"] == "BAND_HIGH" and ov <= 0) or (osb["signal"] == "BAND_LOW" and ov >= 0)):
@@ -261,6 +261,31 @@ def _z_incl(ser: Series, window: int = 30) -> Tuple[Series, Series, Series]:
     return zs, ms, sds
 
 
+HORIZONS = (1, 5, 7, 20, 60)
+
+
+def treasury_horizons(ntf: Series, issues: Series, redemptions: Series, tga: Series, unit: str) -> dict:
+    """Lote 1: the same flow on five windows, so a short drain inside a long injection is visible. ntf = spending − taxes (net financial
+    assets); debt = redemptions − issues (a swap of reserves for securities); reserves = −ΔTGA. The average is of the last 250 windows."""
+    debt = S.merge_series(redemptions, issues, lambda r, i: abs(r) - abs(i))
+    rows = []
+    for n in HORIZONS:
+        roll = S.rolling_sum(ntf, n)
+        if not roll:
+            continue
+        d, v = roll[-1]
+        base = [x for _, x in roll[-250:]] if len(roll) >= 250 else None
+        m = sum(base) / len(base) if base else None
+        sd = math.sqrt(sum((x - m) ** 2 for x in base) / (len(base) - 1)) if base else None
+        dm, tm = dict(S.rolling_sum(debt, n)), dict(S.rolling_sum(S.diff_series(tga), n))
+        rows.append({"sessions": n, "net_flow": round(v, 1), "direction": "INJECTION" if v > 0 else "DRAIN" if v < 0 else "ZERO",
+                     "average_250": None if m is None else round(m, 1), "z_250": None if not sd else round((v - m) / sd, 2),
+                     "against_average": None if m is None else "ABOVE" if v > m else "BELOW" if v < m else "EQUAL",
+                     "debt_operations": None if d not in dm else round(dm[d], 1), "reserve_effect": None if d not in tm else round(-tm[d], 1)})
+    return {"label": "Treasury flow by horizon (spending − taxes; debt operations; −ΔTGA on reserves)", "value": None, "unit": unit,
+            "status": "fresh" if rows else "unavailable", "date": ntf[-1][0] if ntf else None, "rows": rows}
+
+
 def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
     b = cfg["blocks"]["fiscal"]
     unit = cfg["units"]["balance_sheet"]
@@ -324,6 +349,7 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     ntf20, ntf60 = S.rolling_sum(ntf, 20), S.rolling_sum(ntf, 60)
     D["ntf_20d"] = entry("ntf_20d", ntf20, "NTF 20-session cumulative (structural impulse, Z vs 250 sessions)", "daily", unit, cfg, status="fresh" if ntf20 else "unavailable", z_window=250)
     D["ntf_60d"] = entry("ntf_60d", ntf60, "NTF 60-session cumulative (structural impulse, Z vs 250 sessions)", "daily", unit, cfg, status="fresh" if ntf60 else "unavailable", z_window=250)
+    D["treasury_horizons"] = treasury_horizons(ntf, raw["debt_issues"], raw["debt_redemptions"], tga, unit)
     # FYTD vs the same point of the previous fiscal year (DTS cumulative fields; needs ≥ 13 months of history)
     fy_now = D["net_treasury_flow_fytd"]
     fyser = S.clean(S.merge_series(S.merge_series(S.clean(data.get("DTS:tot_wd_tx|fytd", [])), S.clean(data.get("DTS:debt_redemptions|fytd", [])), lambda w, r: abs(w) - abs(r)),

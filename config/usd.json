@@ -708,6 +708,7 @@
   }
  },
  "regime": {
+  "method_version": "lote1-2026-12-26",
   "weights": {
    "central_bank": 0.4,
    "rates": 0.25,
@@ -770,11 +771,12 @@
    "sign_guard": {
     "fiscal": {
      "metric": "fiscal.ntf_60d",
-     "label_slow": "INJECTING, SLOWER THAN USUAL",
-     "label_slow_es": "INYECTA, MÁS LENTO DE LO HABITUAL",
-     "label_fast": "DRAINING, SLOWER THAN USUAL",
-     "label_fast_es": "DRENA, MÁS LENTO DE LO HABITUAL",
-     "note": "Lote 1, orden de Sander 26-dic-2026 (lente MMT/Mosler): the Treasury reads DRAIN only if the 60-session Net Treasury Flow is negative, INJECTION only if it is positive; otherwise NEUTRAL with the relative pace beside it"
+     "max_age_days": 7,
+     "label_below": "FLOW INJECTING, COMPOSITE SCORE BELOW ITS BAND",
+     "label_below_es": "EL FLUJO INYECTA, PUNTUACIÓN COMPUESTA BAJO SU BANDA",
+     "label_above": "FLOW NOT INJECTING, COMPOSITE SCORE ABOVE ITS BAND",
+     "label_above_es": "EL FLUJO NO INYECTA, PUNTUACIÓN COMPUESTA SOBRE SU BANDA",
+     "note": "Lote 1, orden de Sander 26-dic-2026 (lente MMT/Mosler): the Treasury reads DRAIN only if the 60-session Net Treasury Flow is negative, INJECTION only if it is positive; zero is NEUTRAL; missing or older than max_age_days is NO SIGNAL"
     }
    },
    "block_thresholds": {

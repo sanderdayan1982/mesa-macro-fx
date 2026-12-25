@@ -380,6 +380,9 @@ def es_records_from_csv(path: str) -> List[dict]:
     return out
 
 
+ES_SETTLEMENT_BOE = {("2026-12-09", "2026-12-11"): "BOE-A-2026-26764"}  # (auction, settlement) confirmed in the official resolution
+
+
 def es_parse_auction_page(html: str, title: str, nid: str) -> List[dict]:
     out = []
     for rows in _html_tables(html):
@@ -395,10 +398,13 @@ def es_parse_auction_page(html: str, title: str, nid: str) -> List[dict]:
             a, s = _iso(g("Fecha subasta")), _iso(g("Fecha de liquidación"))
             if not a or not s or not nom:
                 continue
-            while date.fromisoformat(s).weekday() >= 5:  # the page prints a Saturday for the Wednesday auctions of 9-Dec-2026; they settle on Friday (4 of 4 precedents)
+            printed = s
+            while date.fromisoformat(s).weekday() >= 5:  # the web prints Saturday 12-Dec-2026 for the bills of 9-Dec; the BOE resolution says Friday 11-Dec
                 s = (date.fromisoformat(s) - timedelta(days=1)).isoformat()
+            basis = "printed" if s == printed else ES_SETTLEMENT_BOE.get((a, s)) or "EST: weekend moved to Friday"
             out.append({"issuer": "ES", "kind": "bill" if "letras" in title.lower() else "bond", "isin": "", "auction": a, "settlement": s, "maturity": _iso(g("Fecha vencimiento")) or "",
-                        "nominal": round(nom, 3), "cash": round(cash or nom, 3), "cover": _num(g("Ratio de cobertura"), dec=","), "yield": _num(g("Tipo de interés medio"), dec=","), "source": "tesoro_nid_%s" % nid})
+                        "nominal": round(nom, 3), "cash": round(cash or nom, 3), "cover": _num(g("Ratio de cobertura"), dec=","), "yield": _num(g("Tipo de interés medio"), dec=","), "source": "tesoro_nid_%s" % nid,
+                        "settlement_printed": printed, "settlement_basis": basis})
     return out
 
 
