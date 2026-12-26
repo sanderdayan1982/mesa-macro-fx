@@ -691,7 +691,7 @@ def _calendar_chf(cfg: dict, cal: dict, now: datetime, blocks=None) -> dict:
         if i["date"]:
             i["days_until"] = (datetime.strptime(i["date"], "%Y-%m-%d").date() - now.date()).days
     return {"currency": cfg["currency"], "block": "calendar", "generated_at": now_iso(), "timezone_operator": cfg.get("timezone_operator"),
-            "wat_offset_note": "Zurich = WAT + 1h (CET) / + 2h (CEST)", "upcoming": upcoming[:40], "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
+            "wat_offset_note": "Zurich = WAT + 1h (CEST) / + 0h (CET)", "upcoming": upcoming[:40], "source_health": {"status": "fresh", "series_loaded": 1, "series_expected": 1, "last_fetch_ok": True, "errors": []},
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 
@@ -749,13 +749,28 @@ def _calendar_nzd(cfg: dict, cal: dict, now: datetime) -> dict:
             "series": {}, "derived": {}, "signals": {"traffic_light": "NONE", "score": 0, "label": "CALENDAR"}, "history": {}}
 
 
+def _at(day, hhmm: str, zone: str, place: str) -> str:
+    """'15:00 Frankfurt (14:00 WAT)': the Malabo hour is computed for that date, so summer and winter time are both right."""
+    from zoneinfo import ZoneInfo
+    local = datetime.fromisoformat("%sT%s" % (day, hhmm)).replace(tzinfo=ZoneInfo(zone))
+    return "%s %s (%s WAT)" % (hhmm, place, local.astimezone(ZoneInfo("Africa/Malabo")).strftime("%H:%M"))
+
+
+def _et(day, hhmm: str) -> str:
+    return _at(day, hhmm, "America/New_York", "ET")
+
+
+def _fra(day, hhmm: str) -> str:
+    return _at(day, hhmm, "Europe/Berlin", "Frankfurt")
+
+
 def _calendar_usd(cfg: dict, cal: dict, now: datetime) -> dict:
     """USD: FOMC (verified federalreserve.gov), H.4.1 Thu 16:30 ET, H.8 Fri 16:15 ET, DTS daily ~16:00 ET (T-1), SOFR 08:00 ET, H.15 T+1,
     DTS seasonal windows (quarter-end, tax days, mid-month settlement, payments window), NYSE holidays."""
     items = []
     sep = set(cal.get("fomc_sep_dates", []))
     for d in cal.get("fomc_dates_2026", []) + cal.get("fomc_dates_2027", []):
-        items.append({"date": d, "title": "FOMC decision" + (" + Summary of Economic Projections" if d in sep else ""), "type": "central_bank", "impact": "HIGH", "time_local": "14:00 ET (20:00 WAT)"})
+        items.append({"date": d, "title": "FOMC decision" + (" + Summary of Economic Projections" if d in sep else ""), "type": "central_bank", "impact": "HIGH", "time_local": _et(d, "14:00")})
     d = now.date()
     def nxt(wd, allow_today=False):
         x = d if allow_today else d + timedelta(days=1)
@@ -765,9 +780,9 @@ def _calendar_usd(cfg: dict, cal: dict, now: datetime) -> dict:
     nb = d + timedelta(days=1)
     while nb.weekday() >= 5:
         nb += timedelta(days=1)
-    items.append({"date": nb.isoformat(), "title": "Daily Treasury Statement (~16:00 ET, record T-1) · SOFR 08:00 ET · H.15 daily closes · ON RRP 13:15 ET", "type": "fiscal", "impact": "MEDIUM", "time_local": "16:00 ET (22:00 WAT)"})
-    items.append({"date": nxt(3).isoformat(), "title": "Fed H.4.1 balance sheet (Wednesday levels): WALCL, TREAST, MBS, primary credit, TGA, reserves — operative window 22:30 → 02:30 WAT", "type": "central_bank", "impact": "HIGH", "time_local": "16:30 ET (22:30 WAT)"})
-    items.append({"date": nxt(4).isoformat(), "title": "Fed H.8 commercial banks (Wednesday levels): bank credit, loans, C&I, deposits, borrowings", "type": "banking", "impact": "MEDIUM", "time_local": "16:15 ET (22:15 WAT)"})
+    items.append({"date": nb.isoformat(), "title": "Daily Treasury Statement (~16:00 ET, record T-1) · SOFR 08:00 ET · H.15 daily closes · ON RRP 13:15 ET", "type": "fiscal", "impact": "MEDIUM", "time_local": _et(nb, "16:00")})
+    items.append({"date": nxt(3).isoformat(), "title": "Fed H.4.1 balance sheet (Wednesday levels): WALCL, TREAST, MBS, primary credit, TGA, reserves — operative window %s → %s WAT" % tuple(_et(nxt(3), h)[-10:-5] for h in ("16:30", "20:30")), "type": "central_bank", "impact": "HIGH", "time_local": _et(nxt(3), "16:30")})
+    items.append({"date": nxt(4).isoformat(), "title": "Fed H.8 commercial banks (Wednesday levels): bank credit, loans, C&I, deposits, borrowings", "type": "banking", "impact": "MEDIUM", "time_local": _et(nxt(4), "16:15")})
     y, m = now.year, now.month
     import calendar as _c
     seas = []
@@ -798,7 +813,7 @@ def _calendar_eur(cfg: dict, cal: dict, now: datetime) -> dict:
     items = []
     for d in cal.get("ecb_gc_monetary_policy_2026", []) + cal.get("ecb_gc_monetary_policy_2027", []):
         items.append({"date": d, "title": "ECB Governing Council monetary policy decision (14:15 CET) + press conference (14:45 CET)" + (" — Berlin" if d == "2026-09-10" else ""),
-                      "type": "central_bank", "impact": "HIGH", "time_local": "14:15 CET (13:15 WAT)"})
+                      "type": "central_bank", "impact": "HIGH", "time_local": _fra(d, "14:15")})
     d = now.date()
     def nxt(wd, allow_today=False):
         x = d if allow_today else d + timedelta(days=1)
@@ -809,20 +824,20 @@ def _calendar_eur(cfg: dict, cal: dict, now: datetime) -> dict:
     while nb.weekday() >= 5:
         nb += timedelta(days=1)
     items.append({"date": nb.isoformat(), "title": "ILM daily liquidity (T+1 ~09:30 CET): excess liquidity, DF, current accounts, autonomous factors, MRO/LTRO, MLF · €STR 08:00 CET · AAA/all-EA curves ~17:00 CET · EUR/USD 16:00 CET",
-                  "type": "central_bank", "impact": "MEDIUM", "time_local": "09:30 CET (08:30 WAT)"})
-    items.append({"date": nxt(1).isoformat(), "title": "Eurosystem weekly financial statement (15:00 CET, position as at the previous Friday): MonPol securities, MRO/LTRO, government deposits · MRO allotment", "type": "central_bank", "impact": "HIGH", "time_local": "15:00 CET (14:00 WAT)"})
+                  "type": "central_bank", "impact": "MEDIUM", "time_local": _fra(nb, "09:30")})
+    items.append({"date": nxt(1).isoformat(), "title": "Eurosystem weekly financial statement (15:00 CET, position as at the previous Friday): MonPol securities, MRO/LTRO, government deposits · MRO allotment", "type": "central_bank", "impact": "HIGH", "time_local": _fra(nxt(1), "15:00")})
     items.append({"date": nxt(2).isoformat(), "title": "MRO settlement (full allotment at the MRO rate)", "type": "central_bank", "impact": "LOW", "time_local": ""})
-    items.append({"date": nxt(4).isoformat(), "title": "APP / PEPP holdings update (~15:00 CET, holdings as at the previous Friday)", "type": "central_bank", "impact": "LOW", "time_local": "15:00 CET"})
+    items.append({"date": nxt(4).isoformat(), "title": "APP / PEPP holdings update (~15:00 CET, holdings as at the previous Friday)", "type": "central_bank", "impact": "LOW", "time_local": _fra(nxt(4), "15:00")})
     for a, b in cal.get("reserve_maintenance_periods_2026", []):
         items.append({"date": a, "title": "Reserve maintenance period starts (new DFR/MRO/MLF apply)", "type": "central_bank", "impact": "MEDIUM", "time_local": ""})
         items.append({"date": b, "title": "Last day of the reserve maintenance period — €STR / volume volatility day", "type": "rates", "impact": "MEDIUM", "time_local": ""})
     # Finanzagentur: auctions on Mondays (Bubill) / Tuesdays–Wednesdays (Bund, Bobl, Schatz) — the desk reads the results file the same afternoon
-    items.append({"date": nxt(0).isoformat(), "title": "Finanzagentur Bubill auction (results ~11:30 CET; XLSX same day)", "type": "fiscal", "impact": "LOW", "time_local": "11:30 CET"})
+    items.append({"date": nxt(0).isoformat(), "title": "Finanzagentur Bubill auction (results ~11:30 CET; XLSX same day)", "type": "fiscal", "impact": "LOW", "time_local": _fra(nxt(0), "11:30")})
     # monthly releases (approximate day; verified pattern on the portal)
     import calendar as _c
     for yy, mm in ((now.year, now.month), (now.year + (now.month // 12), now.month % 12 + 1)):
         items.append({"date": "%d-%02d-10" % (yy, mm), "title": "TARGET balances (TGB monthly, ~10th) · IRS convergence yields", "type": "fiscal", "impact": "LOW", "time_local": ""})
-        items.append({"date": "%d-%02d-27" % (yy, mm), "title": "BSI monetary developments (M1/M3, loans, ~27th) · MIR cost of borrowing · EURIBOR monthly average", "type": "banking", "impact": "MEDIUM", "time_local": "10:00 CET"})
+        items.append({"date": "%d-%02d-27" % (yy, mm), "title": "BSI monetary developments (M1/M3, loans, ~27th) · MIR cost of borrowing · EURIBOR monthly average", "type": "banking", "impact": "MEDIUM", "time_local": _fra("%d-%02d-27" % (yy, mm), "10:00")})
     for h in cal.get("target_holidays", []):
         items.append({"date": h, "title": "TARGET holiday (no ILM / €STR)", "type": "holiday", "impact": "LOW", "time_local": ""})
     upcoming = sorted([i for i in items if (i["date"] or "9999") >= d.isoformat()], key=lambda x: x["date"] or "9999")
