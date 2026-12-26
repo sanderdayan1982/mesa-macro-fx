@@ -1,0 +1,40 @@
+# Mesa Macro FX — tabla de las ocho (data/g8/flows.json). ÚNICO proceso que la escribe. Vive en su propia carpeta: refrescos y
+# resumen guardan y restauran data/mesa entera, y así ninguno puede devolver la tabla a una versión anterior.
+# Corre al terminar cualquier refresco, sobre el main ya consolidado; de uno en uno. Rechaza entradas más viejas que la tabla publicada.
+name: mesa-g8
+on:
+  workflow_run:
+    workflows: [refresh-usd, refresh-eur, refresh-gbp, refresh-jpy, refresh-chf, refresh-cad, refresh-aud, refresh-nzd]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mesa-g8
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements.txt
+      - name: Build and publish the G8 table
+        run: |
+          git config user.name "mesa-macro-bot"
+          git config user.email "bot@users.noreply.github.com"
+          # si otro refresco publica a la vez, se vuelve a calcular sobre el main nuevo: nunca se mezcla ni se fuerza
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m ingest.g8_flows || exit 1
+            git add data/g8/flows.json
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            git commit -q -m "mesa: G8 table $(date -u +%Y-%m-%dT%H:%MZ) [skip netlify]"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((5 * i))
+          done
+          echo "::error::G8 table not published after 4 attempts"; exit 1

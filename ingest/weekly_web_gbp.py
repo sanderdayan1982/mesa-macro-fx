@@ -94,7 +94,10 @@ def fetch_edition(reference: date, cfg: dict, http=None) -> Tuple[Optional[Dict[
             r = requests.get(u, headers=UA, timeout=60)
             return r.status_code, r.text
     time.sleep(cfg["t604u"]["weekly_report_web"]["pause_seconds"]["value"])
-    code, text = http(url)
+    try:
+        code, text = http(url)
+    except Exception as exc:  # lote 2 (26-dic-2026): sin respuesta no hay edición web; manda el IADB y el motivo queda en fetch_note y en el oplog
+        return None, "UNREACHABLE (%s)" % type(exc).__name__
     if code == 404:
         return None, "not published yet (HTTP 404)"
     if code != 200:

@@ -2397,6 +2397,7 @@ def fetch_usd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
 
     H41 = ["WALCL", "TREAST", "WSHOMCB", "WLCFLPCL", "WTREGEN", "WRESBAL", "WMTSECL1"]
     H41 = H41 + ["WDTGAL"]  # TGA nivel del miércoles para la liquidez neta (orden de Sander vía Rumi, 16-dic-2026)
+    H41 = H41 + ["WRBWFRBL", "WLFN", "WLRRAFOIAL"]  # lote 2: niveles del miércoles para /mesa/: reservas, billetes y repo oficial extranjero (WRESBAL es la MEDIA semanal; sigue en el voto y en el ranking)
     H8 = ["TOTBKCR", "TOTLL", "TOTCI", "DPSACBW027SBOG", "H8B3094NCBA"]
     if "daily" in lanes:
         _fred("fred_daily", ["RRPONTTLD"] + _ids("rates"), _since(4 * 365, 60))
@@ -2493,6 +2494,8 @@ def fetch_eur(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
         _ecb("ecb_daily", _ids("central_bank", "daily") + _ids("rates", "daily"), _since(8 * 365, 45))
     if "weekly_tue" in lanes:
         _ecb("ecb_weekly", _ids("central_bank", "weekly") + _ids("fiscal", "weekly"), _since(12 * 365, 120))
+        if not fx:  # lote 2: billetes y depósitos de no residentes, solo para la tabla de /mesa/ (no votan ni entran en la calidad)
+            _ecb("ecb_weekly_factors", ["ILM.W.U2.C.L010000.Z5.EUR", "ILM.W.U2.C.L060000.U4.EUR"], _since(12 * 365, 120))
         fa = PE.FinanzagenturProvider(fixtures_dir=fx, raw_dir=raw_dir)
         try:
             got = fa.fetch()
