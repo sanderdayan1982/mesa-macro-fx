@@ -85,9 +85,14 @@ def t_window_gaps():
     check(ok and all(3 <= len(r["window"]) <= 5 for r in ok), "m5 debe usar entre 3 y 5 observaciones")
     rows, _ = synth(30, 999, 0)
     check(all(len(r["window"]) == 5 for r in rows[5:] if r["mean5_bps"] is not None), "con dato diario m5 usa las últimas 5")
-    fs = data("rates")["derived"]["funding_stress_5d"]
+    # orden expresa de Sander, 26-dic-2026: «Sí, publica» (lote 1 y corregir las cuatro pruebas antiguas).
+    # With fewer than 3 observations the metric is withheld (rule of point 2 above): then it must be listed in quality.retenidas.
+    fs = data("rates")["derived"].get("funding_stress_5d")
     check(SPEC["window"] == {**SPEC["window"], "last_observations": 5, "max_business_days": 10, "min_observations": 3}, "config: ventana 5/10/3")
-    check("history" in fs and len(fs["history"]["dates"]) == len(fs["history"]["values"]), "historia del funding mal formada")
+    if fs is None:
+        check(any(r.get("clave") == "funding_stress_5d" and r.get("causa") for r in data("quality").get("retenidas") or []), "funding_stress_5d falta y no consta en quality.retenidas")
+    else:
+        check("history" in fs and len(fs["history"]["dates"]) == len(fs["history"]["values"]), "historia del funding mal formada")
 
 
 def t_lgfa_nzdm():

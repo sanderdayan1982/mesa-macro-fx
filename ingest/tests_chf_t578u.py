@@ -1,5 +1,5 @@
 """t578u · CHF definitive close: floor-leak lines, one fiscal sign convention, fiscal layer A on net issuance, EFV calendar."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
 import re
@@ -74,7 +74,8 @@ class FiscalSign(unittest.TestCase):
         for log, word in ((agent["daily_log_en"], r"net issuance to the private sector: week \(five sessions\) ([−+-]?[\d.,]+)"),
                           (agent["daily_log"], r"emisión neta al sector privado: semana \(cinco sesiones\) ([−+-]?[\d.,]+)")):
             f3 = re.search(word, log["F3"])
-            f4 = re.search(r"\bneta? ([−+-]?[\d.,]+) (?:bn|mm) CHF \((drain|drena|injection|inyecta)\)", log["F4"])
+            # orden expresa de Sander, 26-dic-2026: «Sí, publica» (lote 1 y corregir las cuatro pruebas antiguas): a small week prints in millions
+            f4 = re.search(r"\bneta? ([−+-]?[\d.,]+) (?:bn|mm|mn|M) CHF \((drain|drena|injection|inyecta)\)", log["F4"])
             self.assertTrue(f3 and f4, (log["F3"], log["F4"]))
             neg3, neg4 = f3.group(1).startswith(("−", "-")), f4.group(1).startswith(("−", "-"))
             self.assertEqual(neg3, neg4)
@@ -96,10 +97,16 @@ class FiscalLayer(unittest.TestCase):
         self.assertEqual((direction["date"], direction["value"]), (weekly["date"], weekly["value"]))
 
     def test_reconciliation_has_zero_unexplained(self):
-        rec = _data("fiscal")["derived"]["net_issuance_private_weekly"]["reconciliation"]
+        weekly = _data("fiscal")["derived"]["net_issuance_private_weekly"]
+        rec = weekly["reconciliation"]
         rows = {r["item_en"]: r["chf_mn"] for r in rec["rows"]}
         self.assertEqual(rows["Unexplained residual"], 0.0)
-        self.assertEqual(len(rec["sessions"]), 5)
+        # orden expresa de Sander, 26-dic-2026: «Sí, publica» (lote 1 y corregir las cuatro pruebas antiguas).
+        # A week with a Swiss holiday has fewer than five sessions (25-Dec-2026: four).
+        friday = date.fromisoformat(weekly["date"])
+        week = [(friday - timedelta(days=n)).isoformat() for n in range(4, -1, -1)]
+        closed = {d for k, v in CFG["calendar"].items() if k.startswith("ch_holidays_") for d in v}
+        self.assertEqual(rec["sessions"], [d for d in week if d not in closed])
 
 
 class FloorLeakLines(unittest.TestCase):

@@ -3,8 +3,9 @@ Ported from v2.0 regime.mjs, scenarios.mjs, alerts.mjs, revisions.mjs, oplog.mjs
 the Desk Standard: weighted block scores, LIQUIDITY_SCARCITY and FLOOR_FRICTION rules, orthogonal flags."""
 from __future__ import annotations
 import json
+import math
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
 LEVEL_RANK = {"NO DATA": -1, "SAFE": 0, "WATCH": 1, "STRESS": 2, "CRISIS": 3}
@@ -78,7 +79,15 @@ def block_regime_step(score: Optional[float], cuts: dict, prev_state: Optional[d
             "pending_days": ((datetime.fromisoformat(as_of[:10]) - datetime.fromisoformat(since[:10])).days if (as_of and since) else None)}
 
 
-def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[dict] = None, hist_dir: Optional[str] = None) -> dict:
+READING_CONTRACT = {
+    "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+    "not_a_state": {"regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+                    "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+                    "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+                    "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"}}
+
+
+def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[dict] = None, hist_dir: Optional[str] = None, today: Optional[str] = None) -> dict:
     """hist_dir = history/<ccy> (the append-only CSV archive); needed by the v0.4 daily5/weekly components — when None those prints are
     skipped with a note and the block reads NO SIGNAL (never the v0.3 score under the v0.4 cuts)."""
     rc = cfg["regime"]
@@ -139,7 +148,8 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
         if tag and (prev_state or {}).get("method_tag") != tag:
             # t578u: the block's vote changed method (CHF fiscal: net issuance instead of auction cover); prints of the old method
             # do not enter the smoothing mean — the confirmed regime is kept and the clock restarts on the new series
-            prev_state = {"confirmed": (prev_state or {}).get("confirmed")}
+            # lote 1 (26-dic-2026): when the new method was replayed, the replay's own regime is the starting point, not the old method's
+            prev_state = {"confirmed": b["signals"].get("method_seed") or (prev_state or {}).get("confirmed")}
         st = block_regime_step(sc, cuts, prev_state, b.get("as_of"), dual.get("persistence"))
         if tag:
             st["method_tag"] = tag
@@ -171,6 +181,9 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
                "state": st, "components": v3.get("components"), "engine": "0.4", "component": comp, "selected": spec.get("selected"),
                "print": {k: pr[k] for k in ("raw", "denominator", "denominator_date", "today", "note")},
                "v03_shadow": {"regime": v3["regime"], "score": v3["score"], "raw_regime": v3.get("raw_regime"), "cuts": v3.get("cuts"), "as_of": v3.get("as_of"), "state": v3.get("state")}}
+        gap = (blocks.get(name) or {}).get("coverage_gap") or {}
+        if gap and not gap.get("votes"):
+            out["coverage_note"], out["coverage_note_es"] = gap["note"], gap["note_es"]  # lote 1: the page says why the layer is silent
         if pr["score"] is None:
             out["last_confirmed"], out["last_as_of"] = st["confirmed"], prev.get("as_of")
         return out
@@ -182,7 +195,45 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
             return _blk_v04(name, spec, prev)
         return _blk_v03(name, prev.get("state") or {})
 
-    cbr, fir = _blk("central_bank"), _blk("fiscal")
+    def _sign_guard(name: str, out: dict) -> dict:
+        """Lote 1 (orden de Sander, 26-dic-2026), lente MMT/Mosler: the cuts are relative to the block's own era, so on their own they can
+        call DRAIN a deficit that is still adding net financial assets. INJECTION needs a flow strictly above zero and DRAIN strictly below;
+        zero is NEUTRAL; a missing, non-finite or out-of-date flow is NO SIGNAL. The relative reading of the composite score is kept in
+        composite_relative (it is not the pace of the flow). The hysteresis state is not touched."""
+        g = (dual.get("sign_guard") or {}).get(name)
+        if not isinstance(g, dict) or out["regime"] == "NO SIGNAL":
+            return out
+        e = _get(blocks, g["metric"])
+        v, d = e.get("value"), str(e.get("date") or "")[:10]
+        why = None
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v):
+            why = "missing or unreadable"
+        else:
+            try:
+                age = (date.fromisoformat(today or now_iso()[:10]) - date.fromisoformat(d)).days
+                why = "%d days old (limit %d)" % (age, g["max_age_days"]) if age > g["max_age_days"] else None
+            except ValueError:
+                why = "without a date"
+        if why:
+            out.update({"regime": "NO SIGNAL", "confirmed": "NO SIGNAL", "score": None, "last_confirmed": out["regime"],
+                        "coverage_note": "%s is %s: the layer gives no signal" % (g["metric"], why),
+                        "coverage_note_es": "Falta un dato vigente de %s: la capa no da señal" % g["metric"]})
+            return out
+        rel = out["regime"]
+        if rel == "NEUTRAL" or (rel == "DRAIN" and v < 0) or (rel == "INJECTION" and v > 0):
+            return out
+        k = "below" if rel == "DRAIN" else "above"
+        out.update({"regime": "NEUTRAL", "confirmed": "NEUTRAL",
+                    "composite_relative": {"side": rel, "band": k.upper() + "_BAND", "metric": g["metric"], "value": v, "date": e.get("date"), "unit": e.get("unit"),
+                                           "label": g["label_" + k], "label_es": g["label_" + k + "_es"]}})
+        return out
+
+    cbr, fir = _sign_guard("central_bank", _blk("central_bank")), _sign_guard("fiscal", _blk("fiscal"))
+    hz = _get(blocks, "fiscal.treasury_horizons")
+    if hz.get("rows"):
+        fir["flow_horizons"] = {k: hz.get(k) for k in ("date", "unit", "rows")}
+    for r in (cbr, fir):  # one official state per block; label / traffic_light stay as the block's own instant heuristic
+        r["canonical_traffic_light"] = {"INJECTION": "GREEN", "DRAIN": "RED", "NEUTRAL": "YELLOW"}.get(r["regime"], "NONE")
     dw = dual.get("weights") or {"central_bank": 0.6, "fiscal": 0.4}
     gth = dual.get("general_thresholds") or {"injection": 0.5, "drain": -0.5}
     era_start = dual.get("era_start")
@@ -269,7 +320,7 @@ def classify_regime(cfg: dict, blocks: Dict[str, dict], prev_regime: Optional[di
             flags.append(ov)
     tl = {"LIQUIDITY_INJECTION": "GREEN", "NEUTRAL": "YELLOW", "FLOOR_FRICTION": "YELLOW", "LIQUIDITY_DRAIN": "RED", "LIQUIDITY_SCARCITY": "RED", "NO SIGNAL": "NONE"}[regime]
     return {"regime": regime, "traffic_light": tl, "weighted_score": weighted, "block_scores": scores, "weights": w, "blocks_used": used,
-            "regimes": regimes, "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
+            "regimes": regimes, "method_version": rc.get("method_version"), "reading_contract": READING_CONTRACT, "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
             "flags": flags, "overlays": overlays, "inputs": {"reserves_level": r_lvl, "reserves_in_range": in_range, "reserves_above_range": res.get("above_range"), "spread_level": s_lvl, "spread_bps": spr.get("value"), "friction_confirmed": friction},
             "rules": rc.get("rules", {})}
 

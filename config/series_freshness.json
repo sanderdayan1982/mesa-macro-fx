@@ -1,0 +1,15 @@
+{
+ "origin": "Lote 1, orden de Sander 26-dic-2026: freshness measured series by series, not only by block",
+ "rule": "a series is LATE when its age passes the limit of its own frequency and no official next publication is still ahead; monthly and quarterly dates count from the end of their period; a series that only prints on event days (auctions, purchases, policy decisions) is counted as an event, never as late",
+ "limits_days": {"daily": 7, "weekly": 19, "ten_day": 25, "monthly": 80, "quarterly": 210, "annual": 500},
+ "events": {
+  "usd": [],
+  "eur": ["fr_it_es_eu_issuance", "settled_all", "bills_matured_all", "bond_redeemed_all", "coupons_paid_all", "settled_DE", "settled_FR", "settled_ES", "settled_IT", "settled_EU", "settled_ESM", "eu_outstanding_total"],
+  "gbp": ["iltr_net_daily", "iltr_cover", "gilt_issued_daily", "gilt_redeemed_private", "dmo_gilt_auction"],
+  "jpy": ["pooled_supplied", "jgb_purch_upto1y", "jgb_purch_1to3y", "jgb_purch_3to5y", "jgb_purch_5to10y", "jgb_purch_10to25y", "jgb_purch_over25y"],
+  "chf": ["coupons_market_paid"],
+  "cad": ["boc_primary_purchase", "band_low", "band_high"],
+  "aud": ["aofm_bond_tenders", "aofm_note_tenders", "aofm_settled", "tb_settled", "tn_settled", "tib_settled", "tn_matured", "tib_matured", "buybacks_settled"],
+  "nzd": ["tbill_yield_minus_ocr_bps", "tbill_bid_to_cover", "tbill_allocation", "tender_coverage", "tbill_net_contribution_daily", "overnight_interbank", "overnight_interbank_minus_ocr_bps", "band_position"]
+ }
+}

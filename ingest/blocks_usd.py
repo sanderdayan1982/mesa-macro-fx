@@ -134,6 +134,18 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     D["net_liquidity_wow_pct"] = entry("net_liquidity_wow_pct", nlw, "Net Liquidity Δ% w/w (≥ +2% NL UP · ≤ −2% NL DOWN; heurística heredada, sin dirección)", "weekly", "%", cfg, status="fresh" if nlw else "unavailable")
     sb = signal_band(D["net_liquidity_wow_pct"]["value"], nlw, th["net_liquidity_wow_pct"], "weekly")
     D["net_liquidity_wow_pct"].update({"signal": sb["signal"], "percentile": sb["percentile"], "thresholds": sb.get("thresholds", {})})
+    # Lote 1 (orden de Sander, 26-dic-2026): el voto de la Fed lee solo operaciones de la Fed. La caja del Tesoro (TGA) no entra: su
+    # efecto en reservas (−ΔTGA) y el flujo fiscal viven en el bloque del Tesoro. Net Liquidity y TGA siguen publicadas, sin voto.
+    ops = [(d, round(float(w) - float(r), 1)) for d, w in wa for r in [_value_on(rrp, d)] if w is not None and r is not None]
+    D["fed_operations"] = entry("fed_operations", ops, "Fed balance-sheet impulse, ex TGA = WALCL − ON RRP", "weekly", unit, cfg,
+                                status="fresh" if ops else "unavailable", equivalence_note=b["derived"]["fed_operations"]["formula"])
+    opw = S.pct_change_series(ops)
+    D["fed_operations_wow_pct"] = entry("fed_operations_wow_pct", opw, "Fed balance-sheet impulse, ex TGA, Δ% w/w (Fed vote)", "weekly", "%", cfg, status="fresh" if opw else "unavailable")
+    osb = signal_band(D["fed_operations_wow_pct"]["value"], opw, th["fed_operations_wow_pct"], "weekly")
+    ov = D["fed_operations_wow_pct"]["value"]
+    if ov is not None and ((osb["signal"] == "BAND_HIGH" and ov <= 0) or (osb["signal"] == "BAND_LOW" and ov >= 0)):
+        osb["signal"] = "NEUTRAL"  # a percentile alone never says «adds» on a week the Fed drained, nor the opposite
+    D["fed_operations_wow_pct"].update({"signal": osb["signal"], "percentile": osb["percentile"], "thresholds": osb.get("thresholds", {})})
     # H.4.1 status badges (exact rules)
     rv = E["reserves"]["value"]
     r_status = None if rv is None else "CRITICAL" if rv < 2500000 else "NERVOUS" if rv < 3000000 else "AMPLE"
@@ -170,8 +182,7 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
         flags.append("TGA_HEAVY_DRAIN")
     C = Comps(cfg, "mean2")
     C.level("reserves_status", {"AMPLE": 0.5, "NERVOUS": -1.0, "CRITICAL": -2.0}.get(r_status, 0.0))
-    C.flow("net_liquidity_band", 1.0 if sb["signal"] == "BAND_HIGH" else -1.0 if sb["signal"] == "BAND_LOW" else 0.0)
-    C.flow("tga_status", {"SAFE": 0.25, "DRAIN WATCH": -0.5, "HEAVY DRAIN": -1.0}.get(t_status, 0.0))
+    C.flow("fed_operations_band", 1.0 if osb["signal"] == "BAND_HIGH" else -1.0 if osb["signal"] == "BAND_LOW" else 0.0)
     C.level("rrp_status", -0.5 if D["rrp_status"]["badge"] == "WATCH" else 0.25)
     C.level("phase", {"QT": -0.25, "QE": 0.5}.get(phase, 0.0))
     if D["primary_credit_wow_pct"]["badge"] == "PANIC":
@@ -195,6 +206,8 @@ def build_central_bank(cfg: dict, data: Dict[str, Series], prev: Optional[dict] 
     label = "NO SIGNAL" if not res else ("INJECTION" if score >= 0.5 else "DRAIN" if score <= -0.5 else "NEUTRAL")
     tl = "NONE" if not res else "GREEN" if score >= 0.5 else "RED" if score <= -0.75 else "YELLOW"
     signals = {"traffic_light": tl, "score": score, "label": label, "flags": flags, "components": C.to_dict(),
+               # lote 1: the vote changed method; the replay of the new method to 16-Dec-2026 reads NEUTRAL (ACTA_LOTE1_20261226)
+               "method_tag": "fed_operations_v1", "method_seed": "NEUTRAL",
                "components_v04": dict(C04_CB.to_dict(), note="shadow (U1): daily −ΔON_RRP 5-session impulse in % of WRESBAL + H.4.1 weekly components"),
                "detail": "WRESBAL %s · NL Δ%% %s (%s) · TGA %s · RRP %s · Primary credit %s · phase %s" % (
                    r_status, D["net_liquidity_wow_pct"]["value"], NL_TXT.get(sb["signal"], sb["signal"]), t_status, D["rrp_status"]["badge"], D["primary_credit_wow_pct"]["badge"], phase),
@@ -246,6 +259,31 @@ def _z_incl(ser: Series, window: int = 30) -> Tuple[Series, Series, Series]:
         zs.append((ser[i][0], 0.0 if sd == 0 else round((vals[i] - m) / sd, 4)))
         ms.append((ser[i][0], round(m, 1))); sds.append((ser[i][0], round(sd, 1)))
     return zs, ms, sds
+
+
+HORIZONS = (1, 5, 7, 20, 60)
+
+
+def treasury_horizons(ntf: Series, issues: Series, redemptions: Series, tga: Series, unit: str) -> dict:
+    """Lote 1: the same flow on five windows, so a short drain inside a long injection is visible. ntf = spending − taxes (net financial
+    assets); debt = redemptions − issues (a swap of reserves for securities); reserves = −ΔTGA. The average is of the last 250 windows."""
+    debt = S.merge_series(redemptions, issues, lambda r, i: abs(r) - abs(i))
+    rows = []
+    for n in HORIZONS:
+        roll = S.rolling_sum(ntf, n)
+        if not roll:
+            continue
+        d, v = roll[-1]
+        base = [x for _, x in roll[-250:]] if len(roll) >= 250 else None
+        m = sum(base) / len(base) if base else None
+        sd = math.sqrt(sum((x - m) ** 2 for x in base) / (len(base) - 1)) if base else None
+        dm, tm = dict(S.rolling_sum(debt, n)), dict(S.rolling_sum(S.diff_series(tga), n))
+        rows.append({"sessions": n, "net_flow": round(v, 1), "direction": "INJECTION" if v > 0 else "DRAIN" if v < 0 else "ZERO",
+                     "average_250": None if m is None else round(m, 1), "z_250": None if not sd else round((v - m) / sd, 2),
+                     "against_average": None if m is None else "ABOVE" if v > m else "BELOW" if v < m else "EQUAL",
+                     "debt_operations": None if d not in dm else round(dm[d], 1), "reserve_effect": None if d not in tm else round(-tm[d], 1)})
+    return {"label": "Treasury flow by horizon (spending − taxes; debt operations; −ΔTGA on reserves)", "value": None, "unit": unit,
+            "status": "fresh" if rows else "unavailable", "date": ntf[-1][0] if ntf else None, "rows": rows}
 
 
 def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None) -> dict:
@@ -311,6 +349,7 @@ def build_fiscal(cfg: dict, data: Dict[str, Series], prev: Optional[dict] = None
     ntf20, ntf60 = S.rolling_sum(ntf, 20), S.rolling_sum(ntf, 60)
     D["ntf_20d"] = entry("ntf_20d", ntf20, "NTF 20-session cumulative (structural impulse, Z vs 250 sessions)", "daily", unit, cfg, status="fresh" if ntf20 else "unavailable", z_window=250)
     D["ntf_60d"] = entry("ntf_60d", ntf60, "NTF 60-session cumulative (structural impulse, Z vs 250 sessions)", "daily", unit, cfg, status="fresh" if ntf60 else "unavailable", z_window=250)
+    D["treasury_horizons"] = treasury_horizons(ntf, raw["debt_issues"], raw["debt_redemptions"], tga, unit)
     # FYTD vs the same point of the previous fiscal year (DTS cumulative fields; needs ≥ 13 months of history)
     fy_now = D["net_treasury_flow_fytd"]
     fyser = S.clean(S.merge_series(S.merge_series(S.clean(data.get("DTS:tot_wd_tx|fytd", [])), S.clean(data.get("DTS:debt_redemptions|fytd", [])), lambda w, r: abs(w) - abs(r)),

@@ -121,6 +121,14 @@
      "formula": "WALCL − WDTGAL (TGA Wednesday level) − RRPONTTLD on a common Wednesday only (orden de Sander vía Rumi, 16-dic-2026); a missing leg is absent (no carry-forward of an earlier ON RRP). orden INTEGRIDAD-01 de Sander 14-nov-2026",
      "unit": "USD millions"
     },
+    "fed_operations": {
+     "formula": "WALCL − RRPONTTLD on a common Wednesday only; the Treasury cash (TGA) is excluded. Lote 1, orden de Sander 26-dic-2026: it is the flow leg of the Fed vote",
+     "unit": "USD millions"
+    },
+    "fed_operations_wow_pct": {
+     "formula": "Δ% w/w of fed_operations",
+     "signal": "era P85 and > 0 = Fed adds · era P15 and < 0 = Fed drains · ±2% absolute · else NEUTRAL"
+    },
     "net_liquidity_wow_pct": {
      "formula": "Δ% w/w of net_liquidity",
      "signal": "≥ +2% NL UP · ≤ −2% NL DOWN · else NEUTRAL (H.4.1 rule, heurística heredada sin dirección)"
@@ -183,6 +191,16 @@
      "method": "absolute",
      "crisis_above": 20,
      "note": "H.4.1: +20% weekly = PANIC / bank in trouble"
+    },
+    "fed_operations_wow_pct": {
+     "window": "156w",
+     "risk_on_above": "p85",
+     "risk_off_below": "p15",
+     "secondary_absolute": {
+      "risk_on": 2.0,
+      "risk_off": -2.0
+     },
+     "note": "same band as net_liquidity_wow_pct, applied to the Fed's own operations; a side also needs its own sign"
     },
     "net_liquidity_wow_pct": {
      "window": "156w",
@@ -690,6 +708,7 @@
   }
  },
  "regime": {
+  "method_version": "lote1-2026-12-26",
   "weights": {
    "central_bank": 0.4,
    "rates": 0.25,
@@ -730,7 +749,7 @@
   },
   "dual": {
    "version": "0.3",
-   "status": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-06-01, 223 weeks)",
+   "status": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-06-01, 223 weeks); Fed vote on Fed operations only, recalibrated 2026-12-26 (calibration/usd_lote1)",
    "era_start": "2022-06-01",
    "anchor_percentiles": true,
    "level_weight": 1.0,
@@ -749,12 +768,23 @@
     "injection": 0.5,
     "drain": -0.5
    },
+   "sign_guard": {
+    "fiscal": {
+     "metric": "fiscal.ntf_60d",
+     "max_age_days": 7,
+     "label_below": "FLOW INJECTING, COMPOSITE SCORE BELOW ITS BAND",
+     "label_below_es": "EL FLUJO INYECTA, PUNTUACIÓN COMPUESTA BAJO SU BANDA",
+     "label_above": "FLOW NOT INJECTING, COMPOSITE SCORE ABOVE ITS BAND",
+     "label_above_es": "EL FLUJO NO INYECTA, PUNTUACIÓN COMPUESTA SOBRE SU BANDA",
+     "note": "Lote 1, orden de Sander 26-dic-2026 (lente MMT/Mosler): the Treasury reads DRAIN only if the 60-session Net Treasury Flow is negative, INJECTION only if it is positive; zero is NEUTRAL; missing or older than max_age_days is NO SIGNAL"
+    }
+   },
    "block_thresholds": {
     "central_bank": {
-     "injection_enter": 0.11,
-     "injection_exit": 0.0,
+     "injection_enter": 0.25,
+     "injection_exit": 0.125,
      "drain_enter": -0.5,
-     "drain_exit": -0.3,
+     "drain_exit": -0.31,
      "level_weight": 1.0,
      "evidence": {
       "injection": "frecuencia_de_era",

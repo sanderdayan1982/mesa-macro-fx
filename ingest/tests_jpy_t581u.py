@@ -221,8 +221,16 @@ class CalendarAndPublicationTests(unittest.TestCase):
         self.assertTrue(all(e.get("source_url", "").startswith("https://") for e in events))
 
     def test_retired_deduced_intervention_is_absent_from_published_jpy(self):
+        # orden expresa de Sander, 26-dic-2026: «Sí, publica» (lote 1 y corregir las cuatro pruebas antiguas).
+        # The Ministry's own release date for its official total is a calendar event, not a deduced intervention.
+        official_release = "MoF monthly foreign exchange intervention total"
+        calendar = json.loads((ROOT / "data" / "jpy" / "calendar.json").read_text())
+        events = [e for v in calendar.values() if isinstance(v, list) for e in v if isinstance(e, dict)]
+        self.assertTrue(all(str(e.get("source_url")).startswith("https://www.mof.go.jp/") for e in events if e.get("title_en") == official_release))
+
         def check(value, authorized=False):
             if isinstance(value, dict):
+                authorized = authorized or value.get("title_en") == official_release
                 local = authorized or str(value.get("source_id") or value.get("source_url") or "").startswith(
                     "https://www.mof.go.jp/english/policy/international_policy/reference/feio/")
                 for key, element in value.items():

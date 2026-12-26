@@ -486,6 +486,9 @@ def _build_eur(cb: dict, fi: dict, reg: dict) -> dict:
             _es_num(_div(ni5, 1000.0), 1, signed=True),
         )
     )
+    gap = (fi.get("coverage_gap") or {}).get("issuers") or {}
+    if gap and ni5 is not None:  # lote 1: an incomplete estimate travels with its warning
+        fi_msg = fi_msg[:-2] + " EST, sin subastas de %s)." % ", ".join("%s desde %s" % (i, gap[i]) for i in sorted(gap))
     return _bulletin(reg, cb_msg, fi_msg, ex_d, gd_d, _direction(ex_chg), _direction(gd_wow, invert=True))
 
 

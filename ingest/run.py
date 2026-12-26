@@ -2719,21 +2719,41 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
                 import shutil
                 os.makedirs(hist_dir, exist_ok=True)
                 shutil.copy(os.path.join(hx, "es_tesoro_auctions.csv"), es_arch)  # seed with the 2022→2026-09 crawl
-            known = {r["nid"] for r in csv.DictReader(open(es_arch, encoding="utf-8"))} if os.path.exists(es_arch) else set()
-            new_rows = []
-            for page in range(0, 3 if a.backfill else 2):
-                items = O.es_parse_listing(_get(O.ES_LIST % page))
+            stored = list(csv.DictReader(open(es_arch, encoding="utf-8"))) if os.path.exists(es_arch) else []
+            known = {r["nid"] for r in stored}
+            lots = {(r["auction"], r["maturity"]) for r in stored}  # the site renumbered its pages: one lot = auction date + maturity
+            last_es = max((r["auction"] for r in stored), default="")
+            new_rows, moved = [], []
+            first_page = ""
+            for page in range(0, 8):  # back to the last stored auction (two pages at least)
+                listing = _get(O.es_page_url(first_page, page))
+                first_page = first_page or listing
+                items = O.es_parse_listing(listing)
+                if not items:
+                    if page == 0:
+                        raise ProviderError("tesoro.es listing without auction links")
+                    break
                 for it in items:
                     if it["nid"] in known:
                         continue
-                    html = _get(O.ES_BASE + it["href"])
+                    if it["date"] < last_es and it["date"] in {r["auction"] for r in stored}:
+                        continue
+                    html = _get(it["href"] if it["href"].startswith("http") else O.ES_BASE + it["href"])
                     for r in O.es_parse_auction_page(html, it["title"], it["nid"]):
+                        if (r["auction"], r["maturity"]) in lots:
+                            continue
+                        lots.add((r["auction"], r["maturity"]))
+                        if r["settlement_printed"] != r["settlement"]:
+                            moved.append({"auction": r["auction"], "maturity": r["maturity"], "settlement_printed": r["settlement_printed"],
+                                          "settlement_used": r["settlement"], "basis": r["settlement_basis"]})
                         new_rows.append({"nid": it["nid"], "list_date": it["date"], "title": it["title"], "plazo": "", "denominacion": "", "auction": r["auction"], "maturity": r["maturity"],
                                          "settlement": r["settlement"], "nominal_bid": "", "nominal_alloc": r["nominal"], "nominal_2nd": 0, "cash_alloc": r["cash"], "cash_2nd": 0,
                                          "btc": r["cover"] if r["cover"] is not None else "", "avg_yield": r["yield"] if r["yield"] is not None else "", "marginal_yield": ""})
                     known.add(it["nid"])
                     _time.sleep(0.8)
                 _time.sleep(1.0)
+                if page >= 1 and min(it["date"] for it in items) <= last_es:
+                    break
             if new_rows:
                 exists = os.path.exists(es_arch)
                 with open(es_arch, "a", newline="", encoding="utf-8") as f:
@@ -2742,6 +2762,14 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
                         w.writeheader()
                     for r in new_rows:
                         w.writerow(r)
+            if moved:  # printed date, date used and how sure it is
+                adj = os.path.join(hist_dir, "es_settlement_adjusted.csv")
+                exists = os.path.exists(adj)
+                with open(adj, "a", newline="", encoding="utf-8") as f:
+                    w = csv.DictWriter(f, fieldnames=list(moved[0].keys()))
+                    if not exists:
+                        w.writeheader()
+                    w.writerows(moved)
             recs += O.es_records_from_csv(es_arch)
             notes["ES"] = "%d new auction pages" % len(new_rows)
         except Exception as e:  # noqa
@@ -2918,7 +2946,8 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
     # 13.xlsx 2025→, no coupons); ESM stays one-sided — see ops_eur / ops_eur_lines module docstrings
     lines = O.de_lines(de_hist, outstanding) + Q.eu_lines(eu_q_recs, eu_out)
     fr_recon, it_info, es_info = _eur_lines_fr_it_es(lines, fx, hx, hist_dir, raw_dir, a, fr_hist, fr_html, recs, _get, _pdf_text, errors, notes)
-    fl = O.issuance_flows(recs, days, lines)
+    ends = {} if fx else O.coverage_ends(recs, date.today().isoformat())
+    fl = O.issuance_flows(recs, days, lines, ends)
     n_by = {iss: sum(1 for l in lines if l["issuer"] == iss) for iss in ("DE", "EU", "FR", "IT", "ES")}
     notes["bonds"] = ("redemptions + coupons GROSS from %d DE (1999→) + %d EU (2020→) + %d FR (1999→; buybacks by month from %d reviews, %d/%d alive lines "
                       "reconciled ±1 %% to the AFT list of %s) + %d IT lines (MEF snapshots %s→%s; BOT via the bill records, EMTN/GLOBAL excluded, %d CCTeu without coupons); "
@@ -2947,6 +2976,7 @@ def _eur_v04(cfg: dict, a, blocks: Dict[str, dict], data: dict, de_rows, hist_di
     coverage = {iss: S.clean(sorted((d, round(sum(v) / len(v), 3)) for d, v in m.items())) for iss, m in cov_by.items()}
     V4.enrich_fiscal(blocks["fiscal"], cfg, fl, cal, de_ahead, ni_weekly, impulse, coverage, last_by, ex[-1][1] if ex else None)
     V4.enrich_fiscal_eu_esm(blocks["fiscal"], cfg, eu_cal, esm_cal, notes)
+    V4.mark_coverage(blocks["fiscal"], ends, O.CORE_ISSUERS)
     V4.enrich_central_bank(blocks["central_bank"], cfg)
     for k, ser in (("net_issuance_private_daily", fl["net_issuance_private_daily"]), ("net_issuance_private_weekly", ni_weekly), ("fiscal_impulse_v04_weekly", impulse),
                    ("bond_redeemed_all", fl.get("bond_redeemed_all", [])), ("coupons_paid_all", fl.get("coupons_paid_all", []))):
@@ -3229,7 +3259,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     for g in gated:
         E.log_event(oplog, "VOTE_GATE", g["block"], {"withheld": [x["key"] for x in g["inputs"]]})
     # ── regime, scenarios, alerts, revisions ──
-    regime = E.classify_regime(cfg, blocks, load_json(os.path.join(data_dir, "regime.json")), hist_dir=hist_dir)  # hist_dir: v0.4 components read the archive
+    regime_before = load_json(os.path.join(data_dir, "regime.json")) or {}
+    regime = E.classify_regime(cfg, blocks, regime_before or None, hist_dir=hist_dir)  # hist_dir: v0.4 components read the archive
     pt = fiscal_flows_score_point(regime)  # jefe de mesa v2 (Treasury column): archive the v0.3 fiscal flows-only score
     if pt:
         append_history_csv(os.path.join(hist_dir, "fiscal_flows_score.csv"), "fiscal_flows_score", [pt])
@@ -3268,7 +3299,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     rh["weeks"] = rh["weeks"][-52:]
     prev_reg = rh.get("current")
     if prev_reg and prev_reg != regime["regime"]:
-        rh["changelog"].insert(0, {"timestamp": E.now_iso(), "old": prev_reg, "new": regime["regime"], "score": regime["weighted_score"], "cause": "DATA_DRIVEN"})
+        rh["changelog"].insert(0, {"timestamp": E.now_iso(), "old": prev_reg, "new": regime["regime"], "score": regime["weighted_score"],
+                                   "cause": "DATA_DRIVEN" if regime.get("method_version") == regime_before.get("method_version") else "MODEL_MIGRATION"})
         rh["changelog"] = rh["changelog"][:50]
         E.log_event(oplog, "REGIME_CHANGE", "system", {"old": prev_reg, "new": regime["regime"]})
     rh["current"] = regime["regime"]
@@ -3283,6 +3315,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # t514u: publication rule FRESCA / REFERENCIA (withheld series only in quality.json; v0.4 shadow out of the bots' JSONs)
     PC.publish(cfg, blocks, quality, ROOT, ccy, gated)
+    from . import series_freshness as SF  # lote 1: every series on its own rhythm, beside the block badges
+    quality["series_freshness"] = SF.measure(ccy, blocks, quality.get("withheld"), today)
     # ── write outputs ──
     if ccy == "gbp":
         from .blocks_gbp_t597u import annotate_states
