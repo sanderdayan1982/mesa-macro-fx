@@ -1,6 +1,6 @@
 {
  "currency": "EUR",
- "generated_at": "2026-12-25T19:59:22+00:00",
+ "generated_at": "2026-12-26T00:42:37+00:00",
  "as_of": "2026-12-23",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
@@ -96,18 +96,19 @@
     ],
     "score_v02": 0.34,
     "score_flows_only": 0.44
-   }
+   },
+   "canonical_traffic_light": "RED"
   },
   "fiscal": {
-   "regime": "INJECTION",
-   "confirmed": "INJECTION",
+   "regime": "NO SIGNAL",
+   "confirmed": "NO SIGNAL",
    "canonical": "confirmed",
-   "score": 0.8168,
+   "score": null,
    "label": "NEUTRAL",
    "traffic_light": "YELLOW",
-   "as_of": "2026-12-24",
+   "as_of": "2026-12-25",
    "detail": "govt deposits 79936.0 M (Δw -5895.0, p30.0) · impulse 4w 2481.0 (p46.81) · 13w 10690.0 · deficit -3.2404% GDP (LARGE DEFICIT (injection)) · DE b/c 2.0 (STRONG, avg26 1.63) · TARGET Δ3m 25893.0 · rule NEUTRAL",
-   "raw_regime": "INJECTION",
+   "raw_regime": "NO SIGNAL",
    "cuts": {
     "injection_enter": 0.1427,
     "injection_exit": -0.0359,
@@ -126,11 +127,11 @@
    },
    "state": {
     "confirmed": "INJECTION",
-    "raw": "INJECTION",
-    "effective_score": 0.653,
+    "raw": "NO SIGNAL",
+    "effective_score": null,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-24",
+    "as_of": "2026-12-25",
     "recent": [
      [
       "2026-12-17",
@@ -157,7 +158,6 @@
       0.8168
      ]
     ],
-    "pending_days": null,
     "engine": "0.4"
    },
    "components": {
@@ -194,11 +194,11 @@
    },
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
-    "raw": 16809.741,
+    "raw": 70.741,
     "denominator": 2058050.0,
     "denominator_date": "2026-12-23",
-    "today": "2026-12-25",
-    "note": null
+    "today": "2026-12-26",
+    "note": "vote gate t514u: issuance_FR sin dato nuevo"
    },
    "v03_shadow": {
     "regime": "NEUTRAL",
@@ -230,14 +230,19 @@
      ],
      "pending_days": null
     }
-   }
+   },
+   "coverage_note": "Auction results missing: FR since 2026-10-21. The flow counts neither side of that issuer after that date; the Treasury layer does not vote until they return.",
+   "coverage_note_es": "Faltan resultados de subastas: FR desde 2026-10-21. El flujo no cuenta ninguna de las dos caras de ese emisor desde esa fecha; la capa Tesoro no vota hasta que vuelvan.",
+   "last_confirmed": "INJECTION",
+   "last_as_of": "2026-12-24",
+   "canonical_traffic_light": "NONE"
   },
   "general": {
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.337,
-   "rule": "conflict (DRAIN vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.34 shown for context",
+   "score": 0.34,
+   "rule": "single block (central_bank) — the other has no signal: no agreement possible → NEUTRAL by the agreement rule (v0.3)",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.7,
@@ -275,6 +280,16 @@
    },
    "level_weight": 1.0,
    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-09-14, 208 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
+  }
+ },
+ "method_version": "lote1-2026-12-26",
+ "reading_contract": {
+  "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+  "not_a_state": {
+   "regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+   "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+   "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+   "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -387,7 +402,7 @@
    "active": false,
    "conditions_met": 1,
    "total": 4,
-   "unknown": 1,
+   "unknown": 2,
    "required": [
     "regime.fiscal == DRAIN"
    ],
@@ -395,7 +410,7 @@
    "details": [
     {
      "condition": "regime.fiscal == DRAIN",
-     "met": false
+     "met": null
     },
     {
      "condition": "fiscal.fiscal_regime == DRAIN",
@@ -415,18 +430,18 @@
    "id": "L5",
    "name": "Fiscal injection into excess liquidity",
    "bias": "FISCAL INJECTION",
-   "active": true,
-   "conditions_met": 2,
+   "active": false,
+   "conditions_met": 1,
    "total": 4,
-   "unknown": 1,
+   "unknown": 2,
    "required": [
     "regime.fiscal == INJECTION"
    ],
-   "required_met": true,
+   "required_met": false,
    "details": [
     {
      "condition": "regime.fiscal == INJECTION",
-     "met": true
+     "met": null
     },
     {
      "condition": "fiscal.fiscal_regime == INJECTION",
@@ -444,9 +459,10 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly",
+  "lane": "all",
   "backfill": false,
   "errors": [
+   "ecb_monthly: BSI.M.U2.Y.U.A20T.A.1.U2.2240.Z01.E: https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.U.A20T.A.1.U2.2240.Z01.E: The read operation timed out",
    "eu_v04: HTTP 429 for https://commission.europa.eu/eu-bills-2026_en"
   ]
  }
