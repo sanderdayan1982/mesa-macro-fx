@@ -1,6 +1,6 @@
 {
  "currency": "CHF",
- "generated_at": "2026-12-25T17:05:03+00:00",
+ "generated_at": "2026-12-26T03:03:12+00:00",
  "as_of": "2026-12-18",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
@@ -66,7 +66,8 @@
      "p_low": -2990.6,
      "p_high": 3564.2
     }
-   }
+   },
+   "canonical_traffic_light": "YELLOW"
   },
   "fiscal": {
    "regime": "NEUTRAL",
@@ -115,7 +116,8 @@
      "p_low": -242.462,
      "p_high": 116.46
     }
-   }
+   },
+   "canonical_traffic_light": "YELLOW"
   },
   "general": {
    "regime": "NEUTRAL",
@@ -158,6 +160,16 @@
    },
    "level_weight": 1.0,
    "calibration": "t569u A+B signals; original regime weights and confirmation retained"
+  }
+ },
+ "method_version": null,
+ "reading_contract": {
+  "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+  "not_a_state": {
+   "regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+   "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+   "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+   "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",

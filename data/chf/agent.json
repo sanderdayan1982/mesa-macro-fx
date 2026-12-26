@@ -1,7 +1,7 @@
 {
  "currency": "CHF",
  "template": "1.0 (ronda 3, 2026-09-09)",
- "generated_at": "2026-12-25T17:05:03+00:00",
+ "generated_at": "2026-12-26T03:03:12+00:00",
  "as_of": "2026-12-18",
  "regime": "NEUTRAL",
  "regime_enum": [
@@ -875,7 +875,7 @@
    "type": "rates",
    "impact": "MEDIUM",
    "time_local": "10:00 / 11:00 Zurich",
-   "days_until": 3,
+   "days_until": 2,
    "title_en": "SNB rates file and SARON (T-1) + Confederation NSS curve (11:00)"
   },
   {
@@ -884,7 +884,7 @@
    "type": "central_bank",
    "impact": "HIGH",
    "time_local": "10:00 Zurich",
-   "days_until": 3,
+   "days_until": 2,
    "title_en": "SNB weekly sight deposits (week to Friday) — domestic and other deposits"
   },
   {
@@ -893,7 +893,7 @@
    "type": "fiscal",
    "impact": "MEDIUM",
    "time_local": "10:30–11:00 Zurich",
-   "days_until": 4,
+   "days_until": 3,
    "title_en": "Confederation Treasury bill auction"
   },
   {
@@ -902,7 +902,7 @@
    "type": "central_bank",
    "impact": "MEDIUM",
    "time_local": "09:00 Zurich",
-   "days_until": 6,
+   "days_until": 5,
    "title_en": "SNB money-market operations (gmges.xlsx, previous month) + SNB Bills register"
   },
   {
@@ -912,7 +912,7 @@
    "impact": "MEDIUM",
    "time_local": "11:00–11:30 Zurich",
    "source": "https://marketoperations.snb.ch/en/snb-bills",
-   "days_until": 6,
+   "days_until": 5,
    "title_en": "SNB Bills auction"
   },
   {
@@ -921,7 +921,7 @@
    "type": "fiscal",
    "impact": "MEDIUM",
    "time_local": "10:30–11:00 Zurich",
-   "days_until": 11,
+   "days_until": 10,
    "title_en": "Confederation Treasury bill auction"
   },
   {
@@ -931,7 +931,7 @@
    "impact": "MEDIUM",
    "time_local": "11:00–11:30 Zurich",
    "source": "https://marketoperations.snb.ch/en/snb-bills",
-   "days_until": 13,
+   "days_until": 12,
    "title_en": "SNB Bills auction"
   },
   {
@@ -940,7 +940,7 @@
    "type": "fiscal",
    "impact": "MEDIUM",
    "time_local": "10:30–11:00 Zurich",
-   "days_until": 18,
+   "days_until": 17,
    "title_en": "Confederation Treasury bill auction"
   },
   {
@@ -949,7 +949,7 @@
    "type": "central_bank",
    "impact": "MEDIUM",
    "time_local": "",
-   "days_until": 19,
+   "days_until": 18,
    "title_en": "SNB monthly balance sheet (snbbipo) — publication day to confirm"
   },
   {
@@ -960,7 +960,7 @@
    "time_local": "11:00 Zurich",
    "status": "firm",
    "optional": false,
-   "days_until": 19,
+   "days_until": 18,
    "title_en": "Confederation bond auction"
   },
   {
@@ -970,7 +970,7 @@
    "impact": "MEDIUM",
    "time_local": "11:00–11:30 Zurich",
    "source": "https://marketoperations.snb.ch/en/snb-bills",
-   "days_until": 20,
+   "days_until": 19,
    "title_en": "SNB Bills auction"
   },
   {
@@ -979,7 +979,7 @@
    "type": "fiscal",
    "impact": "MEDIUM",
    "time_local": "10:30–11:00 Zurich",
-   "days_until": 25,
+   "days_until": 24,
    "title_en": "Confederation Treasury bill auction"
   }
  ],
@@ -1034,7 +1034,7 @@
      "v13": 0.79,
      "pct_era": 0.962,
      "z": 1.74,
-     "as_of": "2026-12-16",
+     "as_of": "2026-12-23",
      "rank_prev_week": 1,
      "rank_4w_ago": 1,
      "zero_cross": false,
@@ -1112,7 +1112,7 @@
    "panel": {
     "replay_end": "2026-09-04",
     "live_extension": {
-     "CAD": 18,
+     "CAD": 19,
      "GBP": 2,
      "AUD": 15,
      "JPY": 56,
@@ -2107,10 +2107,11 @@
    "started": "2026-09-11",
    "archive": "history/mesa/jefe_weekly.csv",
    "fridays_archived": 16,
+   "fridays_late_capture": 0,
    "first": "2026-09-11",
    "last": "2026-12-25",
    "oos_test_at_fridays": 26,
-   "rule": "ranking congelado cada viernes (última escritura del día); test fuera de muestra prerregistrado (PREREGISTRO_T1T2_V04_Y_OOS.md) a las 26 semanas: IC de las Z archivadas contra el retorno residual a 13 s, mismo método, una mirada"
+   "rule": "ranking congelado cada viernes (última escritura del día); test fuera de muestra prerregistrado (PREREGISTRO_T1T2_V04_Y_OOS.md) con 26 viernes archivados cuyo retorno a 13 s ya se conoce (≈ 39 semanas desde el arranque): IC de las Z archivadas contra el retorno residual, mismo método, una mirada"
   },
   "labels_tercile": {
    "CAD": "abundante",
@@ -2236,7 +2237,7 @@
      "column": "WRESBAL",
      "era_start": "2022-06-01",
      "equivalence_quality": "high",
-     "note": "H.4.1 Wednesday levels via FRED (Thu 16:30 ET = 22:30 WAT). Net Liquidity = WALCL − WDTGAL − RRPONTTLD, Wednesday levels, same Wednesday only. All $M."
+     "note": "H.4.1 via FRED (Thu 16:30 ET = 22:30 WAT): Wednesday levels, except reserves WRESBAL, which is the WEEKLY AVERAGE (vote and ranking); the Wednesday level WRBWFRBL feeds the G8 flow table. Net Liquidity = WALCL − WDTGAL − RRPONTTLD, Wednesday levels, same Wednesday only. All $M."
     },
     "treasury": {
      "driver_v03": "frecuencia_de_era / frecuencia_de_era",
@@ -2263,7 +2264,7 @@
     }
    }
   },
-  "generated_at": "2026-12-25T17:05:03+00:00",
+  "generated_at": "2026-12-26T03:03:13+00:00",
   "stamp": "ec8683ddb8e0",
   "ranking": [
    {
