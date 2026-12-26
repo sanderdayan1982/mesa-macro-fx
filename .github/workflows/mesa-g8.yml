@@ -1,4 +1,5 @@
-# Mesa Macro FX — tabla de las ocho (data/mesa/g8_flows.json). ÚNICO proceso que la escribe: los refrescos de cada divisa ya no la tocan.
+# Mesa Macro FX — tabla de las ocho (data/g8/flows.json). ÚNICO proceso que la escribe. Vive en su propia carpeta: refrescos y
+# resumen guardan y restauran data/mesa entera, y así ninguno puede devolver la tabla a una versión anterior.
 # Corre al terminar cualquier refresco, sobre el main ya consolidado; de uno en uno. Rechaza entradas más viejas que la tabla publicada.
 name: mesa-g8
 on:
@@ -30,7 +31,7 @@ jobs:
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             python -m ingest.g8_flows || exit 1
-            git add data/mesa/g8_flows.json
+            git add data/g8/flows.json
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
             git commit -q -m "mesa: G8 table $(date -u +%Y-%m-%dT%H:%MZ) [skip netlify]"
             if git push origin HEAD:main; then exit 0; fi

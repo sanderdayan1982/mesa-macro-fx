@@ -61,13 +61,27 @@ class Windows(unittest.TestCase):
         self.assertIn("2026-11-26", off)      # Acción de Gracias: el saldo enlaza
         self.assertNotIn("2026-11-30", off)   # sesión perdida: 15 no enlaza con 20
 
+    def test_linked_balances_alone_do_not_prove_a_holiday(self):
+        """Astra 4 (2.ª revisión): un martes perdido cuyo saldo enlaza por casualidad sigue siendo un hueco."""
+        opn = {"2026-11-25": 10.0, "2026-11-27": 12.0, "2026-12-01": 12.0, "2026-12-03": 12.0}
+        cls = {"2026-11-25": 12.0, "2026-11-27": 12.0, "2026-12-01": 12.0, "2026-12-03": 9.0}
+        self.assertEqual(G.us_closed(opn, cls), {"2026-11-26"})
 
-def usd_desk(r, skip=()):
+    def test_federal_holidays_match_the_archive(self):
+        """Los días laborables sin DTS desde junio de 2025 son exactamente los festivos federales."""
+        s = G.Desk("usd", ROOT).csv("DTS:tga_open")
+        a, b = date.fromisoformat(min(s)), date.fromisoformat(max(s))
+        gone = {d.isoformat() for d in (a + timedelta(days=i) for i in range((b - a).days)) if d.weekday() < 5 and d.isoformat() not in s}
+        fed = {d for y in range(a.year, b.year + 1) for d in G.fed_holidays(y) if a.isoformat() < d < b.isoformat() and date.fromisoformat(d).weekday() < 5}
+        self.assertEqual(gone, fed)
+
+
+def usd_desk(r, skip=(), zero=()):
     """Semana al 16-dic-2026 en miniatura y caja diaria hasta el 23: 5 × −15 y 5 × +8."""
     days = [d for d in ((date(2026, 12, 7) + timedelta(days=i)) for i in range(17)) if d.weekday() < 5]
     bal, rows = 800000.0, {k: [] for k in ("debt_issues", "debt_redemptions", "tga_open", "tga_close")}
     for d in (x.isoformat() for x in days):
-        step = 15000 if d <= "2026-12-16" else -8000
+        step = 0 if d in zero else 15000 if d <= "2026-12-16" else -8000
         if d not in skip:
             for k, v in (("debt_issues", 30000), ("debt_redemptions", 20000), ("tga_open", bal), ("tga_close", bal + step)):
                 rows[k].append((d, v))
@@ -102,6 +116,21 @@ class Usd(unittest.TestCase):
         L = G.flows("usd", self.tmp.name, 30000.0)["latest"]
         five = [x for x in L["rows"] if x["sessions"] == 5][0]
         self.assertEqual((L["to"], five["treasury"]["bn"], five["debt"]["bn"], five["net"]["bn"]), ("2026-12-23", 40.0, -50.0, 90.0))
+
+    def test_a_zero_flow_session_counts(self):
+        """Astra 4 (2.ª revisión): variación de caja 0 = sesión válida. Cinco son cinco, no seis."""
+        usd_desk(self.tmp.name, zero=("2026-12-21",))
+        five = G.flows("usd", self.tmp.name, 30000.0)["latest"]["rows"][0]
+        self.assertEqual((five["sessions"], five["start"]), (5, "2026-12-16"))
+        self.assertEqual((five["debt"]["bn"], five["treasury"]["bn"], five["net"]["bn"], five["debt"]["status"]), (-50.0, 32.0, 82.0, "COMPLETE"))
+
+    def test_latest_does_not_replace_a_lost_session_with_an_older_one(self):
+        for zero in ((), ("2026-12-21",)):  # también cuando el saldo enlaza
+            with tempfile.TemporaryDirectory() as r:
+                usd_desk(r, skip=("2026-12-21",), zero=zero)
+                five = G.flows("usd", r, 30000.0)["latest"]["rows"][0]
+                self.assertEqual((five["treasury"]["bn"], five["net"]["bn"], five["treasury"]["status"]), (None, None, "PARTIAL"))
+                self.assertIn("2026-12-21", five["treasury"]["why"])
 
     def test_a_lost_session_leaves_no_figure(self):
         usd_desk(self.tmp.name, skip=("2026-12-14",))
@@ -157,10 +186,21 @@ class PublishedData(unittest.TestCase):
     def test_every_cell_says_its_origin(self):
         """Astra 6: AUD y CAD no enseñan más precisión que GBP o NZD; el EST va por celda, no por fila."""
         W = {r["ccy"]: r["week"] for r in self.o["rows"] if r.get("week")}
-        for c in ("GBP", "JPY", "CAD", "AUD", "NZD"):
-            self.assertEqual(W[c]["net"]["kind"], G.EST, c)
+        for c, kind in (("GBP", G.CIR), ("JPY", G.EST), ("CAD", G.EST), ("AUD", G.EST), ("NZD", G.CIR)):
+            self.assertEqual(W[c]["net"]["kind"], kind, c)
             self.assertEqual(W[c]["reserves"]["kind"], G.OBS, c)
         self.assertEqual(W["JPY"]["treasury"]["kind"], G.OBS)
+
+    def test_a_column_worked_out_from_the_others_is_no_source(self):
+        """Astra 12 (2.ª revisión): el flujo fiscal de EE. UU. sale de restar dos columnas: 4 fuentes propias, no 5."""
+        C = {r["ccy"]: r["coverage"] for r in self.o["rows"] if r.get("coverage")}
+        with tempfile.TemporaryDirectory() as r:  # el archivo del dólar trae WRBWFRBL desde el primer refresco tras publicar
+            usd_desk(r)
+            usd = G.flows("usd", r, 30000.0)["coverage"]
+        self.assertEqual((len(usd["own"]), usd["from_columns"]), (4, ["net"]))
+        for c in ("GBP", "NZD"):
+            self.assertEqual((len(C[c]["own"]), sorted(C[c]["circular"])), (3, ["net", "treasury"]), c)
+        self.assertTrue(all(len(x["own"]) + len(x["from_columns"]) + len(x["circular"]) <= 5 for x in C.values()))
 
     def test_euro_never_shows_a_fiscal_balance(self):
         c = [x for x in self.o["rows"] if x["ccy"] == "EUR"][0]["week"]["net"]
@@ -194,6 +234,55 @@ class OneWriter(unittest.TestCase):
             self.assertIn("refresh-" + c, y)
         self.assertIn("group: mesa-g8", y)
         self.assertNotRegex(y, r"--force|-X theirs")
+
+    def test_no_other_job_can_restore_an_old_table(self):
+        """Astra 7 (2.ª revisión): choque real. Un trabajo parte de la tabla vieja, main avanza con la nueva y su rebase falla:
+        se ejecuta tal cual su paso de publicación (git add, rebase, reset y checkout de rescate) y la tabla nueva sigue ahí."""
+        import subprocess
+        import yaml
+        jobs = {"refresh-usd.yml": "Commit data", "refresh-eur.yml": "Commit data", "mesa-digest.yml": "Commit outbox"}
+        poly = 'type mapfile >/dev/null 2>&1 || mapfile(){ paths=(); while IFS= read -r l; do paths+=("$l"); done; }\n'  # bash 3 de macOS
+        for wf, step in jobs.items():
+            with self.subTest(wf=wf), tempfile.TemporaryDirectory() as t:
+                y = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", wf), encoding="utf-8"))
+                sh = [x["run"] for j in y["jobs"].values() for x in j["steps"] if x.get("name") == step][0]
+                sh = sh.replace("${{ steps.pubgate.outputs.ok }}", "true").replace("${{ github.ref_name }}", "main").replace("${{ steps.lane.outputs.lane }}", "daily")
+                self.assertNotIn("${{", sh)
+
+                def git(d, *a):
+                    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", d] + list(a), check=True, capture_output=True, text=True).stdout
+
+                def put(d, rel, txt):
+                    os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+                    with open(os.path.join(d, rel), "w", encoding="utf-8") as fh:
+                        fh.write(txt)
+                bare, one, two = (os.path.join(t, x) for x in ("bare", "one", "two"))
+                subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare], check=True)
+                subprocess.run(["git", "clone", "-q", bare, one], check=True, capture_output=True)
+                git(one, "checkout", "-q", "-B", "main")
+                tool = "tools/t564u_commit_paths.sh"
+                put(one, tool, open(os.path.join(ROOT, tool), encoding="utf-8").read())
+                put(one, "data/g8/flows.json", "OLD")
+                for d in ["data/mesa/outbox.json", "history/mesa/a"] + ["%s/%s/a" % (x, c) for x in ("data", "history", "logs") for c in ("usd", "eur")]:
+                    put(one, d, "0\n")
+                git(one, "add", "-A"), git(one, "commit", "-qm", "base"), git(one, "push", "-q", "-u", "origin", "main")
+                subprocess.run(["git", "clone", "-q", bare, two], check=True, capture_output=True)  # el trabajo lento parte de aquí
+                put(one, "data/g8/flows.json", "NEW")
+                git(one, "rm", "-q", "data/mesa/outbox.json")  # modificar/borrar: el rebase no se resuelve solo y entra el rescate
+                git(one, "add", "-A"), git(one, "commit", "-qm", "table"), git(one, "push", "-q")
+                put(two, "data/mesa/outbox.json", "1\n")
+                r = subprocess.run(["bash", "-e", "-c", poly + sh], cwd=two, capture_output=True, text=True, timeout=60)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("CONFLICT", r.stdout + r.stderr)  # se ha pasado de verdad por el rescate
+                git(one, "pull", "-q")
+                self.assertEqual(open(os.path.join(one, "data/g8/flows.json"), encoding="utf-8").read(), "NEW")
+                self.assertEqual(open(os.path.join(one, "data/mesa/outbox.json"), encoding="utf-8").read(), "1\n")
+
+    def test_the_table_lives_apart(self):
+        import glob
+        for f in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.yml")) + glob.glob(os.path.join(ROOT, "tools", "*.sh")):
+            if not f.endswith("mesa-g8.yml"):
+                self.assertNotIn("data/g8", open(f, encoding="utf-8").read(), f)
 
     def test_older_input_is_refused(self):
         a = {"inputs": {"USD": "2026-12-26T01:00:00+00:00", "EUR": "2026-12-26T00:00:00+00:00"}}

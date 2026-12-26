@@ -1,4 +1,4 @@
-"""Tabla de las ocho de /mesa/ (data/mesa/g8_flows.json), en inglés. Orden de Sander, 26-dic-2026; auditoría de Astra del mismo día.
+"""Tabla de las ocho de /mesa/ (data/g8/flows.json), en inglés. Orden de Sander, 26-dic-2026; auditoría de Astra del mismo día.
 
 MMT/Mosler, efecto sobre las reservas (+ inyecta, − drena), moneda local (bn) y % del PIB:
   net fiscal cash flow        gasto − impuestos en caja: aproxima los activos financieros netos del sector NO gubernamental (incluye al exterior)
@@ -8,7 +8,7 @@ MMT/Mosler, efecto sobre las reservas (+ inyecta, − drena), moneda local (bn) 
 + other factors               cierra la suma; se dice qué parte está identificada y cuál no
 = Δ reserves
 Tres relojes separados: semana contable de cada divisa · última caja diaria · corte común de las ocho (la única base de «vs G8»).
-Cada celda dice si es OBSERVED, DERIVED o ESTIMATED y su estado. Un hueco nunca se suma como 0: la celda queda sin cifra y con el motivo.
+Cada celda dice si es OBSERVED, DERIVED, ESTIMATED o CIRCULAR (estimada desde las propias reservas) y su estado. Un hueco nunca se suma como 0: la celda queda sin cifra y con el motivo.
 No vota, no cambia ningún régimen y no da dirección a ninguna divisa. Lo genera UN solo proceso: .github/workflows/mesa-g8.yml."""
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from typing import Dict, List, Optional, Set
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CCYS = ("usd", "eur", "gbp", "jpy", "chf", "cad", "aud", "nzd")
 Series = Dict[str, float]
-OBS, DER, EST = "OBSERVED", "DERIVED", "ESTIMATED"
+OBS, DER, EST, CIR = "OBSERVED", "DERIVED", "ESTIMATED", "CIRCULAR"
 MAX_LAG = 7  # días: una semana de publicación; más viejo no entra en la comparación de las ocho
 
 
@@ -154,8 +154,25 @@ def _combine(a: Series, b: Series, sign: float) -> Series:
     return {d: a[d] + sign * b[d] for d in a if d in b}
 
 
+def fed_holidays(year: int) -> Set[str]:
+    """Festivos de la Reserva Federal (https://www.federalreserve.gov/aboutthefed/k8.htm): si cae en sábado no se traslada; en domingo pasa al lunes."""
+    def nth(month: int, weekday: int, n: int) -> date:
+        d = date(year, month, 1)
+        return d + timedelta(days=(weekday - d.weekday()) % 7 + 7 * (n - 1))
+    may = date(year, 5, 31)
+    fixed = [d + timedelta(days=1) if d.weekday() == 6 else d for d in (date(year, 1, 1), date(year, 6, 19), date(year, 7, 4), date(year, 11, 11), date(year, 12, 25))]
+    moving = [nth(1, 0, 3), nth(2, 0, 3), may - timedelta(days=may.weekday()), nth(9, 0, 1), nth(10, 0, 2), nth(11, 3, 4)]
+    return {d.isoformat() for d in fixed + moving}
+
+
+def us_closed(opn: Series, cls: Series) -> Set[str]:
+    """Días sin sesión del Tesoro: han de ser festivo federal Y además enlazar los saldos. Que dos saldos coincidan no prueba por sí solo que no hubo actividad."""
+    linked = chain_closed(opn, cls)
+    return {d for y in {int(x[:4]) for x in linked} for d in fed_holidays(y)} & linked
+
+
 def chain_closed(opn: Series, cls: Series) -> Set[str]:
-    """Días sin sesión probados por la propia caja: si el saldo inicial de la sesión siguiente es el final de la anterior, no falta nada en medio."""
+    """Días entre dos sesiones cuyo saldo final e inicial coinciden. Condición necesaria, no suficiente: ver us_closed()."""
     ds, out = sorted(set(opn) & set(cls)), set()
     for a, b in zip(ds, ds[1:]):
         if abs(cls[a] - opn[b]) < 0.0015:
@@ -177,13 +194,13 @@ def _legs(ccy: str, D: Desk) -> dict:
     C, F = "central_bank", "fiscal"
     if ccy == "usd":
         opn, cls = D.csv("DTS:tga_open"), D.csv("DTS:tga_close")
-        off = chain_closed(opn, cls)
+        off = us_closed(opn, cls)
         debt, tre = _combine(D.csv("DTS:debt_redemptions"), D.csv("DTS:debt_issues"), -1.0), _combine(opn, cls, -1.0)
         soma, mbs, rrp = D.csv("TREAST"), D.csv("WSHOMCB"), _minus(D.csv("RRPONTTLD"))
         notes, frepo = _minus(D.csv("WLFN")), _minus(D.csv("WLRRAFOIAL"))
-        return {"instrument": "reserve balances, Wednesday level", "reserves": D.csv("WRBWFRBL"), "through": max(tre, default=None), "daily": True,
-                "debt": lambda a, b: daily(debt, a, b, off), "treasury": lambda a, b: daily(tre, a, b, off),
-                "cb": lambda a, b: add(OBS, level(soma, a, b), level(mbs, a, b), level(rrp, a, b)), "cb_what": "Treasuries + MBS held, less ON RRP",
+        return {"instrument": "reserve balances, Wednesday level", "reserves": D.csv("WRBWFRBL"), "through": max(tre, default=None), "from_columns": ["net"], "sessions": sorted(tre),
+                "debt": lambda a, b: daily(debt, a, b, off, DER), "treasury": lambda a, b: daily(tre, a, b, off),
+                "cb": lambda a, b: add(DER, level(soma, a, b), level(mbs, a, b), level(rrp, a, b)), "cb_what": "Treasuries + MBS held, less ON RRP",
                 "factors": [("banknotes", lambda a, b: level(notes, a, b)), ("foreign official repo", lambda a, b: level(frepo, a, b))]}
     if ccy == "eur":
         W = lambda k: D.csv("ILM.W.U2.C.%s.EUR" % k)
@@ -193,43 +210,43 @@ def _legs(ccy: str, D: Desk) -> dict:
         return {"instrument": "excess liquidity (current accounts + deposit facility − minimum reserves)", "reserves": D.csv("ILM.D.U2.C.EXLIQ.U2.EUR"),
                 "through": max(gov, default=None), "net": lambda a, b: _na(DER, no), "debt": lambda a, b: weekly(ni, a, b, DER),
                 "treasury": lambda a, b: level(gov, a, b), "debt_apart": True,
-                "cb": lambda a, b: add(OBS, level(bonds, a, b), level(mro, a, b), level(ltro, a, b)), "cb_what": "APP + PEPP bonds, MRO, LTRO",
+                "cb": lambda a, b: add(DER, level(bonds, a, b), level(mro, a, b), level(ltro, a, b)), "cb_what": "APP + PEPP bonds, MRO, LTRO",
                 "factors": [("deposits of non-euro residents", lambda a, b: level(fgn, a, b)), ("banknotes", lambda a, b: level(notes, a, b))]}
     if ccy == "gbp":
         res, fx, notes = D.csv("exchequer_residual_weekly"), D.js(F, "fiscal_flow_ex_financing_weekly"), _minus(D.js(C, "notes_in_circulation"))
         parts = [D.js(C, k) for k in ("str_lending", "iltr", "apf_loan", "tfsme")]
-        return {"instrument": "reserve balances at the BoE", "reserves": D.js(C, "reserves"), "through": max(fx, default=None), "circular": True,
-                "net": lambda a, b: weekly(fx, a, b, EST), "treasury": lambda a, b: weekly(res, a, b, EST),
+        return {"instrument": "reserve balances at the BoE", "reserves": D.js(C, "reserves"), "through": max(fx, default=None),
+                "net": lambda a, b: weekly(fx, a, b, CIR), "treasury": lambda a, b: weekly(res, a, b, CIR),
                 "est_why": "the BoE does not publish the Exchequer balance weekly: it is what is left of its balance sheet",
-                "cb": lambda a, b: add(OBS, *[level(p, a, b) for p in parts]), "cb_what": "STR, ILTR, APF loan, TFSME",
+                "cb": lambda a, b: add(DER, *[level(p, a, b) for p in parts]), "cb_what": "STR, ILTR, APF loan, TFSME",
                 "factors": [("banknotes", lambda a, b: level(notes, a, b))]}
     if ccy == "jpy":
         off = jp_closed(D.root) or jp_closed(ROOT)
         t, p1, ops, notes = D.js(F, "fiscal_flow_daily"), D.js(F, "treasury_ex_issuance_daily"), D.js(C, "ops_subtotal_daily"), D.js(C, "banknotes_factor_daily")
-        return {"instrument": "current account balances at the BoJ", "reserves": D.js(C, "cab_daily"), "through": max(t, default=None),
+        return {"instrument": "current account balances at the BoJ", "reserves": D.js(C, "cab_daily"), "through": max(t, default=None), "from_columns": ["net"],
                 "net": lambda a, b: daily(p1, a, b, off, EST), "treasury": lambda a, b: daily(t, a, b, off),
                 "est_why": "Treasury effect less auction settlements: it also holds FX intervention, other official accounts and debt sold outside auctions",
-                "cb": lambda a, b: daily(ops, a, b, off), "cb_what": "BoJ market operations, excl. Loan Support Program",
+                "cb": lambda a, b: daily(ops, a, b, off, DER), "cb_what": "BoJ market operations, excl. Loan Support Program",
                 "factors": [("banknotes", lambda a, b: daily(notes, a, b, off))]}
     if ccy == "chf":
         ni, ops, sight = D.csv("net_issuance_private_daily"), D.csv("ops_net_daily"), D.csv("snbgwdchfsgw:GI")
         no = "NOT PUBLISHED WEEKLY: Confederation cash is monthly"
         return {"instrument": "sight deposits of domestic banks, weekly average", "reserves": sight, "through": max(sight, default=None), "debt_apart": True,
                 "net": lambda a, b: _na(DER, no), "treasury": lambda a, b: _na(OBS, no), "debt": lambda a, b: daily(ni, a, b, frozenset(), DER),
-                "cb": lambda a, b: daily(ops, a, b), "cb_what": "SNB repos and SNB Bills", "cb_why": "SNB operations are published about a month late"}
+                "cb": lambda a, b: daily(ops, a, b, frozenset(), DER), "cb_what": "SNB repos and SNB Bills", "cb_why": "SNB operations are published about a month late"}
     if ccy == "cad":
         t, pr, notes = D.js(F, "fiscal_flow_weekly_valet"), D.js(F, "net_issuance_principal_5d"), _minus(D.js(C, "notes_in_circulation"))
         parts = [D.js(C, k) for k in ("liquidity_repos", "sovereign_bonds", "mortgage_bonds")] + [_minus(D.js(C, "reverse_repo"))]
         debt = {d: pr[d] for d in t if d in pr}
-        return {"instrument": "settlement balances of Payments Canada members", "reserves": D.js(C, "reserves"), "through": max(debt, default=None), "net_kind": EST,
+        return {"instrument": "settlement balances of Payments Canada members", "reserves": D.js(C, "reserves"), "through": max(debt, default=None), "net_kind": EST, "from_columns": ["net"],
                 "debt": lambda a, b: weekly(debt, a, b, DER), "treasury": lambda a, b: weekly(t, a, b),
                 "est_why": "change in the Government's BoC balance less auction settlements; cash held at commercial banks is not in it",
-                "cb": lambda a, b: add(OBS, *[level(p, a, b) for p in parts]), "cb_what": "repos, GoC and mortgage bonds, less reverse repo",
+                "cb": lambda a, b: add(DER, *[level(p, a, b) for p in parts]), "cb_what": "repos, GoC and mortgage bonds, less reverse repo",
                 "factors": [("banknotes", lambda a, b: level(notes, a, b))]}
     if ccy == "aud":
         t, p1, inv = D.js(F, "fiscal_flow_weekly"), D.js(F, "fiscal_flow_net_approx"), D.js(C, "aud_investments")
         notes, ovs, st = [_minus(D.js(C, k)) for k in ("notes_in_circulation", "overseas_deposits", "state_deposits")]
-        return {"instrument": "exchange settlement balances at the RBA", "reserves": D.js(C, "reserves"), "through": max(p1, default=None),
+        return {"instrument": "exchange settlement balances at the RBA", "reserves": D.js(C, "reserves"), "through": max(p1, default=None), "from_columns": ["net"],
                 "net": lambda a, b: weekly(p1, a, b, EST), "treasury": lambda a, b: weekly(t, a, b),
                 "est_why": "change in the Government's RBA deposits less AOFM settlements",
                 "cb": lambda a, b: level(inv, a, b), "cb_what": "bonds held outright and repo",
@@ -239,10 +256,10 @@ def _legs(ccy: str, D: Desk) -> dict:
         done = D.entry(F, "govt_cash_influence_residual_4w").get("date") or ""  # solo semanas completas
         res = {d: v for d, v in res.items() if d <= done}
         omo, fxs = D.js(C, "omo_outstanding"), D.js(C, "fx_swap_active")
-        return {"instrument": "settlement cash at the RBNZ", "reserves": D.js(C, "settlement_cash_daily"), "through": max(res, default=None), "circular": True,
-                "net": lambda a, b: weekly(res, a, b, EST), "debt": lambda a, b: daily(ni, a, b, frozenset(), DER),
+        return {"instrument": "settlement cash at the RBNZ", "reserves": D.js(C, "settlement_cash_daily"), "through": max(res, default=None), "from_columns": ["treasury"],
+                "net": lambda a, b: weekly(res, a, b, CIR), "debt": lambda a, b: daily(ni, a, b, frozenset(), DER),
                 "est_why": "the Crown flow is worked out from settlement cash itself",
-                "cb": lambda a, b: add(OBS, level(omo, a, b), level(fxs, a, b)), "cb_what": "OMO and FX swaps"}
+                "cb": lambda a, b: add(DER, level(omo, a, b), level(fxs, a, b)), "cb_what": "OMO and FX swaps"}
     raise ValueError(ccy)
 
 
@@ -253,7 +270,7 @@ def _window(L: dict, start: str, end: str) -> dict:
     elif "debt" not in v:
         v["debt"] = add(DER, v["treasury"], neg(v["net"]))
     elif "treasury" not in v:
-        v["treasury"] = add(EST, v["net"], v["debt"])
+        v["treasury"] = add(CIR, v["net"], v["debt"])
     if v["cb"]["bn"] is None and L.get("cb_why"):
         v["cb"]["why"] = L["cb_why"]
     v["reserves"] = level(L["reserves"], start, end)
@@ -272,12 +289,14 @@ def _factors(L: dict, other: dict, start: str, end: str) -> dict:
     return {"identified": known, "unexplained": left}
 
 
-def _coverage(wk: dict, circular: bool) -> dict:
-    """Dos controles que no se confunden: la suma cierra por construcción; aparte, cuántas patas tienen fuente propia."""
+def _coverage(wk: dict, from_columns: List[str]) -> dict:
+    """Dos controles que no se confunden: la suma cierra por construcción; aparte, cuántas columnas tienen fuente propia.
+    No cuentan ni la que sale de restar las otras (from_columns) ni la reconstruida desde las propias reservas (CIRCULAR)."""
     legs = [k for k in ("net", "debt", "treasury", "cb", "reserves") if wk[k]["bn"] is not None]
-    own = [k for k in legs if wk[k]["kind"] != EST]
+    cir = [k for k in legs if wk[k]["kind"] == CIR]
+    calc = [k for k in legs if k in from_columns and k not in cir]
     return {"identity": "CLOSES BY CONSTRUCTION" if wk["other"]["bn"] is not None else "OPEN: a leg is missing",
-            "independent": len(own), "legs": 5, "circular": bool(circular)}
+            "own": [k for k in legs if k not in cir and k not in calc], "from_columns": calc, "circular": cir, "legs": 5}
 
 
 def flows(ccy: str, root: str, gdp: float) -> dict:
@@ -295,10 +314,10 @@ def flows(ccy: str, root: str, gdp: float) -> dict:
     wk, q = _window(L, _shift(end, -7), end), _window(L, _shift(end, -91), end)
     out = {"ccy": ccy.upper(), "status": "OK", "from": _shift(end, -7), "to": end, "instrument": L["instrument"], "week": _gdp(wk, gdp),
            "quarter": _gdp({k: q[k] for k in ("net", "treasury", "reserves")}, gdp), "cb_what": L["cb_what"], "est_why": L.get("est_why"),
-           "factors": _factors(L, wk["other"], _shift(end, -7), end), "coverage": _coverage(wk, L.get("circular", False))}
+           "factors": _factors(L, wk["other"], _shift(end, -7), end), "coverage": _coverage(wk, L.get("from_columns") or [])}
     if L.get("debt_apart"):
         out["debt_apart"] = True
-    if L.get("daily") and L["through"] > end:  # la caja diaria va por delante de la semana contable: reloj aparte
+    if L.get("sessions") and L["through"] > end:  # la caja diaria va por delante de la semana contable: reloj aparte
         out["latest"] = latest(L, gdp)
     if ccy == "eur":
         miss = [x["label"] for x in (_json(os.path.join(root, "data", "eur", "quality.json")).get("series_freshness") or {}).get("late_series", [])
@@ -312,19 +331,16 @@ def flows(ccy: str, root: str, gdp: float) -> dict:
 
 
 def latest(L: dict, gdp: float) -> dict:
-    """Última caja diaria en sesiones reales (5, 20 y 60), sin esperar a la publicación semanal del banco central."""
-    end, rows, d, n = L["through"], [], L["through"], 0
-    while n < 60 and len(rows) < 3:
-        d = _shift(d, -1)
-        if date.fromisoformat(d).weekday() < 5 and L["treasury"](_shift(d, -1), d)["bn"] is not None and L["treasury"](_shift(d, -1), d)["bn"] != 0:
-            n += 1
-        if date.fromisoformat(end) - date.fromisoformat(d) > timedelta(days=120):
+    """Última caja diaria: 5, 20 y 60 sesiones PUBLICADAS (un flujo de 0 es una sesión). Si entre ellas falta un día que no es festivo, no hay cifra."""
+    days, rows = L["sessions"], []
+    for n in (5, 20, 60):
+        if len(days) <= n:
             break
-        if n in (5, 20, 60) and not any(r["sessions"] == n for r in rows):
-            w = {k: L[k](d, end) for k in ("debt", "treasury")}
-            w["net"] = add(DER, w["treasury"], neg(w["debt"]))
-            rows.append(dict(_gdp(w, gdp), sessions=n, start=d))
-    return {"to": end, "rows": rows}
+        start, end = days[-n - 1], days[-1]
+        w = {k: L[k](start, end) for k in ("debt", "treasury")}
+        w["net"] = add(DER, w["treasury"], neg(w["debt"]))
+        rows.append(dict(_gdp(w, gdp), sessions=n, start=start))
+    return {"to": days[-1], "rows": rows}
 
 
 def pace(L: dict, end: str, gdp: float) -> dict:
@@ -437,7 +453,7 @@ def interest(ccy: str, root: str, gdp: float, today: str) -> dict:
     row.update(kind=kind, scope=scope, what=what, to=end or None, since=min(s, default=None))
     if not s or (date.fromisoformat(today) - date.fromisoformat(end)).days > 10:
         return dict(row, status="STALE" if s else "NOT MEASURED", w13=None, w52=None)
-    off = chain_closed(D.csv("DTS:tga_open"), D.csv("DTS:tga_close")) if shape == "cash" else frozenset()
+    off = us_closed(D.csv("DTS:tga_open"), D.csv("DTS:tga_close")) if shape == "cash" else frozenset()
     for name, days in (("w13", 91), ("w52", 364)):
         start = _shift(end, -days)
         if shape == "events":  # solo hay fila el día que se paga; un hueco no se distingue de un día sin cupón
@@ -515,7 +531,7 @@ def went_back(old: dict, new: dict) -> List[str]:
 
 
 def write(root: str = ROOT) -> dict:
-    p = os.path.join(root, "data", "mesa", "g8_flows.json")
+    p = os.path.join(root, "data", "g8", "flows.json")
     old, out = _json(p), build(root)
     back = went_back(old, out)
     if back:
