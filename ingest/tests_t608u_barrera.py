@@ -222,14 +222,15 @@ class Mesa(unittest.TestCase):
         usd = json.load(open(os.path.join(ROOT, "data/usd/regime.json"), encoding="utf-8")).get("generated_at")
         # incidencia POSTERIOR al último refresco bueno: se ve, con barrera, run y línea del error (y el HTML del error escapado)
         html, text, link = self._issues("2099-01-01T00:00:00+00:00")
-        self.assertIn("USD · barrera previa «tests_v04 --ccy activation» falló", text)
+        # Orden de Sander, 26-dic-2026: «Sí, publica», a la pregunta «¿Publico Mesa Macro y paso al inglés esas dos pruebas?». Solo cambia el idioma del texto buscado
+        self.assertIn('USD · pre-publication check "tests_v04 --ccy activation" failed', text)
         self.assertIn("run 47910177354", text)
         self.assertIn("FAIL chf config: dual.version 0.4 on ['fiscal'] <b>x</b>", text)
         self.assertNotIn("<b>x</b>", html)
         self.assertEqual(link, 1)
         # incidencia ANTERIOR al refresco: ya está resuelta y no se pinta
         html, text, link = self._issues("2000-01-01T00:00:00+00:00")
-        self.assertNotIn("barrera previa", text)
+        self.assertNotIn("pre-publication check", text)
         self.assertEqual(link, 0)
 
 

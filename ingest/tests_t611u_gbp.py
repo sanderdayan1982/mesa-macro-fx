@@ -261,7 +261,8 @@ class EventSeriesAndPanels(unittest.TestCase):
         self.assertIn("HELD · SOURCE REGRESSED", html)
         mesa = open(os.path.join(ROOT, "mesa", "index.html"), encoding="utf-8").read()
         self.assertIn("source_regressions", mesa)
-        self.assertIn("fuente retrocedió", mesa)
+        # Orden de Sander, 26-dic-2026: «Sí, publica», a la pregunta «¿Publico Mesa Macro y paso al inglés esas dos pruebas?». Solo cambia el idioma del texto buscado
+        self.assertIn("source went backwards", mesa)
         import jsonschema
         schema = json.load(open(os.path.join(ROOT, "schema", "block.schema.json")))
         doc = json.load(open(os.path.join(ROOT, "data", "gbp", "central_bank.json"), encoding="utf-8"))
