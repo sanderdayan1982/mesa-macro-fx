@@ -1,13 +1,13 @@
 {
  "currency": "USD",
- "generated_at": "2026-12-26T00:14:51+00:00",
+ "generated_at": "2026-12-26T00:17:34+00:00",
  "as_of": "2026-12-24",
  "config_version": "0.1.1",
- "regime": "LIQUIDITY_DRAIN",
- "traffic_light": "RED",
- "weighted_score": 0.372,
+ "regime": "NEUTRAL",
+ "traffic_light": "YELLOW",
+ "weighted_score": 0.581,
  "block_scores": {
-  "central_bank": -0.9,
+  "central_bank": -0.38,
   "rates": 1.5,
   "fiscal": 0.95,
   "banking": 1.2
@@ -21,66 +21,46 @@
  "blocks_used": 4,
  "regimes": {
   "central_bank": {
-   "regime": "DRAIN",
-   "confirmed": "DRAIN",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.9,
-   "label": "DRAIN",
-   "traffic_light": "RED",
+   "score": -0.38,
+   "label": "NEUTRAL",
+   "traffic_light": "YELLOW",
    "as_of": "2026-12-24",
    "detail": "WRESBAL NERVOUS · NL Δ% -1.7634 (NL DOWN) · TGA DRAIN WATCH · RRP LOW · Primary credit LOW · phase STEADY",
-   "raw_regime": "DRAIN",
+   "raw_regime": "NEUTRAL",
    "cuts": {
-    "injection_enter": 0.11,
-    "injection_exit": 0.0,
+    "injection_enter": 0.25,
+    "injection_exit": 0.125,
     "drain_enter": -0.5,
-    "drain_exit": -0.3
+    "drain_exit": -0.31
    },
    "evidence": {
     "injection": "frecuencia_de_era",
     "drain": "frecuencia_de_era"
    },
    "state": {
-    "confirmed": "DRAIN",
-    "raw": "DRAIN",
-    "effective_score": -0.9,
+    "confirmed": "NEUTRAL",
+    "raw": "NEUTRAL",
+    "effective_score": -0.38,
     "candidate": null,
     "candidate_since": null,
     "as_of": "2026-12-24",
     "recent": [
      [
-      "2026-12-17",
-      -0.9
-     ],
-     [
-      "2026-12-18",
-      -0.9
-     ],
-     [
-      "2026-12-21",
-      -0.9
-     ],
-     [
-      "2026-12-22",
-      -0.9
-     ],
-     [
-      "2026-12-23",
-      -0.9
-     ],
-     [
       "2026-12-24",
-      -0.9
+      -0.38
      ]
     ],
-    "pending_days": null
+    "pending_days": null,
+    "method_tag": "fed_operations_v1"
    },
    "components": {
     "mode": "mean2",
     "level_weight": 1.0,
     "flow": {
-     "net_liquidity_band": -1.0,
-     "tga_status": -0.5
+     "fed_operations_band": 0.0
     },
     "level": {
      "reserves_status": -1.0,
@@ -92,13 +72,14 @@
      -2.0,
      2.0
     ],
-    "score_v02": -0.9,
-    "score_flows_only": -0.6
-   }
+    "score_v02": -0.38,
+    "score_flows_only": 0.0
+   },
+   "canonical_traffic_light": "YELLOW"
   },
   "fiscal": {
-   "regime": "DRAIN",
-   "confirmed": "DRAIN",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
    "score": 0.95,
    "label": "INJECTION",
@@ -170,14 +151,81 @@
     ],
     "score_v02": 0.95,
     "score_flows_only": 0.02
-   }
+   },
+   "composite_relative": {
+    "side": "DRAIN",
+    "band": "BELOW_BAND",
+    "metric": "fiscal.ntf_60d",
+    "value": 648024.0,
+    "date": "2026-12-23",
+    "unit": "USD millions",
+    "label": "FLOW INJECTING, COMPOSITE SCORE BELOW ITS BAND",
+    "label_es": "EL FLUJO INYECTA, PUNTUACIÓN COMPUESTA BAJO SU BANDA"
+   },
+   "flow_horizons": {
+    "date": "2026-12-23",
+    "unit": "USD millions",
+    "rows": [
+     {
+      "sessions": 1,
+      "net_flow": 28419.0,
+      "direction": "INJECTION",
+      "average_250": 7399.8,
+      "z_250": 0.67,
+      "against_average": "ABOVE",
+      "debt_operations": 4824.0,
+      "reserve_effect": 33243.0
+     },
+     {
+      "sessions": 5,
+      "net_flow": 9018.0,
+      "direction": "INJECTION",
+      "average_250": 37019.6,
+      "z_250": -0.34,
+      "against_average": "BELOW",
+      "debt_operations": 42856.0,
+      "reserve_effect": 51874.0
+     },
+     {
+      "sessions": 7,
+      "net_flow": -19499.0,
+      "direction": "DRAIN",
+      "average_250": 51874.9,
+      "z_250": -0.7,
+      "against_average": "BELOW",
+      "debt_operations": -5253.0,
+      "reserve_effect": -24752.0
+     },
+     {
+      "sessions": 20,
+      "net_flow": 156717.0,
+      "direction": "INJECTION",
+      "average_250": 148564.7,
+      "z_250": 0.05,
+      "against_average": "ABOVE",
+      "debt_operations": -70851.0,
+      "reserve_effect": 85865.0
+     },
+     {
+      "sessions": 60,
+      "net_flow": 648024.0,
+      "direction": "INJECTION",
+      "average_250": 430770.1,
+      "z_250": 1.21,
+      "against_average": "ABOVE",
+      "debt_operations": -575255.0,
+      "reserve_effect": 72765.0
+     }
+    ]
+   },
+   "canonical_traffic_light": "YELLOW"
   },
   "general": {
-   "regime": "LIQUIDITY_DRAIN",
-   "confirmed": "LIQUIDITY_DRAIN",
+   "regime": "NEUTRAL",
+   "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": -0.16,
-   "rule": "agreement: both drain",
+   "score": 0.152,
+   "rule": "partial (NEUTRAL vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.15 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -189,10 +237,10 @@
    },
    "block_thresholds": {
     "central_bank": {
-     "injection_enter": 0.11,
-     "injection_exit": 0.0,
+     "injection_enter": 0.25,
+     "injection_exit": 0.125,
      "drain_enter": -0.5,
-     "drain_exit": -0.3
+     "drain_exit": -0.31
     },
     "fiscal": {
      "injection_enter": 1.215,
@@ -212,7 +260,17 @@
     "mode": "mean"
    },
    "level_weight": 1.0,
-   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-06-01, 223 weeks)"
+   "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-06-01, 223 weeks); Fed vote on Fed operations only, recalibrated 2026-12-26 (calibration/usd_lote1)"
+  }
+ },
+ "method_version": "lote1-2026-12-26",
+ "reading_contract": {
+  "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+  "not_a_state": {
+   "regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+   "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+   "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+   "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -320,18 +378,18 @@
    "id": "L4",
    "name": "Treasury drain (TGA rebuild)",
    "bias": "FISCAL DRAIN",
-   "active": true,
-   "conditions_met": 3,
+   "active": false,
+   "conditions_met": 2,
    "total": 4,
    "unknown": 1,
    "required": [
     "regime.fiscal == DRAIN"
    ],
-   "required_met": true,
+   "required_met": false,
    "details": [
     {
      "condition": "regime.fiscal == DRAIN",
-     "met": true
+     "met": false
     },
     {
      "condition": "fiscal.fiscal_regime == DRAIN",
@@ -405,7 +463,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "all",
   "backfill": false,
   "errors": []
  }
