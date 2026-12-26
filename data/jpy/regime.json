@@ -1,6 +1,6 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-25T16:46:12+00:00",
+ "generated_at": "2026-12-26T02:09:02+00:00",
  "as_of": "2026-12-24",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
@@ -94,7 +94,8 @@
     ],
     "score_v02": 0.67,
     "score_flows_only": 0.17
-   }
+   },
+   "canonical_traffic_light": "YELLOW"
   },
   "fiscal": {
    "regime": "INJECTION",
@@ -104,7 +105,7 @@
    "label": "INJECTION",
    "traffic_light": "GREEN",
    "as_of": "2026-12-25",
-   "detail": "Net issuance to the private sector (completed weeks, − = drain): +45,011.048 JPY 100m (display: tn = 10^12), week ending 2026-12-25",
+   "detail": "Net issuance to the private sector (completed weeks, − = drain): +34,340.326 JPY 100m (display: tn = 10^12), week ending 2026-12-25",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.25,
@@ -151,7 +152,8 @@
     ],
     "score_v02": 1.0,
     "score_flows_only": 1.0
-   }
+   },
+   "canonical_traffic_light": "GREEN"
   },
   "general": {
    "regime": "NEUTRAL",
@@ -194,6 +196,16 @@
    },
    "level_weight": 1.0,
    "calibration": "Fiscal vote from completed MoF settlement weeks (t581u)"
+  }
+ },
+ "method_version": null,
+ "reading_contract": {
+  "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+  "not_a_state": {
+   "regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+   "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+   "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+   "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -384,7 +396,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily_provisional",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
