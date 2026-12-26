@@ -2397,6 +2397,7 @@ def fetch_usd(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
 
     H41 = ["WALCL", "TREAST", "WSHOMCB", "WLCFLPCL", "WTREGEN", "WRESBAL", "WMTSECL1"]
     H41 = H41 + ["WDTGAL"]  # TGA nivel del miércoles para la liquidez neta (orden de Sander vía Rumi, 16-dic-2026)
+    H41 = H41 + ["WRBWFRBL"]  # lote 2: reservas, nivel del miércoles, para /mesa/ (WRESBAL es la MEDIA semanal; sigue en el voto y en el ranking)
     H8 = ["TOTBKCR", "TOTLL", "TOTCI", "DPSACBW027SBOG", "H8B3094NCBA"]
     if "daily" in lanes:
         _fred("fred_daily", ["RRPONTTLD"] + _ids("rates"), _since(4 * 365, 60))
@@ -3354,6 +3355,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as e:  # the narrative never blocks the data refresh
         E.log_event(oplog, "AGENT_DAILY_LOG_ERROR", "system", {"error": str(e)})
         print("daily_log error: %s" % e)
+    try:  # lote 2 y 3 (orden de Sander, 26-dic-2026): tabla de las ocho de /mesa/; no vota y nunca frena el refresco
+        from . import g8_flows as GF
+        GF.write(ROOT)
+    except Exception as e:
+        E.log_event(oplog, "G8_FLOWS_ERROR", "system", {"error": str(e)})
+        print("g8_flows error: %s" % e)
     # ── Telegram (config/notify.json): one message per transition; dry run without secrets ──
     if ccy not in ("jpy", "gbp") and (ccy != "chf" or not cfg.get("t569u") or os.environ.get("GITHUB_ACTIONS") == "true"):
         try:

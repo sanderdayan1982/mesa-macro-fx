@@ -979,8 +979,12 @@ class MofAuctionHtmlProvider:
 
         def nonprice(record, numeral):
             roman = re.compile(r"auction\s+(?:%s)\b" % numeral, re.I)
-            value = next((v for k, v in record.items() if re.search(r"non-?\s*price", k) and roman.search(k)), None)
+            columns = [k for k in record if re.search(r"non-?\s*price", k)]
+            value = next((record[k] for k in columns if roman.search(k)), None)
             if value is None:
+                unread = [k for k in columns if not re.search(r"auction\s+(?:ⅰ|ⅱ|i|ii)\b", k, re.I)]
+                if unread:  # la página trae la columna y su numeral no se lee: error visible, nunca un 0 callado (el 40 años solo trae la Ⅱ)
+                    raise ValueError(f"Unrecognized non-price column {unread[0]!r}")
                 return 0.0
             n = cls._num(value)
             if n is None and value not in {"-", "―", "—", "－"}:
@@ -1009,7 +1013,8 @@ class MofAuctionHtmlProvider:
 
         def get(url):
             self._last = _sleep_gap(self._last, self.MIN_GAP_S)
-            return _http(url)
+            # lote 2 (26-dic-2026): el MoF no declara charset; requests supone ISO-8859-1, «Ⅰ» se rompía y la parte no competitiva entraba como 0
+            return _http(url, encoding="utf-8")
 
         for ym in months:
             url = "%s%se.htm" % (self.base, ym)
