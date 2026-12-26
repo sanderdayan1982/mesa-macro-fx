@@ -1,6 +1,6 @@
 {
  "currency": "CAD",
- "generated_at": "2026-12-25T23:21:08+00:00",
+ "generated_at": "2026-12-26T01:32:07+00:00",
  "as_of": "2026-12-16",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
@@ -84,6 +84,7 @@
     "score_flows_only": -0.37,
     "mode_en": "mean2"
    },
+   "canonical_traffic_light": "GREEN",
    "regime_es": "INYECCIÓN",
    "confirmed_es": "INYECCIÓN",
    "raw_regime_es": "INYECCIÓN",
@@ -181,7 +182,7 @@
     "raw": 590.0,
     "denominator": 81234.0,
     "denominator_date": "2026-12-16",
-    "today": "2026-12-25",
+    "today": "2026-12-26",
     "note": null
    },
    "v03_shadow": {
@@ -223,6 +224,7 @@
     "regime_en": "NEUTRAL",
     "raw_regime_en": "NEUTRAL"
    },
+   "canonical_traffic_light": "YELLOW",
    "regime_es": "NEUTRAL",
    "confirmed_es": "NEUTRAL",
    "raw_regime_es": "NEUTRAL",
@@ -283,6 +285,16 @@
    "confirmed_en": "NEUTRAL",
    "rule_en": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score -0.03 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2020-03-23, 337 weeks) · v0.4 active on fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
+  }
+ },
+ "method_version": null,
+ "reading_contract": {
+  "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+  "not_a_state": {
+   "regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+   "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+   "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+   "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -493,7 +505,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  },

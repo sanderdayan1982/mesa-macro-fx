@@ -1,7 +1,7 @@
 {
  "currency": "CAD",
  "template": "1.0 (ronda 3, 2026-09-09)",
- "generated_at": "2026-12-25T23:21:08+00:00",
+ "generated_at": "2026-12-26T01:32:07+00:00",
  "as_of": "2026-12-16",
  "regime": "NEUTRAL",
  "regime_enum": [
@@ -782,19 +782,7 @@
  },
  "calendar_next": [
   {
-   "date": "2026-12-25",
-   "type": "central_bank",
-   "title": "BoC weekly balance sheet (B2, data as of Wednesday)",
-   "title_en": "BoC weekly balance sheet (B2, data as of Wednesday)"
-  },
-  {
-   "date": "2026-12-25",
-   "type": "holiday",
-   "title": "Canada market holiday",
-   "title_en": "Canada market holiday"
-  },
-  {
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "type": "rates",
    "title": "CORRA + benchmark yields (daily)",
    "title_en": "CORRA + benchmark yields (daily)"
@@ -806,10 +794,22 @@
    "title_en": "Canada market holiday"
   },
   {
+   "date": "2027-01-01",
+   "type": "central_bank",
+   "title": "BoC weekly balance sheet (B2, data as of Wednesday)",
+   "title_en": "BoC weekly balance sheet (B2, data as of Wednesday)"
+  },
+  {
    "date": null,
    "type": "fiscal",
    "title": "Receiver General Daily Cash Balance (batch, ~weekly)",
    "title_en": "Receiver General Daily Cash Balance (batch, ~weekly)"
+  },
+  {
+   "date": null,
+   "type": "banking",
+   "title": "Chartered banks C1/C2 month-end (Valet, ~75-day lag)",
+   "title_en": "Chartered banks C1/C2 month-end (Valet, ~75-day lag)"
   }
  ],
  "alerts_active": [],
@@ -1930,10 +1930,11 @@
    "started": "2026-09-11",
    "archive": "history/mesa/jefe_weekly.csv",
    "fridays_archived": 16,
+   "fridays_late_capture": 0,
    "first": "2026-09-11",
    "last": "2026-12-25",
    "oos_test_at_fridays": 26,
-   "rule": "ranking congelado cada viernes (última escritura del día); test fuera de muestra prerregistrado (PREREGISTRO_T1T2_V04_Y_OOS.md) a las 26 semanas: IC de las Z archivadas contra el retorno residual a 13 s, mismo método, una mirada"
+   "rule": "ranking congelado cada viernes (última escritura del día); test fuera de muestra prerregistrado (PREREGISTRO_T1T2_V04_Y_OOS.md) con 26 viernes archivados cuyo retorno a 13 s ya se conoce (≈ 39 semanas desde el arranque): IC de las Z archivadas contra el retorno residual, mismo método, una mirada"
   },
   "labels_tercile": {
    "CAD": "abundante",
@@ -2086,7 +2087,7 @@
     }
    }
   },
-  "generated_at": "2026-12-25T23:21:09+00:00",
+  "generated_at": "2026-12-26T01:32:07+00:00",
   "stamp": "ec8683ddb8e0",
   "ranking": [
    {
