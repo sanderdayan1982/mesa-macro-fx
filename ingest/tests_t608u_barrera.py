@@ -202,7 +202,8 @@ class Mesa(unittest.TestCase):
                     route.fulfill(status=404, headers={"access-control-allow-origin": "*"})
                 page.route(RAW + "**", reply)
                 page.goto("http://127.0.0.1:%d/mesa/index.html" % server.server_address[1])
-                page.wait_for_function("() => document.getElementById('msg').textContent.indexOf('Cargando') < 0", timeout=30000)
+                # misma orden de Sander, 26-dic-2026 (idioma): la página dice «Loading…»; con «Cargando» no esperaba a que terminara de cargar
+                page.wait_for_function("() => document.getElementById('msg').textContent.indexOf('Loading') < 0", timeout=30000)
                 html = page.locator("#issues").inner_html()
                 text = page.locator("#issues").inner_text()
                 link = page.locator("#issues a[href*='/actions/runs/47910177354']").count()
