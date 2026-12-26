@@ -1,0 +1,1466 @@
+{
+ "schema": "g8_flows/2",
+ "generated_at": "2026-12-26T02:07:58+00:00",
+ "version": "57afc7a22201",
+ "inputs": {
+  "USD": "2026-12-26T02:07:27+00:00",
+  "EUR": "2026-12-26T00:42:37+00:00",
+  "GBP": "2026-12-26T00:18:16+00:00",
+  "JPY": "2026-12-25T16:46:12+00:00",
+  "CHF": "2026-12-25T17:05:03+00:00",
+  "CAD": "2026-12-26T01:32:07+00:00",
+  "AUD": "2026-12-25T15:18:30+00:00",
+  "NZD": "2026-12-25T13:15:58+00:00"
+ },
+ "gdp_year": 2025,
+ "rows": [
+  {
+   "ccy": "USD",
+   "status": "OK",
+   "from": "2026-12-09",
+   "to": "2026-12-16",
+   "instrument": "reserve balances, Wednesday level",
+   "week": {
+    "debt": {
+     "bn": -47.968,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.156
+    },
+    "treasury": {
+     "bn": -101.374,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.329
+    },
+    "cb": {
+     "bn": -5.429,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.018
+    },
+    "net": {
+     "bn": -53.406,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.174
+    },
+    "reserves": {
+     "bn": -123.437,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.401
+    },
+    "other": {
+     "bn": -16.634,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.054
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": 659.123,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 2.142
+    },
+    "treasury": {
+     "bn": 67.309,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.219
+    },
+    "reserves": {
+     "bn": -2.063,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.007
+    }
+   },
+   "cb_what": "Treasuries + MBS held, less ON RRP",
+   "est_why": null,
+   "factors": {
+    "identified": [
+     {
+      "what": "banknotes",
+      "bn": -5.969
+     },
+     {
+      "what": "foreign official repo",
+      "bn": 0.009
+     }
+    ],
+    "unexplained": -10.674
+   },
+   "coverage": {
+    "identity": "CLOSES BY CONSTRUCTION",
+    "own": [
+     "debt",
+     "treasury",
+     "cb",
+     "reserves"
+    ],
+    "from_columns": [
+     "net"
+    ],
+    "circular": [],
+    "legs": 5
+   },
+   "latest": {
+    "to": "2026-12-23",
+    "rows": [
+     {
+      "debt": {
+       "bn": 42.856,
+       "kind": "DERIVED",
+       "status": "COMPLETE",
+       "gdp": 0.139
+      },
+      "treasury": {
+       "bn": 51.874,
+       "kind": "OBSERVED",
+       "status": "COMPLETE",
+       "gdp": 0.169
+      },
+      "net": {
+       "bn": 9.018,
+       "kind": "DERIVED",
+       "status": "COMPLETE",
+       "gdp": 0.029
+      },
+      "sessions": 5,
+      "start": "2026-12-16"
+     },
+     {
+      "debt": {
+       "bn": -70.851,
+       "kind": "DERIVED",
+       "status": "COMPLETE",
+       "gdp": -0.23
+      },
+      "treasury": {
+       "bn": 85.865,
+       "kind": "OBSERVED",
+       "status": "COMPLETE",
+       "gdp": 0.279
+      },
+      "net": {
+       "bn": 156.716,
+       "kind": "DERIVED",
+       "status": "COMPLETE",
+       "gdp": 0.509
+      },
+      "sessions": 20,
+      "start": "2026-11-24"
+     },
+     {
+      "debt": {
+       "bn": -575.255,
+       "kind": "DERIVED",
+       "status": "COMPLETE",
+       "gdp": -1.87
+      },
+      "treasury": {
+       "bn": 72.765,
+       "kind": "OBSERVED",
+       "status": "COMPLETE",
+       "gdp": 0.236
+      },
+      "net": {
+       "bn": 648.02,
+       "kind": "DERIVED",
+       "status": "COMPLETE",
+       "gdp": 2.106
+      },
+      "sessions": 60,
+      "start": "2026-09-25"
+     }
+    ]
+   },
+   "pace": {
+    "now": {
+     "bn": 659.123,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 2.142
+    },
+    "previous": {
+     "bn": 642.604,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 2.088
+    },
+    "year_ago": {
+     "bn": 471.6,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 1.533
+    }
+   }
+  },
+  {
+   "ccy": "EUR",
+   "status": "OK",
+   "from": "2026-12-11",
+   "to": "2026-12-18",
+   "instrument": "excess liquidity (current accounts + deposit facility − minimum reserves)",
+   "week": {
+    "net": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT APPLICABLE: no single euro Treasury",
+     "gdp": null
+    },
+    "debt": {
+     "bn": -1.014,
+     "kind": "DERIVED",
+     "status": "PARTIAL",
+     "gdp": -0.006,
+     "why": "missing FR auction results"
+    },
+    "treasury": {
+     "bn": 5.895,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.037
+    },
+    "cb": {
+     "bn": 3.13,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 0.02
+    },
+    "reserves": {
+     "bn": -53.821,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.337
+    },
+    "other": {
+     "bn": -62.846,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.393
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT APPLICABLE: no single euro Treasury",
+     "gdp": null
+    },
+    "treasury": {
+     "bn": 10.69,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.067
+    },
+    "reserves": {
+     "bn": -164.216,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -1.027
+    }
+   },
+   "cb_what": "APP + PEPP bonds, MRO, LTRO",
+   "est_why": null,
+   "factors": {
+    "identified": [],
+    "unexplained": -62.846
+   },
+   "coverage": {
+    "identity": "CLOSES BY CONSTRUCTION",
+    "own": [
+     "debt",
+     "treasury",
+     "cb",
+     "reserves"
+    ],
+    "from_columns": [],
+    "circular": [],
+    "legs": 5
+   },
+   "debt_apart": true,
+   "pace": {
+    "now": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT APPLICABLE: no single euro Treasury",
+     "gdp": null
+    },
+    "previous": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT APPLICABLE: no single euro Treasury",
+     "gdp": null
+    },
+    "year_ago": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT APPLICABLE: no single euro Treasury",
+     "gdp": null
+    }
+   }
+  },
+  {
+   "ccy": "GBP",
+   "status": "OK",
+   "from": "2026-12-09",
+   "to": "2026-12-16",
+   "instrument": "reserve balances at the BoE",
+   "week": {
+    "net": {
+     "bn": 3.938,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 0.129
+    },
+    "treasury": {
+     "bn": -3.373,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": -0.111
+    },
+    "cb": {
+     "bn": 6.426,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 0.211
+    },
+    "debt": {
+     "bn": -7.311,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.24
+    },
+    "reserves": {
+     "bn": 2.506,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.082
+    },
+    "other": {
+     "bn": -0.547,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.018
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": 65.438,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 2.149
+    },
+    "treasury": {
+     "bn": 26.038,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 0.855
+    },
+    "reserves": {
+     "bn": 27.694,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.91
+    }
+   },
+   "cb_what": "STR, ILTR, APF loan, TFSME",
+   "est_why": "the BoE does not publish the Exchequer balance weekly: it is what is left of its balance sheet",
+   "factors": {
+    "identified": [
+     {
+      "what": "banknotes",
+      "bn": -0.547
+     }
+    ],
+    "unexplained": 0.0
+   },
+   "coverage": {
+    "identity": "CLOSES BY CONSTRUCTION",
+    "own": [
+     "debt",
+     "cb",
+     "reserves"
+    ],
+    "from_columns": [],
+    "circular": [
+     "net",
+     "treasury"
+    ],
+    "legs": 5
+   },
+   "pace": {
+    "now": {
+     "bn": 65.438,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 2.149
+    },
+    "previous": {
+     "bn": null,
+     "kind": "CIRCULAR",
+     "status": "NA",
+     "why": "archive starts 2026-09-16",
+     "gdp": null
+    },
+    "year_ago": {
+     "bn": null,
+     "kind": "CIRCULAR",
+     "status": "NA",
+     "why": "archive starts 2026-09-16",
+     "gdp": null
+    }
+   }
+  },
+  {
+   "ccy": "JPY",
+   "status": "OK",
+   "from": "2026-12-17",
+   "to": "2026-12-24",
+   "instrument": "current account balances at the BoJ",
+   "week": {
+    "net": {
+     "bn": 1650.6,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": 0.249
+    },
+    "treasury": {
+     "bn": 5620.0,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.847
+    },
+    "cb": {
+     "bn": 580.0,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 0.087
+    },
+    "debt": {
+     "bn": 3969.4,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 0.598
+    },
+    "reserves": {
+     "bn": 5020.0,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.756
+    },
+    "other": {
+     "bn": -1180.0,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.178
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": -22944.32,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": -3.457
+    },
+    "treasury": {
+     "bn": -23750.0,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -3.578
+    },
+    "reserves": {
+     "bn": -23630.0,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -3.56
+    }
+   },
+   "cb_what": "BoJ market operations, excl. Loan Support Program",
+   "est_why": "Treasury effect less auction settlements: it also holds FX intervention, other official accounts and debt sold outside auctions",
+   "factors": {
+    "identified": [
+     {
+      "what": "banknotes",
+      "bn": -1180.0
+     }
+    ],
+    "unexplained": 0.0
+   },
+   "coverage": {
+    "identity": "CLOSES BY CONSTRUCTION",
+    "own": [
+     "debt",
+     "treasury",
+     "cb",
+     "reserves"
+    ],
+    "from_columns": [
+     "net"
+    ],
+    "circular": [],
+    "legs": 5
+   },
+   "pace": {
+    "now": {
+     "bn": -22944.32,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": -3.457
+    },
+    "previous": {
+     "bn": -18318.74,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": -2.76
+    },
+    "year_ago": {
+     "bn": null,
+     "kind": "ESTIMATED",
+     "status": "NA",
+     "why": "archive starts 2026-04-30",
+     "gdp": null
+    }
+   },
+   "check": {
+    "confidence": "LOW",
+    "months": [
+     {
+      "month": "2026-05",
+      "desk": -13673.8,
+      "official": -3155.8
+     },
+     {
+      "month": "2026-06",
+      "desk": -2009.5,
+      "official": 3238.3
+     },
+     {
+      "month": "2026-07",
+      "desk": -4225.3,
+      "official": -4351.3
+     },
+     {
+      "month": "2026-08",
+      "desk": -11625.2,
+      "official": 2884.0
+     },
+     {
+      "month": "2026-09",
+      "desk": -4428.4,
+      "official": -2294.5
+     },
+     {
+      "month": "2026-10",
+      "desk": 4266.6,
+      "official": 3579.5
+     },
+     {
+      "month": "2026-11",
+      "desk": -13273.6,
+      "official": -2277.3
+     }
+    ],
+    "mean_abs_error": 6316.9,
+    "mean_abs_official": 3111.5,
+    "official_3m": -992.3,
+    "official_3m_span": "2026-09 to 2026-11"
+   }
+  },
+  {
+   "ccy": "CHF",
+   "status": "OK",
+   "from": "2026-12-11",
+   "to": "2026-12-18",
+   "instrument": "sight deposits of domestic banks, weekly average",
+   "week": {
+    "net": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    },
+    "debt": {
+     "bn": 0.104,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 0.012
+    },
+    "treasury": {
+     "bn": null,
+     "kind": "OBSERVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    },
+    "cb": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "STALE",
+     "why": "SNB operations are published about a month late",
+     "gdp": null
+    },
+    "reserves": {
+     "bn": -4.161,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.48
+    },
+    "other": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    },
+    "treasury": {
+     "bn": null,
+     "kind": "OBSERVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    },
+    "reserves": {
+     "bn": 5.722,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.66
+    }
+   },
+   "cb_what": "SNB repos and SNB Bills",
+   "est_why": null,
+   "factors": {
+    "identified": [],
+    "unexplained": null
+   },
+   "coverage": {
+    "identity": "OPEN: a leg is missing",
+    "own": [
+     "debt",
+     "reserves"
+    ],
+    "from_columns": [],
+    "circular": [],
+    "legs": 5
+   },
+   "debt_apart": true,
+   "pace": {
+    "now": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    },
+    "previous": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    },
+    "year_ago": {
+     "bn": null,
+     "kind": "DERIVED",
+     "status": "NA",
+     "why": "NOT PUBLISHED WEEKLY: Confederation cash is monthly",
+     "gdp": null
+    }
+   }
+  },
+  {
+   "ccy": "CAD",
+   "status": "OK",
+   "from": "2026-12-09",
+   "to": "2026-12-16",
+   "instrument": "settlement balances of Payments Canada members",
+   "week": {
+    "debt": {
+     "bn": -2.94,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.091
+    },
+    "treasury": {
+     "bn": 0.59,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.018
+    },
+    "cb": {
+     "bn": -2.858,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.088
+    },
+    "net": {
+     "bn": 3.53,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": 0.109
+    },
+    "reserves": {
+     "bn": -4.718,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.145
+    },
+    "other": {
+     "bn": -2.45,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.075
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": null,
+     "kind": "ESTIMATED",
+     "status": "NA",
+     "why": "archive starts 2026-10-07",
+     "gdp": null
+    },
+    "treasury": {
+     "bn": 1.047,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.032
+    },
+    "reserves": {
+     "bn": 18.175,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.56
+    }
+   },
+   "cb_what": "repos, GoC and mortgage bonds, less reverse repo",
+   "est_why": "change in the Government's BoC balance less auction settlements; cash held at commercial banks is not in it",
+   "factors": {
+    "identified": [
+     {
+      "what": "banknotes",
+      "bn": -0.591
+     }
+    ],
+    "unexplained": -1.859
+   },
+   "coverage": {
+    "identity": "CLOSES BY CONSTRUCTION",
+    "own": [
+     "debt",
+     "treasury",
+     "cb",
+     "reserves"
+    ],
+    "from_columns": [
+     "net"
+    ],
+    "circular": [],
+    "legs": 5
+   },
+   "pace": {
+    "now": {
+     "bn": null,
+     "kind": "ESTIMATED",
+     "status": "NA",
+     "why": "archive starts 2026-10-07",
+     "gdp": null
+    },
+    "previous": {
+     "bn": null,
+     "kind": "ESTIMATED",
+     "status": "NA",
+     "why": "archive starts 2026-10-07",
+     "gdp": null
+    },
+    "year_ago": {
+     "bn": null,
+     "kind": "ESTIMATED",
+     "status": "NA",
+     "why": "archive starts 2025-12-24",
+     "gdp": null
+    }
+   }
+  },
+  {
+   "ccy": "AUD",
+   "status": "OK",
+   "from": "2026-12-09",
+   "to": "2026-12-16",
+   "instrument": "exchange settlement balances at the RBA",
+   "week": {
+    "net": {
+     "bn": 3.844,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": 0.138
+    },
+    "treasury": {
+     "bn": -0.206,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.007
+    },
+    "cb": {
+     "bn": 3.506,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.126
+    },
+    "debt": {
+     "bn": -4.05,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.145
+    },
+    "reserves": {
+     "bn": 1.998,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.072
+    },
+    "other": {
+     "bn": -1.302,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.047
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": 14.169,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": 0.508
+    },
+    "treasury": {
+     "bn": 8.598,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.308
+    },
+    "reserves": {
+     "bn": -10.758,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.386
+    }
+   },
+   "cb_what": "bonds held outright and repo",
+   "est_why": "change in the Government's RBA deposits less AOFM settlements",
+   "factors": {
+    "identified": [
+     {
+      "what": "banknotes",
+      "bn": -1.053
+     },
+     {
+      "what": "overseas deposits",
+      "bn": 0.239
+     },
+     {
+      "what": "state deposits",
+      "bn": 0.454
+     }
+    ],
+    "unexplained": -0.942
+   },
+   "coverage": {
+    "identity": "CLOSES BY CONSTRUCTION",
+    "own": [
+     "debt",
+     "treasury",
+     "cb",
+     "reserves"
+    ],
+    "from_columns": [
+     "net"
+    ],
+    "circular": [],
+    "legs": 5
+   },
+   "pace": {
+    "now": {
+     "bn": 14.169,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": 0.508
+    },
+    "previous": {
+     "bn": 30.735,
+     "kind": "ESTIMATED",
+     "status": "COMPLETE",
+     "gdp": 1.102
+    },
+    "year_ago": {
+     "bn": null,
+     "kind": "ESTIMATED",
+     "status": "NA",
+     "why": "archive starts 2025-12-24",
+     "gdp": null
+    }
+   }
+  },
+  {
+   "ccy": "NZD",
+   "status": "OK",
+   "from": "2026-12-11",
+   "to": "2026-12-18",
+   "instrument": "settlement cash at the RBNZ",
+   "week": {
+    "net": {
+     "bn": 2.381,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 0.529
+    },
+    "debt": {
+     "bn": -0.35,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.078
+    },
+    "cb": {
+     "bn": 1.465,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": 0.326
+    },
+    "treasury": {
+     "bn": 2.031,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 0.452
+    },
+    "reserves": {
+     "bn": 3.496,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.777
+    },
+    "other": {
+     "bn": -0.0,
+     "kind": "DERIVED",
+     "status": "COMPLETE",
+     "gdp": -0.0
+    }
+   },
+   "quarter": {
+    "net": {
+     "bn": 11.27,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 2.506
+    },
+    "treasury": {
+     "bn": 11.523,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 2.562
+    },
+    "reserves": {
+     "bn": 7.136,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 1.586
+    }
+   },
+   "cb_what": "OMO and FX swaps",
+   "est_why": "the Crown flow is worked out from settlement cash itself",
+   "factors": {
+    "identified": [],
+    "unexplained": -0.0
+   },
+   "coverage": {
+    "identity": "CLOSES BY CONSTRUCTION",
+    "own": [
+     "debt",
+     "cb",
+     "reserves"
+    ],
+    "from_columns": [],
+    "circular": [
+     "net",
+     "treasury"
+    ],
+    "legs": 5
+   },
+   "pace": {
+    "now": {
+     "bn": 11.27,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 2.506
+    },
+    "previous": {
+     "bn": 6.349,
+     "kind": "CIRCULAR",
+     "status": "COMPLETE",
+     "gdp": 1.412
+    },
+    "year_ago": {
+     "bn": null,
+     "kind": "CIRCULAR",
+     "status": "NA",
+     "why": "archive starts 2026-01-02",
+     "gdp": null
+    }
+   }
+  }
+ ],
+ "common": {
+  "status": "COMPLETE",
+  "cut": "2026-12-16",
+  "n": {
+   "week": 8,
+   "quarter": 8
+  },
+  "of": 8,
+  "rows": [
+   {
+    "ccy": "USD",
+    "date": "2026-12-16",
+    "lag": 0,
+    "week": {
+     "bn": -123.437,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.401,
+     "vs_g8": -0.515
+    },
+    "quarter": {
+     "bn": -2.063,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.007,
+     "vs_g8": -0.001
+    }
+   },
+   {
+    "ccy": "EUR",
+    "date": "2026-12-16",
+    "lag": 0,
+    "week": {
+     "bn": -64.126,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.401,
+     "vs_g8": -0.515
+    },
+    "quarter": {
+     "bn": -167.735,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -1.049,
+     "vs_g8": -1.043
+    }
+   },
+   {
+    "ccy": "GBP",
+    "date": "2026-12-16",
+    "lag": 0,
+    "week": {
+     "bn": 2.506,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.082,
+     "vs_g8": -0.032
+    },
+    "quarter": {
+     "bn": 27.694,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.91,
+     "vs_g8": 0.916
+    }
+   },
+   {
+    "ccy": "JPY",
+    "date": "2026-12-16",
+    "lag": 0,
+    "week": {
+     "bn": 1540.0,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.232,
+     "vs_g8": 0.118
+    },
+    "quarter": {
+     "bn": -18360.0,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -2.766,
+     "vs_g8": -2.76
+    }
+   },
+   {
+    "ccy": "CHF",
+    "date": "2026-12-11",
+    "lag": 5,
+    "week": {
+     "bn": 3.955,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.456,
+     "vs_g8": 0.342
+    },
+    "quarter": {
+     "bn": 10.673,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 1.23,
+     "vs_g8": 1.236
+    }
+   },
+   {
+    "ccy": "CAD",
+    "date": "2026-12-16",
+    "lag": 0,
+    "week": {
+     "bn": -4.718,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.145,
+     "vs_g8": -0.259
+    },
+    "quarter": {
+     "bn": 18.175,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.56,
+     "vs_g8": 0.566
+    }
+   },
+   {
+    "ccy": "AUD",
+    "date": "2026-12-16",
+    "lag": 0,
+    "week": {
+     "bn": 1.998,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 0.072,
+     "vs_g8": -0.042
+    },
+    "quarter": {
+     "bn": -10.758,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": -0.386,
+     "vs_g8": -0.38
+    }
+   },
+   {
+    "ccy": "NZD",
+    "date": "2026-12-16",
+    "lag": 0,
+    "week": {
+     "bn": 4.577,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 1.018,
+     "vs_g8": 0.904
+    },
+    "quarter": {
+     "bn": 6.564,
+     "kind": "OBSERVED",
+     "status": "COMPLETE",
+     "gdp": 1.459,
+     "vs_g8": 1.465
+    }
+   }
+  ]
+ },
+ "peers": {
+  "members": [
+   "USD",
+   "GBP",
+   "AUD",
+   "NZD"
+  ],
+  "vs": {
+   "USD": 0.316,
+   "GBP": 0.323,
+   "AUD": -1.318,
+   "NZD": 0.68
+  }
+ },
+ "reasons": {
+  "USD": {
+   "central_bank": {
+    "text": "NEUTRAL: score -0.38, between DRAIN (-0.50) and INJECTION (+0.25); 0.12 above DRAIN",
+    "as_of": "2026-12-24"
+   },
+   "fiscal": {
+    "text": "NEUTRAL: the score (+0.59) falls in the DRAIN band, but the measured flow has the opposite sign, so it does not vote",
+    "as_of": "2026-12-23"
+   }
+  },
+  "EUR": {
+   "central_bank": {
+    "text": "DRAIN: score -0.61; back to NEUTRAL above -0.42",
+    "as_of": "2026-12-23"
+   },
+   "fiscal": {
+    "text": "NO SIGNAL: Auction results missing: FR since 2026-10-21. The flow counts neither side of that issuer after that date; the Treasury layer does not vote until they return.",
+    "as_of": "2026-12-25"
+   }
+  },
+  "GBP": {
+   "central_bank": {
+    "text": "INJECTION: score +0.85; back to NEUTRAL below +0.50",
+    "as_of": "2026-12-16"
+   },
+   "fiscal": {
+    "text": "NEUTRAL: score -0.42, between DRAIN (-0.50) and INJECTION (+0.50); 0.08 above DRAIN",
+    "as_of": "2026-12-16"
+   }
+  },
+  "JPY": {
+   "central_bank": {
+    "text": "NEUTRAL: score +0.67, between DRAIN (+0.25) and INJECTION (+0.75); 0.08 below INJECTION",
+    "as_of": "2026-12-24"
+   },
+   "fiscal": {
+    "text": "INJECTION: score +1.00; back to NEUTRAL below +0.25",
+    "as_of": "2026-12-25"
+   }
+  },
+  "CHF": {
+   "central_bank": {
+    "text": "NEUTRAL: score +0.07, between DRAIN (-0.50) and INJECTION (+0.50); 0.42 below INJECTION",
+    "as_of": "2026-12-18"
+   },
+   "fiscal": {
+    "text": "NEUTRAL: score +0.00, between DRAIN (-0.25) and INJECTION (+0.25); 0.25 below INJECTION",
+    "as_of": "2026-12-25"
+   }
+  },
+  "CAD": {
+   "central_bank": {
+    "text": "INJECTION: score +0.34; back to NEUTRAL below +0.05",
+    "as_of": "2026-12-16"
+   },
+   "fiscal": {
+    "text": "NEUTRAL: score +0.19, between DRAIN (-3.04) and INJECTION (+2.24); 2.05 below INJECTION",
+    "as_of": "2026-12-16"
+   }
+  },
+  "AUD": {
+   "central_bank": {
+    "text": "INJECTION: score +1.14; back to NEUTRAL below +0.29",
+    "as_of": "2026-12-23"
+   },
+   "fiscal": {
+    "text": "NEUTRAL: score +1.31, between DRAIN (-2.83) and INJECTION (+2.72); 1.42 below INJECTION",
+    "as_of": "2026-12-16"
+   }
+  },
+  "NZD": {
+   "central_bank": {
+    "text": "NEUTRAL: score +0.12, between DRAIN (-0.38) and INJECTION (+0.38); 0.26 below INJECTION",
+    "as_of": "2026-12-24"
+   },
+   "fiscal": {
+    "text": "INJECTION: score +0.50; back to NEUTRAL below +0.25",
+    "as_of": "2026-12-24"
+   }
+  }
+ },
+ "interest": [
+  {
+   "ccy": "USD",
+   "kind": "OBSERVED",
+   "scope": "GROSS CASH",
+   "what": "Treasury cash interest to every holder, the Fed included",
+   "to": "2026-12-23",
+   "since": "2025-06-05",
+   "w13": {
+    "bn": 190.995,
+    "kind": "OBSERVED",
+    "status": "COMPLETE",
+    "gdp": 0.621
+   },
+   "w52": {
+    "bn": 727.538,
+    "kind": "OBSERVED",
+    "status": "COMPLETE",
+    "gdp": 2.364
+   },
+   "status": "OK"
+  },
+  {
+   "ccy": "EUR",
+   "kind": "ESTIMATED",
+   "scope": "GROSS, PARTIAL",
+   "what": "Germany and EU bonds only, central banks included",
+   "to": "2026-12-26",
+   "since": "2018-10-11",
+   "w13": {
+    "bn": 42.487,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": null
+   },
+   "w52": {
+    "bn": 161.298,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": null
+   },
+   "status": "OK"
+  },
+  {
+   "ccy": "GBP",
+   "kind": "ESTIMATED",
+   "scope": "COUPONS EX CENTRAL BANK",
+   "what": "gilt coupons, excluding gilts held by the BoE",
+   "to": "2026-12-26",
+   "since": "2019-01-17",
+   "w13": {
+    "bn": 11.822,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.388
+   },
+   "w52": {
+    "bn": 62.271,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 2.045
+   },
+   "status": "OK"
+  },
+  {
+   "ccy": "JPY",
+   "kind": "ESTIMATED",
+   "scope": "COUPONS EX CENTRAL BANK",
+   "what": "JGB coupons, excluding JGBs held by the BoJ",
+   "to": "2026-12-25",
+   "since": "2024-01-04",
+   "w13": {
+    "bn": 1475.644,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.222
+   },
+   "w52": {
+    "bn": 6156.843,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.928
+   },
+   "status": "OK"
+  },
+  {
+   "ccy": "CHF",
+   "kind": "ESTIMATED",
+   "scope": "COUPONS TO THE MARKET",
+   "what": "Confederation bond coupons to market holders",
+   "to": "2026-12-25",
+   "since": "2026-01-06",
+   "w13": {
+    "bn": 0.036,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.004
+   },
+   "w52": {
+    "bn": 1.13,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.13
+   },
+   "status": "OK"
+  },
+  {
+   "ccy": "CAD",
+   "kind": "ESTIMATED",
+   "scope": "COUPONS EX CENTRAL BANK",
+   "what": "GoC coupons, excluding bonds held by the BoC",
+   "to": "2026-12-26",
+   "since": "2026-09-08",
+   "w13": {
+    "bn": 10.788,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.332
+   },
+   "w52": {
+    "bn": null,
+    "kind": "ESTIMATED",
+    "status": "NA",
+    "why": "archive starts 2026-09-08",
+    "gdp": null
+   },
+   "status": "OK"
+  },
+  {
+   "ccy": "AUD",
+   "kind": "ESTIMATED",
+   "scope": "COUPONS EX CENTRAL BANK",
+   "what": "Treasury Bond coupons, excluding bonds held by the RBA",
+   "to": "2026-12-25",
+   "since": "2018-10-03",
+   "w13": {
+    "bn": 10.201,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.366
+   },
+   "w52": {
+    "bn": 21.478,
+    "kind": "ESTIMATED",
+    "status": "COMPLETE",
+    "gdp": 0.77
+   },
+   "status": "OK"
+  },
+  {
+   "ccy": "NZD",
+   "status": "NOT MEASURED",
+   "what": "the desk does not archive NZGB coupons already paid"
+  }
+ ],
+ "ranking_dates": {
+  "status": "OK",
+  "oldest": "2026-12-16",
+  "newest": "2026-12-24",
+  "moved": [
+   {
+    "ccy": "EUR",
+    "rank": 6,
+    "same_date": 8
+   }
+  ],
+  "same_date_order": [
+   "CAD",
+   "NZD",
+   "GBP",
+   "CHF",
+   "USD",
+   "JPY",
+   "AUD",
+   "EUR"
+  ]
+ }
+}
