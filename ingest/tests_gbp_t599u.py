@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .blocks_gbp_t597u import fiscal_bands, fiscal_flow
+from .calendar_gbp import weekly_report_freshness
 from .engine import classify_regime
 from .fiscal_gbp import build_weekly
 from .ops_gbp import exchequer_residual_weekly
@@ -50,10 +51,15 @@ class FiscalVote(unittest.TestCase):
         self.assertEqual(exchequer_residual_weekly(levels, fixed_weeks=True)["exchequer_residual_weekly"], [])
 
     def test_incomplete_week_leaves_vote(self):
+        # orden expresa de Sander, 26-dic-2026: «Sí, publica» (lote 1 y corregir las cuatro pruebas antiguas).
+        # Until lote 1 the week stopped voting on the publication day itself; now it votes until the t603u margin ends.
         prior_close = self.weeks[20]
-        today = date.fromisoformat(self.weeks[21]) + timedelta(days=1)
+        grace = date.fromisoformat(weekly_report_freshness(date.fromisoformat(prior_close), date.fromisoformat(prior_close), CFG)["iadb_grace_through"])
         block = self.block(self.prior + [(prior_close, -10)])
-        fiscal_flow(CFG, block, today)
+        fiscal_flow(CFG, block, grace)
+        self.assertEqual(block["signals"]["score"], -1)
+        block = self.block(self.prior + [(prior_close, -10)])
+        fiscal_flow(CFG, block, grace + timedelta(days=1))
         self.assertIsNone(block["signals"]["score"])
         self.assertEqual(block["signals"]["label_en"], "NO NEW DATA")
         self.assertTrue(block["derived"]["exchequer_residual_weekly"]["partial_week"])
