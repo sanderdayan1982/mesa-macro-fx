@@ -41,7 +41,9 @@ def _entries(cfg: dict, block: str, data: Dict[str, Series], unit: str, pl: Dict
                 tab = cfg["sources"]["rba_tables"]["tables"].get(sc.get("table") or "", {}).get("file") or sc.get("table")
                 if not present:
                     cause = "t541u: la columna %s no llegó en %s en esta ejecución (columna renombrada, movida o eliminada, o la tabla falló) → sin dato, nunca 0" % (sc["id"], tab)
-                elif sc.get("blank_policy") == "no_data":
+                elif sc.get("blank_policy") == "no_data" or key == "sf_repos_margin":
+                    # AORRLFPR: RBA A3 notes publish «SF Repos at Margin» with a 3-calendar-month lag;
+                    # an empty cell is unpublished, not 0. omo_repos_absorb keeps the zero_if_empty convention.
                     if ser:
                         last_date, last_value = ser[-1]
                         last_value = int(last_value) if last_value == int(last_value) else last_value
