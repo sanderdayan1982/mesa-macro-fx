@@ -1,6 +1,6 @@
 {
  "currency": "AUD",
- "generated_at": "2026-12-25T15:18:30+00:00",
+ "generated_at": "2026-12-28T02:30:56+00:00",
  "as_of": "2026-12-23",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
@@ -114,7 +114,7 @@
     "raw": 278.0,
     "denominator": 163207.0,
     "denominator_date": "2026-12-16",
-    "today": "2026-12-25",
+    "today": "2026-12-28",
     "note": null
    },
    "v03_shadow": {
@@ -172,6 +172,7 @@
     "regime_en": "NEUTRAL",
     "raw_regime_en": "NEUTRAL"
    },
+   "canonical_traffic_light": "GREEN",
    "regime_es": "INYECCIÓN",
    "confirmed_es": "INYECCIÓN",
    "raw_regime_es": "INYECCIÓN",
@@ -269,7 +270,7 @@
     "raw": -206.0,
     "denominator": 163207.0,
     "denominator_date": "2026-12-16",
-    "today": "2026-12-25",
+    "today": "2026-12-28",
     "note": null
    },
    "v03_shadow": {
@@ -311,6 +312,7 @@
     "regime_en": "NEUTRAL",
     "raw_regime_en": "NEUTRAL"
    },
+   "canonical_traffic_light": "YELLOW",
    "regime_es": "NEUTRAL",
    "confirmed_es": "NEUTRAL",
    "raw_regime_es": "NEUTRAL",
@@ -372,6 +374,16 @@
    "confirmed_en": "NEUTRAL",
    "rule_en": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 89 weeks < 150); dual score +0.49 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2025-04-09, 74 weeks) · v0.4 active on central_bank, fiscal (replay-v04 2026-09-11 (runner, 8-year archives)); other blocks v0.3"
+  }
+ },
+ "method_version": null,
+ "reading_contract": {
+  "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+  "not_a_state": {
+   "regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+   "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+   "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+   "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
@@ -600,7 +612,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "weekly",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  },
