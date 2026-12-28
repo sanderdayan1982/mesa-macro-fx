@@ -1,6 +1,6 @@
 {
  "currency": "NZD",
- "generated_at": "2026-12-25T13:15:58+00:00",
+ "generated_at": "2026-12-28T04:01:39+00:00",
  "as_of": "2026-12-24",
  "config_version": "0.4.0",
  "regime": "NEUTRAL",
@@ -94,6 +94,7 @@
     "score_flows_only": 0.5,
     "mode_en": "sum"
    },
+   "canonical_traffic_light": "YELLOW",
    "regime_es": "NEUTRAL",
    "confirmed_es": "NEUTRAL",
    "raw_regime_es": "NEUTRAL",
@@ -173,6 +174,7 @@
     "score_flows_only": 0.0,
     "mode_en": "sum"
    },
+   "canonical_traffic_light": "GREEN",
    "regime_es": "INYECCIÓN",
    "confirmed_es": "INYECCIÓN",
    "raw_regime_es": "INYECCIÓN",
@@ -231,6 +233,16 @@
    "confirmed_en": "NEUTRAL",
    "rule_en": "partial (NEUTRAL vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.24 shown for context",
    "calibration_en": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-07-01, 210 weeks)"
+  }
+ },
+ "method_version": null,
+ "reading_contract": {
+  "official_state": "regimes.<block>.confirmed (= regime) with canonical_traffic_light; general: regime with traffic_light",
+  "not_a_state": {
+   "regimes.<block>.label / traffic_light": "instant heuristic of the block, before cuts and persistence",
+   "regimes.<block>.raw_regime": "today's score against the cuts, before persistence",
+   "regimes.<block>.state.confirmed": "internal memory of the hysteresis, before the sign of the flow is checked",
+   "regimes.<block>.composite_relative": "position of the composite score against its own band; it is not the pace of the flow"
   }
  },
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
