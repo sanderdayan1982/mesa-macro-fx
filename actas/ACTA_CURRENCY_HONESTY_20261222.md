@@ -18,9 +18,8 @@
 - PSPC RG: el JSON CAD publicado fecha `rg_closing_balance` 2026-12-01 con calendario `pspc_sqt_dcb` (publicación mensual ~día 4).
 
 ## Cambio
-- `ingest/fiscal_gbp.py`: si D2.1E cargó, D1A cubre `last` y no hay cambio de gilt sin precio después de la última liquidación de gilt, `settled_through = min(last, latest_bill_settlement)`. Cero `ffill`.
-- `ingest/dmo_auctions_gbp.py` + `config/gbp.json` `calendar.dmo_gilt_auction_dates`: si la ruta es xls/pdf y la siguiente subasta oficial no ha pasado, la serie conserva la fecha real 2026-12-10 y no sale stale. `last_good_copy` sigue stale.
-- `ingest/engine.py` `_blk_v04`: `label` y `traffic_light` salen del régimen v0.4 confirmado. La etiqueta v0.3 queda en `v03_shadow`. Sin cambio de cortes ni componentes.
+- GBP (`fiscal_gbp.py`, `dmo_auctions_gbp.py`, `config/gbp.json`): el arreglo de semana sin subasta y de pausa DMO ya está en `main` desde el lote 1 (`42c7833e7`, 26-dic-2026). Esta rama no lo vuelve a tocar.
+- `ingest/engine.py` `_blk_v04`: el arreglo de `label`/`traffic_light` del 22-dic no se reaplica. El lote 1 del 26-dic-2026 (orden de Sander) fija el contrato de lectura: el estado oficial es `confirmed`/`regime` con `canonical_traffic_light`; `label` y `traffic_light` siguen siendo la heurística instantánea del bloque. El test EUR comprueba ese contrato.
 - `ingest/narrative.py` F5: si el Tesoro vota NEUTRAL y el BC INJECTION (o DRAIN con emisión que domina / as-of fiscal atrasado ≥ 2 días), el texto nombra los votos, el as-of fiscal y la emisión neta a 5 sesiones; no atribuye el movimiento solo al BC.
 - `ingest/run.py`: el residual diario CAD hereda status y calendario de `rg_closing_balance`.
 - `ingest/qt_jpy.py`, `ingest/desglose.py`, `ingest/tests_jpy_t590u_qt.py`: rótulos «purchases − redemptions» / «compras − amortizaciones». El número no se invierte.
@@ -29,8 +28,10 @@
 - Golden t548u py311/py313: solo cambia `jpy/liquidity_bulletin.json` por el rótulo JPY del desglose. PR #92 también regenera ese gzip (solo `aud/liquidity_bulletin.json`); el orden de fusión exigirá regenerar el golden otra vez.
 - Sin umbrales, pesos, cortes ni reglas de voto. No se editan `data/`, `history/` ni `logs/`. Tampoco los demás ficheros de la PR #92.
 
-## Comprobaciones (2026-12-22, Python 3.11.18)
-- `ingest.tests_currency_honesty_20261222`: 10 tests, 0 fallos.
-- `ingest.tests_t548u_identity`: 42 salidas OK tras regenerar solo `jpy/liquidity_bulletin.json` del golden py311.
-- `bash tools/smoke.sh`: 122 CHECK, todos en 0.
-- `data/`, `history/` y `logs/` no se reescriben: el JSON publicado cambia en el siguiente refresh de cada moneda.
+## Rebase 2026-12-29
+- `main` avanzó (lote 1 y lote 2, 26-dic-2026). Conflicto solo en `ingest/engine.py`: se conserva el contrato del lote 1 y el calendario NZD de esta rama.
+- Los arreglos GBP ya estaban en `main`. Quedan F5 AUD, residual CAD, rótulos JPY y calendario NZD.
+
+## Comprobaciones
+- 2026-12-22, Python 3.11.18: smoke 122 CHECK en 0 sobre la base de entonces.
+- 2026-12-29: tests de honestidad, identidad t548u, NZD y JPY en 0 tras el rebase. Smoke completo se vuelve a correr antes del push.
