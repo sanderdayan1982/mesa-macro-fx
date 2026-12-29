@@ -3,8 +3,8 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.1.1",
- "generated_at": "2026-12-29T20:20:35+00:00",
- "as_of": "2026-12-24",
+ "generated_at": "2026-12-29T21:20:53+00:00",
+ "as_of": "2026-12-28",
  "equivalence_quality": "high",
  "equivalence_note": "DTS via Fiscal Data API, ~16:00 ET (22:00 WAT), record_date = previous business day. Views Daily / MTD / FYTD kept as fields on every line item. Net Treasury Flow (MMT sign) = (Withdrawals − Debt Redemptions) − (Deposits − Debt Issues): + = net fiscal injection (NFA creation), − = drain. Reserve impact ≠ NFA: −ΔTGA.",
  "source_health": {
@@ -23,16 +23,106 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
+   "value": 947561.0,
+   "date": "2026-12-28",
+   "prev_value": 877329.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 70232.0,
+   "change_pct": 8.0052,
+   "zscore": 1.008,
+   "percentile": null,
+   "window": null,
+   "level": "STRESS",
+   "sparkline": [
+    920214.0,
+    885823.0,
+    934690.0,
+    948492.0,
+    965045.0,
+    973653.0,
+    945153.0,
+    961759.0,
+    982489.0,
+    1020700.0,
+    1052530.0,
+    1015632.0,
+    1040236.0,
+    951593.0,
+    930757.0,
+    938208.0,
+    936248.0,
+    922752.0,
+    910313.0,
+    922633.0,
+    912134.0,
+    933127.0,
+    924618.0,
+    895774.0,
+    921222.0,
+    892310.0,
+    891223.0,
+    880764.0,
+    898796.0,
+    958390.0,
+    923563.0,
+    965602.0,
+    1031763.0,
+    942107.0,
+    944665.0,
+    888126.0,
+    871712.0,
+    885747.0,
+    860601.0,
+    823025.0,
+    805541.0,
+    811439.0,
+    847773.0,
+    935705.0,
+    924399.0,
+    902930.0,
+    901730.0,
+    916207.0,
+    905768.0,
+    872525.0,
+    877329.0,
+    947561.0
+   ],
+   "high_low": {
+    "high": 1052530.0,
+    "high_date": "2026-10-27",
+    "low": 805541.0,
+    "low_date": "2026-12-10"
+   },
+   "age_days": 1,
+   "confidence": 100,
+   "latest_outlier": false,
+   "calendar_status": "fresh",
+   "thresholds": {
+    "method": "absolute",
+    "levels": {
+     "WATCH": 750000,
+     "STRESS": 900000
+    }
+   },
+   "equivalence_note": "t331u B5: pata diaria DTS; el saldo semanal completo sigue en tga (WTREGEN). Cálculo no cambia."
+  },
+  "tga_opening": {
+   "source_id": "DTS:tga_open",
+   "label": "TGA Opening Balance",
+   "usd_analog": null,
+   "unit": "USD millions",
+   "frequency": "daily",
+   "status": "fresh",
    "value": 877329.0,
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "prev_value": 872525.0,
-   "prev_date": "2026-12-23",
+   "prev_date": "2026-12-24",
    "change_abs": 4804.0,
    "change_pct": 0.5506,
    "zscore": -0.5446,
    "percentile": null,
    "window": null,
-   "level": "WATCH",
+   "level": "SAFE",
    "sparkline": [
     872526.0,
     920214.0,
@@ -89,101 +179,11 @@
    ],
    "high_low": {
     "high": 1052530.0,
-    "high_date": "2026-10-27",
-    "low": 805541.0,
-    "low_date": "2026-12-10"
-   },
-   "age_days": 5,
-   "confidence": 100,
-   "latest_outlier": false,
-   "calendar_status": "fresh",
-   "thresholds": {
-    "method": "absolute",
-    "levels": {
-     "WATCH": 750000,
-     "STRESS": 900000
-    }
-   },
-   "equivalence_note": "t331u B5: pata diaria DTS; el saldo semanal completo sigue en tga (WTREGEN). Cálculo no cambia."
-  },
-  "tga_opening": {
-   "source_id": "DTS:tga_open",
-   "label": "TGA Opening Balance",
-   "usd_analog": null,
-   "unit": "USD millions",
-   "frequency": "daily",
-   "status": "fresh",
-   "value": 872525.0,
-   "date": "2026-12-24",
-   "prev_value": 905768.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -33243.0,
-   "change_pct": -3.6701,
-   "zscore": -0.6888,
-   "percentile": null,
-   "window": null,
-   "level": "SAFE",
-   "sparkline": [
-    887469.0,
-    872526.0,
-    920214.0,
-    885823.0,
-    934690.0,
-    948492.0,
-    965045.0,
-    973653.0,
-    945153.0,
-    961759.0,
-    982489.0,
-    1020700.0,
-    1052530.0,
-    1015632.0,
-    1040236.0,
-    951593.0,
-    930757.0,
-    938208.0,
-    936248.0,
-    922752.0,
-    910313.0,
-    922633.0,
-    912134.0,
-    933127.0,
-    924618.0,
-    895774.0,
-    921222.0,
-    892310.0,
-    891223.0,
-    880764.0,
-    898796.0,
-    958390.0,
-    923563.0,
-    965602.0,
-    1031763.0,
-    942107.0,
-    944665.0,
-    888126.0,
-    871712.0,
-    885747.0,
-    860601.0,
-    823025.0,
-    805541.0,
-    811439.0,
-    847773.0,
-    935705.0,
-    924399.0,
-    902930.0,
-    901730.0,
-    916207.0,
-    905768.0,
-    872525.0
-   ],
-   "high_low": {
-    "high": 1052530.0,
     "high_date": "2026-10-28",
     "low": 805541.0,
     "low_date": "2026-12-11"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -196,18 +196,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 361058.0,
-   "date": "2026-12-24",
-   "prev_value": 26197.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 334861.0,
-   "change_pct": 1278.2418,
-   "zscore": 1.196,
+   "value": 81574.0,
+   "date": "2026-12-28",
+   "prev_value": 361058.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -279484.0,
+   "change_pct": -77.407,
+   "zscore": -0.6192,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    15824.0,
     353928.0,
     17536.0,
     449175.0,
@@ -258,7 +257,8 @@
     45083.0,
     325322.0,
     26197.0,
-    361058.0
+    361058.0,
+    81574.0
    ],
    "high_low": {
     "high": 485963.0,
@@ -266,12 +266,12 @@
     "low": 15129.0,
     "low_date": "2026-11-06"
    },
-   "age_days": 5,
-   "confidence": 85,
-   "latest_outlier": true,
+   "age_days": 1,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh",
-   "mtd": 3023289.0,
-   "fytd": 10102733.0
+   "mtd": 3104863.0,
+   "fytd": 10184307.0
   },
   "total_withdrawals": {
    "source_id": "DTS:total_withdrawals",
@@ -280,18 +280,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 356254.0,
-   "date": "2026-12-24",
-   "prev_value": 59440.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 296814.0,
-   "change_pct": 499.3506,
-   "zscore": 1.1951,
+   "value": 11342.0,
+   "date": "2026-12-28",
+   "prev_value": 356254.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -344912.0,
+   "change_pct": -96.8163,
+   "zscore": -1.1218,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    30767.0,
     306239.0,
     51928.0,
     400307.0,
@@ -342,20 +341,21 @@
     30606.0,
     335761.0,
     59440.0,
-    356254.0
+    356254.0,
+    11342.0
    ],
    "high_low": {
     "high": 424834.0,
     "high_date": "2026-12-01",
-    "low": 16223.0,
-    "low_date": "2026-10-19"
+    "low": 11342.0,
+    "low_date": "2026-12-28"
    },
-   "age_days": 5,
-   "confidence": 92,
-   "latest_outlier": true,
+   "age_days": 1,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh",
-   "mtd": 3177724.0,
-   "fytd": 10209450.0
+   "mtd": 3189066.0,
+   "fytd": 10220792.0
   },
   "debt_issues": {
    "source_id": "DTS:debt_issues",
@@ -364,18 +364,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 344981.0,
-   "date": "2026-12-24",
-   "prev_value": 1065.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 343916.0,
-   "change_pct": 32292.5822,
-   "zscore": 1.2441,
+   "value": 42015.0,
+   "date": "2026-12-28",
+   "prev_value": 344981.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -302966.0,
+   "change_pct": -87.8211,
+   "zscore": -0.7053,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1270.0,
     318116.0,
     1068.0,
     406472.0,
@@ -426,7 +425,8 @@
     1536.0,
     295430.0,
     1065.0,
-    344981.0
+    344981.0,
+    42015.0
    ],
    "high_low": {
     "high": 418948.0,
@@ -434,12 +434,12 @@
     "low": 1020.0,
     "low_date": "2026-11-13"
    },
-   "age_days": 5,
-   "confidence": 85,
-   "latest_outlier": true,
+   "age_days": 1,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh",
-   "mtd": 2539306.0,
-   "fytd": 8743948.0
+   "mtd": 2581320.0,
+   "fytd": 8785963.0
   },
   "debt_redemptions": {
    "source_id": "DTS:debt_redemptions",
@@ -448,18 +448,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 342113.0,
-   "date": "2026-12-24",
-   "prev_value": 5889.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 336224.0,
-   "change_pct": 5709.3564,
-   "zscore": 1.351,
+   "value": 1152.0,
+   "date": "2026-12-28",
+   "prev_value": 342113.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -340961.0,
+   "change_pct": -99.6633,
+   "zscore": -0.9667,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    4610.0,
     283509.0,
     1166.0,
     358469.0,
@@ -510,7 +509,8 @@
     1101.0,
     317964.0,
     5889.0,
-    342113.0
+    342113.0,
+    1152.0
    ],
    "high_low": {
     "high": 369229.0,
@@ -518,12 +518,12 @@
     "low": 1067.0,
     "low_date": "2026-11-25"
    },
-   "age_days": 5,
-   "confidence": 85,
-   "latest_outlier": true,
+   "age_days": 1,
+   "confidence": 100,
+   "latest_outlier": false,
    "calendar_status": "fresh",
-   "mtd": 2583628.0,
-   "fytd": 8202478.0,
+   "mtd": 2584780.0,
+   "fytd": 8203630.0,
    "calendar_unknown": true,
    "calendar_unknown_text": "Calendario oficial de operaciones no verificable",
    "calendar_unknown_en": "Official operations schedule could not be verified"
@@ -535,18 +535,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 33062853.0,
-   "date": "2026-12-24",
-   "prev_value": 33053727.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 9126.0,
-   "change_pct": 0.0276,
-   "zscore": 0.7259,
+   "value": 33104015.0,
+   "date": "2026-12-28",
+   "prev_value": 33062853.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 41162.0,
+   "change_pct": 0.1245,
+   "zscore": 1.1538,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    32447833.0,
     32483641.0,
     32483712.0,
     32538237.0,
@@ -597,15 +596,16 @@
     33078249.0,
     33058462.0,
     33053727.0,
-    33062853.0
+    33062853.0,
+    33104015.0
    ],
    "high_low": {
-    "high": 33092295.0,
-    "high_date": "2026-12-15",
-    "low": 32447833.0,
-    "low_date": "2026-10-09"
+    "high": 33104015.0,
+    "high_date": "2026-12-28",
+    "low": 32483641.0,
+    "low_date": "2026-10-13"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -617,18 +617,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 7804476.0,
-   "date": "2026-12-24",
-   "prev_value": 7780208.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 24268.0,
-   "change_pct": 0.3119,
-   "zscore": 0.5968,
+   "value": 7809899.0,
+   "date": "2026-12-28",
+   "prev_value": 7804476.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 5423.0,
+   "change_pct": 0.0695,
+   "zscore": 0.7853,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    7853648.0,
     7860238.0,
     7845518.0,
     7850081.0,
@@ -679,7 +678,8 @@
     7788563.0,
     7806605.0,
     7780208.0,
-    7804476.0
+    7804476.0,
+    7809899.0
    ],
    "high_low": {
     "high": 7904895.0,
@@ -687,7 +687,7 @@
     "low": 7743019.0,
     "low_date": "2026-12-03"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -700,18 +700,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 40867329.0,
-   "date": "2026-12-24",
-   "prev_value": 40833935.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 33394.0,
-   "change_pct": 0.0818,
-   "zscore": 0.9693,
+   "value": 40913914.0,
+   "date": "2026-12-28",
+   "prev_value": 40867329.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 46585.0,
+   "change_pct": 0.114,
+   "zscore": 1.5384,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    40301481.0,
     40343879.0,
     40329230.0,
     40388318.0,
@@ -762,15 +761,16 @@
     40866812.0,
     40865067.0,
     40833935.0,
-    40867329.0
+    40867329.0,
+    40913914.0
    ],
    "high_low": {
-    "high": 40906044.0,
-    "high_date": "2026-11-30",
-    "low": 40301481.0,
-    "low_date": "2026-10-09"
+    "high": 40913914.0,
+    "high_date": "2026-12-28",
+    "low": 40329230.0,
+    "low_date": "2026-10-14"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -783,9 +783,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 41103996.0,
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "prev_value": 41103996.0,
-   "prev_date": "2026-12-23",
+   "prev_date": "2026-12-24",
    "change_abs": 0.0,
    "change_pct": 0.0,
    "zscore": 0.0,
@@ -848,11 +848,11 @@
    ],
    "high_low": {
     "high": 41103996.0,
-    "high_date": "2026-10-09",
+    "high_date": "2026-10-13",
     "low": 41103996.0,
-    "low_date": "2026-10-09"
+    "low_date": "2026-10-13"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -865,18 +865,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 11766.0,
-   "date": "2026-12-24",
-   "prev_value": 17687.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -5921.0,
-   "change_pct": -33.4766,
-   "zscore": -0.3923,
+   "value": 32848.0,
+   "date": "2026-12-28",
+   "prev_value": 11766.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 21082.0,
+   "change_pct": 179.1773,
+   "zscore": 1.7035,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    9600.0,
     26965.0,
     5214.0,
     14909.0,
@@ -927,7 +926,8 @@
     35374.0,
     6307.0,
     17687.0,
-    11766.0
+    11766.0,
+    32848.0
    ],
    "high_low": {
     "high": 47267.0,
@@ -935,13 +935,13 @@
     "low": 3070.0,
     "low_date": "2026-10-27"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "deposits",
-   "mtd": 284717.0,
-   "fytd": 862514.0
+   "mtd": 317565.0,
+   "fytd": 895363.0
   },
   "dep_taxes_non_withheld_ind_seca_electronic": {
    "source_id": "DTS:D|Taxes - Non Withheld Ind/SECA Electronic",
@@ -950,18 +950,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 750.0,
-   "date": "2026-12-24",
-   "prev_value": 955.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -205.0,
-   "change_pct": -21.466,
-   "zscore": -0.0782,
+   "value": 1823.0,
+   "date": "2026-12-28",
+   "prev_value": 750.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 1073.0,
+   "change_pct": 143.0667,
+   "zscore": 3.5359,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1208.0,
     2877.0,
     3707.0,
     5981.0,
@@ -1012,7 +1011,8 @@
     1478.0,
     983.0,
     955.0,
-    750.0
+    750.0,
+    1823.0
    ],
    "high_low": {
     "high": 6998.0,
@@ -1020,13 +1020,13 @@
     "low": 401.0,
     "low_date": "2026-11-27"
    },
-   "age_days": 5,
-   "confidence": 100,
-   "latest_outlier": false,
+   "age_days": 1,
+   "confidence": 92,
+   "latest_outlier": true,
    "calendar_status": "fresh",
    "group": "deposits",
-   "mtd": 15999.0,
-   "fytd": 64997.0
+   "mtd": 17822.0,
+   "fytd": 66820.0
   },
   "dep_taxes_non_withheld_ind_seca_other": {
    "source_id": "DTS:D|Taxes - Non Withheld Ind/SECA Other",
@@ -1035,18 +1035,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 428.0,
-   "date": "2026-12-24",
-   "prev_value": 976.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -548.0,
-   "change_pct": -56.1475,
-   "zscore": 0.8405,
+   "value": 269.0,
+   "date": "2026-12-28",
+   "prev_value": 428.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -159.0,
+   "change_pct": -37.1495,
+   "zscore": -0.0879,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    205.0,
     247.0,
     1227.0,
     416.0,
@@ -1097,7 +1096,8 @@
     318.0,
     270.0,
     976.0,
-    428.0
+    428.0,
+    269.0
    ],
    "high_low": {
     "high": 2787.0,
@@ -1105,13 +1105,13 @@
     "low": 88.0,
     "low_date": "2026-12-04"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "deposits",
-   "mtd": 5957.0,
-   "fytd": 25159.0
+   "mtd": 6226.0,
+   "fytd": 25428.0
   },
   "dep_taxes_corporate_income": {
    "source_id": "DTS:D|Taxes - Corporate Income",
@@ -1120,18 +1120,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 76.0,
-   "date": "2026-12-24",
-   "prev_value": 1176.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -1100.0,
-   "change_pct": -93.5374,
-   "zscore": -0.3282,
+   "value": 1351.0,
+   "date": "2026-12-28",
+   "prev_value": 76.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 1275.0,
+   "change_pct": 1677.6316,
+   "zscore": -0.1976,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    179.0,
     1461.0,
     1287.0,
     15693.0,
@@ -1182,7 +1181,8 @@
     412.0,
     808.0,
     1176.0,
-    76.0
+    76.0,
+    1351.0
    ],
    "high_low": {
     "high": 51793.0,
@@ -1190,13 +1190,13 @@
     "low": 54.0,
     "low_date": "2026-11-04"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "deposits",
-   "mtd": 94642.0,
-   "fytd": 121561.0
+   "mtd": 95992.0,
+   "fytd": 122911.0
   },
   "dep_dhs_customs_duties_taxes_and_fees": {
    "source_id": "DTS:D|DHS - Customs Duties, Taxes, and Fees",
@@ -1205,18 +1205,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 316.0,
-   "date": "2026-12-24",
-   "prev_value": 244.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 72.0,
-   "change_pct": 29.5082,
-   "zscore": -0.2933,
+   "value": 524.0,
+   "date": "2026-12-28",
+   "prev_value": 316.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 208.0,
+   "change_pct": 65.8228,
+   "zscore": -0.2489,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    366.0,
     333.0,
     342.0,
     310.0,
@@ -1267,7 +1266,8 @@
     738.0,
     18642.0,
     244.0,
-    316.0
+    316.0,
+    524.0
    ],
    "high_low": {
     "high": 19655.0,
@@ -1275,13 +1275,13 @@
     "low": 244.0,
     "low_date": "2026-12-23"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "deposits",
-   "mtd": 25753.0,
-   "fytd": 79904.0
+   "mtd": 26277.0,
+   "fytd": 80428.0
   },
   "dep_hhs_medicare_premiums": {
    "source_id": "DTS:D|HHS - Medicare Premiums",
@@ -1290,18 +1290,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 148.0,
-   "date": "2026-12-24",
-   "prev_value": 296.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -148.0,
-   "change_pct": -50.0,
-   "zscore": -0.4976,
+   "value": 49.0,
+   "date": "2026-12-28",
+   "prev_value": 148.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -99.0,
+   "change_pct": -66.8919,
+   "zscore": -0.7971,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    606.0,
     79.0,
     500.0,
     2147.0,
@@ -1352,7 +1351,8 @@
     1346.0,
     235.0,
     296.0,
-    148.0
+    148.0,
+    49.0
    ],
    "high_low": {
     "high": 2147.0,
@@ -1360,13 +1360,13 @@
     "low": 12.0,
     "low_date": "2026-11-04"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "deposits",
-   "mtd": 4772.0,
-   "fytd": 18011.0
+   "mtd": 4821.0,
+   "fytd": 18061.0
   },
   "wd_hhs_federal_hospital_insr_trust_fund": {
    "source_id": "DTS:W|HHS - Federal Hospital Insr Trust Fund",
@@ -1375,18 +1375,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 799.0,
-   "date": "2026-12-24",
-   "prev_value": 1181.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -382.0,
-   "change_pct": -32.3455,
-   "zscore": -0.2767,
+   "value": 964.0,
+   "date": "2026-12-28",
+   "prev_value": 799.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 165.0,
+   "change_pct": 20.6508,
+   "zscore": -0.2249,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    801.0,
     830.0,
     1009.0,
     1236.0,
@@ -1437,7 +1436,8 @@
     1229.0,
     1472.0,
     1181.0,
-    799.0
+    799.0,
+    964.0
    ],
    "high_low": {
     "high": 19308.0,
@@ -1445,13 +1445,13 @@
     "low": 357.0,
     "low_date": "2026-12-14"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 35243.0,
-   "fytd": 113583.0
+   "mtd": 36206.0,
+   "fytd": 114546.0
   },
   "wd_hhs_federal_supple_med_insr_trust_fund": {
    "source_id": "DTS:W|HHS - Federal Supple Med Insr Trust Fund",
@@ -1460,18 +1460,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 562.0,
-   "date": "2026-12-24",
-   "prev_value": 1219.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -657.0,
-   "change_pct": -53.8966,
-   "zscore": -0.3249,
+   "value": 1975.0,
+   "date": "2026-12-28",
+   "prev_value": 562.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 1413.0,
+   "change_pct": 251.4235,
+   "zscore": -0.0439,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1017.0,
     1588.0,
     1201.0,
     1391.0,
@@ -1522,7 +1521,8 @@
     1363.0,
     1360.0,
     1219.0,
-    562.0
+    562.0,
+    1975.0
    ],
    "high_low": {
     "high": 30031.0,
@@ -1530,13 +1530,13 @@
     "low": 562.0,
     "low_date": "2026-12-24"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 47429.0,
-   "fytd": 155274.0
+   "mtd": 49404.0,
+   "fytd": 157249.0
   },
   "wd_hhs_grants_to_states_for_medicaid": {
    "source_id": "DTS:W|HHS - Grants to States for Medicaid",
@@ -1545,18 +1545,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 2468.0,
-   "date": "2026-12-24",
-   "prev_value": 4111.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -1643.0,
-   "change_pct": -39.9659,
-   "zscore": -0.3261,
+   "value": 3.0,
+   "date": "2026-12-28",
+   "prev_value": 2468.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -2465.0,
+   "change_pct": -99.8784,
+   "zscore": -1.5153,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    4536.0,
     3274.0,
     2865.0,
     6157.0,
@@ -1607,21 +1606,22 @@
     1106.0,
     2882.0,
     4111.0,
-    2468.0
+    2468.0,
+    3.0
    ],
    "high_low": {
     "high": 10763.0,
     "high_date": "2026-12-10",
-    "low": 572.0,
-    "low_date": "2026-11-20"
+    "low": 3.0,
+    "low_date": "2026-12-28"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 61517.0,
-   "fytd": 178871.0
+   "mtd": 61521.0,
+   "fytd": 178874.0
   },
   "wd_hhs_medicare_prescription_drugs": {
    "source_id": "DTS:W|HHS - Medicare Prescription Drugs",
@@ -1631,9 +1631,9 @@
    "frequency": "daily",
    "status": "fresh",
    "value": 0.0,
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "prev_value": 0.0,
-   "prev_date": "2026-12-23",
+   "prev_date": "2026-12-24",
    "change_abs": 0.0,
    "change_pct": null,
    "zscore": -0.1863,
@@ -1641,7 +1641,6 @@
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    19.0,
     0.0,
     0.0,
     0.0,
@@ -1692,6 +1691,7 @@
     0.0,
     0.0,
     0.0,
+    0.0,
     0.0
    ],
    "high_low": {
@@ -1700,7 +1700,7 @@
     "low": 0.0,
     "low_date": "2026-10-13"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -1715,18 +1715,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 1676.0,
-   "date": "2026-12-24",
-   "prev_value": 1660.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 16.0,
-   "change_pct": 0.9639,
-   "zscore": -1.2693,
+   "value": 1413.0,
+   "date": "2026-12-28",
+   "prev_value": 1676.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -263.0,
+   "change_pct": -15.6921,
+   "zscore": -1.4616,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    1321.0,
     2089.0,
     2474.0,
     1619.0,
@@ -1777,7 +1776,8 @@
     3953.0,
     3387.0,
     1660.0,
-    1676.0
+    1676.0,
+    1413.0
    ],
    "high_low": {
     "high": 5652.0,
@@ -1785,13 +1785,13 @@
     "low": 545.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 50160.0,
-   "fytd": 142540.0
+   "mtd": 51572.0,
+   "fytd": 143953.0
   },
   "wd_dept_of_health_human_serv_hhs_misc": {
    "source_id": "DTS:W|Dept of Health & Human Serv (HHS) - misc",
@@ -1800,18 +1800,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 16.0,
-   "date": "2026-12-24",
-   "prev_value": 20.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -4.0,
-   "change_pct": -20.0,
-   "zscore": -0.9464,
+   "value": 1.0,
+   "date": "2026-12-28",
+   "prev_value": 16.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -15.0,
+   "change_pct": -93.75,
+   "zscore": -1.7229,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    30.0,
     11.0,
     21.0,
     33.0,
@@ -1862,21 +1861,22 @@
     27.0,
     41.0,
     20.0,
-    16.0
+    16.0,
+    1.0
    ],
    "high_low": {
     "high": 105.0,
     "high_date": "2026-11-24",
-    "low": 9.0,
-    "low_date": "2026-11-30"
+    "low": 1.0,
+    "low_date": "2026-12-28"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 534.0,
-   "fytd": 1745.0
+   "mtd": 535.0,
+   "fytd": 1746.0
   },
   "wd_usda_supp_nutrition_assist_prog_snap": {
    "source_id": "DTS:W|USDA - Supp Nutrition Assist Prog (SNAP)",
@@ -1885,18 +1885,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 215.0,
-   "date": "2026-12-24",
-   "prev_value": 306.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -91.0,
-   "change_pct": -29.7386,
-   "zscore": -0.7612,
+   "value": 571.0,
+   "date": "2026-12-28",
+   "prev_value": 215.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 356.0,
+   "change_pct": 165.5814,
+   "zscore": 0.9192,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    451.0,
     1257.0,
     290.0,
     279.0,
@@ -1947,7 +1946,8 @@
     720.0,
     240.0,
     306.0,
-    215.0
+    215.0,
+    571.0
    ],
    "high_low": {
     "high": 1257.0,
@@ -1955,13 +1955,13 @@
     "low": 136.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 6505.0,
-   "fytd": 21396.0
+   "mtd": 7075.0,
+   "fytd": 21967.0
   },
   "wd_dol_unemployment_benefits": {
    "source_id": "DTS:W|DOL - Unemployment Benefits",
@@ -1970,18 +1970,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 71.0,
-   "date": "2026-12-24",
-   "prev_value": 141.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -70.0,
-   "change_pct": -49.6454,
-   "zscore": -1.2461,
+   "value": 206.0,
+   "date": "2026-12-28",
+   "prev_value": 71.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 135.0,
+   "change_pct": 190.1408,
+   "zscore": 0.8262,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    53.0,
     256.0,
     239.0,
     71.0,
@@ -2032,7 +2031,8 @@
     189.0,
     251.0,
     141.0,
-    71.0
+    71.0,
+    206.0
    ],
    "high_low": {
     "high": 263.0,
@@ -2040,13 +2040,13 @@
     "low": 47.0,
     "low_date": "2026-10-23"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 2600.0,
-   "fytd": 8110.0
+   "mtd": 2806.0,
+   "fytd": 8316.0
   },
   "wd_taxes_individual_tax_refunds_eft": {
    "source_id": "DTS:W|Taxes - Individual Tax Refunds (EFT)",
@@ -2055,18 +2055,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 30.0,
-   "date": "2026-12-24",
-   "prev_value": 1040.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -1010.0,
-   "change_pct": -97.1154,
-   "zscore": -0.5417,
+   "value": 14.0,
+   "date": "2026-12-28",
+   "prev_value": 30.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -16.0,
+   "change_pct": -53.3333,
+   "zscore": -0.5592,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    94.0,
     148.0,
     140.0,
     1757.0,
@@ -2117,7 +2116,8 @@
     38.0,
     50.0,
     1040.0,
-    30.0
+    30.0,
+    14.0
    ],
    "high_low": {
     "high": 4064.0,
@@ -2125,13 +2125,13 @@
     "low": -15.0,
     "low_date": "2026-11-05"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 6613.0,
-   "fytd": 31879.0
+   "mtd": 6628.0,
+   "fytd": 31893.0
   },
   "wd_interest_on_treasury_securities": {
    "source_id": "DTS:W|Interest on Treasury Securities",
@@ -2140,18 +2140,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 2.0,
-   "date": "2026-12-24",
-   "prev_value": 71.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -69.0,
-   "change_pct": -97.1831,
-   "zscore": -0.2489,
+   "value": -268.0,
+   "date": "2026-12-28",
+   "prev_value": 2.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -270.0,
+   "change_pct": -13500.0,
+   "zscore": -0.2655,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    26.0,
     9.0,
     2.0,
     11306.0,
@@ -2202,21 +2201,22 @@
     5.0,
     2.0,
     71.0,
-    2.0
+    2.0,
+    -268.0
    ],
    "high_low": {
     "high": 87360.0,
     "high_date": "2026-11-16",
-    "low": -122.0,
-    "low_date": "2026-10-23"
+    "low": -268.0,
+    "low_date": "2026-12-28"
    },
-   "age_days": 5,
-   "confidence": 100,
-   "latest_outlier": false,
+   "age_days": 1,
+   "confidence": 85,
+   "latest_outlier": true,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 7140.0,
-   "fytd": 166373.0
+   "mtd": 6872.0,
+   "fytd": 166105.0
   },
   "wd_ssa_benefits_payments": {
    "source_id": "DTS:W|SSA - Benefits Payments",
@@ -2225,18 +2225,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": -12.0,
-   "date": "2026-12-24",
-   "prev_value": 32049.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -32061.0,
-   "change_pct": -100.0374,
-   "zscore": -0.5582,
+   "value": -14.0,
+   "date": "2026-12-28",
+   "prev_value": -12.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -2.0,
+   "change_pct": -16.6667,
+   "zscore": -0.5069,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    205.0,
     184.0,
     33216.0,
     211.0,
@@ -2287,7 +2286,8 @@
     84.0,
     81.0,
     32049.0,
-    -12.0
+    -12.0,
+    -14.0
    ],
    "high_low": {
     "high": 33373.0,
@@ -2295,13 +2295,13 @@
     "low": -14.0,
     "low_date": "2026-11-30"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 92,
    "latest_outlier": true,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 125749.0,
-   "fytd": 379666.0
+   "mtd": 125735.0,
+   "fytd": 379652.0
   },
   "wd_ssa_supplemental_security_income": {
    "source_id": "DTS:W|SSA - Supplemental Security Income",
@@ -2310,18 +2310,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 12.0,
-   "date": "2026-12-24",
-   "prev_value": 16.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -4.0,
-   "change_pct": -25.0,
-   "zscore": -0.1921,
+   "value": 11.0,
+   "date": "2026-12-28",
+   "prev_value": 12.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -1.0,
+   "change_pct": -8.3333,
+   "zscore": -0.193,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    17.0,
     12.0,
     10.0,
     18.0,
@@ -2372,7 +2371,8 @@
     13.0,
     12.0,
     16.0,
-    12.0
+    12.0,
+    11.0
    ],
    "high_low": {
     "high": 5179.0,
@@ -2380,13 +2380,13 @@
     "low": -1.0,
     "low_date": "2026-10-28"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
    "group": "withdrawals",
-   "mtd": 5541.0,
-   "fytd": 16614.0
+   "mtd": 5552.0,
+   "fytd": 16625.0
   }
  },
  "derived": {
@@ -2397,18 +2397,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 14141.0,
-   "date": "2026-12-24",
-   "prev_value": 53551.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -39410.0,
-   "change_pct": -73.5934,
-   "zscore": -0.8551,
+   "value": 10190.0,
+   "date": "2026-12-28",
+   "prev_value": 14141.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -3951.0,
+   "change_pct": -27.94,
+   "zscore": -0.963,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    26157.0,
     22730.0,
     50762.0,
     41838.0,
@@ -2459,15 +2458,16 @@
     29505.0,
     17797.0,
     53551.0,
-    14141.0
+    14141.0,
+    10190.0
    ],
    "high_low": {
     "high": 132099.0,
     "high_date": "2026-10-30",
-    "low": 13983.0,
-    "low_date": "2026-11-27"
+    "low": 10190.0,
+    "low_date": "2026-12-28"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2479,18 +2479,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 16077.0,
-   "date": "2026-12-24",
-   "prev_value": 25132.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -9055.0,
-   "change_pct": -36.0298,
-   "zscore": -0.6493,
+   "value": 39559.0,
+   "date": "2026-12-28",
+   "prev_value": 16077.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 23482.0,
+   "change_pct": 146.0596,
+   "zscore": 1.0277,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    14554.0,
     35812.0,
     16468.0,
     42703.0,
@@ -2541,7 +2540,8 @@
     43547.0,
     29892.0,
     25132.0,
-    16077.0
+    16077.0,
+    39559.0
    ],
    "high_low": {
     "high": 67015.0,
@@ -2549,7 +2549,7 @@
     "low": 7258.0,
     "low_date": "2026-11-19"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2561,18 +2561,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": -1936.0,
-   "date": "2026-12-24",
-   "prev_value": 28419.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -30355.0,
-   "change_pct": -106.8123,
-   "zscore": -0.4025,
+   "value": -29369.0,
+   "date": "2026-12-28",
+   "prev_value": -1936.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -27433.0,
+   "change_pct": -1416.9938,
+   "zscore": -1.407,
    "percentile": null,
    "window": null,
-   "level": "SAFE",
+   "level": "WATCH",
    "sparkline": [
-    11603.0,
     -13082.0,
     34294.0,
     -865.0,
@@ -2623,7 +2622,8 @@
     -14042.0,
     -12095.0,
     28419.0,
-    -1936.0
+    -1936.0,
+    -29369.0
    ],
    "high_low": {
     "high": 114392.0,
@@ -2631,7 +2631,7 @@
     "low": -38213.0,
     "low_date": "2026-12-15"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -2642,7 +2642,7 @@
      "STRESS": 2.0
     }
    },
-   "badge": "within normal range",
+   "badge": "notable drain",
    "direction": "net fiscal drain — NFA destruction"
   },
   "ntf_mean_30d": {
@@ -2652,18 +2652,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 8198.1,
-   "date": "2026-12-24",
-   "prev_value": 9742.2,
-   "prev_date": "2026-12-23",
-   "change_abs": -1544.1,
-   "change_pct": -15.8496,
-   "zscore": -1.949,
+   "value": 7250.9,
+   "date": "2026-12-28",
+   "prev_value": 8198.1,
+   "prev_date": "2026-12-24",
+   "change_abs": -947.2,
+   "change_pct": -11.5539,
+   "zscore": -2.0938,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    5876.7,
     5188.2,
     5639.0,
     2862.8,
@@ -2714,7 +2713,8 @@
     9035.3,
     8368.5,
     9742.2,
-    8198.1
+    8198.1,
+    7250.9
    ],
    "high_low": {
     "high": 18586.5,
@@ -2722,7 +2722,7 @@
     "low": 439.7,
     "low_date": "2026-10-19"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2734,18 +2734,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 25180.1,
-   "date": "2026-12-24",
-   "prev_value": 25920.8,
-   "prev_date": "2026-12-23",
-   "change_abs": -740.7,
-   "change_pct": -2.8576,
-   "zscore": -1.4556,
+   "value": 26026.7,
+   "date": "2026-12-28",
+   "prev_value": 25180.1,
+   "prev_date": "2026-12-24",
+   "change_abs": 846.6,
+   "change_pct": 3.3622,
+   "zscore": -0.7976,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    30762.2,
     30947.1,
     31267.7,
     27836.1,
@@ -2796,7 +2795,8 @@
     25708.1,
     25986.6,
     25920.8,
-    25180.1
+    25180.1,
+    26026.7
    ],
    "high_low": {
     "high": 31267.7,
@@ -2804,7 +2804,7 @@
     "low": 21476.7,
     "low_date": "2026-10-29"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2816,18 +2816,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 16778.0,
-   "date": "2026-12-24",
-   "prev_value": -19499.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 36277.0,
-   "change_pct": 186.0454,
-   "zscore": -0.7399,
+   "value": -22287.0,
+   "date": "2026-12-28",
+   "prev_value": 16778.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -39065.0,
+   "change_pct": -232.8347,
+   "zscore": -1.2525,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    123115.0,
     17717.0,
     34210.0,
     48548.0,
@@ -2878,7 +2877,8 @@
     -78045.0,
     -84405.0,
     -19499.0,
-    16778.0
+    16778.0,
+    -22287.0
    ],
    "high_low": {
     "high": 208490.0,
@@ -2886,7 +2886,7 @@
     "low": -84405.0,
     "low_date": "2026-12-22"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -2898,18 +2898,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 4804.0,
-   "date": "2026-12-24",
-   "prev_value": -33243.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 38047.0,
-   "change_pct": 114.4512,
-   "zscore": 0.1787,
-   "percentile": 56.0,
+   "value": 70232.0,
+   "date": "2026-12-28",
+   "prev_value": 4804.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 65428.0,
+   "change_pct": 1361.9484,
+   "zscore": 1.9721,
+   "percentile": 97.6,
    "window": "250d",
-   "level": "SAFE",
+   "level": "STRESS",
    "sparkline": [
-    -14943.0,
     47688.0,
     -34391.0,
     48867.0,
@@ -2960,7 +2959,8 @@
     14477.0,
     -10439.0,
     -33243.0,
-    4804.0
+    4804.0,
+    70232.0
    ],
    "high_low": {
     "high": 87932.0,
@@ -2968,7 +2968,7 @@
     "low": -89656.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -2991,18 +2991,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": -4804.0,
-   "date": "2026-12-24",
-   "prev_value": 33243.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -38047.0,
-   "change_pct": -114.4512,
-   "zscore": -0.1787,
+   "value": -70232.0,
+   "date": "2026-12-28",
+   "prev_value": -4804.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -65428.0,
+   "change_pct": -1361.9484,
+   "zscore": -1.9721,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    14943.0,
     -47688.0,
     34391.0,
     -48867.0,
@@ -3053,7 +3052,8 @@
     -14477.0,
     10439.0,
     33243.0,
-    -4804.0
+    -4804.0,
+    -70232.0
    ],
    "high_low": {
     "high": 89656.0,
@@ -3061,7 +3061,7 @@
     "low": -87932.0,
     "low_date": "2026-12-15"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh",
@@ -3074,18 +3074,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 33394.0,
-   "date": "2026-12-24",
-   "prev_value": -31132.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 64526.0,
-   "change_pct": 207.2658,
-   "zscore": 0.7231,
+   "value": 46585.0,
+   "date": "2026-12-28",
+   "prev_value": 33394.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 13191.0,
+   "change_pct": 39.5011,
+   "zscore": 1.1016,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    -3835.0,
     42398.0,
     -14649.0,
     59088.0,
@@ -3136,7 +3135,8 @@
     8118.0,
     -1745.0,
     -31132.0,
-    33394.0
+    33394.0,
+    46585.0
    ],
    "high_low": {
     "high": 83169.0,
@@ -3144,7 +3144,7 @@
     "low": -69127.0,
     "low_date": "2026-10-30"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3156,18 +3156,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 110113.0,
-   "date": "2026-12-24",
-   "prev_value": 112048.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -1935.0,
-   "change_pct": -1.7269,
-   "zscore": -0.6589,
+   "value": 80743.0,
+   "date": "2026-12-28",
+   "prev_value": 110113.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -29370.0,
+   "change_pct": -26.6726,
+   "zscore": -1.3333,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    123117.0,
     110035.0,
     144329.0,
     143465.0,
@@ -3218,7 +3217,8 @@
     95724.0,
     83629.0,
     112048.0,
-    110113.0
+    110113.0,
+    80743.0
    ],
    "high_low": {
     "high": 311438.0,
@@ -3226,7 +3226,7 @@
     "low": 375.0,
     "low_date": "2026-11-02"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3238,18 +3238,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 594096.0,
-   "date": "2026-12-24",
-   "prev_value": 579954.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 14142.0,
-   "change_pct": 2.4385,
-   "zscore": 1.3987,
+   "value": 604286.0,
+   "date": "2026-12-28",
+   "prev_value": 594096.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 10190.0,
+   "change_pct": 1.7152,
+   "zscore": 1.3717,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    250902.0,
     273632.0,
     324393.0,
     366232.0,
@@ -3300,7 +3299,8 @@
     508606.0,
     526403.0,
     579954.0,
-    594096.0
+    594096.0,
+    604286.0
    ],
    "high_low": {
     "high": 759689.0,
@@ -3308,7 +3308,7 @@
     "low": 58061.0,
     "low_date": "2026-11-02"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3320,18 +3320,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 483983.0,
-   "date": "2026-12-24",
-   "prev_value": 467906.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 16077.0,
-   "change_pct": 3.4359,
-   "zscore": 1.8663,
+   "value": 523543.0,
+   "date": "2026-12-28",
+   "prev_value": 483983.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 39560.0,
+   "change_pct": 8.1738,
+   "zscore": 2.0072,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    127785.0,
     163597.0,
     180064.0,
     222767.0,
@@ -3382,15 +3381,16 @@
     412882.0,
     442774.0,
     467906.0,
-    483983.0
+    483983.0,
+    523543.0
    ],
    "high_low": {
-    "high": 483983.0,
-    "high_date": "2026-12-24",
+    "high": 523543.0,
+    "high_date": "2026-12-28",
     "low": 29855.0,
     "low_date": "2026-12-01"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3402,18 +3402,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 648187.0,
-   "date": "2026-12-24",
-   "prev_value": 650123.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -1936.0,
-   "change_pct": -0.2978,
-   "zscore": 0.7301,
+   "value": 618818.0,
+   "date": "2026-12-28",
+   "prev_value": 648187.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -29369.0,
+   "change_pct": -4.5309,
+   "zscore": 0.3474,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    123117.0,
     110035.0,
     144329.0,
     143465.0,
@@ -3464,7 +3463,8 @@
     633799.0,
     621704.0,
     650123.0,
-    648187.0
+    648187.0,
+    618818.0
    ],
    "high_low": {
     "high": 711845.0,
@@ -3472,7 +3472,7 @@
     "low": 108932.0,
     "low_date": "2026-10-19"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3484,18 +3484,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 2006972.0,
-   "date": "2026-12-24",
-   "prev_value": 1992831.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 14141.0,
-   "change_pct": 0.7096,
-   "zscore": 1.6279,
+   "value": 2017162.0,
+   "date": "2026-12-28",
+   "prev_value": 2006972.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 10190.0,
+   "change_pct": 0.5077,
+   "zscore": 1.5696,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    250902.0,
     273632.0,
     324393.0,
     366232.0,
@@ -3546,15 +3545,16 @@
     1921483.0,
     1939280.0,
     1992831.0,
-    2006972.0
+    2006972.0,
+    2017162.0
    ],
    "high_low": {
-    "high": 2006972.0,
-    "high_date": "2026-12-24",
-    "low": 250902.0,
-    "low_date": "2026-10-09"
+    "high": 2017162.0,
+    "high_date": "2026-12-28",
+    "low": 273632.0,
+    "low_date": "2026-10-13"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3566,18 +3566,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 1358785.0,
-   "date": "2026-12-24",
-   "prev_value": 1342708.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 16077.0,
-   "change_pct": 1.1974,
-   "zscore": 1.9157,
+   "value": 1398344.0,
+   "date": "2026-12-28",
+   "prev_value": 1358785.0,
+   "prev_date": "2026-12-24",
+   "change_abs": 39559.0,
+   "change_pct": 2.9114,
+   "zscore": 1.9543,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    127785.0,
     163597.0,
     180064.0,
     222767.0,
@@ -3628,15 +3627,16 @@
     1287684.0,
     1317576.0,
     1342708.0,
-    1358785.0
+    1358785.0,
+    1398344.0
    ],
    "high_low": {
-    "high": 1358785.0,
-    "high_date": "2026-12-24",
-    "low": 127785.0,
-    "low_date": "2026-10-09"
+    "high": 1398344.0,
+    "high_date": "2026-12-28",
+    "low": 163597.0,
+    "low_date": "2026-10-13"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3644,9 +3644,9 @@
   "seasonal_flag": {
    "label": "Seasonal flag (DTS Tracker)",
    "value": null,
-   "flag": "",
+   "flag": "Payments Window",
    "status": "fresh",
-   "date": "2026-12-24"
+   "date": "2026-12-28"
   },
   "ntf_20d": {
    "source_id": null,
@@ -3655,18 +3655,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 119953.0,
-   "date": "2026-12-24",
-   "prev_value": 156717.0,
-   "prev_date": "2026-12-23",
-   "change_abs": -36764.0,
-   "change_pct": -23.4588,
-   "zscore": -0.1741,
+   "value": 94229.0,
+   "date": "2026-12-28",
+   "prev_value": 119953.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -25724.0,
+   "change_pct": -21.4451,
+   "zscore": -0.3311,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    15016.0,
     51181.0,
     162548.0,
     161477.0,
@@ -3717,15 +3716,16 @@
     111954.0,
     117891.0,
     156717.0,
-    119953.0
+    119953.0,
+    94229.0
    ],
    "high_low": {
     "high": 373984.0,
     "high_date": "2026-11-25",
-    "low": 15016.0,
-    "low_date": "2026-10-09"
+    "low": 51181.0,
+    "low_date": "2026-10-13"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3737,18 +3737,17 @@
    "unit": "USD millions",
    "frequency": "daily",
    "status": "fresh",
-   "value": 660281.0,
-   "date": "2026-12-24",
-   "prev_value": 648024.0,
-   "prev_date": "2026-12-23",
-   "change_abs": 12257.0,
-   "change_pct": 1.8914,
-   "zscore": 1.2835,
+   "value": 628234.0,
+   "date": "2026-12-28",
+   "prev_value": 660281.0,
+   "prev_date": "2026-12-24",
+   "change_abs": -32047.0,
+   "change_pct": -4.8535,
+   "zscore": 1.0967,
    "percentile": null,
    "window": null,
    "level": "SAFE",
    "sparkline": [
-    509391.0,
     490646.0,
     537807.0,
     528684.0,
@@ -3799,7 +3798,8 @@
     641697.0,
     624435.0,
     648024.0,
-    660281.0
+    660281.0,
+    628234.0
    ],
    "high_low": {
     "high": 724336.0,
@@ -3807,7 +3807,7 @@
     "low": 381181.0,
     "low_date": "2026-10-27"
    },
-   "age_days": 5,
+   "age_days": 1,
    "confidence": 100,
    "latest_outlier": false,
    "calendar_status": "fresh"
@@ -3817,102 +3817,102 @@
    "value": null,
    "unit": "USD millions",
    "status": "fresh",
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "rows": [
     {
      "sessions": 1,
-     "net_flow": -1936.0,
+     "net_flow": -29369.0,
      "direction": "DRAIN",
-     "average_250": 7447.4,
-     "z_250": -0.3,
+     "average_250": 7431.0,
+     "z_250": -1.18,
      "against_average": "BELOW",
-     "debt_operations": -2868.0,
-     "reserve_effect": -4804.0
+     "debt_operations": -40863.0,
+     "reserve_effect": -70232.0
     },
     {
      "sessions": 5,
-     "net_flow": 292.0,
-     "direction": "INJECTION",
-     "average_250": 37074.8,
-     "z_250": -0.45,
+     "net_flow": -29023.0,
+     "direction": "DRAIN",
+     "average_250": 37117.8,
+     "z_250": -0.8,
      "against_average": "BELOW",
-     "debt_operations": 25309.0,
-     "reserve_effect": 25601.0
+     "debt_operations": -16808.0,
+     "reserve_effect": -45831.0
     },
     {
      "sessions": 7,
-     "net_flow": 16778.0,
-     "direction": "INJECTION",
-     "average_250": 51861.3,
-     "z_250": -0.34,
+     "net_flow": -22287.0,
+     "direction": "DRAIN",
+     "average_250": 51898.0,
+     "z_250": -0.73,
      "against_average": "BELOW",
-     "debt_operations": 41598.0,
-     "reserve_effect": 58376.0
+     "debt_operations": -875.0,
+     "reserve_effect": -23162.0
     },
     {
      "sessions": 20,
-     "net_flow": 119953.0,
+     "net_flow": 94229.0,
      "direction": "INJECTION",
-     "average_250": 148616.0,
-     "z_250": -0.17,
+     "average_250": 148630.2,
+     "z_250": -0.33,
      "against_average": "BELOW",
-     "debt_operations": -73718.0,
-     "reserve_effect": 46234.0
+     "debt_operations": -76188.0,
+     "reserve_effect": 18041.0
     },
     {
      "sessions": 60,
-     "net_flow": 660281.0,
+     "net_flow": 628234.0,
      "direction": "INJECTION",
-     "average_250": 431501.4,
-     "z_250": 1.27,
+     "average_250": 432233.0,
+     "z_250": 1.09,
      "against_average": "ABOVE",
-     "debt_operations": -578034.0,
-     "reserve_effect": 82243.0
+     "debt_operations": -639191.0,
+     "reserve_effect": -10961.0
     }
    ]
   },
   "ntf_fytd_vs_prior_fy": {
    "label": "NTF fiscal-year-to-date vs same point of the prior fiscal year",
-   "value": 33.8,
+   "value": 31.5,
    "unit": "%",
    "status": "fresh",
-   "date": "2026-12-24",
-   "prior_fytd": 484435.0,
-   "current_fytd": 648187.0,
+   "date": "2026-12-28",
+   "prior_fytd": 470584.0,
+   "current_fytd": 618818.0,
    "note": "DTS cumulative fields; +% = the deficit runs above last year's pace"
   },
   "fiscal_impulse": {
    "label": "Fiscal impulse score = 50% structural (NTF 60d sign × pace) + 50% daily surprise (Z 30d + 7d sign)",
-   "value": 1.04,
+   "value": 0.12,
    "unit": "score",
    "status": "fresh",
-   "date": "2026-12-24",
-   "structural": 1.89,
-   "surprise": 0.2,
+   "date": "2026-12-28",
+   "structural": 1.8,
+   "surprise": -1.56,
    "inputs": {
-    "ntf_20d": 119953.0,
-    "z20_vs_250": -0.1741,
-    "ntf_60d": 660281.0,
-    "z60_vs_250": 1.2835,
-    "fytd_vs_prior_pct": 33.8
+    "ntf_20d": 94229.0,
+    "z20_vs_250": -0.3311,
+    "ntf_60d": 628234.0,
+    "z60_vs_250": 1.0967,
+    "fytd_vs_prior_pct": 31.5
    }
   },
   "fiscal_regime": {
    "label": "Fiscal regime (daily surprise rule — DTS Tracker)",
    "value": null,
-   "regime": "NEUTRAL",
+   "regime": "DRAIN",
    "status": "fresh",
-   "date": "2026-12-24",
+   "date": "2026-12-28",
    "inputs": {
-    "ntf_7d": 16778.0,
-    "z": -0.4025
+    "ntf_7d": -22287.0,
+    "z": -1.407
    }
   }
  },
  "signals": {
-  "traffic_light": "GREEN",
-  "score": 1.04,
-  "label": "INJECTION",
+  "traffic_light": "YELLOW",
+  "score": 0.12,
+  "label": "NEUTRAL",
   "flags": [
    "STRUCTURAL_DEFICIT_INJECTION"
   ],
@@ -3920,10 +3920,10 @@
    "mode": "weighted",
    "level_weight": 1.0,
    "flow": {
-    "daily_surprise": 0.2
+    "daily_surprise": -1.56
    },
    "level": {
-    "structural_ntf_60d": 1.89
+    "structural_ntf_60d": 1.8
    },
    "weights": {
     "structural_ntf_60d": 0.5,
@@ -3933,19 +3933,19 @@
     -2.0,
     2.0
    ],
-   "score_v02": 1.04,
-   "score_flows_only": 0.1
+   "score_v02": 0.12,
+   "score_flows_only": -0.78
   },
   "components_v04": {
    "mode": "weighted",
    "level_weight": 1.0,
    "flow": {
-    "daily_surprise": 0.2,
-    "tga_reserve_impact_daily": -4804.0,
-    "net_treasury_flow_daily": -1936.0
+    "daily_surprise": -1.56,
+    "tga_reserve_impact_daily": -70232.0,
+    "net_treasury_flow_daily": -29369.0
    },
    "level": {
-    "structural_ntf_60d": 1.89
+    "structural_ntf_60d": 1.8
    },
    "weights": {
     "structural_ntf_60d": 0.5,
@@ -3959,12 +3959,12 @@
    "score_flows_only": -2.0,
    "note": "shadow (U2–U3): DTS daily −ΔTGA reserve impact + Net Treasury Flow (NFA creation) + 60d structural impulse"
   },
-  "detail": "NTF -1936.0 (within normal range) · Z -0.4025 · 7d 16778.0 · 60d 660281.0 (Z250 1.2835) · FYTD 648187.0 vs prior FY 33.8% · structural 1.89 · surprise 0.2 · TGA close 877329.0 · −ΔTGA -4804.0",
+  "detail": "NTF -29369.0 (notable drain) · Z -1.407 · 7d -22287.0 · 60d 628234.0 (Z250 1.0967) · FYTD 618818.0 vs prior FY 31.5% · structural 1.8 · surprise -1.56 · TGA close 947561.0 · −ΔTGA -70232.0 · Payments Window",
   "alerts": [
    {
     "metric": "net_treasury_flow",
-    "level": "SAFE",
-    "value": -1936.0,
+    "level": "WATCH",
+    "value": -29369.0,
     "threshold": {
      "WATCH": 1.0,
      "STRESS": 2.0
@@ -3974,8 +3974,8 @@
    },
    {
     "metric": "tga_closing",
-    "level": "WATCH",
-    "value": 877329.0,
+    "level": "STRESS",
+    "value": 947561.0,
     "threshold": {
      "WATCH": 750000,
      "STRESS": 900000
@@ -3985,8 +3985,8 @@
    },
    {
     "metric": "tga_dod",
-    "level": "SAFE",
-    "value": 4804.0,
+    "level": "STRESS",
+    "value": 70232.0,
     "threshold": {
      "WATCH": 41809.5,
      "STRESS": 63616.61
@@ -3998,7 +3998,6 @@
  },
  "history": {
   "dates": [
-   "2026-09-29",
    "2026-09-30",
    "2026-10-01",
    "2026-10-02",
@@ -4057,10 +4056,73 @@
    "2026-12-21",
    "2026-12-22",
    "2026-12-23",
-   "2026-12-24"
+   "2026-12-24",
+   "2026-12-28"
   ],
   "rows": {
    "tga_closing": [
+    984046.0,
+    893699.0,
+    871181.0,
+    883335.0,
+    885414.0,
+    885783.0,
+    887469.0,
+    872526.0,
+    920214.0,
+    885823.0,
+    934690.0,
+    948492.0,
+    965045.0,
+    973653.0,
+    945153.0,
+    961759.0,
+    982489.0,
+    1020700.0,
+    1052530.0,
+    1015632.0,
+    1040236.0,
+    951593.0,
+    930757.0,
+    938208.0,
+    936248.0,
+    922752.0,
+    910313.0,
+    922633.0,
+    912134.0,
+    933127.0,
+    924618.0,
+    895774.0,
+    921222.0,
+    892310.0,
+    891223.0,
+    880764.0,
+    898796.0,
+    958390.0,
+    923563.0,
+    965602.0,
+    1031763.0,
+    942107.0,
+    944665.0,
+    888126.0,
+    871712.0,
+    885747.0,
+    860601.0,
+    823025.0,
+    805541.0,
+    811439.0,
+    847773.0,
+    935705.0,
+    924399.0,
+    902930.0,
+    901730.0,
+    916207.0,
+    905768.0,
+    872525.0,
+    877329.0,
+    947561.0
+   ],
+   "tga_opening": [
     936600.0,
     984046.0,
     893699.0,
@@ -4122,70 +4184,7 @@
     872525.0,
     877329.0
    ],
-   "tga_opening": [
-    959572.0,
-    936600.0,
-    984046.0,
-    893699.0,
-    871181.0,
-    883335.0,
-    885414.0,
-    885783.0,
-    887469.0,
-    872526.0,
-    920214.0,
-    885823.0,
-    934690.0,
-    948492.0,
-    965045.0,
-    973653.0,
-    945153.0,
-    961759.0,
-    982489.0,
-    1020700.0,
-    1052530.0,
-    1015632.0,
-    1040236.0,
-    951593.0,
-    930757.0,
-    938208.0,
-    936248.0,
-    922752.0,
-    910313.0,
-    922633.0,
-    912134.0,
-    933127.0,
-    924618.0,
-    895774.0,
-    921222.0,
-    892310.0,
-    891223.0,
-    880764.0,
-    898796.0,
-    958390.0,
-    923563.0,
-    965602.0,
-    1031763.0,
-    942107.0,
-    944665.0,
-    888126.0,
-    871712.0,
-    885747.0,
-    860601.0,
-    823025.0,
-    805541.0,
-    811439.0,
-    847773.0,
-    935705.0,
-    924399.0,
-    902930.0,
-    901730.0,
-    916207.0,
-    905768.0,
-    872525.0
-   ],
    "total_deposits": [
-    283527.0,
     261824.0,
     373651.0,
     20416.0,
@@ -4244,10 +4243,10 @@
     45083.0,
     325322.0,
     26197.0,
-    361058.0
+    361058.0,
+    81574.0
    ],
    "total_withdrawals": [
-    306499.0,
     214379.0,
     463997.0,
     42933.0,
@@ -4306,10 +4305,10 @@
     30606.0,
     335761.0,
     59440.0,
-    356254.0
+    356254.0,
+    11342.0
    ],
    "debt_issues": [
-    271055.0,
     232753.0,
     343401.0,
     1102.0,
@@ -4368,10 +4367,10 @@
     1536.0,
     295430.0,
     1065.0,
-    344981.0
+    344981.0,
+    42015.0
    ],
    "debt_redemptions": [
-    291349.0,
     175898.0,
     341431.0,
     5818.0,
@@ -4430,10 +4429,10 @@
     1101.0,
     317964.0,
     5889.0,
-    342113.0
+    342113.0,
+    1152.0
    ],
    "net_spending": [
-    15150.0,
     38481.0,
     122566.0,
     37115.0,
@@ -4492,10 +4491,10 @@
     29505.0,
     17797.0,
     53551.0,
-    14141.0
+    14141.0,
+    10190.0
    ],
    "net_deposits": [
-    12472.0,
     29071.0,
     30250.0,
     19314.0,
@@ -4554,10 +4553,10 @@
     43547.0,
     29892.0,
     25132.0,
-    16077.0
+    16077.0,
+    39559.0
    ],
    "net_treasury_flow": [
-    2678.0,
     9410.0,
     92316.0,
     17801.0,
@@ -4616,10 +4615,10 @@
     -14042.0,
     -12095.0,
     28419.0,
-    -1936.0
+    -1936.0,
+    -29369.0
    ],
    "ntf_z": [
-    -0.0315,
     0.2082,
     2.7239,
     0.3715,
@@ -4678,10 +4677,10 @@
     -0.8977,
     -0.7875,
     0.7205,
-    -0.4025
+    -0.4025,
+    -1.407
    ],
    "ntf_mean": [
-    3549.9,
     3652.8,
     5894.6,
     6000.8,
@@ -4740,10 +4739,10 @@
     9035.3,
     8368.5,
     9742.2,
-    8198.1
+    8198.1,
+    7250.9
    ],
    "ntf_sd": [
-    27640.5,
     27656.4,
     31727.1,
     31761.5,
@@ -4802,10 +4801,10 @@
     25708.1,
     25986.6,
     25920.8,
-    25180.1
+    25180.1,
+    26026.7
    ],
    "debt_public": [
-    32367872.0,
     32425013.0,
     32433790.0,
     32428914.0,
@@ -4864,10 +4863,10 @@
     33078249.0,
     33058462.0,
     33053727.0,
-    33062853.0
+    33062853.0,
+    33104015.0
    ],
    "debt_total": [
-    40096954.0,
     40171826.0,
     40260642.0,
     40242447.0,
@@ -4926,10 +4925,10 @@
     40866812.0,
     40865067.0,
     40833935.0,
-    40867329.0
+    40867329.0,
+    40913914.0
    ],
    "dep_taxes_withheld_individual_fica": [
-    4016.0,
     13584.0,
     23604.0,
     14005.0,
@@ -4988,10 +4987,10 @@
     35374.0,
     6307.0,
     17687.0,
-    11766.0
+    11766.0,
+    32848.0
    ],
    "dep_taxes_non_withheld_ind_seca_electronic": [
-    918.0,
     1096.0,
     1250.0,
     1056.0,
@@ -5050,10 +5049,10 @@
     1478.0,
     983.0,
     955.0,
-    750.0
+    750.0,
+    1823.0
    ],
    "dep_taxes_non_withheld_ind_seca_other": [
-    986.0,
     1152.0,
     478.0,
     272.0,
@@ -5112,10 +5111,10 @@
     318.0,
     270.0,
     976.0,
-    428.0
+    428.0,
+    269.0
    ],
    "dep_taxes_corporate_income": [
-    95.0,
     333.0,
     218.0,
     55.0,
@@ -5174,10 +5173,10 @@
     412.0,
     808.0,
     1176.0,
-    76.0
+    76.0,
+    1351.0
    ],
    "dep_dhs_customs_duties_taxes_and_fees": [
-    457.0,
     278.0,
     284.0,
     339.0,
@@ -5236,10 +5235,10 @@
     738.0,
     18642.0,
     244.0,
-    316.0
+    316.0,
+    524.0
    ],
    "dep_hhs_medicare_premiums": [
-    66.0,
     513.0,
     304.0,
     14.0,
@@ -5298,10 +5297,10 @@
     1346.0,
     235.0,
     296.0,
-    148.0
+    148.0,
+    49.0
    ],
    "wd_hhs_federal_hospital_insr_trust_fund": [
-    962.0,
     861.0,
     18902.0,
     808.0,
@@ -5360,10 +5359,10 @@
     1229.0,
     1472.0,
     1181.0,
-    799.0
+    799.0,
+    964.0
    ],
    "wd_hhs_federal_supple_med_insr_trust_fund": [
-    1036.0,
     1023.0,
     29590.0,
     963.0,
@@ -5422,10 +5421,10 @@
     1363.0,
     1360.0,
     1219.0,
-    562.0
+    562.0,
+    1975.0
    ],
    "wd_hhs_grants_to_states_for_medicaid": [
-    1789.0,
     1720.0,
     5803.0,
     1556.0,
@@ -5484,10 +5483,10 @@
     1106.0,
     2882.0,
     4111.0,
-    2468.0
+    2468.0,
+    3.0
    ],
    "wd_hhs_medicare_prescription_drugs": [
-    0.0,
     0.0,
     10468.0,
     12.0,
@@ -5546,10 +5545,10 @@
     0.0,
     0.0,
     0.0,
+    0.0,
     0.0
    ],
    "wd_dept_of_defense_dod_misc": [
-    2322.0,
     1460.0,
     146.0,
     1492.0,
@@ -5608,10 +5607,10 @@
     3953.0,
     3387.0,
     1660.0,
-    1676.0
+    1676.0,
+    1413.0
    ],
    "wd_dept_of_health_human_serv_hhs_misc": [
-    32.0,
     9.0,
     11.0,
     15.0,
@@ -5670,10 +5669,10 @@
     27.0,
     41.0,
     20.0,
-    16.0
+    16.0,
+    1.0
    ],
    "wd_usda_supp_nutrition_assist_prog_snap": [
-    136.0,
     159.0,
     138.0,
     164.0,
@@ -5732,10 +5731,10 @@
     720.0,
     240.0,
     306.0,
-    215.0
+    215.0,
+    571.0
    ],
    "wd_dol_unemployment_benefits": [
-    215.0,
     126.0,
     67.0,
     51.0,
@@ -5794,10 +5793,10 @@
     189.0,
     251.0,
     141.0,
-    71.0
+    71.0,
+    206.0
    ],
    "wd_taxes_individual_tax_refunds_eft": [
-    101.0,
     1191.0,
     72.0,
     97.0,
@@ -5856,10 +5855,10 @@
     38.0,
     50.0,
     1040.0,
-    30.0
+    30.0,
+    14.0
    ],
    "wd_interest_on_treasury_securities": [
-    6.0,
     24751.0,
     114.0,
     73.0,
@@ -5918,10 +5917,10 @@
     5.0,
     2.0,
     71.0,
-    2.0
+    2.0,
+    -268.0
    ],
    "wd_ssa_benefits_payments": [
-    -1.0,
     -1.0,
     530.0,
     26472.0,
@@ -5980,10 +5979,10 @@
     84.0,
     81.0,
     32049.0,
-    -12.0
+    -12.0,
+    -14.0
    ],
    "wd_ssa_supplemental_security_income": [
-    12.0,
     -1.0,
     5183.0,
     143.0,
@@ -6042,7 +6041,8 @@
     13.0,
     12.0,
     16.0,
-    12.0
+    12.0,
+    11.0
    ]
   },
   "items": [
@@ -6050,91 +6050,91 @@
     "key": "dep_taxes_withheld_individual_fica",
     "label": "Taxes — Withheld Individual / FICA",
     "group": "deposits",
-    "today": 11766.0,
-    "mtd": 284717.0,
-    "fytd": 862514.0,
-    "date": "2026-12-24",
-    "dod": -5921.0
+    "today": 32848.0,
+    "mtd": 317565.0,
+    "fytd": 895363.0,
+    "date": "2026-12-28",
+    "dod": 21082.0
    },
    {
     "key": "dep_taxes_non_withheld_ind_seca_electronic",
     "label": "Taxes — Non Withheld Ind/SECA Electronic",
     "group": "deposits",
-    "today": 750.0,
-    "mtd": 15999.0,
-    "fytd": 64997.0,
-    "date": "2026-12-24",
-    "dod": -205.0
+    "today": 1823.0,
+    "mtd": 17822.0,
+    "fytd": 66820.0,
+    "date": "2026-12-28",
+    "dod": 1073.0
    },
    {
     "key": "dep_taxes_non_withheld_ind_seca_other",
     "label": "Taxes — Non Withheld Ind/SECA Other",
     "group": "deposits",
-    "today": 428.0,
-    "mtd": 5957.0,
-    "fytd": 25159.0,
-    "date": "2026-12-24",
-    "dod": -548.0
+    "today": 269.0,
+    "mtd": 6226.0,
+    "fytd": 25428.0,
+    "date": "2026-12-28",
+    "dod": -159.0
    },
    {
     "key": "dep_taxes_corporate_income",
     "label": "Taxes — Corporate Income",
     "group": "deposits",
-    "today": 76.0,
-    "mtd": 94642.0,
-    "fytd": 121561.0,
-    "date": "2026-12-24",
-    "dod": -1100.0
+    "today": 1351.0,
+    "mtd": 95992.0,
+    "fytd": 122911.0,
+    "date": "2026-12-28",
+    "dod": 1275.0
    },
    {
     "key": "dep_dhs_customs_duties_taxes_and_fees",
     "label": "DHS — Customs Duties, Taxes & Fees",
     "group": "deposits",
-    "today": 316.0,
-    "mtd": 25753.0,
-    "fytd": 79904.0,
-    "date": "2026-12-24",
-    "dod": 72.0
+    "today": 524.0,
+    "mtd": 26277.0,
+    "fytd": 80428.0,
+    "date": "2026-12-28",
+    "dod": 208.0
    },
    {
     "key": "dep_hhs_medicare_premiums",
     "label": "HHS — Medicare Premiums",
     "group": "deposits",
-    "today": 148.0,
-    "mtd": 4772.0,
-    "fytd": 18011.0,
-    "date": "2026-12-24",
-    "dod": -148.0
+    "today": 49.0,
+    "mtd": 4821.0,
+    "fytd": 18061.0,
+    "date": "2026-12-28",
+    "dod": -99.0
    },
    {
     "key": "wd_hhs_federal_hospital_insr_trust_fund",
     "label": "HHS — Federal Hospital Insurance (Part A)",
     "group": "withdrawals",
-    "today": 799.0,
-    "mtd": 35243.0,
-    "fytd": 113583.0,
-    "date": "2026-12-24",
-    "dod": -382.0
+    "today": 964.0,
+    "mtd": 36206.0,
+    "fytd": 114546.0,
+    "date": "2026-12-28",
+    "dod": 165.0
    },
    {
     "key": "wd_hhs_federal_supple_med_insr_trust_fund",
     "label": "HHS — Supplementary Medical Ins. (Part B)",
     "group": "withdrawals",
-    "today": 562.0,
-    "mtd": 47429.0,
-    "fytd": 155274.0,
-    "date": "2026-12-24",
-    "dod": -657.0
+    "today": 1975.0,
+    "mtd": 49404.0,
+    "fytd": 157249.0,
+    "date": "2026-12-28",
+    "dod": 1413.0
    },
    {
     "key": "wd_hhs_grants_to_states_for_medicaid",
     "label": "HHS — Grants to States for Medicaid",
     "group": "withdrawals",
-    "today": 2468.0,
-    "mtd": 61517.0,
-    "fytd": 178871.0,
-    "date": "2026-12-24",
-    "dod": -1643.0
+    "today": 3.0,
+    "mtd": 61521.0,
+    "fytd": 178874.0,
+    "date": "2026-12-28",
+    "dod": -2465.0
    },
    {
     "key": "wd_hhs_medicare_prescription_drugs",
@@ -6143,92 +6143,91 @@
     "today": 0.0,
     "mtd": 9145.0,
     "fytd": 57247.0,
-    "date": "2026-12-24",
+    "date": "2026-12-28",
     "dod": 0.0
    },
    {
     "key": "wd_dept_of_defense_dod_misc",
     "label": "Dept of Defense (DoD) — Misc",
     "group": "withdrawals",
-    "today": 1676.0,
-    "mtd": 50160.0,
-    "fytd": 142540.0,
-    "date": "2026-12-24",
-    "dod": 16.0
+    "today": 1413.0,
+    "mtd": 51572.0,
+    "fytd": 143953.0,
+    "date": "2026-12-28",
+    "dod": -263.0
    },
    {
     "key": "wd_dept_of_health_human_serv_hhs_misc",
     "label": "Dept of HHS — Misc",
     "group": "withdrawals",
-    "today": 16.0,
-    "mtd": 534.0,
-    "fytd": 1745.0,
-    "date": "2026-12-24",
-    "dod": -4.0
+    "today": 1.0,
+    "mtd": 535.0,
+    "fytd": 1746.0,
+    "date": "2026-12-28",
+    "dod": -15.0
    },
    {
     "key": "wd_usda_supp_nutrition_assist_prog_snap",
     "label": "USDA — SNAP (Food Stamps)",
     "group": "withdrawals",
-    "today": 215.0,
-    "mtd": 6505.0,
-    "fytd": 21396.0,
-    "date": "2026-12-24",
-    "dod": -91.0
+    "today": 571.0,
+    "mtd": 7075.0,
+    "fytd": 21967.0,
+    "date": "2026-12-28",
+    "dod": 356.0
    },
    {
     "key": "wd_dol_unemployment_benefits",
     "label": "DOL — Unemployment Benefits",
     "group": "withdrawals",
-    "today": 71.0,
-    "mtd": 2600.0,
-    "fytd": 8110.0,
-    "date": "2026-12-24",
-    "dod": -70.0
+    "today": 206.0,
+    "mtd": 2806.0,
+    "fytd": 8316.0,
+    "date": "2026-12-28",
+    "dod": 135.0
    },
    {
     "key": "wd_taxes_individual_tax_refunds_eft",
     "label": "Taxes — Individual Tax Refunds (EFT)",
     "group": "withdrawals",
-    "today": 30.0,
-    "mtd": 6613.0,
-    "fytd": 31879.0,
-    "date": "2026-12-24",
-    "dod": -1010.0
+    "today": 14.0,
+    "mtd": 6628.0,
+    "fytd": 31893.0,
+    "date": "2026-12-28",
+    "dod": -16.0
    },
    {
     "key": "wd_interest_on_treasury_securities",
     "label": "Interest on Treasury Securities",
     "group": "withdrawals",
-    "today": 2.0,
-    "mtd": 7140.0,
-    "fytd": 166373.0,
-    "date": "2026-12-24",
-    "dod": -69.0
+    "today": -268.0,
+    "mtd": 6872.0,
+    "fytd": 166105.0,
+    "date": "2026-12-28",
+    "dod": -270.0
    },
    {
     "key": "wd_ssa_benefits_payments",
     "label": "SSA — Benefits Payments",
     "group": "withdrawals",
-    "today": -12.0,
-    "mtd": 125749.0,
-    "fytd": 379666.0,
-    "date": "2026-12-24",
-    "dod": -32061.0
+    "today": -14.0,
+    "mtd": 125735.0,
+    "fytd": 379652.0,
+    "date": "2026-12-28",
+    "dod": -2.0
    },
    {
     "key": "wd_ssa_supplemental_security_income",
     "label": "SSA — Supplemental Security Income",
     "group": "withdrawals",
-    "today": 12.0,
-    "mtd": 5541.0,
-    "fytd": 16614.0,
-    "date": "2026-12-24",
-    "dod": -4.0
+    "today": 11.0,
+    "mtd": 5552.0,
+    "fytd": 16625.0,
+    "date": "2026-12-28",
+    "dod": -1.0
    }
   ],
   "seasonal": {
-   "2026-09-29": "Payments Window",
    "2026-09-30": "Quarter-End",
    "2026-10-14": "Mid-Month Settl.",
    "2026-10-15": "Mid-Month Settl.",
@@ -6244,9 +6243,16 @@
    "2026-11-30": "Payments Window",
    "2026-12-14": "Mid-Month Settl.",
    "2026-12-15": "Mid-Month Settl.",
-   "2026-12-16": "Mid-Month Settl."
+   "2026-12-16": "Mid-Month Settl.",
+   "2026-12-28": "Payments Window"
   },
   "signal_log": [
+   {
+    "date": "2026-12-28",
+    "label": "drain",
+    "score": -29369.0,
+    "note": "NTF daily"
+   },
    {
     "date": "2026-12-24",
     "label": "drain",
@@ -6329,12 +6335,6 @@
     "date": "2026-12-07",
     "label": "drain",
     "score": -14232.0,
-    "note": "NTF daily"
-   },
-   {
-    "date": "2026-12-04",
-    "label": "inject",
-    "score": 4006.0,
     "note": "NTF daily"
    }
   ]
