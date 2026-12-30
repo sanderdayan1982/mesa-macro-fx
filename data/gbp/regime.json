@@ -1,15 +1,13 @@
 {
  "currency": "GBP",
- "generated_at": "2026-12-29T18:13:55+00:00",
+ "generated_at": "2026-12-30T10:31:27+00:00",
  "as_of": "2026-12-16",
  "config_version": "0.4.0",
- "regime": "NEUTRAL",
- "traffic_light": "YELLOW",
- "weighted_score": 0.508,
+ "regime": "NO SIGNAL",
+ "traffic_light": "NONE",
+ "weighted_score": 0.5,
  "block_scores": {
-  "central_bank": 0.85,
-  "rates": 0.5,
-  "fiscal": -1.0
+  "rates": 0.5
  },
  "weights": {
   "central_bank": 0.45,
@@ -17,28 +15,16 @@
   "fiscal": 0.1,
   "banking": 0.1
  },
- "blocks_used": 3,
+ "blocks_used": 1,
  "regimes": {
   "central_bank": {
-   "regime": "INJECTION",
-   "confirmed": "INJECTION",
+   "regime": "NO SIGNAL",
+   "confirmed": "NO SIGNAL",
    "canonical": "confirmed",
-   "score": 0.85,
-   "label": "INJECTION",
-   "traffic_light": "GREEN",
-   "as_of": "2026-12-16",
-   "detail": "Weekly settled repo and APF flows",
-   "raw_regime": "INJECTION",
-   "cuts": {
-    "injection_enter": 0.665,
-    "injection_exit": 0.5,
-    "drain_enter": -0.165,
-    "drain_exit": 0.165
-   },
-   "evidence": {
-    "injection": "frecuencia_de_era",
-    "drain": "frecuencia_de_era"
-   },
+   "score": null,
+   "label": null,
+   "traffic_light": "NONE",
+   "as_of": null,
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
@@ -63,35 +49,28 @@
     "raw_es": "INYECCIÓN",
     "raw_en": "INJECTION"
    },
-   "components": {},
-   "canonical_traffic_light": "GREEN",
-   "regime_es": "INYECCIÓN",
-   "regime_en": "INJECTION",
-   "confirmed_es": "INYECCIÓN",
-   "confirmed_en": "INJECTION",
-   "raw_regime_es": "INYECCIÓN",
-   "raw_regime_en": "INJECTION"
+   "cuts": {
+    "injection_enter": 0.665,
+    "injection_exit": 0.5,
+    "drain_enter": -0.165,
+    "drain_exit": 0.165
+   },
+   "last_confirmed": "INJECTION",
+   "last_as_of": "2026-12-16",
+   "canonical_traffic_light": "NONE",
+   "regime_es": "SIN SEÑAL",
+   "regime_en": "NO SIGNAL",
+   "confirmed_es": "SIN SEÑAL",
+   "confirmed_en": "NO SIGNAL"
   },
   "fiscal": {
-   "regime": "NEUTRAL",
-   "confirmed": "NEUTRAL",
+   "regime": "NO SIGNAL",
+   "confirmed": "NO SIGNAL",
    "canonical": "confirmed",
-   "score": -1.0,
-   "label": "DRAIN",
-   "traffic_light": "RED",
-   "as_of": "2026-12-16",
-   "detail": "Exchequer flow to reserves from the fixed Thursday–Wednesday Weekly Report identity, with prior-era p20/p80 bands.",
-   "raw_regime": "NEUTRAL",
-   "cuts": {
-    "injection_enter": 0.5,
-    "injection_exit": 0.5,
-    "drain_enter": -0.5,
-    "drain_exit": -0.5
-   },
-   "evidence": {
-    "injection": "banda_por_diseño",
-    "drain": "banda_por_diseño"
-   },
+   "score": null,
+   "label": null,
+   "traffic_light": "NONE",
+   "as_of": null,
    "state": {
     "confirmed": "NEUTRAL",
     "raw": "NEUTRAL",
@@ -116,21 +95,26 @@
     "raw_es": "NEUTRAL",
     "raw_en": "NEUTRAL"
    },
-   "components": {},
-   "canonical_traffic_light": "YELLOW",
-   "regime_es": "NEUTRAL",
-   "regime_en": "NEUTRAL",
-   "confirmed_es": "NEUTRAL",
-   "confirmed_en": "NEUTRAL",
-   "raw_regime_es": "NEUTRAL",
-   "raw_regime_en": "NEUTRAL"
+   "cuts": {
+    "injection_enter": 0.5,
+    "injection_exit": 0.5,
+    "drain_enter": -0.5,
+    "drain_exit": -0.5
+   },
+   "last_confirmed": "NEUTRAL",
+   "last_as_of": "2026-12-16",
+   "canonical_traffic_light": "NONE",
+   "regime_es": "SIN SEÑAL",
+   "regime_en": "NO SIGNAL",
+   "confirmed_es": "SIN SEÑAL",
+   "confirmed_en": "NO SIGNAL"
   },
   "general": {
-   "regime": "NEUTRAL",
-   "confirmed": "NEUTRAL",
+   "regime": "NO SIGNAL",
+   "confirmed": "NO SIGNAL",
    "canonical": "confirmed",
-   "score": 0.11,
-   "rule": "partial (INJECTION vs NEUTRAL) → NEUTRAL by the agreement rule (v0.3: no dual weights); dual score +0.11 shown for context",
+   "score": null,
+   "rule": "no block available",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -159,7 +143,7 @@
    "v04_blocks": [],
    "agreement_only": true,
    "era_start": "2022-11-01",
-   "era_weeks": 215,
+   "era_weeks": 217,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
@@ -167,10 +151,10 @@
    },
    "level_weight": 1.0,
    "calibration": "calibrated by replay 2026-09-09 (engine v0.3, era 2022-11-01, 201 weeks)",
-   "regime_es": "NEUTRAL",
-   "regime_en": "NEUTRAL",
-   "confirmed_es": "NEUTRAL",
-   "confirmed_en": "NEUTRAL"
+   "regime_es": "SIN SEÑAL",
+   "regime_en": "NO SIGNAL",
+   "confirmed_es": "SIN SEÑAL",
+   "confirmed_en": "NO SIGNAL"
   }
  },
  "method_version": "lote1-2026-12-26",
@@ -193,7 +177,7 @@
   "reserves_in_range": false,
   "reserves_above_range": true,
   "spread_level": "NORMAL",
-  "spread_bps": -1.434,
+  "spread_bps": -1.496,
   "friction_confirmed": false,
   "reserves_level_es": "NORMAL",
   "reserves_level_en": "NORMAL",
@@ -207,8 +191,8 @@
   "LIQUIDITY_INJECTION": "general regime: both INJECTION, or dual-weighted score ≥ injection threshold (regime.dual)",
   "NEUTRAL": "otherwise (including unresolved conflicts inside the thresholds)"
  },
- "regime_es": "NEUTRAL",
- "regime_en": "NEUTRAL",
+ "regime_es": "SIN SEÑAL",
+ "regime_en": "NO SIGNAL",
  "scenarios": [
   {
    "id": "L1",
@@ -319,9 +303,9 @@
    "name": "Fiscal Injection",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 3,
-   "unknown": 0,
+   "unknown": 2,
    "required": [
     "regime.fiscal == INJECTION"
    ],
@@ -329,11 +313,11 @@
    "details": [
     {
      "condition": "regime.fiscal == INJECTION",
-     "met": false
+     "met": null
     },
     {
      "condition": "fiscal.b_confirmation == CONFIRMA",
-     "met": true
+     "met": null
     },
     {
      "condition": "central_bank.reserves_wow_pct >= p80",
