@@ -1,11 +1,11 @@
 {
  "schema": "g8_flows/2",
- "generated_at": "2026-12-30T10:01:51+00:00",
- "version": "3eacede7c9b0",
+ "generated_at": "2026-12-30T10:32:14+00:00",
+ "version": "575a9aa14215",
  "inputs": {
   "USD": "2026-12-30T03:06:43+00:00",
   "EUR": "2026-12-30T09:48:18+00:00",
-  "GBP": "2026-12-29T18:13:55+00:00",
+  "GBP": "2026-12-30T10:31:27+00:00",
   "JPY": "2026-12-30T09:43:38+00:00",
   "CHF": "2026-12-30T10:01:06+00:00",
   "CAD": "2026-12-30T02:06:43+00:00",
@@ -320,115 +320,8 @@
   },
   {
    "ccy": "GBP",
-   "status": "OK",
-   "from": "2026-12-09",
-   "to": "2026-12-16",
-   "instrument": "reserve balances at the BoE",
-   "week": {
-    "net": {
-     "bn": 3.938,
-     "kind": "CIRCULAR",
-     "status": "COMPLETE",
-     "gdp": 0.129
-    },
-    "treasury": {
-     "bn": -3.373,
-     "kind": "CIRCULAR",
-     "status": "COMPLETE",
-     "gdp": -0.111
-    },
-    "cb": {
-     "bn": 6.426,
-     "kind": "DERIVED",
-     "status": "COMPLETE",
-     "gdp": 0.211
-    },
-    "debt": {
-     "bn": -7.311,
-     "kind": "DERIVED",
-     "status": "COMPLETE",
-     "gdp": -0.24
-    },
-    "reserves": {
-     "bn": 2.506,
-     "kind": "OBSERVED",
-     "status": "COMPLETE",
-     "gdp": 0.082
-    },
-    "other": {
-     "bn": -0.547,
-     "kind": "DERIVED",
-     "status": "COMPLETE",
-     "gdp": -0.018
-    }
-   },
-   "quarter": {
-    "net": {
-     "bn": 65.438,
-     "kind": "CIRCULAR",
-     "status": "COMPLETE",
-     "gdp": 2.149
-    },
-    "treasury": {
-     "bn": 26.038,
-     "kind": "CIRCULAR",
-     "status": "COMPLETE",
-     "gdp": 0.855
-    },
-    "reserves": {
-     "bn": 27.694,
-     "kind": "OBSERVED",
-     "status": "COMPLETE",
-     "gdp": 0.91
-    }
-   },
-   "cb_what": "STR, ILTR, APF loan, TFSME",
-   "est_why": "the BoE does not publish the Exchequer balance weekly: it is what is left of its balance sheet",
-   "factors": {
-    "identified": [
-     {
-      "what": "banknotes",
-      "bn": -0.547
-     }
-    ],
-    "unexplained": 0.0
-   },
-   "coverage": {
-    "identity": "CLOSES BY CONSTRUCTION",
-    "own": [
-     "debt",
-     "cb",
-     "reserves"
-    ],
-    "from_columns": [],
-    "circular": [
-     "net",
-     "treasury"
-    ],
-    "legs": 5
-   },
-   "pace": {
-    "now": {
-     "bn": 65.438,
-     "kind": "CIRCULAR",
-     "status": "COMPLETE",
-     "gdp": 2.149
-    },
-    "previous": {
-     "bn": null,
-     "kind": "CIRCULAR",
-     "status": "NA",
-     "why": "archive starts 2026-09-16",
-     "gdp": null
-    },
-    "year_ago": {
-     "bn": null,
-     "kind": "CIRCULAR",
-     "status": "NA",
-     "why": "archive starts 2026-09-16",
-     "gdp": null
-    }
-   }
+   "status": "NO DATA",
+   "went_back_from": "2026-12-16"
   },
   {
    "ccy": "JPY",
@@ -1032,11 +925,11 @@
   }
  ],
  "common": {
-  "status": "COMPLETE",
+  "status": "PARTIAL UNIVERSE",
   "cut": "2026-12-16",
   "n": {
-   "week": 8,
-   "quarter": 8
+   "week": 7,
+   "quarter": 7
   },
   "of": 8,
   "rows": [
@@ -1048,15 +941,13 @@
      "bn": -123.437,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.401,
-     "vs_g8": -0.515
+     "gdp": -0.401
     },
     "quarter": {
      "bn": -2.063,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.007,
-     "vs_g8": -0.001
+     "gdp": -0.007
     }
    },
    {
@@ -1067,34 +958,32 @@
      "bn": -64.126,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.401,
-     "vs_g8": -0.515
+     "gdp": -0.401
     },
     "quarter": {
      "bn": -167.735,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -1.049,
-     "vs_g8": -1.043
+     "gdp": -1.049
     }
    },
    {
     "ccy": "GBP",
-    "date": "2026-12-16",
-    "lag": 0,
+    "date": null,
+    "lag": null,
     "week": {
-     "bn": 2.506,
+     "bn": null,
      "kind": "OBSERVED",
-     "status": "COMPLETE",
-     "gdp": 0.082,
-     "vs_g8": -0.032
+     "status": "STALE",
+     "why": "too old: last value None",
+     "gdp": null
     },
     "quarter": {
-     "bn": 27.694,
+     "bn": null,
      "kind": "OBSERVED",
-     "status": "COMPLETE",
-     "gdp": 0.91,
-     "vs_g8": 0.916
+     "status": "STALE",
+     "why": "too old: last value None",
+     "gdp": null
     }
    },
    {
@@ -1105,15 +994,13 @@
      "bn": 1540.0,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.232,
-     "vs_g8": 0.118
+     "gdp": 0.232
     },
     "quarter": {
      "bn": -18360.0,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -2.766,
-     "vs_g8": -2.76
+     "gdp": -2.766
     }
    },
    {
@@ -1124,15 +1011,13 @@
      "bn": 3.955,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.456,
-     "vs_g8": 0.342
+     "gdp": 0.456
     },
     "quarter": {
      "bn": 10.673,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 1.23,
-     "vs_g8": 1.236
+     "gdp": 1.23
     }
    },
    {
@@ -1143,15 +1028,13 @@
      "bn": -4.718,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.145,
-     "vs_g8": -0.259
+     "gdp": -0.145
     },
     "quarter": {
      "bn": 18.175,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.56,
-     "vs_g8": 0.566
+     "gdp": 0.56
     }
    },
    {
@@ -1162,15 +1045,13 @@
      "bn": 1.998,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.072,
-     "vs_g8": -0.042
+     "gdp": 0.072
     },
     "quarter": {
      "bn": -10.758,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.386,
-     "vs_g8": -0.38
+     "gdp": -0.386
     }
    },
    {
@@ -1181,15 +1062,13 @@
      "bn": 4.577,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 1.018,
-     "vs_g8": 0.904
+     "gdp": 1.018
     },
     "quarter": {
      "bn": 6.564,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 1.459,
-     "vs_g8": 1.465
+     "gdp": 1.459
     }
    }
   ]
@@ -1197,15 +1076,13 @@
  "peers": {
   "members": [
    "USD",
-   "GBP",
    "AUD",
    "NZD"
   ],
   "vs": {
-   "USD": 0.313,
-   "GBP": 0.324,
-   "AUD": -1.317,
-   "NZD": 0.68
+   "USD": 0.421,
+   "AUD": -1.21,
+   "NZD": 0.788
   }
  },
  "reasons": {
@@ -1231,12 +1108,12 @@
   },
   "GBP": {
    "central_bank": {
-    "text": "INJECTION: score +0.85; back to NEUTRAL below +0.50",
-    "as_of": "2026-12-16"
+    "text": "NO SIGNAL: not enough data to vote",
+    "as_of": null
    },
    "fiscal": {
-    "text": "NEUTRAL: score -0.42, between DRAIN (-0.50) and INJECTION (+0.50); 0.08 above DRAIN",
-    "as_of": "2026-12-16"
+    "text": "NO SIGNAL: not enough data to vote",
+    "as_of": null
    }
   },
   "JPY": {
@@ -1338,7 +1215,7 @@
    "kind": "ESTIMATED",
    "scope": "COUPONS EX CENTRAL BANK",
    "what": "gilt coupons, excluding gilts held by the BoE",
-   "to": "2026-12-29",
+   "to": "2026-12-30",
    "since": "2019-01-17",
    "w13": {
     "bn": 11.822,
@@ -1347,7 +1224,7 @@
     "gdp": 0.388
    },
    "w52": {
-    "bn": 62.271,
+    "bn": 62.272,
     "kind": "ESTIMATED",
     "status": "COMPLETE",
     "gdp": 2.045
