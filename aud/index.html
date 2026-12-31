@@ -347,7 +347,7 @@ function render(){
   const stale=ageH!=null&&ageH>48;
   // a source served from its last good copy (note tagged *_last_good_copy) is a warning, not an error: the data is current, the source is blocked
   const cleanErr=x=>{let t=String(x);for(const m of ['<!DOCTYPE','<!doctype','<html','<HTML']){const i=t.indexOf(m);if(i>=0)t=t.slice(0,i)+' [HTML omitted]';}t=t.replace(/\s+/g,' ').trim();return t.length>220?t.slice(0,219)+'…':t;};
-  const errorText=(R.heartbeat||{}).errors||[];
+  const errorText=((R.heartbeat||{}).errors||[]).map((x,i)=>{const en=(R.heartbeat||{}).errors_en;return Array.isArray(en)&&typeof en[i]==='string'&&en[i]?en[i]:x;});
   const errors=errs.map((code,i)=>({copy:/last_good_copy/.test(code),text:cleanErr(errorText[i]||code)}));
   const copies=errors.filter(x=>x.copy).map(x=>x.text), hard=errors.filter(x=>!x.copy).map(x=>x.text);
   $('msg').className='msg '+(hard.length?'alert':(copies.length||stale)?'warn':'ok');
