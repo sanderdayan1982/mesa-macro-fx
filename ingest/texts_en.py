@@ -30,16 +30,18 @@ _STATE_EN = {"CONFIRMA": "CONFIRMS", "CONFIRMAN": "CONFIRM", "CONTRADICE": "CONT
 _TARGET_EN = {"la transmisión por precio": "the price transmission", "la lectura A": "reading A",
               "la lectura semanal de V36628": "the weekly V36628 reading"}
 _SUBJ_EN = {"crédito y dinero": "credit and money", "volumen de crédito": "credit volume", "saldos del Receiver General": "Receiver General balances"}
-_PRICE_EN = {"RELAJA": "EASES", "ENDURECE": "TIGHTENS", "ESTABLE": "STABLE"}
+_PRICE_EN = {"RELAJA": "EASES", "ENDURECE": "TIGHTENS", "ESTABLE": "STABLE", "NO SIGNAL": "NO SIGNAL", "SIN DATO": "NO DATA"}
 _CONF_EN = {"alta": "high", "media": "medium", "baja": "low"}
 _DIR_EN = {"INYECTA": "INJECTS", "DRENA": "DRAINS", "NEUTRO": "NEUTRAL", "NEUTRAL": "NEUTRAL",
            "ESTABLE": "STABLE"}  # t590u: dirección ESTABLE de blocks.fiscal (|z| < FISCAL_DIR_Z)
 _ST = "|".join(map(re.escape, sorted(_STATE_EN, key=len, reverse=True)))
 _TG = "|".join(map(re.escape, _TARGET_EN))
-_STATE_RX = r"(?P<st>%s) (?P<tg>%s)(?P<nc> \(no es confirmación\))?" % (_ST, _TG)
+_STATE_RX = r"(?:(?P<st>%s) (?P<tg>%s)(?P<nc> \(no es confirmación\))?|(?P<nodata>SIN DATO NUEVO))" % (_ST, _TG)
 
 
 def _state(m) -> str:
+    if m.groupdict().get("nodata"):
+        return "NO NEW DATA"
     return "%s %s%s" % (_STATE_EN[m["st"]], _TARGET_EN[m["tg"]], " (not a confirmation)" if m["nc"] else "")
 
 
@@ -169,7 +171,7 @@ PATTERNS_EN: List[Tuple[re.Pattern, Callable[[re.Match], str]]] = [
     (re.compile(r"sin evidencia B significativa en ninguna variante → manda la verdad contable: v0\.4 base por liquidación \(cobertura (?P<c>[\d.]+), corte estable\)"),
      lambda m: "no significant B evidence in any variant → the accounting truth rules: v0.4 settlement base (coverage %s, stable cut)" % m["c"]),
     (re.compile(_MONTH_REF_RX), _month_ref),
-    (re.compile(r"precio (?P<p>RELAJA|ENDURECE|ESTABLE) \((?P<n>\d+/\d+) (?P<t>tipos )?válidos\) · (?P<rest>.+) · confianza (?P<c>alta|media|baja)"), _price_detail),
+    (re.compile(r"precio (?P<p>RELAJA|ENDURECE|ESTABLE|NO SIGNAL|SIN DATO) \((?P<n>\d+/\d+) (?P<t>tipos )?válidos\) · (?P<rest>.+) · confianza (?P<c>alta|media|baja)"), _price_detail),
     (re.compile(r"aproximada: sustituye a la serie mensual de base monetaria retirada \(CSV en history/aud/_retiradas/\)\. Componentes: billetes (?P<a>\S+) · saldos ES (?P<b>\S+)"),
      lambda m: "approximate: replaces the retired monthly monetary base series (CSV in history/aud/_retiradas/). Components: banknotes %s · ES balances %s" % (m["a"], m["b"])),
     (re.compile(r"transacciones de divisas del RBA \(A4, (?P<mo>[a-z]+) de (?P<y>\d{4})\): " + _STATE_RX),
@@ -405,6 +407,32 @@ PATTERNS_EN += [
      lambda m: "vote gate t514u: %s no new data" % m["keys"]),
 ]
 
+
+
+# t781u (31-dic-2026): textos de festivos que bloqueaban la barrera t563u en AUD y NZD
+TEXT_EN.update({
+    "Flujo fiscal implícito, suma de 4 semanas completas · aproximación": "Implied fiscal flow, 4 complete weeks · approximation",
+    "Flujo fiscal implícito, suma de 13 semanas completas · aproximación": "Implied fiscal flow, 13 complete weeks · approximation",
+})
+PATTERNS_EN += [
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"),
+     lambda m: "nzd_b2_pipeline: %s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" %
+               (m["file"], m["last"], m["floor"], m["today"])),
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): no está en g8-macro-pipeline"),
+     lambda m: "nzd_b2_pipeline: %s: missing from g8-macro-pipeline" % m["file"]),
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): sin filas"),
+     lambda m: "nzd_b2_pipeline: %s: no rows" % m["file"]),
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): HTTP (?P<code>\d+) en GitHub raw"),
+     lambda m: "nzd_b2_pipeline: %s: HTTP %s on GitHub raw" % (m["file"], m["code"])),
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): columnas (?P<got>.+), se esperaban (?P<exp>.+)"),
+     lambda m: "nzd_b2_pipeline: %s: columns %s, expected %s" % (m["file"], m["got"], m["exp"])),
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): fecha no ISO «(?P<val>[^»]+)»"),
+     lambda m: "nzd_b2_pipeline: %s: non-ISO date «%s»" % (m["file"], m["val"])),
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): fecha no válida «(?P<val>[^»]+)»"),
+     lambda m: "nzd_b2_pipeline: %s: invalid date «%s»" % (m["file"], m["val"])),
+    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): valor no numérico «(?P<val>[^»]+)» \((?P<d>[^)]+)\)"),
+     lambda m: "nzd_b2_pipeline: %s: non-numeric value «%s» (%s)" % (m["file"], m["val"], m["d"])),
+]
 
 # CHF reference states use the same codes across layer and agent output.
 CHF_REFERENCE_EN = {
