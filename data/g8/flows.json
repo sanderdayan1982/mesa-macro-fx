@@ -1,11 +1,11 @@
 {
  "schema": "g8_flows/2",
- "generated_at": "2026-12-31T10:16:47+00:00",
- "version": "5c5dd2b3f307",
+ "generated_at": "2026-12-31T10:31:58+00:00",
+ "version": "f0ff80c7f6e7",
  "inputs": {
   "USD": "2026-12-31T03:12:26+00:00",
   "EUR": "2026-12-31T09:49:46+00:00",
-  "GBP": "2026-12-30T17:53:54+00:00",
+  "GBP": "2026-12-31T10:31:12+00:00",
   "JPY": "2026-12-31T09:44:55+00:00",
   "CHF": "2026-12-31T10:02:12+00:00",
   "CAD": "2026-12-31T01:52:04+00:00",
@@ -924,11 +924,11 @@
   }
  ],
  "common": {
-  "status": "PARTIAL UNIVERSE",
+  "status": "COMPLETE",
   "cut": "2026-12-16",
   "n": {
-   "week": 7,
-   "quarter": 7
+   "week": 8,
+   "quarter": 8
   },
   "of": 8,
   "rows": [
@@ -940,13 +940,15 @@
      "bn": -123.437,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.401
+     "gdp": -0.401,
+     "vs_g8": -0.515
     },
     "quarter": {
      "bn": -2.063,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.007
+     "gdp": -0.007,
+     "vs_g8": -0.001
     }
    },
    {
@@ -957,32 +959,34 @@
      "bn": -64.126,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.401
+     "gdp": -0.401,
+     "vs_g8": -0.515
     },
     "quarter": {
      "bn": -167.735,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -1.049
+     "gdp": -1.049,
+     "vs_g8": -1.043
     }
    },
    {
     "ccy": "GBP",
-    "date": null,
-    "lag": null,
+    "date": "2026-12-16",
+    "lag": 0,
     "week": {
-     "bn": null,
+     "bn": 2.506,
      "kind": "OBSERVED",
-     "status": "STALE",
-     "why": "too old: last value None",
-     "gdp": null
+     "status": "COMPLETE",
+     "gdp": 0.082,
+     "vs_g8": -0.032
     },
     "quarter": {
-     "bn": null,
+     "bn": 27.694,
      "kind": "OBSERVED",
-     "status": "STALE",
-     "why": "too old: last value None",
-     "gdp": null
+     "status": "COMPLETE",
+     "gdp": 0.91,
+     "vs_g8": 0.916
     }
    },
    {
@@ -993,13 +997,15 @@
      "bn": 1540.0,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.232
+     "gdp": 0.232,
+     "vs_g8": 0.118
     },
     "quarter": {
      "bn": -18360.0,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -2.766
+     "gdp": -2.766,
+     "vs_g8": -2.76
     }
    },
    {
@@ -1010,13 +1016,15 @@
      "bn": 3.955,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.456
+     "gdp": 0.456,
+     "vs_g8": 0.342
     },
     "quarter": {
      "bn": 10.673,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 1.23
+     "gdp": 1.23,
+     "vs_g8": 1.236
     }
    },
    {
@@ -1027,13 +1035,15 @@
      "bn": -4.718,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.145
+     "gdp": -0.145,
+     "vs_g8": -0.259
     },
     "quarter": {
      "bn": 18.175,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.56
+     "gdp": 0.56,
+     "vs_g8": 0.566
     }
    },
    {
@@ -1044,13 +1054,15 @@
      "bn": 1.998,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 0.072
+     "gdp": 0.072,
+     "vs_g8": -0.042
     },
     "quarter": {
      "bn": -10.758,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": -0.386
+     "gdp": -0.386,
+     "vs_g8": -0.38
     }
    },
    {
@@ -1061,13 +1073,15 @@
      "bn": 4.577,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 1.018
+     "gdp": 1.018,
+     "vs_g8": 0.904
     },
     "quarter": {
      "bn": 6.564,
      "kind": "OBSERVED",
      "status": "COMPLETE",
-     "gdp": 1.459
+     "gdp": 1.459,
+     "vs_g8": 1.465
     }
    }
   ]
@@ -1107,8 +1121,8 @@
   },
   "GBP": {
    "central_bank": {
-    "text": "NO SIGNAL: not enough data to vote",
-    "as_of": null
+    "text": "INJECTION: score +0.85; back to NEUTRAL below +0.50",
+    "as_of": "2026-12-16"
    },
    "fiscal": {
     "text": "NO SIGNAL: not enough data to vote",
@@ -1214,7 +1228,7 @@
    "kind": "ESTIMATED",
    "scope": "COUPONS EX CENTRAL BANK",
    "what": "gilt coupons, excluding gilts held by the BoE",
-   "to": "2026-12-30",
+   "to": "2026-12-31",
    "since": "2019-01-17",
    "w13": {
     "bn": 11.822,
