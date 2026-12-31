@@ -418,6 +418,9 @@ PATTERNS_EN += [
     (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"),
      lambda m: "nzd_b2_pipeline: %s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" %
                (m["file"], m["last"], m["floor"], m["today"])),
+    (re.compile(r"(?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"),
+     lambda m: "%s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" %
+               (m["file"], m["last"], m["floor"], m["today"])),
     (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): no está en g8-macro-pipeline"),
      lambda m: "nzd_b2_pipeline: %s: missing from g8-macro-pipeline" % m["file"]),
     (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): sin filas"),
@@ -441,3 +444,42 @@ CHF_REFERENCE_EN = {
     "CONTRADICE": "CONTRADICTS",
     "SIN DATO NUEVO": "NO NEW DATA",
 }
+
+
+# t785u / CORRECCION_10: el aviso B2 de NZD se traduce donde nace, también si va dentro de otro texto.
+_NZD_BIRTH = re.compile(
+    r"(?:nzd_b2_pipeline: )?(?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"
+)
+
+
+def translate_nzd_notice(text):
+    """Sustituye el aviso B2 en español por su inglés. Si no hay traducción, deja el original."""
+    if not isinstance(text, str) or "último dato" not in text:
+        return text, True
+
+    def repl(m):
+        prefix = "nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else ""
+        return prefix + "%s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" % (
+            m["file"], m["last"], m["floor"], m["today"])
+
+    out, n = _NZD_BIRTH.subn(repl, text)
+    if n:
+        return out, True
+    if "último dato" in text and "anterior al mínimo por calendario" in text:
+        return text, False
+    return text, True
+
+
+def translate_nzd_notice_obj(obj):
+    """Recorre listas y diccionarios y traduce el aviso B2 en cada texto. Devuelve el mismo objeto."""
+    if isinstance(obj, str):
+        return translate_nzd_notice(obj)[0]
+    if isinstance(obj, list):
+        for i, x in enumerate(obj):
+            obj[i] = translate_nzd_notice_obj(x)
+        return obj
+    if isinstance(obj, dict):
+        for k, v in list(obj.items()):
+            obj[k] = translate_nzd_notice_obj(v)
+        return obj
+    return obj

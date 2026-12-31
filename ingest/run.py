@@ -2031,8 +2031,12 @@ def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str,
     try:
         got, rep = NB2.read_pipeline(fetch_text, since, nz_today)
     except Exception as e:  # noqa — un control que falla nunca se ignora
-        rep = {"source": "pipeline", "check_failed": str(e)[:300]}
-        errors.append("nzd_b2_pipeline: %s" % str(e)[:300])
+        from . import texts_en as _TE
+        _why, _ok = _TE.translate_nzd_notice(str(e)[:300])
+        rep = {"source": "pipeline", "check_failed": _why if _ok else str(e)[:300]}
+        _pref = "nzd_b2_pipeline: %s" % str(e)[:300]
+        _pref_en, _pref_ok = _TE.translate_nzd_notice(_pref)
+        errors.append(_pref_en if _pref_ok else _pref)
         print("::error::NZD B2 (fichero del VPS) no pasa el control t628u: %s" % str(e)[:300])
     backup = None
     try:
@@ -2061,8 +2065,11 @@ def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str,
     expected = {k: v for k, v in NB2.ENTRIES.items() if not (got or {}).get(k)}
     if expected:
         why_es = rep.get("check_failed") or "el %s no publica la serie" % NB2.PUBLISHER_ES
+        from . import texts_en as _TE
+        _why_en, _why_ok = _TE.translate_nzd_notice(rep.get("check_failed") or "")
+        _pub_reason = _why_en if (rep.get("check_failed") and _why_ok) else (rep.get("check_failed") or "series not published")
         SR.guard_missing(hist_dir, got or {}, expected, NB2.PUBLISHER_ES, "%s (%s)" % (NB2.PUBLISHER_ES, why_es[:160]),
-                         "%s (%s)" % (NB2.PUBLISHER_EN, (rep.get("check_failed") or "series not published")[:160]))
+                         "%s (%s)" % (NB2.PUBLISHER_EN, _pub_reason[:160]))
     E.log_event(oplog, "NZD_B2_SOURCE", "system", {k: v for k, v in rep.items() if k != "backup_diffs"})
     return rep
 
@@ -3220,6 +3227,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     continue  # pending-by-design (no source wired yet): shown as — in the UI, excluded from system confidence
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
+    from . import texts_en as _TE
+    for _i, _err in enumerate(errors):
+        errors[_i] = _TE.translate_nzd_notice(_err)[0]
     quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
     if source_regressions:
         quality["source_regressions"] = source_regressions  # t611u §1.1: visible incident in /mesa/ STATUS
@@ -3367,7 +3377,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as e:
             E.log_event(oplog, "NOTIFY_ERROR", "system", {"error": str(e)})
             print("notify error: %s" % e)
-    save_json(os.path.join(data_dir, "oplog.json"), load_json(oplog) or {"entries": []})
+    from . import texts_en as _TE
+    _oplog_obj = load_json(oplog) or {"entries": []}
+    _TE.translate_nzd_notice_obj(_oplog_obj)
+    save_json(oplog, _oplog_obj)
+    save_json(os.path.join(data_dir, "oplog.json"), _oplog_obj)
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
     if ccy == "gbp":
