@@ -411,13 +411,23 @@ def _cad_fiscal_residual(cfg: dict, fi: dict, nethist: Dict[str, Series], hist_d
     res = [(r["date"], r["residual"]) for r in rows]
     unit = cfg["units"]["balance_sheet"]
     # freshness = the RG CSV it is built from (same lag and calendar as rg_closing_balance in blocks.py)
-    e = entry("fiscal_flow_ex_financing_daily", res, spec["label_en"], "daily", unit, cfg, "derived", status="fresh" if res else "unavailable",
+    src = ((fi.get("series") or {}).get("rg_closing_balance") or {})
+    inherited = src.get("status") if res else "unavailable"
+    e = entry("fiscal_flow_ex_financing_daily", res, spec["label_en"], "daily", unit, cfg, "derived",
+              status=inherited if inherited else ("fresh" if res else "unavailable"),
               lag_days=12, freshness_calendar="pspc_sqt_dcb")
     e.update({"label_en": spec["label_en"], "label_es": spec["label_es"], "votes": False, "vota": False, "role": "context", "role_es": "contexto (no vota)",
               "weight": 0.0, "method": spec["method"], "method_es": spec["method_es"], "origin": spec["origin"],
               "reconciliation_daily": rows[-10:], "reconciliation_weekly": FS.weekly_control(_read_hist(hist_dir, "V36628"), close, rows, float(spec["v36628_rounding_bound"]))[-6:],
               "origin_en": spec["origin_en"], "rounding_bound_origin": spec["v36628_rounding_bound_origin"],
               "rounding_bound_origin_en": spec["v36628_rounding_bound_origin_en"]})
+    if res and src.get("status"):
+        e["status"] = src["status"]
+        if src.get("calendar_status"):
+            e["calendar_status"] = src["calendar_status"]
+        for key in ("next_publication", "calendar", "calendar_url", "calendar_label", "published"):
+            if src.get(key):
+                e[key] = src[key]
     fi["derived"]["fiscal_flow_ex_financing_daily"] = e
 
 

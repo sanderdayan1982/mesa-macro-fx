@@ -141,8 +141,8 @@ def attach(cfg: dict, blocks: dict, entry_fn, root: str = ROOT) -> None:
         err = None
     rec = reconcile_fy(rows, cfg) if rows else None
     specs = (
-        (cb, "boj_jgb_runoff_daily", "boj_jgb_runoff", "BoJ JGB runoff (redemptions of BoJ-held JGBs − purchases)",
-         "Runoff de JGB del BoJ (amortizaciones de JGB en poder del BoJ − compras)"),
+        (cb, "boj_jgb_runoff_daily", "boj_jgb_runoff", "BoJ JGB runoff (purchases − redemptions of BoJ-held JGBs)",
+         "Runoff de JGB del BoJ (compras − amortizaciones de JGB en poder del BoJ)"),
         (fi, "treasury_ex_boj_redemptions_daily", "treasury_ex_boj_redemptions", "Treasury funds ex BoJ JGB redemptions",
          "Factor Tesoro sin las amortizaciones de JGB del BoJ"),
     )

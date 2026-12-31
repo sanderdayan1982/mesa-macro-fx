@@ -714,12 +714,37 @@ def _calendar_nzd(cfg: dict, cal: dict, now: datetime) -> dict:
         while x.weekday() != wd:
             x += timedelta(days=1)
         return x
-    items.append({"date": nxt(1).isoformat(), "title": "NZDM Treasury bill tender (results 14:35 NZT, settlement T+1)", "type": "fiscal", "impact": "MEDIUM", "time_local": "14:00–14:30 Wellington"})
+    holidays = set(cal.get("nz_public_holidays_2026", []) + cal.get("nz_public_holidays_2027", []))
+    blackout = cal.get("nzdm_tender_blackout") or {}
+    def _blocked(day: str) -> bool:
+        if day in holidays:
+            return True
+        start, end = blackout.get("from"), blackout.get("through")
+        return bool(start and end and start <= day <= end)
+    def _next_official(dates):
+        for day in sorted(dates or []):
+            if day >= d.isoformat() and not _blocked(day):
+                return day
+        return None
+    tbill = _next_official(cal.get("nzdm_tbill_tenders"))
+    if tbill:
+        items.append({"date": tbill, "title": "NZDM Treasury bill tender (results 14:35 NZT, settlement T+1)",
+                      "title_en": "NZDM Treasury bill tender (results 14:35 NZT, settlement T+1)",
+                      "type": "fiscal", "impact": "MEDIUM", "time_local": "14:00–14:30 Wellington"})
     tender_time, results = cal["bond_tender_time"], cal["bond_tender_results"]
-    items.append({"date": nxt(3).isoformat(),
-                  "title": f"Repo inverso semanal del RBNZ (7d + 28d, adjudicación plena a OCR + 10 pb) 11:30 NZT · Subasta de bonos NZDM {tender_time}, resultados {results} (liquidación T+3)",
-                  "title_en": f"RBNZ weekly reverse-repo OMO (7d + 28d, full allotment at OCR + 10 bp) 11:30 NZT · NZDM bond tender {tender_time}, results {results} (settlement T+3)",
-                  "type": "central_bank", "impact": "HIGH", "time_local": f"11:30 NZT / {tender_time}"})
+    omo = nxt(3)
+    while omo.isoformat() in holidays:
+        omo += timedelta(days=7)
+    items.append({"date": omo.isoformat(),
+                  "title": "Repo inverso semanal del RBNZ (7d + 28d, adjudicación plena a OCR + 10 pb) 11:30 NZT",
+                  "title_en": "RBNZ weekly reverse-repo OMO (7d + 28d, full allotment at OCR + 10 bp) 11:30 NZT",
+                  "type": "central_bank", "impact": "HIGH", "time_local": "11:30 NZT"})
+    bond = _next_official(cal.get("nzdm_bond_tenders"))
+    if bond:
+        items.append({"date": bond,
+                      "title": f"Subasta de bonos NZDM {tender_time}, resultados {results} (liquidación T+3)",
+                      "title_en": f"NZDM bond tender {tender_time}, results {results} (settlement T+3)",
+                      "type": "fiscal", "impact": "MEDIUM", "time_local": tender_time})
     items.append({"date": nxt(0).isoformat(), "title": "RBNZ D9 weekly NZGB turnover (week to Friday)", "type": "rates", "impact": "LOW", "time_local": "15:00 Auckland"})
     y, m = now.year, now.month
     nm = datetime(y + (m == 12), m % 12 + 1, 1).date()
