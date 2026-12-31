@@ -33,11 +33,17 @@ def main() -> int:
     if repo["status"] == "fresh" or repo["value"] is not None or ids[0] not in cause or "2026-08-31" not in cause:
         fails.append("open repo vacío debe quedar sin dato con su causa y última fecha")
     margin = E[KEYS[1]]
-    if (margin["value"], margin["status"]) != (0.0, "fresh"):
-        fails.append("la facilidad a +25 pb presente conserva la convención A3 de cero")
+    cause_m = margin.get("withheld_cause", "")
+    if margin["status"] == "fresh" or margin["value"] is not None or ids[1] not in cause_m or "2026-08-13" not in cause_m:
+        fails.append("sf_repos_margin vacío debe quedar sin dato con su causa y última fecha (nunca 0)")
+    absorb = E[KEYS[2]]
+    if (absorb["value"], absorb["status"]) != (0.0, "fresh"):
+        fails.append("omo_repos_absorb vacío conserva la convención A3 de cero")
     withheld = publish_clean.clean_block("central_bank", {"series": E})
     if KEYS[0] in E or not any(x["key"] == KEYS[0] and x["cause"] == cause for x in withheld):
         fails.append("la publicación debe retirar open repo y conservar su causa")
+    if KEYS[1] in E or not any(x["key"] == KEYS[1] and x["cause"] == cause_m for x in withheld):
+        fails.append("la publicación debe retirar sf_repos_margin y conservar su causa")
     # columna renombrada / movida / eliminada (o tabla caída): el id pedido no vuelve en la cabecera → nunca 0 FRESCA
     for key, sid in zip(KEYS, ids):
         data["_rba_missing"] = {sid}

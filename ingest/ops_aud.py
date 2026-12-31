@@ -284,7 +284,10 @@ def issuance_flows(recs: Dict[str, List[dict]], buybacks: Dict[str, List[dict]],
             if t is not None and kind == "tb":
                 tail[r["held"]].append(t)
             if wa is not None:
-                (tn_yield if kind == "tn" else tb_yield)[r["held"]].append(wa)
+                if kind == "tn":
+                    tn_yield[r["held"]].append(wa)
+                elif kind == "tb":
+                    tb_yield[r["held"]].append(wa)
     bb: Dict[str, float] = defaultdict(float)
     for kind, rs in buybacks.items():
         for r in rs:
