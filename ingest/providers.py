@@ -579,6 +579,8 @@ class RbaProvider:
     def __init__(self, base_url: str = "https://www.rba.gov.au/statistics/tables/csv/", fixtures_dir: Optional[str] = None, raw_dir: Optional[str] = None):
         self.base, self.fixtures_dir, self.raw_dir = base_url.rstrip("/") + "/", fixtures_dir, raw_dir
         self._last = 0.0
+        self.last_text = None
+        self.last_table = None
 
     @classmethod
     def _date(cls, s: str) -> Optional[str]:
@@ -596,6 +598,7 @@ class RbaProvider:
         if self.fixtures_dir:
             p = os.path.join(self.fixtures_dir, fixture_name or ("rba_%s.csv" % table_file.split("-")[0]))
             text = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+            self.last_text, self.last_table = text, table_file
             return self.parse(text, ids, since, strict=False)
         if requests is None:
             raise ProviderError("requests not installed")
@@ -611,6 +614,7 @@ class RbaProvider:
                 if r.status_code != 200:
                     raise ProviderError("HTTP %s" % r.status_code)
                 text = r.content.decode("utf-8-sig", errors="replace")
+                self.last_text, self.last_table = text, table_file
                 if "Series ID" not in text[:20000] and not text.startswith("DATE"):
                     raise ProviderError("unexpected payload (no 'Series ID' header)")
                 if self.raw_dir:

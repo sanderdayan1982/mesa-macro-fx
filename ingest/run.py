@@ -882,6 +882,19 @@ def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     # t526u: every lane fetches its own tables and completes the rest from history, then rebuilds the four layers (full refresh)
     if "daily" in lanes or "weekly" in lanes:
         data.update(_tab("a3_es", _ids("central_bank", "a3_es"), 3 * 365, 45))
+        # CORRECCION_10: solo las columnas que el RBA rellena tarde (blank_policy no_data) se releen del mismo archivo, sin otra petición.
+        late_ids = []
+        for _blk in cfg["blocks"].values():
+            for _sc in (_blk.get("series") or {}).values():
+                if _sc.get("blank_policy") == "no_data" and _sc.get("table") == "a3_es" and _sc.get("id"):
+                    late_ids.append(_sc["id"])
+        if late_ids and getattr(rba, "last_text", None):
+            late = rba.parse(rba.last_text, late_ids, since=None, strict=False)
+            if not a.fixtures:
+                late = _merge_hist(hist_dir, late, late_ids)
+            for _id in late_ids:
+                if late.get(_id):
+                    data[_id] = late[_id]
         data.update(_tab("f1", _ids("rates", "f1"), 3 * 365 + 30, 45))
         data.update(_tab("a2", _ids("rates", "a2") + _ids("central_bank", "a2"), 6 * 365, 6 * 365))
     if "weekly" in lanes:
