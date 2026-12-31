@@ -32,9 +32,13 @@ def main() -> int:
     cause = repo.get("withheld_cause", "")
     if repo["status"] == "fresh" or repo["value"] is not None or ids[0] not in cause or "2026-08-31" not in cause:
         fails.append("open repo vacío debe quedar sin dato con su causa y última fecha")
+    if series[KEYS[1]].get("blank_policy") != "no_data":
+        fails.append("sf_repos_margin debe tratar la celda A3 vacía como sin dato, no 0")
+    if series[KEYS[2]].get("blank_policy") == "no_data":
+        fails.append("omo_repos_absorb queda fuera de blank_policy no_data")
     margin = E[KEYS[1]]
-    if (margin["value"], margin["status"]) != (0.0, "fresh"):
-        fails.append("la facilidad a +25 pb presente conserva la convención A3 de cero")
+    if margin["status"] == "fresh" or margin["value"] is not None or ids[1] not in margin.get("withheld_cause", ""):
+        fails.append("sf_repos_margin vacío debe quedar sin dato con su causa (nunca 0 FRESCA)")
     withheld = publish_clean.clean_block("central_bank", {"series": E})
     if KEYS[0] in E or not any(x["key"] == KEYS[0] and x["cause"] == cause for x in withheld):
         fails.append("la publicación debe retirar open repo y conservar su causa")

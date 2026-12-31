@@ -14,7 +14,7 @@ from typing import Dict, List, Optional
 from . import quality as Q
 from . import series as S
 from .blocks import (entry, inherit_calendar, confirm_state, confirm_text, layer_mix, month_es, target_coherence, _CONF_DOWN,
-                     TRANSMISSION_PRICE_RULE, DIRECTION_SIGN)
+                     TRANSMISSION_PRICE_RULE, DIRECTION_SIGN, now_iso)
 from .series import Series
 
 from . import narrative as _N
@@ -409,6 +409,7 @@ def banking(cfg: dict, bk: dict, rates: dict, data: Dict[str, Series], funding_r
                             "signal_log": (((bk or {}).get("history") or {}).get("signal_log", []) + ([{"date": a_date, "label": sig, "score": score}] if a_date else []))[-24:]}})
     out.setdefault("currency", cfg["currency"])
     out["block"] = "banking"
+    out["generated_at"] = now_iso()
     out["as_of"] = a_date
     sh = out.get("source_health") or {}
     sh.update({"series_loaded": sum(1 for e in E.values() if e.get("value") is not None), "series_expected": len(E)})

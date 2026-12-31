@@ -27,6 +27,7 @@ def main() -> int:
         return 1
     # copia actualizada en t565u por orden de Claude/Sander: boletín alineado con el régimen
     # copia actualizada en t572u por orden de Sander: SAFE → NORMAL en el F6 en español
+    # copia actualizada 2026-12-22: el boletín AUD lee net_issuance_private_5d (antes net_issuance_5d → sin dato)
     golden = FX.read_gz(gp)
     got = FX.compute(inputs)
     fails = []
