@@ -1,13 +1,13 @@
 {
  "currency": "EUR",
- "generated_at": "2026-12-31T09:49:46+00:00",
- "as_of": "2026-12-29",
+ "generated_at": "2026-12-31T12:03:12+00:00",
+ "as_of": "2026-12-30",
  "config_version": "0.4.1",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.502,
+ "weighted_score": 0.373,
  "block_scores": {
-  "central_bank": 0.62,
+  "central_bank": 0.3,
   "rates": -0.1,
   "fiscal": 0.89,
   "banking": 1.0
@@ -24,11 +24,11 @@
    "regime": "INJECTION",
    "confirmed": "INJECTION",
    "canonical": "confirmed",
-   "score": 0.62,
-   "label": "INJECTION",
-   "traffic_light": "GREEN",
-   "as_of": "2026-12-29",
-   "detail": "excess liquidity 2065258.0 M (SAFE) · Δ5s 71257.0 (p98.97) · TOMO 92868.0 M (STRUCTURAL (no price confirmation)) · MLF 174.36369866 M · €STR−DFR -5.1 bp (SAFE) · MonPol 13w -115565.0 · phase QT · APP+PEPP rec RECONCILED",
+   "score": 0.3,
+   "label": "NEUTRAL",
+   "traffic_light": "YELLOW",
+   "as_of": "2026-12-30",
+   "detail": "excess liquidity 2065017.0 M (SAFE) · Δ5s 6967.0 (p78.22) · TOMO 92868.0 M (STRUCTURAL (no price confirmation)) · MLF 253.55046706 M · €STR−DFR -5.1 bp (SAFE) · MonPol 13w -115565.0 · phase QT · APP+PEPP rec RECONCILED",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.02,
@@ -45,15 +45,11 @@
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
-    "effective_score": 0.358,
+    "effective_score": 0.5,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-29",
+    "as_of": "2026-12-30",
     "recent": [
-     [
-      "2026-12-22",
-      -0.41
-     ],
      [
       "2026-12-23",
       0.34
@@ -69,6 +65,10 @@
      [
       "2026-12-29",
       0.62
+     ],
+     [
+      "2026-12-30",
+      0.3
      ]
     ],
     "pending_days": null
@@ -77,8 +77,8 @@
     "mode": "mean2",
     "level_weight": 1.0,
     "flow": {
-     "excess_wow_vs_stock": 1.0,
-     "excess_20s_vs_stock": 0.79
+     "excess_wow_vs_stock": 0.34,
+     "excess_20s_vs_stock": 0.65
     },
     "level": {
      "excess_liquidity_level": 0.5,
@@ -90,8 +90,8 @@
      -2.0,
      2.0
     ],
-    "score_v02": 0.62,
-    "score_flows_only": 0.72
+    "score_v02": 0.3,
+    "score_flows_only": 0.4
    },
    "canonical_traffic_light": "GREEN"
   },
@@ -191,8 +191,8 @@
    "selected": "replay-v04 2026-09-11 (runner, 8-year archives)",
    "print": {
     "raw": 75.52,
-    "denominator": 2065258.0,
-    "denominator_date": "2026-12-29",
+    "denominator": 2065017.0,
+    "denominator_date": "2026-12-30",
     "today": "2026-12-31",
     "note": "vote gate t514u: issuance_FR sin dato nuevo"
    },
@@ -237,7 +237,7 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.62,
+   "score": 0.3,
    "rule": "single block (central_bank) — the other has no signal: no agreement possible → NEUTRAL by the agreement rule (v0.3)",
    "price_gate": null,
    "dual_weights": {
@@ -342,7 +342,7 @@
    "name": "Scarcity building (€STR drifting to the DFR, MRO take-up rising)",
    "bias": "FUNDING SCARCITY",
    "active": false,
-   "conditions_met": 2,
+   "conditions_met": 1,
    "total": 3,
    "unknown": 0,
    "required": [
@@ -360,7 +360,7 @@
     },
     {
      "condition": "central_bank.excess_liquidity_wow level >= WATCH",
-     "met": true
+     "met": false
     }
    ]
   },
@@ -396,7 +396,7 @@
    "name": "Government cash drain",
    "bias": "FISCAL DRAIN",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 0,
    "total": 4,
    "unknown": 2,
    "required": [
@@ -418,7 +418,7 @@
     },
     {
      "condition": "central_bank.excess_liquidity_wow level >= WATCH",
-     "met": true
+     "met": false
     }
    ]
   },
@@ -427,7 +427,7 @@
    "name": "Fiscal injection into excess liquidity",
    "bias": "FISCAL INJECTION",
    "active": false,
-   "conditions_met": 1,
+   "conditions_met": 2,
    "total": 4,
    "unknown": 2,
    "required": [
@@ -445,7 +445,7 @@
     },
     {
      "condition": "central_bank.excess_liquidity_wow level == SAFE",
-     "met": false
+     "met": true
     },
     {
      "condition": "banking.transmission_signal == GREEN",
