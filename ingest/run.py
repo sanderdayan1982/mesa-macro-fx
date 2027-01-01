@@ -845,6 +845,28 @@ def _gbp_v04(cfg: dict, a, blocks: Dict[str, dict], hist_dir: str, oplog: str, e
     return ops["ctrf_net_daily"]
 
 
+def _reread_late_rba_columns(rba, cfg: dict, hist_dir: str, data: Dict[str, Series], fixtures) -> None:
+    """Relee solo las columnas blank_policy no_data del mismo archivo A3 ya descargado, desde la última fecha guardada."""
+    late_ids = []
+    for _blk in cfg["blocks"].values():
+        for _sc in (_blk.get("series") or {}).values():
+            if _sc.get("blank_policy") == "no_data" and _sc.get("table") == "a3_es" and _sc.get("id"):
+                late_ids.append(_sc["id"])
+    if not late_ids or not getattr(rba, "last_text", None):
+        return
+    a3_table = cfg["sources"]["rba_tables"]["tables"]["a3_es"]["file"].replace(".csv", "")
+    last_table = getattr(rba, "last_table", None)
+    if last_table not in (a3_table, "a3_es"):
+        return
+    for _id in late_ids:
+        since = _hist_last_date(hist_dir, _id)
+        late = rba.parse(rba.last_text, [_id], since=since, strict=False)
+        if not fixtures:
+            late = _merge_hist(hist_dir, late, [_id])
+        if late.get(_id):
+            data[_id] = late[_id]
+
+
 def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[str]) -> Dict[str, dict]:
     """AUD lanes: daily (A3 ES + F1), weekly (A1 + F2 + A2), monthly (D1 + D3). One GET per table, >= 2 s apart."""
     blocks: Dict[str, dict] = {k: v for k, v in prev.items() if v}
@@ -882,19 +904,8 @@ def fetch_aud(cfg: dict, a, prev: dict, hist_dir: str, oplog: str, errors: List[
     # t526u: every lane fetches its own tables and completes the rest from history, then rebuilds the four layers (full refresh)
     if "daily" in lanes or "weekly" in lanes:
         data.update(_tab("a3_es", _ids("central_bank", "a3_es"), 3 * 365, 45))
-        # CORRECCION_10: solo las columnas que el RBA rellena tarde (blank_policy no_data) se releen del mismo archivo, sin otra petición.
-        late_ids = []
-        for _blk in cfg["blocks"].values():
-            for _sc in (_blk.get("series") or {}).values():
-                if _sc.get("blank_policy") == "no_data" and _sc.get("table") == "a3_es" and _sc.get("id"):
-                    late_ids.append(_sc["id"])
-        if late_ids and getattr(rba, "last_text", None):
-            late = rba.parse(rba.last_text, late_ids, since=None, strict=False)
-            if not a.fixtures:
-                late = _merge_hist(hist_dir, late, late_ids)
-            for _id in late_ids:
-                if late.get(_id):
-                    data[_id] = late[_id]
+        # CORRECCION_10: solo las columnas que el RBA rellena tarde (blank_policy no_data) se releen del mismo archivo A3, desde la última fecha guardada.
+        _reread_late_rba_columns(rba, cfg, hist_dir, data, a.fixtures)
         data.update(_tab("f1", _ids("rates", "f1"), 3 * 365 + 30, 45))
         data.update(_tab("a2", _ids("rates", "a2") + _ids("central_bank", "a2"), 6 * 365, 6 * 365))
     if "weekly" in lanes:
