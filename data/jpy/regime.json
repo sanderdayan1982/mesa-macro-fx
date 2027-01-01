@@ -1,15 +1,14 @@
 {
  "currency": "JPY",
- "generated_at": "2026-12-31T17:27:12+00:00",
+ "generated_at": "2027-01-01T02:31:57+00:00",
  "as_of": "2026-12-29",
  "config_version": "0.2.4",
  "regime": "NEUTRAL",
  "traffic_light": "YELLOW",
- "weighted_score": 0.626,
+ "weighted_score": 0.287,
  "block_scores": {
   "central_bank": 0.67,
-  "rates": 0.75,
-  "fiscal": 1,
+  "fiscal": 0,
   "banking": 0,
   "portfolio_flows": 0
  },
@@ -20,7 +19,7 @@
   "banking": 0.1,
   "portfolio_flows": 0.1
  },
- "blocks_used": 5,
+ "blocks_used": 4,
  "regimes": {
   "central_bank": {
    "regime": "NEUTRAL",
@@ -101,11 +100,11 @@
    "regime": "INJECTION",
    "confirmed": "INJECTION",
    "canonical": "confirmed",
-   "score": 1,
-   "label": "INJECTION",
-   "traffic_light": "GREEN",
-   "as_of": "2026-12-25",
-   "detail": "Net issuance to the private sector (completed weeks, − = drain): +34,340.326 JPY 100m (display: tn = 10^12), week ending 2026-12-25",
+   "score": 0,
+   "label": "NEUTRAL",
+   "traffic_light": "YELLOW",
+   "as_of": "2027-01-01",
+   "detail": "Net issuance to the private sector (completed weeks, − = drain): +0.000 JPY 100m (display: tn = 10^12), week ending 2027-01-01",
    "raw_regime": "INJECTION",
    "cuts": {
     "injection_enter": 0.25,
@@ -121,18 +120,18 @@
    "state": {
     "confirmed": "INJECTION",
     "raw": "INJECTION",
-    "effective_score": 1.0,
+    "effective_score": 0.5,
     "candidate": null,
     "candidate_since": null,
-    "as_of": "2026-12-25",
+    "as_of": "2027-01-01",
     "recent": [
-     [
-      "2026-12-18",
-      1.0
-     ],
      [
       "2026-12-25",
       1.0
+     ],
+     [
+      "2027-01-01",
+      0.0
      ]
     ],
     "pending_days": null,
@@ -142,7 +141,7 @@
     "mode": "sum",
     "level_weight": 1.0,
     "flow": {
-     "net_issuance_weekly_direction": 1.0
+     "net_issuance_weekly_direction": 0.0
     },
     "level": {},
     "weights": {},
@@ -150,8 +149,8 @@
      -2.0,
      2.0
     ],
-    "score_v02": 1.0,
-    "score_flows_only": 1.0
+    "score_v02": 0.0,
+    "score_flows_only": 0.0
    },
    "canonical_traffic_light": "GREEN"
   },
@@ -159,8 +158,8 @@
    "regime": "NEUTRAL",
    "confirmed": "NEUTRAL",
    "canonical": "confirmed",
-   "score": 0.802,
-   "rule": "partial (NEUTRAL vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 125 weeks < 150); dual score +0.80 shown for context",
+   "score": 0.402,
+   "rule": "partial (NEUTRAL vs INJECTION) → NEUTRAL by the agreement rule (v0.3: no dual weights, era 126 weeks < 150); dual score +0.40 shown for context",
    "price_gate": null,
    "dual_weights": {
     "central_bank": 0.6,
@@ -188,7 +187,7 @@
    "v04_blocks": [],
    "agreement_only": true,
    "era_start": "2024-07-31",
-   "era_weeks": 125,
+   "era_weeks": 126,
    "persistence": {
     "entry_days": 7,
     "exit_days": 0,
@@ -211,8 +210,7 @@
  "composite_note": "weighted_score = 4-block desk composite (context); the reported regime is the general regime from central bank + treasury",
  "flags": [
   "BOJ_CREDIT_DEPENDENCE_ELEVATED",
-  "BANCO_CENTRAL_DIVERGENTE",
-  "FISCAL_DIVERGENTE"
+  "BANCO_CENTRAL_DIVERGENTE"
  ],
  "overlays": {
   "QT_STRESS": null,
@@ -268,7 +266,7 @@
    "active": false,
    "conditions_met": 0,
    "total": 3,
-   "unknown": 0,
+   "unknown": 1,
    "required": [
     "rates.gc_minus_ioer_bps level >= WATCH"
    ],
@@ -284,7 +282,7 @@
     },
     {
      "condition": "rates.curve_20y_10y_bps level >= WATCH",
-     "met": false
+     "met": null
     }
    ]
   },
@@ -349,17 +347,17 @@
    "active": false,
    "conditions_met": 0,
    "total": 2,
-   "unknown": 0,
+   "unknown": 2,
    "required": [],
    "required_met": true,
    "details": [
     {
      "condition": "rates.jgb_10y_5d_change_bps level >= WATCH",
-     "met": false
+     "met": null
     },
     {
      "condition": "rates.curve_30y_10y_bps level >= WATCH",
-     "met": false
+     "met": null
     }
    ]
   },
@@ -368,7 +366,7 @@
    "name": "Fiscal Injection + Ample",
    "bias": "FISCAL INJECTION",
    "active": true,
-   "conditions_met": 3,
+   "conditions_met": 2,
    "total": 4,
    "unknown": 0,
    "required": [
@@ -382,7 +380,7 @@
     },
     {
      "condition": "fiscal.net_issuance_private_weekly > 0",
-     "met": true
+     "met": false
     },
     {
      "condition": "central_bank.cab_20d_change > 0",
@@ -396,7 +394,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily_provisional",
+  "lane": "daily",
   "backfill": false,
   "errors": []
  }
