@@ -3,7 +3,7 @@
  "block": "fiscal",
  "schema_version": "0.3.0",
  "config_version": "0.4.0",
- "generated_at": "2027-01-01T13:19:19+00:00",
+ "generated_at": "2027-01-01T18:24:59+00:00",
  "as_of": "2026-12-31",
  "equivalence_quality": "medium",
  "equivalence_note": "No daily/weekly Exchequer account is published in machine-readable form (DMO daily cash flow is PDF). ONS Public Sector Finances give central government cash requirement, expenditure and receipts monthly (~3-week lag). Gilt/T-bill issuance from DMO by event (pending).",
@@ -4769,13 +4769,13 @@
    "b_direction": "DRENA"
   },
   "confidence": "baja",
+  "label_es": "SIN DATO NUEVO",
   "vote_gate": {
    "withheld": [
     "exchequer_residual_weekly"
    ],
    "previous_label": "SIN DATO NUEVO"
-  },
-  "label_es": "SIN DATO NUEVO"
+  }
  },
  "history": {
   "dates": [
@@ -5726,52 +5726,6 @@
   }
  ],
  "method_tag": "gbp_t599u_exchequer_weekly",
- "vote_breakdown": {
-  "date": "2026-12-16",
-  "weeks": [
-   {
-    "date": "2026-11-25",
-    "residual": -32.0,
-    "net_financing": -4661.92734,
-    "fiscal_flow_ex_financing": 4629.92734,
-    "apf_sales": 0.0
-   },
-   {
-    "date": "2026-12-02",
-    "residual": -210.0,
-    "net_financing": -4651.971841,
-    "fiscal_flow_ex_financing": 4441.971841,
-    "apf_sales": 0.0
-   },
-   {
-    "date": "2026-12-09",
-    "residual": 154.0,
-    "net_financing": -6941.060923,
-    "fiscal_flow_ex_financing": 7095.060923,
-    "apf_sales": 0.0
-   },
-   {
-    "date": "2026-12-16",
-    "residual": -3373.0,
-    "net_financing": -7310.981966,
-    "fiscal_flow_ex_financing": 3937.981966,
-    "apf_sales": 0.0
-   }
-  ],
-  "identity_tolerance_m": 0,
-  "origin": "Decisión de Sander del 8-dic-2026 (t605u): la financiación neta ya vota dentro del residuo; no se añade voto ni method_tag",
-  "label_en": "Fiscal vote breakdown",
-  "label_es": "Desglose del voto fiscal",
-  "total": -3373.0,
-  "piece2": -7310.981966,
-  "piece1": 3937.981966,
-  "piece3": 0.0,
-  "decimals": 0,
-  "text_es": "vota: residuo del Exchequer −3.373 M£ = financiación neta del Tesoro −7.311 (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación +3.938 (pieza 1, incluye cupones)",
-  "piece3_es": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): 0 (ventas APF en pausa)",
-  "text_en": "votes: Exchequer residual −3,373 £mn = net Treasury financing −7,311 (piece 2, own calculation · DMO method) + fiscal flow ex financing +3,938 (piece 1, includes coupons)",
-  "piece3_en": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): 0 (APF sales paused)"
- },
  "provisional_error": {
   "label_en": "Provisional estimate error (official − estimate)",
   "label_es": "Error de la estimación provisional (oficial − estimación)",
@@ -6064,5 +6018,51 @@
   "CHART_MOMENTUM_TITLE": "momentum of the last 5 readings (rule in config charts.momentum)",
   "CHART_NO_DATA": "insufficient data",
   "CHART_NO_DATES": "no scheduled dates in the window"
+ },
+ "vote_breakdown": {
+  "date": "2026-12-16",
+  "weeks": [
+   {
+    "date": "2026-11-25",
+    "residual": -32.0,
+    "net_financing": -4661.92734,
+    "fiscal_flow_ex_financing": 4629.92734,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-12-02",
+    "residual": -210.0,
+    "net_financing": -4651.971841,
+    "fiscal_flow_ex_financing": 4441.971841,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-12-09",
+    "residual": 154.0,
+    "net_financing": -6941.060923,
+    "fiscal_flow_ex_financing": 7095.060923,
+    "apf_sales": 0.0
+   },
+   {
+    "date": "2026-12-16",
+    "residual": -3373.0,
+    "net_financing": -7310.981966,
+    "fiscal_flow_ex_financing": 3937.981966,
+    "apf_sales": 0.0
+   }
+  ],
+  "identity_tolerance_m": 0,
+  "origin": "Decisión de Sander del 8-dic-2026 (t605u): la financiación neta ya vota dentro del residuo; no se añade voto ni method_tag",
+  "label_en": "Fiscal vote breakdown",
+  "label_es": "Desglose del voto fiscal",
+  "total": -3373.0,
+  "piece2": -7310.981966,
+  "piece1": 3937.981966,
+  "piece3": 0.0,
+  "decimals": 0,
+  "text_es": "vota: residuo del Exchequer −3.373 M£ = financiación neta del Tesoro −7.311 (pieza 2, cálculo propio · método DMO) + flujo fiscal sin financiación +3.938 (pieza 1, incluye cupones)",
+  "piece3_es": "pieza 3 (QT del BoE dentro del Estado, ventas de gilts de la APF; línea aparte, fuera del voto): 0 (ventas APF en pausa)",
+  "text_en": "votes: Exchequer residual −3,373 £mn = net Treasury financing −7,311 (piece 2, own calculation · DMO method) + fiscal flow ex financing +3,938 (piece 1, includes coupons)",
+  "piece3_en": "piece 3 (BoE QT inside the State, APF gilt sales; separate line, outside the vote): 0 (APF sales paused)"
  }
 }
