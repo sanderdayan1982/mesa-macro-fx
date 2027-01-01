@@ -2019,6 +2019,16 @@ def _hist_last_date(hist_dir: str, key: str) -> Optional[str]:
     return s[-1][0] if s else None
 
 
+def _publish_oplog_copy(oplog: str, data_dir: str) -> None:
+    """Publica en data/ una copia traducida del registro del operador. El original en logs/ no se reescribe."""
+    import copy
+    from . import texts_en as _TE
+    obj = load_json(oplog) or {"entries": []}
+    published = copy.deepcopy(obj)
+    _TE.translate_nzd_notice_obj(published)
+    save_json(os.path.join(data_dir, "oplog.json"), published)
+
+
 def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str, errors: List[str], oplog: str, fetch_text=None, direct=None, nz_today=None) -> dict:
     """t628u / t686u: B2 del NZD desde el fichero del VPS en g8-macro-pipeline (fuente principal), con la descarga directa de la RBNZ
     como respaldo comparado. Ver ingest/nzd_b2_pipeline.py. Devuelve el informe (también va al oplog)."""
@@ -2032,17 +2042,21 @@ def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str,
         got, rep = NB2.read_pipeline(fetch_text, since, nz_today)
     except Exception as e:  # noqa — un control que falla nunca se ignora
         from . import texts_en as _TE
-        _why, _ok = _TE.translate_nzd_notice(str(e)[:300])
-        rep = {"source": "pipeline", "check_failed": _why if _ok else str(e)[:300]}
-        _pref = "nzd_b2_pipeline: %s" % str(e)[:300]
-        _pref_en, _pref_ok = _TE.translate_nzd_notice(_pref)
-        errors.append(_pref_en if _pref_ok else _pref)
-        print("::error::NZD B2 (fichero del VPS) no pasa el control t628u: %s" % str(e)[:300])
+        _why = str(e)[:300]
+        _why_en, _ok = _TE.translate_nzd_notice(_why)
+        # El campo en español se queda en español; el inglés va al lado para lo publicado.
+        rep = {"source": "pipeline", "check_failed": _why, "check_failed_en": _why_en if _ok else _why}
+        errors.append("nzd_b2_pipeline: %s" % _why)
+        print("::error::NZD B2 (fichero del VPS) no pasa el control t628u: %s" % _why)
     backup = None
     try:
         backup = direct() if direct else T.fetch("B2", "b/b2/hb2-daily-close.xlsx", since)
     except Exception as e:  # noqa — la RBNZ bloquea los centros de datos: el respaldo suele fallar desde el runner
-        rep["backup_error"] = str(e)[:200]
+        from . import texts_en as _TE
+        _be = str(e)[:200]
+        _be_en, _be_ok = _TE.translate_nzd_notice(_be)
+        rep["backup_error"] = _be
+        rep["backup_error_en"] = _be_en if _be_ok else _be
     if got is not None and backup:
         diffs = NB2.compare(got, backup)
         rep["backup_compared"] = True
@@ -2058,19 +2072,27 @@ def _nzd_b2_from_pipeline(T, data: Dict[str, Series], hist_dir: str, since: str,
             hl = {k: _hist_last_date(hist_dir, k) for k in (NB2.OCR, NB2.ODR, NB2.ORRF)}
             rep["corridor"] = NB2.complete_corridor(got, hl, _hist_series(hist_dir, NB2.OCR), fetch_text, nz_today)
         except Exception as e:  # noqa — sin corredor nuevo se mantiene el último dato oficial (marcado por su fecha)
-            rep["corridor_error"] = str(e)[:200]
-            errors.append("nzd_ocr_corridor: %s" % str(e)[:200])
+            from . import texts_en as _TE
+            _ce = str(e)[:200]
+            _ce_en, _ce_ok = _TE.translate_nzd_notice(_ce)
+            rep["corridor_error"] = _ce
+            rep["corridor_error_en"] = _ce_en if _ce_ok else _ce
+            errors.append("nzd_ocr_corridor: %s" % _ce)
         data.update(_merge_hist(hist_dir, got, list(got)))
     # t614u: lo que el B2 debía traer y no llegó (control fallido o swaps que el VPS no publica) se mantiene con el último dato oficial
     expected = {k: v for k, v in NB2.ENTRIES.items() if not (got or {}).get(k)}
     if expected:
         why_es = rep.get("check_failed") or "el %s no publica la serie" % NB2.PUBLISHER_ES
         from . import texts_en as _TE
-        _why_en, _why_ok = _TE.translate_nzd_notice(rep.get("check_failed") or "")
-        _pub_reason = _why_en if (rep.get("check_failed") and _why_ok) else (rep.get("check_failed") or "series not published")
+        _why_en = rep.get("check_failed_en")
+        if not _why_en:
+            _why_en, _why_ok = _TE.translate_nzd_notice(rep.get("check_failed") or "")
+            if not _why_ok:
+                _why_en = None
+        _pub_reason = _why_en or (rep.get("check_failed") or "series not published")
         SR.guard_missing(hist_dir, got or {}, expected, NB2.PUBLISHER_ES, "%s (%s)" % (NB2.PUBLISHER_ES, why_es[:160]),
                          "%s (%s)" % (NB2.PUBLISHER_EN, _pub_reason[:160]))
-    E.log_event(oplog, "NZD_B2_SOURCE", "system", {k: v for k, v in rep.items() if k != "backup_diffs"})
+    E.log_event(oplog, "NZD_B2_SOURCE", "system", {k: v for k, v in rep.items() if k != "backup_diffs" and not str(k).endswith("_en")})
     return rep
 
 
@@ -3228,9 +3250,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 per[bname + "." + k] = {"freshness": e["status"], "confidence": {"score": e["confidence"], "tier": "HIGH" if e["confidence"] >= 90 else "MEDIUM" if e["confidence"] >= 70 else "LOW" if e["confidence"] >= 50 else "CRITICAL"},
                                         "last_valid_date": e.get("date"), "age_days": e.get("age_days"), "latest_outlier": e.get("latest_outlier", False)}
     from . import texts_en as _TE
-    for _i, _err in enumerate(errors):
-        errors[_i] = _TE.translate_nzd_notice(_err)[0]
-    quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors}
+    errors_en = [_TE.translate_nzd_notice(_err)[0] for _err in errors]
+    quality = {"currency": cfg["currency"], "generated_at": E.now_iso(), "series": per, "system": system_summary({k: {"confidence": v["confidence"]} for k, v in per.items()}), "errors": errors_en}
     if source_regressions:
         quality["source_regressions"] = source_regressions  # t611u §1.1: visible incident in /mesa/ STATUS
         for inc in source_regressions:
@@ -3260,7 +3281,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     for bname, blk in blocks.items():
         if errors and blk["source_health"]["series_loaded"] == 0:
             blk["source_health"]["status"] = "unavailable"
-        blk["source_health"]["errors"] = [x for x in errors]
+        blk["source_health"]["errors"] = [x for x in errors_en]
 
     # t510u: same four layers in the same order in every block JSON (config "layers")
     for ly in cfg.get("layers", []):
@@ -3343,7 +3364,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     save_json(os.path.join(data_dir, "calendar.json"), E.build_calendar(cfg, blocks))
     save_json(os.path.join(data_dir, "quality.json"), quality)
     save_json(os.path.join(data_dir, "regime.json"), {"currency": cfg["currency"], "generated_at": quality["generated_at"] if ccy == "gbp" else E.now_iso(), "as_of": as_of, "config_version": cfg["config_version"],
-                                                       **regime, "scenarios": scenarios, "heartbeat": {"lane": a.lane, "backfill": a.backfill, "errors": errors}})
+                                                       **regime, "scenarios": scenarios, "heartbeat": {"lane": a.lane, "backfill": a.backfill, "errors": errors_en}})
     save_json(os.path.join(data_dir, "news.json"), {"generated_at": E.now_iso(), "items": news})
     save_json(alerts_path, {"generated_at": E.now_iso(), "alerts": alerts})
     save_json(rev_path, {"generated_at": E.now_iso(), "revisions": all_revs})
@@ -3377,11 +3398,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as e:
             E.log_event(oplog, "NOTIFY_ERROR", "system", {"error": str(e)})
             print("notify error: %s" % e)
-    from . import texts_en as _TE
-    _oplog_obj = load_json(oplog) or {"entries": []}
-    _TE.translate_nzd_notice_obj(_oplog_obj)
-    save_json(oplog, _oplog_obj)
-    save_json(os.path.join(data_dir, "oplog.json"), _oplog_obj)
+    _publish_oplog_copy(oplog, data_dir)
 
     # t528u: el motor escribe las etiquetas en español (campos *_es) en los JSON del CAD.
     if ccy == "gbp":

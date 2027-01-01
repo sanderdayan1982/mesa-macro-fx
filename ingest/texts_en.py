@@ -414,27 +414,44 @@ TEXT_EN.update({
     "Flujo fiscal implícito, suma de 4 semanas completas · aproximación": "Implied fiscal flow, 4 complete weeks · approximation",
     "Flujo fiscal implícito, suma de 13 semanas completas · aproximación": "Implied fiscal flow, 13 complete weeks · approximation",
 })
-PATTERNS_EN += [
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"),
-     lambda m: "nzd_b2_pipeline: %s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" %
-               (m["file"], m["last"], m["floor"], m["today"])),
-    (re.compile(r"(?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"),
-     lambda m: "%s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" %
-               (m["file"], m["last"], m["floor"], m["today"])),
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): no está en g8-macro-pipeline"),
-     lambda m: "nzd_b2_pipeline: %s: missing from g8-macro-pipeline" % m["file"]),
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): sin filas"),
-     lambda m: "nzd_b2_pipeline: %s: no rows" % m["file"]),
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): HTTP (?P<code>\d+) en GitHub raw"),
-     lambda m: "nzd_b2_pipeline: %s: HTTP %s on GitHub raw" % (m["file"], m["code"])),
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): columnas (?P<got>.+), se esperaban (?P<exp>.+)"),
-     lambda m: "nzd_b2_pipeline: %s: columns %s, expected %s" % (m["file"], m["got"], m["exp"])),
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): fecha no ISO «(?P<val>[^»]+)»"),
-     lambda m: "nzd_b2_pipeline: %s: non-ISO date «%s»" % (m["file"], m["val"])),
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): fecha no válida «(?P<val>[^»]+)»"),
-     lambda m: "nzd_b2_pipeline: %s: invalid date «%s»" % (m["file"], m["val"])),
-    (re.compile(r"nzd_b2_pipeline: (?P<file>\S+): valor no numérico «(?P<val>[^»]+)» \((?P<d>[^)]+)\)"),
-     lambda m: "nzd_b2_pipeline: %s: non-numeric value «%s» (%s)" % (m["file"], m["val"], m["d"])),
+# t781u / t785u: una sola lista para los ocho avisos de nzd_b2_pipeline.py, con prefijo opcional.
+_NZD_PFX = r"(?:nzd_b2_pipeline: )?"
+_NZD_EIGHT = [
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" %
+                (m["file"], m["last"], m["floor"], m["today"]))),
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): no está en g8-macro-pipeline"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: missing from g8-macro-pipeline" % m["file"])),
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): sin filas"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: no rows" % m["file"])),
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): HTTP (?P<code>\d+) en GitHub raw"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: HTTP %s on GitHub raw" % (m["file"], m["code"]))),
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): columnas (?P<got>.+?), se esperaban (?P<exp>.+)"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: columns %s, expected %s" % (m["file"], m["got"], m["exp"]))),
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): fecha no ISO «(?P<val>[^»]+)»"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: non-ISO date «%s»" % (m["file"], m["val"]))),
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): fecha no válida «(?P<val>[^»]+)»"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: invalid date «%s»" % (m["file"], m["val"]))),
+    (re.compile(_NZD_PFX + r"(?P<file>\S+): valor no numérico «(?P<val>[^»]+)» \((?P<d>[^)]+)\)"),
+     lambda m: (("nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else "") +
+                "%s: non-numeric value «%s» (%s)" % (m["file"], m["val"], m["d"]))),
+]
+_NZD_BACKUP = (
+    re.compile(r"nzd_b2_backup_diff: (?P<n>\d+) diferencias VPS vs RBNZ directa \(manda el VPS\): (?P<rest>.*)"),
+    lambda m: "nzd_b2_backup_diff: %s differences VPS vs direct RBNZ (VPS prevails): %s" %
+              (m["n"], m["rest"].replace("RBNZ directa", "direct RBNZ")),
+)
+PATTERNS_EN += _NZD_EIGHT + [
+    _NZD_BACKUP,
+    (re.compile(r"nzd_ocr_corridor: (?P<rest>.*)"),
+     lambda m: "nzd_ocr_corridor: %s" % translate_nzd_notice(m["rest"])[0]),
 ]
 
 # CHF reference states use the same codes across layer and agent output.
@@ -446,26 +463,36 @@ CHF_REFERENCE_EN = {
 }
 
 
-# t785u / CORRECCION_10: el aviso B2 de NZD se traduce donde nace, también si va dentro de otro texto.
-_NZD_BIRTH = re.compile(
-    r"(?:nzd_b2_pipeline: )?(?P<file>\S+): último dato (?P<last>\S+) anterior al mínimo por calendario (?P<floor>\S+) \(hoy en Auckland (?P<today>\S+)\)"
+# t785u / CORRECCION_10: los ocho avisos B2, el diff de respaldo y los errores de corredor, con prefijo opcional.
+_NZD_MARKERS = (
+    "último dato",
+    "no está en g8-macro-pipeline",
+    ": sin filas",
+    "en GitHub raw",
+    "se esperaban",
+    "fecha no ISO",
+    "fecha no válida",
+    "valor no numérico",
+    "diferencias VPS",
+    "manda el VPS",
 )
-
-
 def translate_nzd_notice(text):
-    """Sustituye el aviso B2 en español por su inglés. Si no hay traducción, deja el original."""
-    if not isinstance(text, str) or "último dato" not in text:
+    """Sustituye los avisos B2 en español por su inglés. Si falta una traducción, deja el original."""
+    if not isinstance(text, str):
         return text, True
-
-    def repl(m):
-        prefix = "nzd_b2_pipeline: " if m.group(0).startswith("nzd_b2_pipeline: ") else ""
-        return prefix + "%s: latest observation %s is earlier than calendar minimum %s (today in Auckland %s)" % (
-            m["file"], m["last"], m["floor"], m["today"])
-
-    out, n = _NZD_BIRTH.subn(repl, text)
-    if n:
+    out = text
+    for rx, fn in list(_NZD_EIGHT) + [_NZD_BACKUP]:
+        out = rx.sub(fn, out)
+    if out.startswith("nzd_ocr_corridor: "):
+        rest, ok = translate_nzd_notice(out[len("nzd_ocr_corridor: "):])
+        out = "nzd_ocr_corridor: " + rest
+        if not ok:
+            return text, False
+    if out != text:
+        if any(m in out for m in _NZD_MARKERS):
+            return text, False
         return out, True
-    if "último dato" in text and "anterior al mínimo por calendario" in text:
+    if any(m in text for m in _NZD_MARKERS):
         return text, False
     return text, True
 
