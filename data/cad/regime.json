@@ -1,14 +1,13 @@
 {
  "currency": "CAD",
- "generated_at": "2026-12-31T01:52:04+00:00",
+ "generated_at": "2027-01-02T00:30:37+00:00",
  "as_of": "2026-12-23",
  "config_version": "0.4.1",
  "regime": "FLOOR_FRICTION",
  "traffic_light": "YELLOW",
- "weighted_score": -0.389,
+ "weighted_score": -0.602,
  "block_scores": {
   "central_bank": -1.18,
-  "rates": 0.25,
   "fiscal": 0.473,
   "banking": -0.15
  },
@@ -18,7 +17,7 @@
   "fiscal": 0.2,
   "banking": 0.1
  },
- "blocks_used": 4,
+ "blocks_used": 3,
  "regimes": {
   "central_bank": {
    "regime": "DRAIN",
@@ -182,7 +181,7 @@
     "raw": 650.0,
     "denominator": 75030.0,
     "denominator_date": "2026-12-23",
-    "today": "2026-12-31",
+    "today": "2027-01-02",
     "note": null
    },
    "v03_shadow": {
@@ -195,21 +194,21 @@
      "drain_enter": -0.67,
      "drain_exit": -0.265
     },
-    "as_of": "2026-12-23",
+    "as_of": "2026-12-30",
     "state": {
      "confirmed": "NEUTRAL",
      "raw": "NEUTRAL",
      "effective_score": 0.473,
      "candidate": null,
      "candidate_since": null,
-     "as_of": "2026-12-23",
+     "as_of": "2026-12-30",
      "recent": [
       [
-       "2026-12-16",
+       "2026-12-23",
        0.473
       ],
       [
-       "2026-12-23",
+       "2026-12-30",
        0.473
       ]
      ],
@@ -306,12 +305,12 @@
   "reserves_level": "SAFE",
   "reserves_in_range": false,
   "reserves_above_range": true,
-  "spread_level": "WATCH",
-  "spread_bps": 5.0,
+  "spread_level": "STRESS",
+  "spread_bps": 7.4,
   "friction_confirmed": true,
-  "spread_level_es": "FRICCIÓN",
+  "spread_level_es": "ESTRÉS",
   "reserves_level_es": "NORMAL",
-  "spread_level_en": "FRICTION",
+  "spread_level_en": "STRESS",
   "reserves_level_en": "NORMAL"
  },
  "rules": {
@@ -416,17 +415,17 @@
    "name": "Funding Stress",
    "bias": "FUNDING STRESS",
    "active": false,
-   "conditions_met": 0,
+   "conditions_met": 1,
    "total": 3,
    "unknown": 0,
    "required": [
     "rates.funding_stress_5d level >= STRESS"
    ],
-   "required_met": false,
+   "required_met": true,
    "details": [
     {
      "condition": "rates.funding_stress_5d level >= STRESS",
-     "met": false,
+     "met": true,
      "condition_en": "rates.funding_stress_5d level >= STRESS"
     },
     {
@@ -505,7 +504,7 @@
   }
  ],
  "heartbeat": {
-  "lane": "daily",
+  "lane": "weekly",
   "backfill": false,
   "errors": []
  },
